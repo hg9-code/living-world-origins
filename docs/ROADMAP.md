@@ -54,3 +54,7 @@ LAN and mobile behavior, authenticate invitations, establish consent
 and abuse limits across sessions, evaluate relay costs and design
 region failover. Both short candidate updates regressed. Investigate
 retention across curriculum changes before promoting new weights.
+
+## Phase 07 prototype
+
+[Meridian](DISTRIBUTED_WORLD.md) delivers a spherical six-face barrier, one transferable region, one viewer and journal recovery for trusted sessions. [Measurements](PHASE_07_BENCHMARKS.md) cover one machine. Before Phase 08 verify physical LAN and mobile use, test heterogeneous numeric replay, strengthen invitation authentication, budget larger snapshots and design coordinator restart and general multi-region scheduling. Phase 08 has not started.

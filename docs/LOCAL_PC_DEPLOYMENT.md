@@ -15,3 +15,5 @@ Open http://localhost:4173/ and http://localhost:4173/?peers. Serve dist over HT
 4. Disconnect, close both clients and press Ctrl+C in the terminal. Local saves persist unless the browser clears them.
 
 The Pages workflow sets GITHUB_REPOSITORY and builds /living-world-origins/ paths. Reproduce in a separate terminal by setting `export GITHUB_REPOSITORY=hg9-code/living-world-origins` or `$env:GITHUB_REPOSITORY='hg9-code/living-world-origins'` before both commands. Use http://localhost:4173/living-world-origins/?peers and set PREVIEW_URL to the same prefix including the trailing slash without the query for automation. Deployment runs on main. Pages hosts static files only. Local gameplay works without peers or internet after installation and local serving. No service worker guarantees offline refresh of a hosted site.
+
+For Phase 07 open the preview prefix with `?planet`. Follow [local and LAN tests](PHASE_07_LOCAL_TESTING.md) and check [reference measurements](PHASE_07_BENCHMARKS.md). The default scene remains available at the same prefix without a query.

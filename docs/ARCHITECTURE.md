@@ -70,3 +70,7 @@ The optional [peer lab](P2P_ARCHITECTURE.md) adds a temporary coordinator,
 a helper and [bounded messages](WEBRTC_PROTOCOL.md). The coordinator
 retains sole control of its local simulation. The worker and safety
 interfaces still mediate every decision. There is no replicated world.
+
+## Phase 07 planet runtime
+
+The [distributed world](DISTRIBUTED_WORLD.md) uses [spherical coordinates](PLANET_COORDINATES.md) and a single journaled barrier. src/planet separates mathematical geometry, region simulation, worker execution, ownership and storage, links, presentation and rendering. The generic peer envelope accepts a bounded region message without importing the planet UI. Old finite experiments retain their own schemas.

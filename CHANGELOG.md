@@ -45,3 +45,9 @@ Separate generated invitations from incoming text, guard actions by pairing stag
 
 ## Manual pairing window
 Allow ten minutes after offer generation and display the remaining time on A. Preserve the 15-second established-channel inactivity check.
+
+## Phase 07
+
+- Added Meridian, a spherical world with camera following, terrain, a geodesic circuit and actor tracking.
+- Added a consent-based F worker, a public replica, ordered transfers, epoch fencing and IndexedDB recovery.
+- Added deterministic fault tests, a Chromium exercise, matched CPU benchmarks and local LAN instructions. Physical two-PC testing remains open.
