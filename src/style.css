@@ -163,3 +163,53 @@ footer {
     max-height: calc(100dvh - 160px);
   }
 }
+.watch,
+select,
+#next {
+  pointer-events: auto;
+  display: block;
+  color: #ffda87;
+  font-weight: bold;
+  font-size: 14px;
+}
+.watch {
+  padding-top: 8px;
+}
+select,
+#next {
+  background: var(--glass);
+  padding: 8px;
+  border-radius: 20px;
+  border: 1px solid #fff4;
+}
+.watching .pad {
+  display: none;
+}
+.watching footer {
+  display: block;
+  text-align: center;
+  line-height: 1.75;
+  font-size: clamp(11px, 3vw, 15px);
+  padding: 10px 14px;
+}
+#step {
+  font-weight: bold;
+  color: #ffda87;
+}
+.watching canvas {
+  cursor: default;
+}
+@media (max-width: 680px) {
+  .watching select {
+    grid-column: span 2;
+  }
+  .watching header {
+    padding: 9px;
+  }
+  .watching small {
+    letter-spacing: 1px;
+  }
+  .watching #next {
+    font-size: 12px;
+  }
+}

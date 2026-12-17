@@ -182,6 +182,11 @@ export function glade() {
     scene.add(mesh);
   }
 
+  return explorer(scene);
+}
+
+export function explorer(scene: T.Scene) {
+  const disk = new T.CircleGeometry(1, 12).rotateX(-Math.PI / 2);
   const player = new T.Group();
   scene.add(player);
   function piece(
