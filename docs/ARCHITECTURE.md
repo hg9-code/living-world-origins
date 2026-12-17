@@ -25,3 +25,15 @@ Header: schemaVersion, worldSeed, tick, worldHash, contentVersion. Data: externa
 
 ## Reliability
 When peers leave, simulation stalls or a peer with validated snapshot and explicit lease resumes. No promise of globally continuous life if every peer offline. Support rollback and fork identification. A distributed authority mechanism requires separate adversarial testing.
+
+## Phase 01 implementation
+The browser checks WebGL 2 before loading the renderer. The seeded glade and
+camera-relative motion are presentation code only. Distances use metres and
+elapsed time uses seconds. No authoritative simulation runs on animation frames.
+
+The policy signature in src/contracts.ts accepts an AgentObservation.
+src/observation.ts copies only declared features from already-visible shapes
+and freezes nested arrays. This does not implement visibility or occlusion.
+Privileged TargetInfo belongs to src/world.ts. Only the validator receives it.
+Its reasons are for simulator diagnostics and must stay outside policy input.
+Action execution, audit logs, replay and sensor sampling remain future work.
