@@ -78,3 +78,6 @@ The [distributed world](DISTRIBUTED_WORLD.md) uses [spherical coordinates](PLANE
 ## Phase 08
 
 [Generic delegation](GENERAL_REGION_TRANSFER.md) splits one face from the local worker batch. [Verification](DISTRIBUTED_VERIFICATION.md) runs before the existing migration barrier. A [three-seat voting option](COORDINATOR_ELECTION.md) replaces the session journal with a trusted HTTP arbiter. The optional [signaling endpoint](SIGNALING_AND_TURN.md) exchanges SDP only. [Survey navigation](GLOBAL_NAVIGATION.md) uses relative observations. [Rendering](ADVANCED_PLANET_RENDERING.md) consumes public actions and poses.
+
+## Phase 09 · Optional cognition
+The planet worker projects local observations and prior-tick gestures, gets a Q1 proposal, invokes the [personal controller](ADVANCED_NPC_COGNITION.md) and applies the existing safety gate. Internal and body sensors supply feedback after the step. The experiment worker is independent. Rendering receives projections, while the coordinator dashboard can inspect a cloned state. Only the coordinator writes final commits.

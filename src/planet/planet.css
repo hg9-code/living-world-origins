@@ -133,3 +133,18 @@
   border-left: 2px solid #efbc65;
   padding-left: 12px;
 }
+.mind {
+  padding: 16px;
+  background: #09232a;
+  border-radius: 12px;
+}
+.mind input {
+  max-width: 100%;
+}
+.mind pre {
+  max-height: 20rem;
+  overflow: auto;
+}
+.mind summary {
+  min-height: 44px;
+}

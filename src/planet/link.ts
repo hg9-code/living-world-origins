@@ -73,6 +73,7 @@ export class RegionLink {
         log(reason);
       },
       config,
+      49152,
     );
   }
   get worldId() {

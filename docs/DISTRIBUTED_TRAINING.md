@@ -38,3 +38,6 @@ leases, discovery and aggregation remains future work.
 ## Region computation
 
 [Planet leases](REGION_AUTHORITY.md) grant simulation rights only. The session worker verifies the pinned Q1 artifact locally. Accepting training in the peer lab grants no permission to receive NPC records. A region lease neither promotes weights nor contributes experience to any trainer.
+
+## Phase 09
+Personal estimates travel with their actor. They never enter the shared model registry or gradient exchange. Use matching builds for planet workers. The planet wire permits 49,152 bytes to carry private region jobs. Only region results and entity or authority transfer requests allow bodies up to 39,999 characters. Public projections retain the old body cap. Cognitive proposals always replay, even in sampled verification mode. Trusted operators can inspect assigned records. WebRTC does not provide confidential computing.

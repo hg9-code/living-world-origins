@@ -77,3 +77,19 @@ Run `npm run test:planet` for coordinate, replay, Q memory migration, epoch, mal
 ## Phase 08
 
 Run [the full local procedure](PHASE_08_LOCAL_DEPLOYMENT.md). tests/scaling.test.ts covers six faces, memory, strict checks, observed routes, survey return, ICE settings and animation. tests/election.test.ts runs the actual service with a temporary ledger, restarts it and checks minority and stale-writer rejection. The Chromium suite exercises direct WebRTC and voting across isolated contexts. Physical-device cases remain in the [test matrix](CROSS_DEVICE_COMPATIBILITY.md).
+
+## Phase 09 validation record
+Before changes 114 tests passed. Focused stages 1–7 passed with 1, 2, 3, 4, 5, 6 and 9 cumulative cases. Stage 8 includes real sensing, feedback, quota failure, migration, remote replay and prolonged safety regression. The long test caught a distant cue attribution bug. Require a near cue before a cognitive intake proposal.
+
+|Validation|Result|
+|---|---|
+|npm run typecheck|PASS|
+|npm run test|PASS · 128 tests, 13 suites|
+|npm run build and GitHub Pages base build|PASS|
+|npm run eval:cognition|PASS · [measurements](COGNITIVE_EVALUATION.md)|
+|Chromium check-cognition.py|PASS · 151.0.7922.34, IndexedDB, file recovery, worker lease and narrow screen|
+|Chromium check-browser, check-profiles, check-planet, check-peers, check-scaling|PASS|
+|Physical Android, iPhone Safari and integrated GPU measurements|NOT EXECUTED|
+|Live multi-hop cognitive migration with a network partition|NOT EXECUTED · separate controlled migration, worker delegation and failure tests|
+
+See [instructions](PHASE_09_LOCAL_TESTING.md). For regression, verify checksum rejection, role isolation and identical timed trajectories for an unchanged seed. Timing fields may vary.

@@ -1,0 +1,2 @@
+# Stage 6 · Cognitive state
+Mind v1 is an optional owned record on a pinned actor. Explicit upgrade adds empty records to Phase 08 Q1 actors only. Region workers receive their assigned region, including private state, so use trusted operators. Border patches and public views carry no minds. Cognitive results require complete replay. Migration uses the existing atomic world commit and epoch fences. Only import trusted files. SHA-256 detects damage, not malicious authorship.

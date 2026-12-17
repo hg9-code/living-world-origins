@@ -93,6 +93,7 @@ export class PeerNetwork {
     private handle: (p: Packet) => Promise<void>,
     private ended: (reason: string) => void,
     config: RTCConfiguration = { iceServers: [] },
+    limit = 12000,
   ) {
     this.pc = new RTCPeerConnection(config);
     this.turn =
@@ -116,7 +117,7 @@ export class PeerNetwork {
     this.pc.oniceconnectionstatechange = () => {
       if (this.pc.iceConnectionState === 'failed') failed();
     };
-    this.wire = new Wire(session, id());
+    this.wire = new Wire(session, id(), limit);
     this.pc.onconnectionstatechange = () => {
       if (this.pc.connectionState === 'connected')
         void this.inspectRoute().catch(() => (this.route = 'unknown'));
