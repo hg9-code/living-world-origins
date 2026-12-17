@@ -65,6 +65,9 @@ export function think(
     p = o.physiology,
     f = o.vision[0],
     cue = f ? Math.round(f.hue * 100) : -1;
+  // A distant visual feature cannot justify attributing a nearby interaction to it.
+  if ((base === 'consume' || base === 'drink') && (!f || f.angularSize < 0.94))
+    base = 'left';
   forget(m, t);
   const changed = m.cue !== cue;
   m.cue = cue;

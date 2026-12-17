@@ -10,6 +10,7 @@ element('help').onclick = () => {
 
 async function start() {
   if (
+    new URLSearchParams(location.search).has('COGNITIVE_LEARNING_DEMO') ||
     new URLSearchParams(location.search).has('planet') ||
     new URLSearchParams(location.search).has('SPHERICAL_PLANET_DEMO')
   )

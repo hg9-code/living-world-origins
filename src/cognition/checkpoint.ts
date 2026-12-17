@@ -23,6 +23,8 @@ export function validateMind(m: Mind, id: string, t: number) {
         m.cue + 1,
         m.planned + 1,
       ].every(nat) &&
+      Number.isSafeInteger(m.cue) &&
+      Number.isSafeInteger(m.planned) &&
       m.cue <= 100 &&
       m.planned <= t &&
       m.wins <= m.attempts &&

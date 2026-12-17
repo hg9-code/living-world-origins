@@ -1,3 +1,10 @@
+import {
+  controls,
+  inspect,
+  recoverManual,
+  experiment,
+} from '../cognition/demo';
+import { upgradeMinds, RegionSnapshotManager } from './state';
 import { iceConfig, CoordinatorElectionManager, post } from './service';
 import { modes, WorkerResultVerificationManager } from './verification';
 import './planet.css';
@@ -14,11 +21,14 @@ export async function planet() {
   const params = new URLSearchParams(location.search),
     role = params.get('planet'),
     host = role !== 'worker' && role !== 'viewer';
+  const cognitive = host && params.has('COGNITIVE_LEARNING_DEMO');
+  const mobile = params.has('lite') || matchMedia('(max-width: 700px)').matches;
   const w = new SphericalWorld(
     Number(params.get('radius') ?? 32),
     Number(params.get('seed') ?? 73),
   );
-  const face = faces.find((x) => x === params.get('face')) ?? 'F';
+  const face =
+    faces.find((x) => x === params.get('face')) ?? (cognitive ? 'E' : 'F');
   const mode =
     modes.find((x) => x === params.get('verify')) ?? 'REMOTE_VALIDATED';
   const base = params.get('service') ?? 'http://127.0.0.1:8787';
@@ -31,12 +41,13 @@ export async function planet() {
   document.body.className = 'planet';
   document.documentElement.lang = 'en';
   document.body.innerHTML = `<article><section class="space"><canvas aria-label="Spherical planet"></canvas>
- <div class="top"><a href="./">← Origins</a><h1>Meridian</h1><small>08 / ${title}</small></div>
+ <div class="top"><a href="./">← Origins</a><h1>Meridian</h1><small>${cognitive ? '09' : '08'} / ${title}</small></div>
  <div class="bottom"><div id="position"></div><select aria-label="Track NPC" id="track"><option>Nova</option></select>
  <button>Follow</button><button>+</button><button>−</button></div></section>
  <section class="desk"><small>Planet laboratory</small><h2>World clock</h2>
  <div id="status">Loading workers…</div>
  ${host ? '<div><button>Run</button><button>Pause</button><button>Step</button><button>Spawn NPC</button><button>Survey</button></div><p>Nova walks a great circle in 120 ticks. Drag the globe to rotate.</p>' : ''}
+ ${cognitive ? controls : ''}
  <pre id="regions"></pre>
  <div id="notice" role="status"></div>
  <details><summary>New session settings</summary>
@@ -99,9 +110,10 @@ export async function planet() {
   const session = id(),
     coordinator = id();
   const lane = new RegionWorker();
-  await lane.init(
-    await (await fetch(import.meta.env.BASE_URL + 'models/q1.json')).text(),
-  );
+  const modelText = await (
+    await fetch(import.meta.env.BASE_URL + 'models/q1.json')
+  ).text();
+  await lane.init(modelText);
   const probe = performance.now();
   await lane.run([{ r: initial(w, face, coordinator), border: [] }]);
   const trial = Math.max(0.01, performance.now() - probe);
@@ -130,7 +142,7 @@ export async function planet() {
   let scheduled = Number(params.get('assignAt') ?? -1);
   let client: RegionLink | undefined,
     views: View[] = [],
-    focus = 'Nova',
+    focus = cognitive ? 'Fern-E' : 'Nova',
     saved = false,
     rate = 0,
     lastBytes = 0,
@@ -156,6 +168,13 @@ export async function planet() {
     for (const a of all)
       if (![...track.options].some((o) => o.value === a.id))
         track.add(new Option(a.id));
+    if (cognitive) {
+      track.value = focus;
+      inspect(
+        p.regions.flatMap((x) => x.actors).find((x) => x.id === focus),
+        world.tick,
+      );
+    }
     const a = all.find((a) => a.id === focus);
     const scout = host
       ? p.regions.flatMap((x) => x.actors).find((x) => x.id === focus)?.trail
@@ -335,7 +354,34 @@ export async function planet() {
         : '');
   }
   show();
-  const snapshot = new PlanetStore('manual');
+  const snapshot = new PlanetStore(cognitive ? 'cognitive' : 'manual');
+  async function restoreMind(s: Awaited<ReturnType<PlanetStore['load']>>) {
+    check(
+      !election &&
+        !clock.links.size &&
+        !clock.busy &&
+        clock.health === 'PAUSED' &&
+        world.tick === 0,
+    );
+    const manager = new RegionSnapshotManager();
+    const p = await manager.restore(s);
+    upgradeMinds(p, mobile);
+    const upgraded = await manager.seal(p);
+    await clock.exclusive(() =>
+      world.restoreAsNew({ load: async () => upgraded, save: async () => {} }),
+    );
+    status('Restored as a new session');
+    show();
+  }
+  if (cognitive) {
+    const file = el('importMind') as HTMLInputElement;
+    file.onchange = () =>
+      void (async () => {
+        const f = file.files?.[0];
+        check(f && f.size < 128000);
+        await restoreMind(JSON.parse(await f.text()));
+      })().catch(fail);
+  }
   async function action(label: string) {
     const slot = roleSlot(),
       l = link();
@@ -469,7 +515,34 @@ export async function planet() {
         await clock.recover();
         return;
       }
-      if (label === 'Snapshot') {
+      if (cognitive) {
+        if (label === 'Run learning experiment') return experiment(modelText);
+        if (label === 'Reset experiment') {
+          location.reload();
+          return;
+        }
+        if (label === 'Export checkpoint') {
+          const link = document.createElement('a');
+          link.href = URL.createObjectURL(
+            new Blob([JSON.stringify(await journal.load())], {
+              type: 'application/json',
+            }),
+          );
+          link.download = 'private-minds.json';
+          link.click();
+          setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+          return;
+        }
+        if (label === 'Restore checkpoint' || label === 'Restore') {
+          if (world.tick || world.state.revision > 1)
+            throw Error('Reset experiment before restoring a checkpoint');
+          const { s, previous } = await recoverManual(snapshot);
+          await restoreMind(s);
+          if (previous) status('Recovered previous complete checkpoint');
+          return;
+        }
+      }
+      if (label === 'Snapshot' || label === 'Save checkpoint') {
         const start = performance.now();
         const record = await journal.load();
         await snapshot.save(record);
@@ -488,7 +561,8 @@ export async function planet() {
       if (label === 'Run') clock.health = 'ACTIVE';
       if (label === 'Step') await clock.step();
       if (label === 'Survey') await clock.exclusive(() => world.spawn(true));
-      if (label === 'Spawn NPC') await clock.exclusive(() => world.spawn());
+      if (label === 'Spawn NPC')
+        await clock.exclusive(() => world.spawn(false, cognitive, mobile));
       if (label === 'Assign ' + face || label === 'Return ' + face)
         await clock.assign(label === 'Assign ' + face);
       if (label === 'Restore') {
@@ -568,7 +642,20 @@ export async function planet() {
         election!.leave();
       });
       poll();
-    } else await world.transact(() => {});
+    } else
+      await world.transact((p) => {
+        if (!cognitive) return;
+        upgradeMinds(p, mobile);
+        const east = p.regions[0],
+          front = p.regions.find((x) => x.id === 'F')!;
+        const friend = front.actors.find((x) => x.brain)!;
+        front.actors = front.actors.filter((x) => x !== friend);
+        const fern = east.actors.find((x) => x.brain)!;
+        Object.assign(friend, w.travel(fern, -0.5));
+        east.actors.push(friend);
+        for (const x of [friend, fern])
+          x.vitals = { ...x.vitals, hunger: 0.85 };
+      });
     void run();
   }
   window.addEventListener('pagehide', () => {

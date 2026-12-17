@@ -20,7 +20,8 @@
     "benchmark:planet": "node scripts/planet.mjs",
     "test:planet": "vitest run tests/planet.test.ts",
     "signal": "node scripts/relay.mjs",
-    "benchmark:scaling": "node scripts/scaling.mjs"
+    "benchmark:scaling": "node scripts/scaling.mjs",
+    "eval:cognition": "node scripts/cognition.mjs"
   },
   "dependencies": {
     "three": "^0.181.0"

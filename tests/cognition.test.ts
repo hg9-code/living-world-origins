@@ -16,7 +16,7 @@ it('isolates owners, consolidates only repeated benefits, ages details before kn
   record(m, 'A', { ...event, tick: 2 });
   expect(m.links[0].kind).toBe('FACT');
   expect(m.episodes).toHaveLength(1);
-  integrate(m, new SphericalWorld(), 0, 1);
+  integrate(m, 32, 0, 1);
   expect(m.links[0].place![1]).toBeLessThan(0);
   forget(m, 330);
   expect(m.episodes).toHaveLength(0);
@@ -41,7 +41,7 @@ it('rejects hidden fields and plans a return from local motion', () => {
     think(m, 'A', Object.assign({}, hungry(), { map: [] }), 'stop'),
   ).toThrow();
   record(m, 'A', event);
-  integrate(m, new SphericalWorld(), 0, -1);
+  integrate(m, 32, 0, -1);
   expect(think(m, 'A', hungry(), 'stop')).toBe('move');
   expect([m.goal, m.strategy]).toEqual(['food', 'return']);
 });
@@ -200,4 +200,90 @@ it('keeps the authoritative gate on learned actions at a plant', () => {
   expect(n.actors[0].action).toBe('stop');
   expect(n.patches[0].stock).toBe(3);
   expect(n.actors[0].brain!.links[0].reward).toBeLessThan(0);
+});
+import { study, lifetime } from '../src/cognition/study';
+import { recoverManual } from '../src/cognition/demo';
+import { WorkerResultVerificationManager } from '../src/planet/verification';
+it('repeats paired trials, tests retention, restart and depleted-site replanning', () => {
+  const results = study(table, 4);
+  expect(results).toEqual(study(table, 4));
+  expect(results.length).toBe(8);
+  expect(results[4].mean.signals).toBe(0);
+  expect(results[5].mean.transferred).toBeGreaterThan(0);
+  expect(results[6].mean.retained).toBeGreaterThan(0);
+  expect(lifetime(table)).toMatchObject({
+    identical: true,
+    revisited: 2,
+    invalidated: true,
+    expired: 0,
+  });
+});
+it('recovers the prior sealed checkpoint after incomplete storage', async () => {
+  const journal = {
+    save: async () => {},
+    load: async () => ({ data: '{', hash: '' }),
+  };
+  const world = new WorldRegionManager(id(), id(), journal);
+  await world.transact((upgrade) => upgradeMinds(upgrade));
+  const s = await new RegionSnapshotManager().seal(world.state);
+  expect(
+    await recoverManual(journal, { ...journal, load: async () => s }),
+  ).toEqual({ s, previous: true });
+  await expect(recoverManual(journal, journal)).rejects.toThrow();
+});
+it('replays remote cognition even off sample and rejects forged learning', async () => {
+  const owner = id(),
+    r = initial(new SphericalWorld(), 'E', owner);
+  r.actors[1].brain = createMind('Fern-E');
+  const v = new WorkerResultVerificationManager(),
+    n = simulate(r, table);
+  n.actors[1].brain!.observations++;
+  await expect(
+    v.verify(r, n, owner, async () => simulate(r, table)),
+  ).rejects.toThrow();
+  expect(v.replays).toBe(1);
+});
+it('sustains bounded live learning through repeated regeneration and safe refusals', () => {
+  const w = new SphericalWorld(),
+    r = initial(w, 'E', id());
+  const a = r.actors[1];
+  a.brain = createMind(a.id);
+  a.vitals = { ...a.vitals, hunger: 0.85 };
+  r.actors = [a];
+  let n = r;
+  for (let i = 0; i < 800; i++) {
+    n = simulate(n, table);
+    const b = n.actors[0];
+    validateMind(b.brain!, b.id, n.tick);
+    if (b.action === 'consume') expect(b.brain!.cue).toBe(32);
+  }
+  expect(n.actors[0].meals).toBeGreaterThan(0);
+});
+it('continues a remembered approach through a real simulation seam', async () => {
+  const w = new SphericalWorld(),
+    journal = {
+      save: async () => {},
+      load: async () => ({ data: '', hash: '' }),
+    };
+  const world = new WorldRegionManager(id(), id(), journal, w);
+  await world.transact((p) => {
+    const a = p.regions[0].actors[1];
+    Object.assign(a, w.travel(a, (w.radius * Math.PI) / 4 - 0.04));
+    a.vitals = { ...a.vitals, hunger: 0.85 };
+    a.brain = createMind(a.id);
+    record(a.brain, a.id, { ...event, tick: 0 });
+    integrate(a.brain, w.radius, 0, -1);
+    p.regions = p.regions.map((r) => simulate(r, table));
+    expect(migrate(p).map((x) => x.entity)).toContain(a.id);
+  });
+  const copies = world.state.regions.flatMap((r) =>
+    r.actors.filter((a) => a.id === 'Fern-E'),
+  );
+  expect(copies).toHaveLength(1);
+  expect(copies[0].brain).toMatchObject({
+    goal: 'food',
+    strategy: 'return',
+    returns: 1,
+  });
+  expect(copies[0].brain!.episodes).toHaveLength(1);
 });

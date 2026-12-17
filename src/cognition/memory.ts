@@ -1,4 +1,4 @@
-import { cross, dot, mix, SphericalWorld, type V } from '../planet/geometry';
+import { cross, dot, SphericalWorld, type V } from '../planet/geometry';
 export const arms = [
   'episodic',
   'semantic',
@@ -175,12 +175,12 @@ export function record(
 const up: V = [1, 0, 0];
 export function integrate(
   m: Mind,
-  w: SphericalWorld,
+  radius: number,
   turn: number,
   distance: number,
 ) {
   if (!turn && !distance) return;
-  const p = w.travel(
+  const p = new SphericalWorld(radius).travel(
     { up, forward: [0, Math.cos(turn), Math.sin(turn)] },
     distance,
   );

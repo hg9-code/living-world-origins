@@ -2,7 +2,10 @@ import { think } from '../cognition/brain';
 import { learn } from '../cognition/learning';
 import { integrate, type Mind } from '../cognition/memory';
 import { perceive } from './social';
-import { InternalStateSensor } from '../simulation/sensors';
+import {
+  ProprioceptionSensor,
+  InternalStateSensor,
+} from '../simulation/sensors';
 import { survey, type Trail } from './navigation';
 import {
   axes,
@@ -136,6 +139,7 @@ function patchObject(w: SphericalWorld, a: Actor, p: Patch): ObjectState {
     sound: p.kind === 'water' ? 0.8 : 0,
   };
 }
+const motion = new ProprioceptionSensor();
 const internal = new InternalStateSensor();
 const sensors = new SensoryManager();
 function decide(
@@ -271,12 +275,8 @@ export function simulate(r: Region, table: Table, border: Border = []): Region {
           o.physiology,
           internal.read(local),
         );
-        integrate(
-          a.brain,
-          w,
-          local.body.orientation,
-          local.body.direction * 0.1,
-        );
+        const body = motion.read(local);
+        integrate(a.brain, r.radius, body.orientation, body.direction * 0.1);
       }
       a.vitals = local.physiology;
       a.contacts = local.contacts;
