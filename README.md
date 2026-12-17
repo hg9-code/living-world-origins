@@ -1,6 +1,19 @@
 # Living World: Origins
 
-A browser-first, natural-environment survival simulation with sensory-limited humanoid NPCs, wildlife, plant-only humanoid nutrition, non-lethal interaction, lifelong learning, and a staged path toward peer-assisted training.
+A browser-first, natural-environment survival simulation with sensory-limited humanoid NPCs, wildlife, plant-only humanoid nutrition, non-lethal interaction, local learning and optional peer-assisted training.
+
+## Phase 06 · Peer lab
+
+Run `npm ci`, then `npm run dev` and open `?peers` in two independent
+browser profiles. Create an offer, answer in the other profile, finish
+pairing and enable training on the helper. Send **Remote 32** to exercise
+the verification gate. Invitations can reveal network information.
+Gameplay remains available without pairing.
+
+See [PC setup](docs/LOCAL_PC_SETUP.md), [production preview](docs/LOCAL_PC_DEPLOYMENT.md),
+[manual pairing and browser tests](docs/P2P_TEST_PLAN.md),
+[LAN and HTTPS](docs/LOCAL_NETWORK_TESTING.md),
+[security](docs/PEER_SECURITY.md) and [benchmarks](docs/DISTRIBUTED_BENCHMARKS.md).
 
 ## Phase 04 ecosystem
 Run `npm ci` and `npm run dev`, then choose **Hệ sinh thái** to compare
@@ -18,7 +31,7 @@ and intentional cooperation remain unproven.
 Phase 03 adds a trained tabular Q policy to a single-agent sensory sandbox.
 Run `npm run dev` and choose **Xem NPC** to compare learned, reflex and random
 behavior on the same layout. The original glade remains player-controlled.
-Lifelong learning and networking are future goals.
+This single-agent demo runs locally. Peer training is available in the separate lab.
 
 Run `npm run train:npc` then `npm run eval:npc` for the CPU experiment.
 The shipped checkpoint completed 91 of 200 unseen combined layouts.

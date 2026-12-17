@@ -63,3 +63,9 @@ CHROMIUM=/usr/bin/chromium PREVIEW_URL=http://localhost:4173/ python scripts/che
 ```
 
 Include the repository subpath and trailing slash when previewing a Pages build.
+
+## Phase 06
+The full suite includes peer validation and timeout tests. Run the
+[real two-browser procedure](P2P_TEST_PLAN.md) separately, then
+[LAN validation](LOCAL_NETWORK_TESTING.md) with two physical devices
+when available. Record failures separately from single-machine results.

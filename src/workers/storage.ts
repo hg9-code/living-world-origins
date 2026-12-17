@@ -27,7 +27,7 @@ export interface CheckpointStore {
   write(slot: Slot, text: string, review?: Review): Promise<void>;
   read(slot: Slot): Promise<string>;
 }
-type Slot = 'approved' | 'candidate';
+type Slot = 'approved' | 'candidate' | 'replica' | 'peer';
 type RecordV1 = {
   version: 1;
   slot: Slot;

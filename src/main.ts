@@ -9,6 +9,8 @@ element('help').onclick = () => {
 };
 
 async function start() {
+  if (new URLSearchParams(location.search).has('peers'))
+    return (await import('./peer/page')).openLab();
   const context = canvas.getContext('webgl2', {
     antialias: true,
     powerPreference: 'low-power',
@@ -27,6 +29,11 @@ async function start() {
 }
 
 start().catch((error) => {
+  if (document.body.classList.contains('lab')) {
+    document.getElementById('log')!.textContent =
+      'Startup failed. Check local model assets and browser support.';
+    return;
+  }
   console.warn(error);
   document.body.classList.add('unavailable');
   element('error').hidden = false;

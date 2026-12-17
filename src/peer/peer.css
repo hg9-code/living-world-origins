@@ -1,0 +1,72 @@
+.lab {
+  overflow: auto;
+  background: linear-gradient(145deg, #102f29, #254338);
+  min-height: 100vh;
+}
+.lab article {
+  max-width: 1080px;
+  margin: auto;
+  padding: 32px 5%;
+  line-height: 1.55;
+}
+.lab a {
+  color: #b1dbbd;
+}
+.lab h1 {
+  font-size: 52px;
+  margin-top: 22px;
+}
+.lab .columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+  gap: 18px;
+}
+.lab section {
+  background: #102c27;
+  border: 1px solid #fff2;
+  padding: 22px;
+  border-radius: 20px;
+  min-width: 0;
+}
+.lab textarea,
+.lab pre {
+  font: 13px/1.6 monospace;
+  color: #c4e7d7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.lab textarea {
+  background: #081e1a;
+  border: 1px solid #fff4;
+  box-sizing: border-box;
+  width: 100%;
+  height: 90px;
+  padding: 10px;
+  border-radius: 12px;
+}
+.lab button {
+  font-size: 14px;
+  padding: 0 12px;
+  min-height: 40px;
+  margin: 4px 5px 4px 0;
+}
+.lab section div:first-of-type button:first-child {
+  color: #122e28;
+  background: #ffda87;
+}
+.lab output,
+.lab label {
+  display: block;
+  margin: 12px 0;
+}
+.lab output {
+  color: #ffda87;
+}
+.lab canvas {
+  width: 100%;
+  height: auto;
+  cursor: default;
+}
+.lab canvas[hidden] {
+  display: none;
+}

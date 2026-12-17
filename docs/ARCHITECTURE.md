@@ -64,3 +64,9 @@ The [worker topology](WORKER_ARCHITECTURE.md) replaces the spectator's
 frame-coupled simulation. Independent timers and bounded requests keep
 training off the render path. [Scheduling](ADAPTIVE_TRAINING.md) changes
 work allocation without altering the deterministic transition function.
+
+## Phase 06
+The optional [peer lab](P2P_ARCHITECTURE.md) adds a temporary coordinator,
+a helper and [bounded messages](WEBRTC_PROTOCOL.md). The coordinator
+retains sole control of its local simulation. The worker and safety
+interfaces still mediate every decision. There is no replicated world.

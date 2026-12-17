@@ -46,3 +46,11 @@ persistence and [benchmarks](PERFORMANCE_BENCHMARKS.md) are implemented.
 Before Phase 06, test physical phones, profile sustained foreground load
 and resolve the [external trust requirements](DISTRIBUTED_PREPARATION.md).
 Peer networking has not started.
+
+## Phase 06 progress
+The [single-authority peer lab](P2P_ARCHITECTURE.md) passed independent
+same-machine Chromium context tests. Before Phase 07, verify physical
+LAN and mobile behavior, authenticate invitations, establish consent
+and abuse limits across sessions, evaluate relay costs and design
+region failover. Both short candidate updates regressed. Investigate
+retention across curriculum changes before promoting new weights.

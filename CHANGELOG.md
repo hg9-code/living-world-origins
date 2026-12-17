@@ -30,3 +30,9 @@
 - Added optional adaptive Q training, IndexedDB recovery, review and rollback.
 - Added worker CI coverage, local training and reproducible Node and browser benchmarks.
 - Retained shipped Q1 after both short candidates failed validation.
+
+## Phase 06 · Peer lab
+- Added optional manual WebRTC pairing, bounded messages and opt-in Q1 continuation.
+- Added deterministic local verification, isolated replica storage, explicit retry, diagnostics and sensory sample validation.
+- Added local HTTPS configuration, two-context browser checks and PC and LAN guides.
+- Retained shipped Q1 after both short updates failed held-out review.
