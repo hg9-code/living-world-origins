@@ -1,0 +1,111 @@
+.planet {
+  overflow: auto;
+  background: #06161f;
+  color: #e5f6ef;
+}
+.planet article {
+  display: grid;
+  grid-template-columns: 1fr minmax(345px, 30%);
+  min-height: 100dvh;
+}
+.space {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  min-width: 0;
+}
+.space canvas {
+  width: 100%;
+  height: 100%;
+}
+.planet .top,
+.planet .bottom {
+  position: absolute;
+  left: 5%;
+  right: 5%;
+  pointer-events: none;
+}
+.planet .top {
+  top: 5%;
+}
+.planet .bottom {
+  bottom: 5%;
+  line-height: 2;
+  text-shadow: 0 1px 5px #000;
+}
+.planet .bottom > * {
+  display: inline-block;
+  margin-right: 6px;
+  pointer-events: auto;
+}
+.planet #position {
+  display: block;
+}
+.planet a,
+.planet small {
+  color: #fbd88c;
+}
+.planet h1 {
+  font-size: clamp(34px, 5vw, 68px);
+}
+.desk {
+  background: #102e33;
+  padding: 28px 20px;
+  line-height: 1.55;
+  min-width: 0;
+}
+.desk details {
+  border-block: 1px solid #fff3;
+  padding: 16px 0;
+  margin: 20px 0;
+}
+.desk summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.planet button,
+.planet select {
+  font-size: 14px;
+  padding: 8px 12px;
+  min-height: 40px;
+  margin: 4px 3px 4px 0;
+  display: inline-block;
+}
+.desk button:first-child {
+  background: #fada96;
+  color: #132e30;
+}
+.planet textarea,
+.planet pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 13px/1.6 monospace;
+  color: #c6e8df;
+}
+.planet textarea {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: 70px;
+  padding: 8px;
+  border: 1px solid #fff4;
+  background: #071e24;
+}
+.planet #notice {
+  color: #fbd88c;
+}
+@media (max-width: 800px) {
+  .planet article {
+    display: block;
+  }
+  .space {
+    height: 65dvh;
+    position: relative;
+  }
+  .planet .bottom {
+    font-size: 12px;
+  }
+  .desk {
+    padding: 18px;
+  }
+}

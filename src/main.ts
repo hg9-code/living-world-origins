@@ -9,6 +9,11 @@ element('help').onclick = () => {
 };
 
 async function start() {
+  if (
+    new URLSearchParams(location.search).has('planet') ||
+    new URLSearchParams(location.search).has('SPHERICAL_PLANET_DEMO')
+  )
+    return (await import('./planet/page')).planet();
   if (new URLSearchParams(location.search).has('peers'))
     return (await import('./peer/page')).openLab();
   const context = canvas.getContext('webgl2', {
@@ -29,6 +34,11 @@ async function start() {
 }
 
 start().catch((error) => {
+  if (document.body.classList.contains('planet')) {
+    element('notice').textContent =
+      'Startup failed. Check WebGL 2, secure context, model and IndexedDB access.';
+    return;
+  }
   if (document.body.classList.contains('lab')) {
     document.getElementById('log')!.textContent =
       'Startup failed. Check local model assets and browser support.';

@@ -28,6 +28,9 @@ export function random(seed: number) {
 const side = (a: number) => (a < -0.4 ? 0 : a > 0.4 ? 2 : 1);
 export class Encoder {
   #last = 3;
+  constructor(previous: number | null = null) {
+    if (previous !== null) this.#last = side(previous);
+  }
   encode(o: NPCObservation) {
     const f = o.vision[0];
     const need =
