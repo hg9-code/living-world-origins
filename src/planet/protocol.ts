@@ -9,11 +9,12 @@ export async function message(
   r: Pick<View, 'epoch' | 'tick'>,
   data: unknown,
   event: string = crypto.randomUUID(),
+  face: import('./geometry').Face = 'F',
 ): Promise<Message> {
   const body = JSON.stringify(data);
   const p = {
     world,
-    region: 'F' as const,
+    region: face,
     epoch: r.epoch,
     tick: r.tick,
     event,
@@ -53,7 +54,8 @@ export class Replica {
         : (body as View);
     validateView(v);
     check(
-      v.id === 'F' &&
+      v.id === p.region &&
+        (!old || old.id === v.id) &&
         v.tick === p.tick &&
         v.epoch === p.epoch &&
         (!old || old.epoch !== v.epoch || old.owner === v.owner),

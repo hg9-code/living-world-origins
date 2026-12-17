@@ -73,3 +73,7 @@ when available. Record failures separately from single-machine results.
 ## Phase 07
 
 Run `npm run test:planet` for coordinate, replay, Q memory migration, epoch, malformed input, snapshot, quota, timeout and interrupted commit cases. Run `npm run test` for all earlier safety and transport tests. The [browser exercise](PHASE_07_LOCAL_TESTING.md) adds real WebRTC, IndexedDB and Three.js coverage. Complete the physical LAN and cross-engine cases separately before broader deployment.
+
+## Phase 08
+
+Run [the full local procedure](PHASE_08_LOCAL_DEPLOYMENT.md). tests/scaling.test.ts covers six faces, memory, strict checks, observed routes, survey return, ICE settings and animation. tests/election.test.ts runs the actual service with a temporary ledger, restarts it and checks minority and stale-writer rejection. The Chromium suite exercises direct WebRTC and voting across isolated contexts. Physical-device cases remain in the [test matrix](CROSS_DEVICE_COMPATIBILITY.md).

@@ -1,3 +1,5 @@
+import { faces } from './geometry';
+import { WorkerResultVerificationManager } from './verification';
 import { exact } from '../peer/wire';
 import type { RegionLink } from './link';
 import type { RegionWorker } from './lane';
@@ -9,7 +11,6 @@ import {
   WorldRegionManager,
   type Health,
   type Migration,
-  validateRegion,
 } from './state';
 
 export class WorldClock {
@@ -30,14 +31,22 @@ export class WorldClock {
   get remote() {
     return this.links.get('worker');
   }
+  verification = new WorkerResultVerificationManager();
+  workerMs = 0;
+  get index() {
+    return faces.indexOf(this.world.face);
+  }
   get f() {
-    return this.world.state.regions[4];
+    return this.selected;
+  }
+  get selected() {
+    return this.world.state.regions[this.index];
   }
   lost(link: RegionLink) {
     if (
       link.slot === 'worker' &&
       this.links.get('worker') === link &&
-      (this.f.owner !== this.world.coordinator ||
+      (this.selected.owner !== this.world.coordinator ||
         this.health === 'TRANSFERRING')
     ) {
       this.world.invalidate();
@@ -47,7 +56,9 @@ export class WorldClock {
   }
   async publish(full = false, recovery = false) {
     await Promise.all(
-      [...this.links.values()].map((l) => l.publish(this.f, full, recovery)),
+      [...this.links.values()].map((l) =>
+        l.publish(this.selected, full, recovery),
+      ),
     );
   }
   async exclusive(task: () => Promise<void>) {
@@ -57,7 +68,9 @@ export class WorldClock {
       await task();
     } catch (e) {
       this.health =
-        this.f.owner === this.world.coordinator ? 'PAUSED' : 'UNAVAILABLE';
+        this.selected.owner === this.world.coordinator
+          ? 'PAUSED'
+          : 'UNAVAILABLE';
       throw e;
     } finally {
       this.busy = false;
@@ -66,7 +79,7 @@ export class WorldClock {
   }
   async assign(away: boolean) {
     const b = this.remote,
-      r = this.f;
+      r = this.selected;
     check(
       this.health === 'PAUSED' &&
         b?.ready &&
@@ -75,17 +88,18 @@ export class WorldClock {
     );
     if (away)
       check(
-        RegionAuthorityManager.eligible(
-          {
-            consent: b.consent,
-            slots: 1,
-            budget: 12000,
-            ms: b.cost,
-            rtt: Math.max(b.net.rtt, b.delay),
-            lag: r.tick - b.ack,
-          },
-          r.actors.length,
-        ) &&
+        this.verification.mode !== 'TRUSTED_LOCAL' &&
+          RegionAuthorityManager.eligible(
+            {
+              consent: b.consent,
+              slots: 1,
+              budget: 12000,
+              ms: b.cost,
+              rtt: Math.max(b.net.rtt, b.delay),
+              lag: r.tick - b.ack,
+            },
+            r.actors.length,
+          ) &&
           b.ackEpoch === r.epoch &&
           b.ack === r.tick,
       );
@@ -110,8 +124,8 @@ export class WorldClock {
         if (away && b.ready) await b.abort(r);
         throw e;
       }
-      if (away) await b.activate(this.f);
-      else await b.release(this.f);
+      if (away) await b.activate(this.selected);
+      else await b.release(this.selected);
       this.lastChange = performance.now();
       this.handoffMs = this.lastChange - start;
       this.health = 'PAUSED';
@@ -120,7 +134,8 @@ export class WorldClock {
   }
   async recover() {
     check(
-      this.health === 'UNAVAILABLE' && this.f.owner !== this.world.coordinator,
+      this.health === 'UNAVAILABLE' &&
+        this.selected.owner !== this.world.coordinator,
     );
     await this.exclusive(async () => {
       this.health = 'RECOVERING';
@@ -130,7 +145,9 @@ export class WorldClock {
       this.health = 'PAUSED';
       await this.publish(true, true);
       this.recoveryMs = performance.now() - start;
-      this.log('Recovered F from tick ' + this.world.tick);
+      this.log(
+        'Recovered ' + this.world.face + ' from tick ' + this.world.tick,
+      );
     });
   }
   async step() {
@@ -138,7 +155,7 @@ export class WorldClock {
     await this.exclusive(async () => {
       const start = performance.now(),
         b = this.remote,
-        old = this.f,
+        old = this.selected,
         remote = old.owner !== this.world.coordinator;
       let changed = false;
       try {
@@ -148,12 +165,14 @@ export class WorldClock {
             border: borders(p.regions, r),
           }));
           const [next, result] = await Promise.all([
-            this.worker.run(items),
+            this.worker.run(
+              remote ? items.filter((_, i) => i !== this.index) : items,
+            ),
             remote
               ? b?.request(
                   'REGION_BORDER_UPDATE',
                   { ...old, tick: old.tick + 1 },
-                  items[4].border,
+                  items[this.index].border,
                   'REGION_EVENT',
                 )
               : undefined,
@@ -161,25 +180,35 @@ export class WorldClock {
           if (remote) {
             check(b?.ready && b.peer === old.owner && exact(result, 'next ms'));
             const proposal = result.next as Region;
-            validateRegion(proposal, true);
-            RegionAuthorityManager.fence(old, proposal, b.peer);
+
             check(
-              JSON.stringify(next[4]) === JSON.stringify(proposal) &&
-                typeof result.ms === 'number' &&
+              typeof result.ms === 'number' &&
                 Number.isFinite(result.ms) &&
                 result.ms >= 0,
             );
-            next[4] = proposal;
+            this.workerMs = result.ms;
+            next.splice(
+              this.index,
+              0,
+              await this.verification.verify(
+                old,
+                proposal,
+                b.peer,
+                async () => (await this.worker.run([items[this.index]]))[0],
+              ),
+            );
           }
           p.regions = next;
           this.pending = migrate(p);
-          changed = this.pending.some((m) => m.from === 'F' || m.to === 'F');
+          changed = this.pending.some(
+            (m) => m.from === old.id || m.to === old.id,
+          );
           if (changed && remote)
             check(
               (await b!.request(
                 'ENTITY_TRANSFER_REQUEST',
-                next[4],
-                next[4],
+                next[this.index],
+                next[this.index],
                 'ENTITY_TRANSFER_PREPARE',
               )) === true,
             );
@@ -188,7 +217,7 @@ export class WorldClock {
         if (remote && b?.ready) await b.abort(old);
         throw e;
       }
-      if (remote) await b!.commit(this.f, changed);
+      if (remote) await b!.commit(this.selected, changed);
       await this.publish();
       this.lastDuration = performance.now() - start;
       if (this.pending.length) this.transferMs = this.lastDuration;

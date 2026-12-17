@@ -58,7 +58,8 @@ export function validateView(v: View) {
   const ids = new Set<string>();
   for (const a of v.actors) {
     check(
-      exact(a, 'id up forward distance') &&
+      exact(a, 'id up forward distance action') &&
+        choices.includes(a.action) &&
         !ids.has(a.id) &&
         region(a.up) === v.id,
     );
@@ -104,20 +105,41 @@ export function validateRegion(r: Region, departures = false) {
     check(
       exact(
         a,
-        'id policy up forward body vitals contacts action distance age memory previous meals',
+        'id policy up forward body vitals contacts action distance age memory previous meals' +
+          (a.policy === 'survey' ? ' trail' : ''),
       ) &&
         !ids.has(a.id) &&
         (region(a.up) === r.id ||
           (departures && neighbours(r.id).includes(region(a.up)))),
     );
     ids.add(a.id);
+    if (a.policy === 'survey') {
+      const t = a.trail;
+      check(
+        a.id.startsWith('Scout') &&
+          t &&
+          exact(t, 'points returning') &&
+          typeof t.returning === 'boolean' &&
+          Array.isArray(t.points) &&
+          t.points.length <= 32 &&
+          t.points.every(
+            (v) =>
+              Array.isArray(v) &&
+              v.length === 3 &&
+              v.every(Number.isSafeInteger) &&
+              Math.abs(Math.hypot(...v) - 100000) < 100,
+          ),
+      );
+    }
     check(
       a.policy ===
         (a.id.startsWith('Deer')
           ? 'grazer'
           : a.id.startsWith('Fern')
             ? pinned
-            : 'orbit') &&
+            : a.trail
+              ? 'survey'
+              : 'orbit') &&
         nat(a.age) &&
         nat(a.meals) &&
         choices.includes(a.action) &&
@@ -361,10 +383,11 @@ export class WorldRegionManager {
   private busy = false;
   private generation = 0;
   constructor(
-    readonly session: string,
+    public session: string,
     readonly coordinator: string,
     private store: Journal,
     w = new SphericalWorld(),
+    readonly face: Face = 'F',
   ) {
     this.value = {
       version: 1,
@@ -405,7 +428,7 @@ export class WorldRegionManager {
     prepare: (r: Region) => Promise<void> = async () => {},
   ) {
     await this.transact(async (p) => {
-      const r = p.regions[4];
+      const r = p.regions[faces.indexOf(this.face)];
       check(uuid(owner) && owner !== r.owner);
       r.owner = owner;
       r.epoch++;
@@ -420,6 +443,21 @@ export class WorldRegionManager {
         JSON.stringify(p) === JSON.stringify(this.value),
     );
     await this.assign(this.coordinator);
+  }
+  async resume(p: Planet) {
+    check(
+      !this.busy &&
+        p.regions[0].seed === this.value.regions[0].seed &&
+        p.regions[0].radius === this.value.regions[0].radius,
+    );
+    this.session = p.session;
+    this.value = structuredClone(p);
+    await this.transact((n) => {
+      for (const r of n.regions) {
+        r.owner = this.coordinator;
+        r.epoch++;
+      }
+    });
   }
   async restoreAsNew(source: Journal) {
     const p = await this.snapshots.restore(await source.load());
@@ -439,18 +477,36 @@ export class WorldRegionManager {
       }));
     });
   }
-  spawn() {
+  spawn(explore = false) {
     return this.transact((p) => {
       const count = p.regions.flatMap((r) => r.actors).length - 4;
-      check(count <= 3);
-      p.regions[0].actors.push(
+      check(count <= 3 && p.regions[0].owner === this.coordinator);
+      const list = p.regions[0].actors;
+      check(
+        !explore ||
+          (!list.some((a) => a.trail) &&
+            !p.regions.some((r) => r.actors.some((a) => a.trail))),
+      );
+      list.push(
         actor(
           'Scout' + count,
-          'orbit',
+          explore ? 'survey' : 'orbit',
           [1, 0, 0],
           [0, Math.sin(count * 0.38), Math.cos(count * 0.38)],
         ),
       );
+      if (explore) {
+        const scout = list.at(-1)!,
+          w = new SphericalWorld(p.regions[0].radius, p.regions[0].seed);
+        for (let i = 0; i < 26; i++) {
+          const pose = w.travel(scout, w.radius * (i - 13) * 0.05);
+          if (!w.terrain(pose.up).water) {
+            Object.assign(scout, pose);
+            break;
+          }
+        }
+        scout.trail = { points: [], returning: false };
+      }
     });
   }
 }

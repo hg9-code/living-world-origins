@@ -1,3 +1,4 @@
+import { actors as humanoids, forest, quality } from './art';
 import * as T from 'three';
 import { SphericalWorld, normal, type V } from './geometry';
 import type { View } from './simulation';
@@ -26,10 +27,15 @@ export function render(
   views: () => View[],
   selected: () => string,
 ) {
+  const profile = new URLSearchParams(location.search).get('quality') ?? 'AUTO';
+  const q = quality(profile, matchMedia('(pointer:coarse)').matches);
+  const human = humanoids(q);
+  const times: number[] = [];
+  let pixels = q.pixels;
   const renderer = new T.WebGLRenderer({ canvas, antialias: true });
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera(42, 1, 0.005, 60);
-  const globe = new T.IcosahedronGeometry(1, 28),
+  const globe = new T.IcosahedronGeometry(1, q.detail),
     positions = globe.getAttribute('position'),
     colors: number[] = [];
   const terrain = (n: V) => vec(w.surface(n)).divideScalar(w.radius);
@@ -38,7 +44,15 @@ export function render(
     const p = terrain(v),
       t = w.terrain(v);
     positions.setXYZ(i, p.x, p.y, p.z);
-    colors.push(...new T.Color(palette[t.biome]).toArray());
+    colors.push(
+      ...new T.Color(palette[t.biome])
+        .multiplyScalar(
+          0.86 +
+            (t.height / w.radius) * 11 +
+            0.07 * Math.sin(v[2] * 65 + v[1] * 39),
+        )
+        .toArray(),
+    );
   }
   globe.computeVertexNormals();
   globe.setAttribute('color', new T.Float32BufferAttribute(colors, 3));
@@ -55,7 +69,33 @@ export function render(
   scene.add(new T.HemisphereLight(0xfff8e0, 0xaccfe8, 1.65));
   const sun = new T.DirectionalLight(0xffefcf, 2.1);
   sun.position.set(4, 4, 2);
-  scene.add(sun);
+  scene.add(sun, forest(w, q));
+  scene.fog = new T.FogExp2(0x173345, 0.065);
+  scene.children[0].receiveShadow = true;
+  renderer.shadowMap.enabled = !!q.shadow;
+  sun.castShadow = !!q.shadow;
+  sun.shadow.mapSize.set(q.shadow, q.shadow);
+  Object.assign(sun.shadow.camera, {
+    left: -1.1,
+    right: 1.1,
+    top: 1.1,
+    bottom: -1.1,
+  });
+  sun.shadow.camera.updateProjectionMatrix();
+  sun.shadow.normalBias = 0.002;
+  const air = new T.Mesh(
+    new T.SphereGeometry(1.045, 48, 32),
+    new T.MeshBasicMaterial({
+      color: 0x59ddea,
+      transparent: true,
+      opacity: 0.16,
+      side: T.BackSide,
+      depthWrite: false,
+    }),
+  );
+  scene.add(air);
+  renderer.setPixelRatio(pixels);
+  canvas.style.touchAction = 'none';
   const sky = new T.BufferGeometry(),
     dots = [];
   for (let i = 1; i < 950; i++)
@@ -99,14 +139,16 @@ export function render(
     e.preventDefault();
     scale(Math.exp(e.deltaY * 0.001));
   };
-  const light = new T.MeshBasicMaterial({ color: 0xffbf55 });
+  const deerShape = new T.SphereGeometry(0.5, 7, 6);
+  const hide = new T.MeshStandardMaterial({ color: 0xc78151 });
   function model(id: string) {
-    const animal = id.startsWith('Deer'),
-      g = new T.Group();
-    const mat =
-      id === 'Nova'
-        ? light
-        : new T.MeshBasicMaterial({ color: animal ? 0xd78952 : 0xfff6df });
+    if (!id.startsWith('Deer')) {
+      const g = human(id);
+      scene.add(g);
+      actors.set(id, g);
+      return g;
+    }
+    const g = new T.Group();
     const part = (
       x: number,
       y: number,
@@ -115,29 +157,54 @@ export function render(
       b: number,
       c: number,
     ) => {
-      const mesh = new T.Mesh(new T.BoxGeometry(a, b, c), mat);
+      const mesh = new T.Mesh(deerShape, hide);
+      mesh.scale.set(a, b, c);
+      mesh.castShadow = true;
       mesh.position.set(x, y, z);
       g.add(mesh);
     };
-    part(0, 0.026, 0, 0.017, 0.024, animal ? 0.038 : 0.011);
-    part(0, 0.047, animal ? -0.019 : 0, 0.015, 0.015, 0.015);
+    part(0, 0.026, 0, 0.017, 0.021, 0.038);
+    part(0, 0.036, -0.014, 0.011, 0.024, 0.011);
+    part(0, 0.046, -0.019, 0.013, 0.012, 0.019);
     for (const x of [-1, 1]) {
-      part(x * 0.005, 0.009, 0, 0.006, 0.018, 0.007);
-      part(
-        x * (animal ? 0.005 : 0.012),
-        animal ? 0.009 : 0.027,
-        animal ? -0.015 : 0,
-        0.006,
-        0.018,
-        0.006,
-      );
+      part(x * 0.005, 0.052, -0.015, 0.004, 0.01, 0.005);
+      for (const z of [-1, 1])
+        part(x * 0.005, 0.012, z * 0.011, 0.004, 0.025, 0.005);
     }
     scene.add(g);
     actors.set(id, g);
     return g;
   }
+  const shadow = new T.Mesh(
+    new T.CircleGeometry(0.014, 18),
+    new T.MeshBasicMaterial({
+      color: 0x13231a,
+      transparent: true,
+      opacity: 0.32,
+      depthWrite: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -2,
+    }),
+  );
+  shadow.geometry.rotateX(-Math.PI / 2);
+  shadow.scale.z = 0.66;
+  scene.add(shadow);
+  const ray = new T.Raycaster();
+  let contact = '';
   function draw(time: number) {
     if (last && time > last) fps = fps * 0.9 + 100 / (time - last);
+    if (last) {
+      times.push(time - last);
+      if (times.length > 120) times.shift();
+    }
+    if (
+      profile === 'AUTO' &&
+      times.length === 60 &&
+      times.reduce((a, b) => a + b) / 60 > 33
+    ) {
+      pixels = 0.65;
+      renderer.setPixelRatio(pixels);
+    }
     last = time;
     const width = canvas.clientWidth,
       height = canvas.clientHeight;
@@ -149,6 +216,7 @@ export function render(
       zoom,
       follow,
       selected(),
+      follow ? Math.floor(time / 100) : 0,
       views()[0]?.tick,
       views()[0]?.actors.length,
     ].join();
@@ -157,7 +225,10 @@ export function render(
       return;
     }
     lastFrame = key;
-    if (width !== canvas.width || height !== canvas.height) {
+    if (
+      Math.floor(width * pixels) !== canvas.width ||
+      Math.floor(height * pixels) !== canvas.height
+    ) {
       renderer.setSize(width, height, false);
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
@@ -175,6 +246,12 @@ export function render(
       for (const a of r.actors) {
         const g = actors.get(a.id) ?? model(a.id);
         g.visible = true;
+        g.userData.animate?.(
+          a.action,
+          a.distance,
+          time,
+          a.id === 'Nova' || a.id.startsWith('Scout'),
+        );
         g.position.copy(terrain(a.up));
         const basis =
           a.id === 'Nova' || a.id.startsWith('Scout') ? a : w.ground(a);
@@ -189,7 +266,29 @@ export function render(
         }
       }
     const g = actors.get(name);
+    shadow.visible = false;
     if (follow && g?.visible) {
+      const key = name + ':' + stamp;
+      if (contact !== key) {
+        contact = key;
+        ray.set(
+          g.position.clone().multiplyScalar(1.1),
+          g.position.clone().normalize().negate(),
+        );
+        const hit = ray.intersectObject(scene.children[0], false)[0];
+        if (hit?.face) {
+          shadow.position
+            .copy(hit.point)
+            .addScaledVector(hit.face.normal, 0.0002);
+          shadow.quaternion.setFromUnitVectors(
+            new T.Vector3(0, 1, 0),
+            hit.face.normal,
+          );
+        } else shadow.position.copy(g.position);
+      }
+      shadow.visible = true;
+      g.position.copy(shadow.position);
+
       const up = new T.Vector3(0, 1, 0).applyQuaternion(g.quaternion),
         back = new T.Vector3(0, 0, 1).applyQuaternion(g.quaternion);
       camera.up.copy(up);
@@ -215,6 +314,22 @@ export function render(
   return {
     scale,
     follow: () => (follow = !follow),
+    interval: q.interval,
+    metrics: () =>
+      profile +
+      ' · ' +
+      pixels.toFixed(2) +
+      '× · ' +
+      renderer.info.render.calls +
+      ' draws · RAF p50/p95 ' +
+      [0.5, 0.95]
+        .map((k) =>
+          (
+            [...times].sort((a, b) => a - b)[Math.floor(times.length * k)] ?? 0
+          ).toFixed(1),
+        )
+        .join('/') +
+      ' ms',
     fps: () => Math.round(fps),
   };
 }

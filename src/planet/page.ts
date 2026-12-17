@@ -1,6 +1,8 @@
+import { iceConfig, CoordinatorElectionManager, post } from './service';
+import { modes, WorkerResultVerificationManager } from './verification';
 import './planet.css';
 import { SphericalWorld, faces } from './geometry';
-import { period, publicView, initial, type View } from './simulation';
+import { publicView, initial, type View } from './simulation';
 import { WorldRegionManager, PlanetStore, check } from './state';
 import { RegionWorker } from './lane';
 import { WorldClock } from './clock';
@@ -16,6 +18,10 @@ export async function planet() {
     Number(params.get('radius') ?? 32),
     Number(params.get('seed') ?? 73),
   );
+  const face = faces.find((x) => x === params.get('face')) ?? 'F';
+  const mode =
+    modes.find((x) => x === params.get('verify')) ?? 'REMOTE_VALIDATED';
+  const base = params.get('service') ?? 'http://127.0.0.1:8787';
   const title = host
     ? 'Coordinator'
     : role === 'worker'
@@ -25,29 +31,37 @@ export async function planet() {
   document.body.className = 'planet';
   document.documentElement.lang = 'en';
   document.body.innerHTML = `<article><section class="space"><canvas aria-label="Spherical planet"></canvas>
- <div class="top"><a href="./">← Origins</a><h1>Meridian</h1><small>07 / ${title}</small></div>
+ <div class="top"><a href="./">← Origins</a><h1>Meridian</h1><small>08 / ${title}</small></div>
  <div class="bottom"><div id="position"></div><select aria-label="Track NPC" id="track"><option>Nova</option></select>
  <button>Follow</button><button>+</button><button>−</button></div></section>
  <section class="desk"><small>Planet laboratory</small><h2>World clock</h2>
  <div id="status">Loading workers…</div>
- ${host ? '<div><button>Run</button><button>Pause</button><button>Step</button><button>Spawn NPC</button></div><p>Nova walks a great circle in 120 ticks. Drag the globe to rotate.</p>' : ''}
+ ${host ? '<div><button>Run</button><button>Pause</button><button>Step</button><button>Spawn NPC</button><button>Survey</button></div><p>Nova walks a great circle in 120 ticks. Drag the globe to rotate.</p>' : ''}
  <pre id="regions"></pre>
  <div id="notice" role="status"></div>
- <details open><summary>Region F · WebRTC</summary>
+ <details><summary>New session settings</summary>
+ <p>Changing settings reloads this page. Save a snapshot first.</p>
+ <label>Detail <select id="quality"></select></label>
+ ${host ? '<label>Delegate <select id="face"></select></label><label>Verification <select id="verify"></select></label>' : ''}
+ <button>Start new session</button></details>
+ <pre id="diagnostics"></pre>
+ <details open><summary>Region ${host ? face : 'link'} · WebRTC</summary>
+ <details><summary>Optional network settings</summary><label>ICE JSON <input type="password" id="ice" autocomplete="off"></label>
+ <p id="endpoint"></p><label>Pairing code <input id="room" autocomplete="off"></label><button>Pair by code</button></details>
  ${
    host
      ? `<p>Open another window as <a href="?planet=worker&radius=${w.radius}&seed=${w.seed}" target="_blank" rel="noopener">worker B</a> or <a href="?planet=viewer&radius=${w.radius}&seed=${w.seed}" target="_blank" rel="noopener">replica C</a>. Pair one at a time.</p>
  <select aria-label="Peer slot" id="slot"><option value="worker">Worker B</option><option value="viewer">Replica C</option></select><button>Create offer</button>`
      : role === 'worker'
        ? '<label><input id="consent" type="checkbox"> Accept region computation and private NPC state for this session</label>'
-       : '<p>Receive public views of F only.</p>'
+       : '<p>Receive public views of the selected face only.</p>'
  }
  <p>Exchange invitations privately. They can contain network addresses.</p>
  <textarea id="receive" aria-label="Received invitation" placeholder="Paste ${host ? 'answer' : 'offer'} here"></textarea>
  <button>${host ? 'Finish pairing' : 'Answer'}</button><button>Disconnect</button>
  <div id="out" hidden><textarea readonly aria-label="Send invitation" id="send"></textarea><button>Copy</button></div>
  <pre id="links"></pre></details>
- ${host ? '<p>Pause before changing ownership. All regions share a tick barrier.</p><button>Assign F</button><button>Return F</button><button>Recover F</button><button>Snapshot</button><button>Restore</button>' : '<button>Request snapshot</button>'}
+ ${host ? `<p>Pause before changing ownership. All regions share a tick barrier.</p><button>Assign ${face}</button><button>Return ${face}</button><button>Recover ${face}</button><button>Snapshot</button><button>Restore</button>` : '<button>Request snapshot</button>'}
  ${host && local ? '<button>Simulate failure</button>' : ''}
  <button>Export report</button><pre id="events"></pre></section></article>`;
   const el = (k: string) => document.getElementById(k)!;
@@ -55,6 +69,33 @@ export async function planet() {
   const status = (v: string) => {
     el('notice').textContent = v;
   };
+  const settings = {
+    face: faces,
+    verify: modes,
+    quality: [
+      'AUTO',
+      'LOW_MOBILE',
+      'MID_MOBILE',
+      'DESKTOP_INTEGRATED',
+      'DESKTOP_HIGH',
+    ],
+  };
+  for (const [name, values] of Object.entries(settings)) {
+    const menu = el(name) as HTMLSelectElement | null;
+    if (!menu) continue;
+    for (const value of values) menu.add(new Option(value));
+    menu.value =
+      name === 'verify'
+        ? mode
+        : name === 'face'
+          ? face
+          : (params.get(name) ?? 'AUTO');
+  }
+  if (!window.isSecureContext || !window.Worker || !window.indexedDB)
+    throw Error('Requires secure context, Workers and IndexedDB');
+  if (!window.RTCPeerConnection) {
+    status('WebRTC unavailable. Local simulation only.');
+  }
   const session = id(),
     coordinator = id();
   const lane = new RegionWorker();
@@ -62,11 +103,31 @@ export async function planet() {
     await (await fetch(import.meta.env.BASE_URL + 'models/q1.json')).text(),
   );
   const probe = performance.now();
-  await lane.run([{ r: initial(w, 'F', coordinator), border: [] }]);
+  await lane.run([{ r: initial(w, face, coordinator), border: [] }]);
   const trial = Math.max(0.01, performance.now() - probe);
   const store = new PlanetStore('world-' + session);
-  const world = new WorldRegionManager(session, coordinator, store, w);
+  el('endpoint').textContent = 'Optional server ' + base;
+  let election: CoordinatorElectionManager | undefined;
+  if (host && params.has('vote')) {
+    const key = prompt(
+      'Trusted voting service ' +
+        base +
+        ' will store private world snapshots. Enter your voter key to consent.',
+    );
+    check(key);
+    election = new CoordinatorElectionManager(base, key, () => {
+      world.invalidate();
+      clock.health = 'PAUSED';
+      clock.links.forEach((l) => l.net.close());
+      clock.links.clear();
+      clock.health = 'PAUSED';
+    });
+  }
+  const journal = election ?? store;
+  const world = new WorldRegionManager(session, coordinator, journal, w, face);
   const clock = new WorldClock(world, lane, status);
+  clock.verification = new WorkerResultVerificationManager(mode);
+  let scheduled = Number(params.get('assignAt') ?? -1);
   let client: RegionLink | undefined,
     views: View[] = [],
     focus = 'Nova',
@@ -96,6 +157,9 @@ export async function planet() {
       if (![...track.options].some((o) => o.value === a.id))
         track.add(new Option(a.id));
     const a = all.find((a) => a.id === focus);
+    const scout = host
+      ? p.regions.flatMap((x) => x.actors).find((x) => x.id === focus)?.trail
+      : undefined;
     if (a) {
       const c = w.coords(w.surface(a.up)),
         r = views.find((v) => v.actors.includes(a))!;
@@ -109,14 +173,15 @@ export async function planet() {
         '° · ' +
         a.distance.toFixed(2) +
         ' m' +
-        (focus === 'Nova' || focus.startsWith('Scout')
+        (focus === 'Nova' || (host && !scout && focus.startsWith('Scout'))
           ? ' · circuits ' + laps
           : '') +
         ' · ' +
         r.id +
         ' / ' +
         r.owner.slice(0, 6);
-    } else el('position').textContent = 'Waiting for selected NPC in F';
+    } else
+      el('position').textContent = 'Waiting for selected NPC in this region';
     const tick = views[0]?.tick ?? 0;
     el('status').textContent =
       (host
@@ -134,7 +199,7 @@ export async function planet() {
     el('regions').textContent =
       views.length +
       ' regions • ' +
-      (host ? session : (client?.worldId ?? '—')) +
+      (host ? world.session : (client?.worldId ?? '—')) +
       '\nRegion    Owner       Epoch   Tick\n' +
       views
         .map(
@@ -179,6 +244,8 @@ export async function planet() {
               : l.net.state) +
             ' ' +
             l.peer.slice(0, 6) +
+            ' · ' +
+            l.net.route +
             (host
               ? ' • lag ' +
                 Math.max(0, tick - l.ack) +
@@ -200,9 +267,48 @@ export async function planet() {
       ' B/s • ' +
       bytes +
       ' B total';
+    el('diagnostics').textContent =
+      'R ' +
+      w.radius +
+      ' m · seed ' +
+      w.seed +
+      ' · ' +
+      (host
+        ? (election?.status ??
+          'Single coordinator ' + coordinator.slice(0, 6) + ' · term 1 · 1/1')
+        : 'Remote') +
+      '\n' +
+      mode +
+      ' · replay ' +
+      clock.verification.replays +
+      '/' +
+      clock.verification.checked +
+      ' · rejected ' +
+      clock.verification.failures +
+      '\nWorker ' +
+      clock.workerMs.toFixed(2) +
+      ' ms · barrier ' +
+      clock.lastDuration.toFixed(2) +
+      ' ms · ' +
+      (scout
+        ? (scout.returning ? 'Retracing' : 'Surveying') +
+          ' · ' +
+          scout.points.length +
+          ' waypoints'
+        : a?.id.startsWith('Fern')
+          ? 'Q1 · sensory'
+          : a?.id.startsWith('Deer')
+            ? 'Grazer'
+            : host
+              ? 'Geodesic'
+              : 'Tracked pose') +
+      ' · ' +
+      (a?.action ?? '—') +
+      '\n' +
+      screen.metrics();
     el('events').textContent =
       'Session ' +
-      (host ? session : (client?.net.wire.session ?? '—')) +
+      (host ? world.session : (client?.net.wire.session ?? '—')) +
       (host
         ? '\nCommitted ' +
           world.tick +
@@ -233,6 +339,51 @@ export async function planet() {
   async function action(label: string) {
     const slot = roleSlot(),
       l = link();
+    if (label === 'Start new session') {
+      for (const name of Object.keys(settings))
+        if (el(name)) params.set(name, input(name).value);
+      location.search = params.toString();
+      return;
+    }
+    if (
+      election &&
+      (!election.ready || !election.status.endsWith('elected')) &&
+      !['Follow', '+', '−', 'Export report', 'Disconnect'].includes(label)
+    )
+      throw Error('Waiting for elected coordinator');
+    if (label === 'Pair by code') {
+      if (host) {
+        await action('Create offer');
+        const { room } = await post(base, 'signal', {
+          op: 'offer',
+          text: input('send').value,
+        });
+        input('room').value = room;
+        status('Share pairing code privately');
+        const pending = link();
+        while (pending?.net.state === 'signaling' && link() === pending) {
+          await new Promise((resolve) => setTimeout(resolve, 750));
+          const { text } = await post(base, 'signal', { op: 'poll', room });
+          if (text && link() === pending) {
+            input('receive').value = text;
+            await action('Finish pairing');
+            break;
+          }
+        }
+      } else {
+        const room = input('room').value.trim();
+        input('receive').value = (
+          await post(base, 'signal', { op: 'read', room })
+        ).text;
+        await action('Answer');
+        await post(base, 'signal', {
+          op: 'answer',
+          room,
+          text: input('send').value,
+        });
+      }
+      return;
+    }
     if (label === 'Create offer' || label === 'Answer') {
       check(!l || l.net.state === 'closed');
       if (!host && slot === 'worker')
@@ -244,9 +395,9 @@ export async function planet() {
         host,
         slot,
         host ? id() : signal(text, 'offer').session,
-        session,
+        world.session,
         lane,
-        () => clock.f,
+        () => clock.selected,
         status,
         (x) => {
           if (host) clock.lost(x);
@@ -254,6 +405,7 @@ export async function planet() {
             (el('consent') as HTMLInputElement).checked = false;
         },
         trial,
+        iceConfig(input('ice').value),
       );
       if (host) clock.links.set(slot, next);
       else client = next;
@@ -299,7 +451,7 @@ export async function planet() {
       const a = document.createElement('a');
       a.href = URL.createObjectURL(
         new Blob([
-          ['status', 'regions', 'links', 'events']
+          ['diagnostics', 'status', 'regions', 'links', 'events']
             .map((k) => el(k).textContent)
             .join('\n'),
         ]),
@@ -313,13 +465,13 @@ export async function planet() {
         if (clock.health === 'ACTIVE') clock.health = 'PAUSED';
         return;
       }
-      if (label === 'Recover F') {
+      if (label === 'Recover ' + face) {
         await clock.recover();
         return;
       }
       if (label === 'Snapshot') {
         const start = performance.now();
-        const record = await store.load();
+        const record = await journal.load();
         await snapshot.save(record);
         saved = true;
         status(
@@ -335,11 +487,12 @@ export async function planet() {
       check(!clock.busy && clock.health === 'PAUSED');
       if (label === 'Run') clock.health = 'ACTIVE';
       if (label === 'Step') await clock.step();
+      if (label === 'Survey') await clock.exclusive(() => world.spawn(true));
       if (label === 'Spawn NPC') await clock.exclusive(() => world.spawn());
-      if (label === 'Assign F' || label === 'Return F')
-        await clock.assign(label === 'Assign F');
+      if (label === 'Assign ' + face || label === 'Return ' + face)
+        await clock.assign(label === 'Assign ' + face);
       if (label === 'Restore') {
-        check(!clock.links.size && world.tick === 0);
+        check(!election && !clock.links.size && world.tick === 0);
         await clock.exclusive(() => world.restoreAsNew(snapshot));
         status('Restored as a new session');
       }
@@ -374,6 +527,25 @@ export async function planet() {
     const start = performance.now();
     if (host && clock.health === 'ACTIVE' && !clock.busy)
       try {
+        if (election && !election.ready) {
+          clock.health = 'PAUSED';
+          throw Error('Waiting for quorum');
+        }
+        if (
+          ((scheduled >= 0 && world.tick >= scheduled) ||
+            (params.has('balance') &&
+              clock.lastDuration > 30 &&
+              clock.selected.actors.length >= 2)) &&
+          clock.selected.owner === coordinator &&
+          clock.remote?.ready &&
+          clock.remote.ack === world.tick &&
+          mode !== 'TRUSTED_LOCAL'
+        ) {
+          scheduled = -1;
+          clock.health = 'PAUSED';
+          await clock.assign(true);
+          clock.health = 'ACTIVE';
+        }
         await clock.step();
         show();
       } catch (e) {
@@ -381,11 +553,22 @@ export async function planet() {
       }
     timer = window.setTimeout(
       run,
-      Math.max(5, 150 - performance.now() + start),
+      Math.max(5, screen.interval - performance.now() + start),
     );
   }
   if (host) {
-    await world.transact(() => {});
+    if (election) {
+      const poll = () => void election!.poll(world);
+      const beat = setInterval(poll, 650);
+      document.addEventListener('visibilitychange', () =>
+        document.hidden ? election!.leave() : poll(),
+      );
+      window.addEventListener('pagehide', () => {
+        clearInterval(beat);
+        election!.leave();
+      });
+      poll();
+    } else await world.transact(() => {});
     void run();
   }
   window.addEventListener('pagehide', () => {

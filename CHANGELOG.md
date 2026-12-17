@@ -51,3 +51,10 @@ Allow ten minutes after offer generation and display the remaining time on A. Pr
 - Added Meridian, a spherical world with camera following, terrain, a geodesic circuit and actor tracking.
 - Added a consent-based F worker, a public replica, ordered transfers, epoch fencing and IndexedDB recovery.
 - Added deterministic fault tests, a Chromium exercise, matched CPU benchmarks and local LAN instructions. Physical two-PC testing remains open.
+
+## Phase 08
+
+- Generalized the region slot, added strict and sampled verification and optional SQLite-backed voting with recovery.
+- Added optional HTTP invitation exchange, configurable ICE, private survey routes, animated bodies, instanced trees and quality controls.
+- Added service restart, network partition, six-face, browser profile and benchmark checks. The browser checkpoint regression now checks the actual predecessor when autosave rotates a version.
+- Documented trusted infrastructure, single-slot limits, unverified devices and high-detail rendering stalls.

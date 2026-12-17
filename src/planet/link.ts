@@ -1,3 +1,4 @@
+import { pinned } from '../workers/protocol';
 import { PeerNetwork } from '../peer/network';
 import { id, exact, type Packet } from '../peer/wire';
 import {
@@ -41,6 +42,7 @@ export class RegionLink {
   private chain = Promise.resolve();
   private queued = 0;
   private sync = false;
+  private face: import('./geometry').Face;
   private history = new Map<string, string>();
   constructor(
     readonly host: boolean,
@@ -52,7 +54,9 @@ export class RegionLink {
     private log: (s: string) => void,
     closed: (l: RegionLink) => void,
     private trialMs: number,
+    config?: RTCConfiguration,
   ) {
+    this.face = this.current().id;
     this.net = new PeerNetwork(
       host,
       session,
@@ -68,6 +72,7 @@ export class RegionLink {
         closed(this);
         log(reason);
       },
+      config,
     );
   }
   get worldId() {
@@ -91,7 +96,7 @@ export class RegionLink {
     this.chain = this.chain
       .then(async () => {
         if (this.net.state !== 'open') return;
-        const p = await message(this.world, op, r, body, event);
+        const p = await message(this.world, op, r, body, event, this.face);
         if (this.net.state === 'open') this.net.send('REGION', p);
       })
       .catch(() => this.net.close('Region send failed'))
@@ -183,6 +188,8 @@ export class RegionLink {
       if (this.host)
         await this.send('REGION_HELLO', this.current(), {
           slot: this.slot,
+          version: 2,
+          model: pinned,
           radius: this.current().radius,
           seed: this.current().seed,
         });
@@ -193,18 +200,23 @@ export class RegionLink {
       d = await unpackMessage(m);
     if (this.net.state !== 'open') return;
     if (m.op === 'REGION_HELLO') {
-      check(!this.ready);
+      check(!this.ready && (!this.host || this.face === m.region));
       if (!this.host) {
         check(
-          exact(d, 'slot radius seed') &&
+          exact(d, 'slot radius seed version model') &&
+            d.version === 2 &&
+            d.model === pinned &&
             d.radius === this.current().radius &&
             d.seed === this.current().seed &&
             d.slot === this.slot,
         );
+        this.face = m.region;
         this.world = m.world;
         this.consent = this.slot === 'worker';
         await this.send('REGION_HELLO', m, {
           slot: this.slot,
+          version: 2,
+          model: pinned,
           ms: this.trialMs,
           consent: this.consent,
         });
@@ -212,7 +224,9 @@ export class RegionLink {
       } else {
         check(
           m.world === this.world &&
-            exact(d, 'slot ms consent') &&
+            exact(d, 'slot ms consent version model') &&
+            d.version === 2 &&
+            d.model === pinned &&
             d.slot === this.slot &&
             typeof d.ms === 'number' &&
             Number.isFinite(d.ms) &&
@@ -227,7 +241,7 @@ export class RegionLink {
       this.log(this.slot + ' connected');
       return;
     }
-    check(this.ready && m.world === this.world);
+    check(this.face === m.region && this.ready && m.world === this.world);
     if (this.host) {
       const r = this.current();
       if (m.op === 'RESYNC') {
@@ -309,7 +323,7 @@ export class RegionLink {
           candidate.radius === this.current().radius &&
           candidate.seed === this.current().seed &&
           candidate.tick === this.replica.view?.tick &&
-          candidate.id === 'F' &&
+          candidate.id === this.face &&
           candidate.owner === this.net.wire.self &&
           candidate.epoch === m.epoch &&
           candidate.tick === m.tick &&
@@ -358,7 +372,7 @@ export class RegionLink {
           m.epoch === r.epoch &&
           m.tick === r.tick + 1 &&
           this.provisional &&
-          next.id === 'F' &&
+          next.id === this.face &&
           next.owner === r.owner &&
           next.seed === r.seed &&
           next.radius === r.radius &&

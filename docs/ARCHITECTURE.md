@@ -74,3 +74,7 @@ interfaces still mediate every decision. There is no replicated world.
 ## Phase 07 planet runtime
 
 The [distributed world](DISTRIBUTED_WORLD.md) uses [spherical coordinates](PLANET_COORDINATES.md) and a single journaled barrier. src/planet separates mathematical geometry, region simulation, worker execution, ownership and storage, links, presentation and rendering. The generic peer envelope accepts a bounded region message without importing the planet UI. Old finite experiments retain their own schemas.
+
+## Phase 08
+
+[Generic delegation](GENERAL_REGION_TRANSFER.md) splits one face from the local worker batch. [Verification](DISTRIBUTED_VERIFICATION.md) runs before the existing migration barrier. A [three-seat voting option](COORDINATOR_ELECTION.md) replaces the session journal with a trusted HTTP arbiter. The optional [signaling endpoint](SIGNALING_AND_TURN.md) exchanges SDP only. [Survey navigation](GLOBAL_NAVIGATION.md) uses relative observations. [Rendering](ADVANCED_PLANET_RENDERING.md) consumes public actions and poses.
