@@ -15,7 +15,7 @@ A browser-first, natural-environment survival simulation with sensory-limited hu
 - Static deployment does not itself provide P2P discovery, TURN, persistence across offline peers, or always-on training.
 
 ## Quick start
-Install Node.js LTS and npm, then `npm install`, `npm run dev`, `npm run typecheck`, `npm run test`, `npm run build`. For immutable CI install, commit the generated `package-lock.json` and use `npm ci`.
+Use Node.js 22.12+ and npm. Run `npm ci`, then `npm run dev`. Check with `npm run typecheck`, `npm run test`, and `npm run build`. Serve the local build with `npm run preview`.
 
 ## Codex entry point
 Read `AGENTS.md`, then `docs/00_DECISIONS.md`, `docs/ARCHITECTURE.md`, and `docs/ROADMAP.md`. Execute only `prompts/PHASE_01.md` at first. Open a feature branch and PR. Never pretend later phases are complete.
@@ -29,3 +29,20 @@ GitHub Settings > Pages > Source: GitHub Actions. Workflow builds `dist/`; `vite
 - https://docs.github.com/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages
 - https://developer.mozilla.org/docs/Web/API/WebRTC_API/Signaling_and_video_calling
 - https://www.tensorflow.org/js/guide/train_models
+
+## Phase 01 demo
+Walk toward the stream with W or ↑. Drag to orbit, use Q/E to turn, and
+scroll or press +/− to zoom. WASD and arrow keys move relative to the camera.
+On touch screens hold the directional buttons and drag the scene with another
+finger. Use ↺ to reset, ? for help and Đồ họa to change the resolution cap.
+The interface is in Vietnamese. The geometry is illustrative. Trees and rocks
+have no collision and can obscure the camera.
+
+- [x] Local exploration, placeholder notice and WebGL 2 fallback
+- [x] Observation and action contract tests
+- [x] Pull request checks and main-only Pages workflow configured
+- [ ] Hosted CI and live deployment verified
+- [ ] Physical mobile device tests and performance profiling
+- [ ] Phase 02 headless perception, fixed ticks and replay
+
+See [verification notes](docs/PHASE_01_REPORT.md).

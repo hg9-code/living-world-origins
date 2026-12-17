@@ -1,1 +1,62 @@
-<!doctype html><html lang="vi"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/><meta name="theme-color" content="#103928"/><title>Living World: Origins (Prototype)</title></head><body><main id="app"></main><script type="module" src="/src/main.ts"></script></body></html>
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#153a32" />
+    <title>Living World: Origins</title>
+  </head>
+  <body>
+    <main>
+      <canvas aria-label="Khám phá rừng thông và dòng suối"></canvas>
+      <header>
+        <small>◆ &nbsp; ORIGINS &nbsp; / &nbsp; 01</small>
+        <h1>Living World</h1>
+        <span>Bản thử nghiệm · Đồ họa tạm thời</span>
+      </header>
+      <nav aria-label="Tùy chọn">
+        <button id="quality" aria-pressed="false">Đồ họa · Thấp</button>
+        <button
+          id="home"
+          aria-label="Về điểm xuất phát"
+          title="Về điểm xuất phát"
+        >
+          ↺
+        </button>
+        <button
+          id="help"
+          aria-label="Hướng dẫn"
+          aria-controls="guide"
+          aria-expanded="false"
+        >
+          ?
+        </button>
+      </nav>
+      <aside id="guide" hidden>
+        <strong>Khám phá thung lũng</strong>
+        <p>Di chuyển bằng WASD, phím mũi tên hoặc giữ các nút trên màn hình.</p>
+        <p>
+          Kéo để xoay góc nhìn hoặc dùng Q / E. Cuộn để thu phóng hoặc dùng + /
+          −.
+        </p>
+        Chỉ có nhân vật do bạn điều khiển. Chưa có NPC học máy hay mạng P2P.
+      </aside>
+      <footer>
+        W A S D &nbsp; Di chuyển &nbsp; · &nbsp; Kéo để xoay &nbsp; · &nbsp;
+        Cuộn để thu phóng
+      </footer>
+      <div class="pad" role="group" aria-label="Di chuyển">
+        <button data-key="ArrowUp" aria-label="Tiến">↑</button>
+        <button data-key="ArrowLeft" aria-label="Trái">←</button>
+        <button data-key="ArrowDown" aria-label="Lùi">↓</button>
+        <button data-key="ArrowRight" aria-label="Phải">→</button>
+      </div>
+      <p id="error" role="alert" hidden>
+        Không thể hiển thị cảnh 3D. Vui lòng bật WebGL 2 hoặc thử trình duyệt
+        khác.
+      </p>
+      <noscript>Vui lòng bật JavaScript.</noscript>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
