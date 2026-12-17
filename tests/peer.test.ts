@@ -256,3 +256,48 @@ it('distinguishes malformed invitations, a local offer and an obsolete answer', 
     accept(JSON.stringify({ ...offer, type: 'answer' })),
   ).rejects.toThrow(/Missing ICE/);
 });
+
+it('allows ten minutes from ICE readiness and grants time to connect after a late paste', async () => {
+  vi.useFakeTimers();
+  vi.stubGlobal('window', globalThis);
+  class FakeRTC {
+    iceGatheringState = 'complete';
+    localDescription = {
+      type: 'offer',
+      sdp: 'v=0\r\nm=application 9\r\na=candidate:1',
+    };
+    createDataChannel = () => ({
+      label: 'origins-v1',
+      ordered: true,
+      close: vi.fn(),
+    });
+    createOffer = vi.fn();
+    setLocalDescription = vi.fn();
+    setRemoteDescription = vi.fn();
+    close = vi.fn();
+  }
+  vi.stubGlobal('RTCPeerConnection', FakeRTC);
+  try {
+    const ended = vi.fn();
+    const a = new PeerNetwork(true, id(), async () => {}, ended);
+    const idle = new PeerNetwork(true, id(), async () => {}, ended);
+    vi.advanceTimersByTime(5000);
+    const offer = JSON.parse(await a.describe());
+    await idle.describe();
+    expect(a.remainingSeconds).toBe(600);
+    vi.advanceTimersByTime(599000);
+    expect(a.remainingSeconds).toBe(1);
+    expect(ended).not.toHaveBeenCalled();
+    await a.accept(JSON.stringify({ ...offer, type: 'answer' }));
+    vi.advanceTimersByTime(1500);
+    expect(idle.state).toBe('closed');
+    expect(ended).toHaveBeenCalledWith(
+      expect.stringContaining('Pairing expired'),
+    );
+    expect(a.state).toBe('signaling');
+    a.close();
+  } finally {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  }
+});

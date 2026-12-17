@@ -42,3 +42,6 @@ The answering helper now shows its own training permission. Pairing instructions
 
 ## Peer signaling fix
 Separate generated invitations from incoming text, guard actions by pairing stage, and distinguish role, session, ICE and WebRTC errors. A mistaken answer can be replaced without regenerating the offer.
+
+## Manual pairing window
+Allow ten minutes after offer generation and display the remaining time on A. Preserve the 15-second established-channel inactivity check.

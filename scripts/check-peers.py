@@ -19,6 +19,7 @@ def pair(a, b):
     a.wait_for_function("() => document.querySelector('#outgoing').value.includes('offer')")
     offer = a.locator("#outgoing").input_value()
     assert "candidate:" in offer
+    wait(a, "Time to paste", "#countdown")
     assert a.is_disabled("#finish") and a.is_disabled("#answer")
     a.fill("#incoming",offer)
     click(a,"Finish pairing")
@@ -39,6 +40,7 @@ def pair(a, b):
     for p in (a, b):
         wait(p, "open", "#connection")
         wait(p, "Peers 1", "#stats")
+        assert not p.inner_text("#countdown")
     print("Pair seconds", round(time.perf_counter() - start, 3))
     click(a, "Remote 32")
     wait(a, "Connect a willing helper")

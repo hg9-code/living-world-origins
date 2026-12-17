@@ -39,6 +39,7 @@ export function signal(text: string, type: 'offer' | 'answer') {
     );
   return { session: o.session, description: { type, sdp: o.sdp } };
 }
+const pairingWindowMs = 10 * 60_000;
 export class PeerNetwork {
   readonly pc = new RTCPeerConnection({ iceServers: [] });
   readonly wire: Wire;
@@ -48,6 +49,17 @@ export class PeerNetwork {
   private chain = Promise.resolve();
   private timer: number;
   private born = Date.now();
+  private pairingDeadline = this.born + pairingWindowMs;
+  get remainingSeconds() {
+    return Math.max(0, Math.ceil((this.pairingDeadline - Date.now()) / 1000));
+  }
+  private expireInvitation() {
+    if (this.state !== 'signaling' || this.remainingSeconds > 0) return false;
+    this.close(
+      'Pairing expired. Disconnect both browsers and create a fresh offer on A.',
+    );
+    return true;
+  }
   private beat = 0;
   last = this.born;
   state = 'signaling';
@@ -77,7 +89,8 @@ export class PeerNetwork {
       this.attach(this.pc.createDataChannel('origins-v1', { ordered: true }));
     else this.pc.ondatachannel = (e) => this.attach(e.channel);
     this.timer = window.setInterval(() => {
-      if (Date.now() - this.last > (this.state === 'open' ? 15000 : 120000))
+      if (this.expireInvitation()) return;
+      if (this.state === 'open' && Date.now() - this.last > 15000)
         return this.close('Peer timeout');
       if (
         this.state === 'open' &&
@@ -101,6 +114,7 @@ export class PeerNetwork {
     }
     if (!this.pc.localDescription?.sdp.includes('a=candidate:'))
       throw Error('No ICE candidates. Check browser network policy.');
+    this.pairingDeadline = Date.now() + pairingWindowMs;
     return JSON.stringify({
       version: 1,
       session: this.wire.session,
@@ -109,6 +123,8 @@ export class PeerNetwork {
     });
   }
   async accept(text: string) {
+    if (this.state === 'signaling' && this.expireInvitation())
+      throw Error('Invitation expired. Create a fresh offer.');
     const s = signal(text, this.host ? 'answer' : 'offer');
     if (s.session !== this.wire.session)
       throw Error('Wrong session. Answer the newest offer from this browser.');
@@ -116,6 +132,8 @@ export class PeerNetwork {
       throw Error('Missing ICE candidates. Generate a fresh invitation.');
     try {
       await this.pc.setRemoteDescription(s.description);
+      // A timely paste should leave enough time for ICE and DTLS.
+      if (this.host) this.pairingDeadline = Date.now() + 60_000;
     } catch {
       throw Error(
         'Browser rejected the ' +
@@ -138,7 +156,7 @@ export class PeerNetwork {
     c.bufferedAmountLowThreshold = 16384;
     c.onbufferedamountlow = () => this.flush();
     c.onopen = () => {
-      if (this.state === 'closed') return;
+      if (this.state === 'closed' || this.expireInvitation()) return;
       this.state = 'open';
       this.last = Date.now();
       this.connectMs = this.last - this.born;

@@ -25,6 +25,7 @@ export async function openLab() {
  <div id="outbox" hidden><label for="outgoing">Send to the other browser</label>
  <textarea id="outgoing" readonly spellcheck="false"></textarea><button>Copy</button></div>
  <output id="pairHint" role="status"></output>
+ <div id="countdown" role="timer"></div>
  <output id="connection"></output>
  <label for="allow"><input id="allow" type="checkbox" autocomplete="off" aria-describedby="permission" disabled> Accept training requests for this session</label>
  <div id="permission" role="status">Pair first. Enable this on the browser that answers the offer.</div>
@@ -149,6 +150,11 @@ export async function openLab() {
         : 'Paste A’s offer here on B';
     if ((!active || n?.state === 'open') && outgoing.value) outgoing.value = '';
     el('outbox').hidden = !outgoing.value;
+    const seconds = n?.remainingSeconds ?? 0;
+    const time =
+      Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
+    el('countdown').textContent =
+      waiting && seconds ? 'Time to paste B’s answer on A • ' + time : '';
   }
   box.oninput = controls;
   controls();
@@ -173,7 +179,7 @@ export async function openLab() {
             hint(
               host
                 ? 'Offer ready. Copy it to B, then paste B’s answer above.'
-                : 'Answer ready. Copy it to A and choose Finish pairing there.',
+                : 'Answer ready. Send it to A now and choose Finish pairing there. Browser ICE checks can expire before A’s timer.',
             );
           }
         } catch (e) {
