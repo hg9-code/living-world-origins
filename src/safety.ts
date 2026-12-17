@@ -1,7 +1,7 @@
 import { actions } from './agent/protocol';
 import type { ProposedAction } from './contracts';
 import type { TargetInfo } from './world';
-const permitted = new Set<string>([...actions, 'consume', 'shield']);
+const permitted = new Set<string>([...actions, 'consume', 'drink', 'shield']);
 /** Authoritative validation; its TargetInfo is never returned to the NPC policy. */
 export function validateAction(
   action: ProposedAction,
@@ -11,6 +11,11 @@ export function validateAction(
     return { allowed: false, reason: 'Non-lethal humanoid rule' };
   if (!permitted.has(action.kind))
     return { allowed: false, reason: 'Unsupported action' };
+  if (
+    action.kind === 'drink' &&
+    (target?.material !== 'water' || target.entityClass !== 'inanimate')
+  )
+    return { allowed: false, reason: 'Water only' };
   if (action.kind === 'consume') {
     if (
       !target ||

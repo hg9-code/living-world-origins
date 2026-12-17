@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "vite",
     "headless": "node scripts/headless.mjs",
+    "train:npc": "node scripts/npc.mjs train",
+    "eval:npc": "node scripts/npc.mjs eval",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "build": "tsc --noEmit && vite build",
