@@ -42,3 +42,6 @@ The [inference lane](WORKER_ARCHITECTURE.md) routes fixed sensory rows
 to separate controllers. Epoch changes reset private controller state.
 Live records stay local. The [Q1 review gate](MODEL_REGISTRY.md) protects
 the base model. Individual lifelong adaptation remains future work.
+
+## Phase 09
+See [episodic](EPISODIC_MEMORY.md), [semantic](SEMANTIC_MEMORY.md) and [spatial recall](SPATIAL_MEMORY.md), [planning](COGNITIVE_PLANNING.md), [personal adaptation](INDIVIDUAL_ADAPTATION.md) and [reward](LIFELONG_LEARNING.md). [Imitation](SOCIAL_IMITATION_LEARNING.md) and [reports](KNOWLEDGE_TRANSMISSION.md) stay within the same face and use the prior actor frame with current patch visibility. [Tracking](CULTURAL_EVOLUTION.md) records first beneficial adoption and later use.

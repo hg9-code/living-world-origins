@@ -1,5 +1,10 @@
 # Living World: Origins
 
+## Phase 09 · Cognitive learning
+Run `npm ci` and `npm run dev` with Node 24, then open `?COGNITIVE_LEARNING_DEMO`. Compare eight conditions with `npm run eval:cognition`. New-start meal success was 64/64 with planning and 38/64 with Phase 08. Social advice improved first attempts over individual exploration only. The controlled trials do not establish open-world survival.
+
+[Local walkthrough](docs/PHASE_09_LOCAL_TESTING.md) · [Architecture](docs/ADVANCED_NPC_COGNITION.md) · [Results](docs/COGNITIVE_EVALUATION.md) · [Performance](docs/PHASE_09_BENCHMARKS.md)
+
 A browser-first, natural-environment survival simulation with sensory-limited humanoid NPCs, wildlife, plant-only humanoid nutrition, non-lethal interaction, local learning and optional peer-assisted training.
 
 ## Phase 08 · Distributed planet

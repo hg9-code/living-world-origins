@@ -1,0 +1,11 @@
+# COGNITIVE_LEARNING_DEMO
+
+1. Use Node 24, run `npm ci` and `npm run dev`. Open the printed localhost address with `?COGNITIVE_LEARNING_DEMO`. From the landing page use **Trí nhớ NPC**. Use **Run**, **Pause** or **Step**. Both Ferns start hungry on E. Nova and the deer keep their Phase 08 controllers.
+2. Select Fern-E or Fern-F in Track NPC. Follow the goal, strategy and executed action. Inspect memory expands the private record. With the clock paused, Spawn NPC adds a learner on E, up to three scouts including surveyors. The displayed profile is personal. A refusal can appear as stop.
+3. Run learning experiment starts an isolated 16-seed worker study. The short run leaves the displayed world untouched. Run `npm run eval:cognition` for the 64-seed study.
+4. Pause and Save checkpoint. Reset experiment reloads and loses unsaved progress. Restore checkpoint in a fresh paused session before spawning, stepping or pairing. Check the same records, then Step. If the latest manual save is damaged the previous complete save is tried and indicated. Use the same seed and radius. IndexedDB is origin-specific and browser eviction can remove both copies.
+5. Export checkpoint downloads the latest committed world. Import a trusted file only, in a fresh session. The file contains everyone's private state. Phase 08 imports preserve old fields and initialise empty minds. Unsupported versions fail closed.
+6. Optional WebRTC test with another window running `?planet=worker&face=E` on this build. Accept computation on a trusted device, pair and Assign E while paused. Run and check replay counts. See [Phase 08](PHASE_08_LOCAL_DEPLOYMENT.md) for signaling and network limitations. This demo uses one coordinator. Use the ordinary planet route for the optional voter lab.
+7. For a smaller new profile append `&lite`. Small screens select it automatically. Existing checkpoints preserve their settings. Training studies start only on request.
+
+For production smoke coverage install Python Playwright and its Chromium runtime. Start `npm run preview` after building. Set PREVIEW_URL to the complete base URL with trailing slash and run `python scripts/check-cognition.py`. Use a secure context with WebGL 2, module workers and IndexedDB.

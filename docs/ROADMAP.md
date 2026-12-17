@@ -62,3 +62,6 @@ retention across curriculum changes before promoting new weights.
 ## Phase 08 prototype
 
 All six faces now support delegation one at a time. Optional recovery uses a trusted ledger. See [measurements](PHASE_08_BENCHMARKS.md). Before Phase 09 run the [physical device matrix](CROSS_DEVICE_COMPATIBILITY.md), verify relay behavior and secure deployment, improve high-detail frame pacing, address adversarial verification, validate concurrent leases and broaden route integration. No Phase 09 implementation is included.
+
+## Phase 09 · Experimental cognition
+[Paired comparisons](COGNITIVE_EVALUATION.md) and [local demo](PHASE_09_LOCAL_TESTING.md) are ready for review. Before Phase 10 test longer survival across varied layouts, misleading demonstrations, memory drift, physical phones and live multi-peer cognitive crossings with interrupted connections. No reproductive model or cross-generation conclusions.

@@ -1,5 +1,10 @@
 # Changelog
 
+## Phase 09 · Unreleased
+- Optional private NPC memory, spherical recall, goal planning and individual bandit feedback on pinned Q1.
+- Visible imitation, local reports, adoption history, strict region replay, private file checkpoints and a browser lab.
+- Eight-arm evaluation with recorded CPU and transfer results. The ordinary planet route retains Phase 08 defaults.
+
 ## 0.1.0-planning
 - Architecture specification, Codex rules, phase prompts, minimal Three.js browser starter, type/safety demonstrations, CI and deployment workflows.
 - Future RL, P2P and visual-quality capabilities are documented, not claimed implemented.
