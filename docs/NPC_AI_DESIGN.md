@@ -24,3 +24,9 @@ Observations invariant to hidden resource changes; no policy imports `world/`; t
 
 ## Policy acceptance
 Candidate must outperform seeded baseline on held-out environments without violating constraints; report mean, spread, sample count, compute cost, model version, violations, and rollback path. Never promote using training-set-only score.
+
+## Phase 03 baseline
+[Q1](REINFORCEMENT_LEARNING.md) uses observed angular features and needs
+plus one previous bearing. It cannot access the renderer, target registry
+or audit log. Its sparse table is shared read-only at inference. Per-agent
+memory resets independently. See [held-out results](RL_EVALUATION.md).

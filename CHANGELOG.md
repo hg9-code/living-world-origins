@@ -14,3 +14,8 @@
 - Added five sensory channels, private memory and a temporary exploration reflex.
 - Added fixed-step seeded episodes, versioned experiences and replay checkpoints.
 - Added a CPU demo and 22 regression tests. Training remains pending.
+
+## Phase 03
+- Added tabular Q-learning, discrete survival scenarios and shielded food and water use.
+- Added CPU training, restart, checkpoint checks, explicit promotion, rollback and held-out comparisons.
+- Added a Three.js policy viewer with a pinned checkpoint, 14 tests and measured learning curves.

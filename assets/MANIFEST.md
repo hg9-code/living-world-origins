@@ -9,3 +9,9 @@ Repeated scenery uses instanced geometry. There are no separate LOD assets.
 Three.js is an MIT-licensed npm dependency (https://github.com/mrdoob/three.js).
 
 The screenshot in docs/glade.jpg is captured from the Phase 01 production build.
+
+## Phase 03
+The viewer reuses the project explorer and adds project-authored Three.js
+primitive markers and grass in src/watch.ts. The Q1 JSON file is a local
+training artifact from seed 713 at episode 7,500. The validation chart
+plots this repository's own three experiment logs. No third-party art.

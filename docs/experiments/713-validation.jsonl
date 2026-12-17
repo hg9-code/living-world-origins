@@ -1,0 +1,8 @@
+{"episode":1500,"steps":29370,"validation":[1,0.05,0.51,0.01],"elapsedMs":441.387958,"name":"q-1500.json"}
+{"episode":3000,"steps":56746,"validation":[1,1,0.51,0.04],"elapsedMs":619.132586,"name":"q-3000.json"}
+{"episode":4500,"steps":96730,"validation":[0.01,1,0.12,0.04],"elapsedMs":948.436648,"name":"q-4500.json"}
+{"episode":6000,"steps":139022,"validation":[1,1,0.55,0.13],"elapsedMs":1297.414229,"name":"q-6000.json"}
+{"episode":7500,"steps":178535,"validation":[1,1,0.7,0.4],"elapsedMs":1608.0076709999998,"name":"q-7500.json"}
+{"episode":9000,"steps":216410,"validation":[1,1,0.64,0.33],"elapsedMs":1863.079593,"name":"q-9000.json"}
+{"episode":10500,"steps":251462,"validation":[0,1,0.07,0.42],"elapsedMs":2142.943765,"name":"q-10500.json"}
+{"episode":12000,"steps":286168,"validation":[1,1,0.6,0.33],"elapsedMs":2415.6793000000002,"name":"q-12000.json"}
