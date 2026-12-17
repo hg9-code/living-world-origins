@@ -41,7 +41,14 @@ export function packet(v: unknown): v is Message {
     uuid(p.event) &&
     kinds.includes(p.op) &&
     typeof p.body === 'string' &&
-    p.body.length < 9600 &&
+    p.body.length <
+      ([
+        'REGION_EVENT',
+        'ENTITY_TRANSFER_REQUEST',
+        'AUTHORITY_TRANSFER_REQUEST',
+      ].includes(p.op)
+        ? 40000
+        : 9600) &&
     typeof p.hash === 'string' &&
     /^[a-f0-9]{64}$/.test(p.hash)
   );

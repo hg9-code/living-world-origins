@@ -1,3 +1,5 @@
+import { validateMind } from '../cognition/checkpoint';
+import { createMind } from '../cognition/memory';
 import {
   faces,
   region,
@@ -106,13 +108,18 @@ export function validateRegion(r: Region, departures = false) {
       exact(
         a,
         'id policy up forward body vitals contacts action distance age memory previous meals' +
-          (a.policy === 'survey' ? ' trail' : ''),
+          (a.policy === 'survey' ? ' trail' : '') +
+          (a.brain ? ' brain' : ''),
       ) &&
         !ids.has(a.id) &&
         (region(a.up) === r.id ||
           (departures && neighbours(r.id).includes(region(a.up)))),
     );
     ids.add(a.id);
+    if (a.brain) {
+      check(a.policy === pinned && /^(Fern-|Scout)/.test(a.id));
+      validateMind(a.brain, a.id, r.tick);
+    }
     if (a.policy === 'survey') {
       const t = a.trail;
       check(
@@ -135,7 +142,7 @@ export function validateRegion(r: Region, departures = false) {
       a.policy ===
         (a.id.startsWith('Deer')
           ? 'grazer'
-          : a.id.startsWith('Fern')
+          : a.brain || a.id.startsWith('Fern')
             ? pinned
             : a.trail
               ? 'survey'
@@ -477,7 +484,7 @@ export class WorldRegionManager {
       }));
     });
   }
-  spawn(explore = false) {
+  spawn(explore = false, cognitive = false, mobile = false) {
     return this.transact((p) => {
       const count = p.regions.flatMap((r) => r.actors).length - 4;
       check(count <= 3 && p.regions[0].owner === this.coordinator);
@@ -495,6 +502,13 @@ export class WorldRegionManager {
           [0, Math.sin(count * 0.38), Math.cos(count * 0.38)],
         ),
       );
+      if (cognitive) {
+        const b = list.at(-1)!;
+        b.policy = pinned;
+        b.brain = createMind(b.id, 'full', mobile ? 3 : 6, mobile ? 10 : 4);
+        b.forward = [0, 1, 0];
+        b.vitals = { ...b.vitals, hunger: 0.85 };
+      }
       if (explore) {
         const scout = list.at(-1)!,
           w = new SphericalWorld(p.regions[0].radius, p.regions[0].seed);
@@ -509,4 +523,12 @@ export class WorldRegionManager {
       }
     });
   }
+}
+
+// Explicit upgrade only. A Phase 08 actor has no prior cognitive records.
+export function upgradeMinds(p: Planet, mobile = false) {
+  for (const r of p.regions)
+    for (const a of r.actors)
+      if (a.policy === pinned && !a.brain)
+        a.brain = createMind(a.id, 'full', mobile ? 3 : 6, mobile ? 10 : 4);
 }

@@ -1,3 +1,8 @@
+import { think } from '../cognition/brain';
+import { learn } from '../cognition/learning';
+import { integrate, type Mind } from '../cognition/memory';
+import { perceive } from './social';
+import { InternalStateSensor } from '../simulation/sensors';
 import { survey, type Trail } from './navigation';
 import {
   axes,
@@ -36,6 +41,7 @@ export const period = 120;
 export type Actor = Pose & {
   id: string;
   trail?: Trail;
+  brain?: Mind;
   policy: 'survey' | 'orbit' | 'grazer' | typeof pinned;
   body: World['body'];
   vitals: World['physiology'];
@@ -130,6 +136,7 @@ function patchObject(w: SphericalWorld, a: Actor, p: Patch): ObjectState {
     sound: p.kind === 'water' ? 0.8 : 0,
   };
 }
+const internal = new InternalStateSensor();
 const sensors = new SensoryManager();
 function decide(
   o: NPCObservation,
@@ -217,6 +224,10 @@ export function simulate(r: Region, table: Table, border: Border = []): Region {
         (p) => p.stock > 0 && w.distance(a.up, p.up) < 1,
       );
       const d = decide(o, a.previous, table, a.age);
+      if (a.brain) {
+        perceive(a, r.actors, w, local, config, o.vision[0]?.hue);
+        d.action = think(a.brain, a.id, o, d.action);
+      }
       a.action =
         a.policy === 'grazer'
           ? target?.kind === 'plant'
@@ -251,6 +262,22 @@ export function simulate(r: Region, table: Table, border: Border = []): Region {
         a.action === 'consume' || a.action === 'drink' ? 'interact' : a.action;
       // Each legacy step runs in a fresh tangent chart centred on this actor.
       advance(local, motor, config);
+      if (a.brain) {
+        learn(
+          a.brain,
+          a.id,
+          r.tick,
+          d.action,
+          o.physiology,
+          internal.read(local),
+        );
+        integrate(
+          a.brain,
+          w,
+          local.body.orientation,
+          local.body.direction * 0.1,
+        );
+      }
       a.vitals = local.physiology;
       a.contacts = local.contacts;
       a.body = local.body;

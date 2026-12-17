@@ -30,7 +30,8 @@ export class WorkerResultVerificationManager {
               10 * Math.abs(axes[old.id][1]) +
               3 * Math.sin((next.tick + old.seed) / 80),
       );
-      let critical = false;
+      let critical =
+        old.actors.some((a) => a.brain) || next.actors.some((a) => a.brain);
       for (const [i, p] of next.patches.entries()) {
         const before = old.patches[i];
         check(JSON.stringify(p.up) === JSON.stringify(before.up));
