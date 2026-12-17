@@ -7,7 +7,40 @@ import { join } from 'node:path';
 import { id } from '../src/peer/wire';
 import { WorldRegionManager, RegionSnapshotManager } from '../src/planet/state';
 import { post } from '../src/planet/service';
+it('exchanges invitations without a voting ledger', async () => {
+  const child = spawn(process.execPath, ['scripts/relay.mjs'], {
+    env: { ...process.env, PORT: '0', VOTER_KEYS: '' },
+  });
+  try {
+    const [line] = await once(child.stdout, 'data');
+    const base = 'http://127.0.0.1:' + String(line).trim().split(' ').at(-1);
+    const session = id();
+    const text = (type: string) =>
+      JSON.stringify({ type, version: 1, session, sdp: 'v=0\r\nm=application' });
+    const signal = (op: string, room?: string, value?: string) =>
+      post(base, 'signal', { op, room, text: value });
+    const { room } = await signal('offer', undefined, text('offer'));
+    expect((await signal('read', room)).text).toBe(text('offer'));
+    await signal('answer', room, text('answer'));
+    expect((await signal('poll', room)).text).toBe(text('answer'));
+    await expect(post(base, 'vote', { op: 'beat' })).rejects.toThrow();
+  } finally {
+    child.kill();
+  }
+});
+
 it('fences stale elections and commits, survives restart and refuses invalid signaling', async () => {
+  if (!process.getBuiltinModule('node:sqlite')) {
+    const child = spawn(process.execPath, ['scripts/relay.mjs'], {
+      env: { ...process.env, PORT: '0', VOTER_KEYS: [id(), id(), id()].join(',') },
+    });
+    let error = '';
+    child.stderr.on('data', (data) => (error += data));
+    const [code] = await once(child, 'exit');
+    expect(code).toBe(1);
+    expect(error).toContain('unset VOTER_KEYS');
+    return;
+  }
   const folder = await mkdtemp(join(tmpdir(), 'origins-test-'));
   const boots = [id(), id(), id()],
     keys = [id(), id(), id()];
