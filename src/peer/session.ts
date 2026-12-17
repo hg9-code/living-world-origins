@@ -50,6 +50,7 @@ export class Session {
       session,
       (p) => this.receive(p),
       (reason) => {
+        this.train = this.share = false;
         this.caps = undefined;
         this.requested = this.offered = false;
         this.transfer = undefined;
@@ -59,6 +60,12 @@ export class Session {
       },
     ));
     return net;
+  }
+  setTraining(enabled: boolean) {
+    if (!this.caps || this.net?.state !== 'open' || this.net.host) return;
+    this.train = enabled;
+    if (!enabled && !this.local) this.cancel();
+    this.advertise();
   }
   advertise() {
     if (this.net?.wire.remote)

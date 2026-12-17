@@ -194,3 +194,41 @@ it('requires consent, cancels and retries with a fresh ID after timeout', () => 
     vi.unstubAllGlobals();
   }
 });
+
+it('only advertises training consent from a connected helper', () => {
+  vi.stubGlobal('matchMedia', () => ({ matches: false }));
+  try {
+    const s = new Session('', vi.fn());
+    const send = vi.fn();
+    const net = { host: false, state: 'open', send, wire: { remote: id() } };
+    s.net = net as unknown as PeerNetwork;
+    s.setTraining(true);
+    expect(s.train).toBe(false);
+    s.caps = {
+      train: false,
+      share: false,
+      slots: 1,
+      algorithm: 'tabular-q-v1',
+      base: pinned,
+    };
+    net.host = true;
+    s.setTraining(true);
+    expect(send).not.toHaveBeenCalled();
+    net.host = false;
+    s.setTraining(true);
+    expect(send).toHaveBeenCalledWith(
+      'CAPABILITIES',
+      expect.objectContaining({ train: true }),
+    );
+    s.setTraining(false);
+    expect(send).toHaveBeenLastCalledWith(
+      'CAPABILITIES',
+      expect.objectContaining({ train: false }),
+    );
+    net.state = 'closed';
+    s.setTraining(true);
+    expect(s.train).toBe(false);
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});

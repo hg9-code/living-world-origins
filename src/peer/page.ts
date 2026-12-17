@@ -21,8 +21,9 @@ export async function openLab() {
  <textarea aria-label="Invitation" placeholder="Paste an offer or answer here" spellcheck="false"></textarea>
  <div><button>Create offer</button><button>Copy</button><button>Answer</button><button>Finish pairing</button><button>Disconnect</button></div>
  <output id="connection"></output>
- <label><input id="allow" type="checkbox"> Accept training requests for this session</label>
- <label><input id="share" type="checkbox"> Allow coordinator sensory samples</label>
+ <label for="allow"><input id="allow" type="checkbox" autocomplete="off" aria-describedby="permission" disabled> Accept training requests for this session</label>
+ <div id="permission" role="status">Pair first. Enable this on the browser that answers the offer.</div>
+ <label><input id="share" type="checkbox" autocomplete="off" disabled> Allow coordinator sensory samples</label>
  </section><section><small>02 / Run an experiment</small>
  <p>Continue Q1 from episode 7,500. Only the coordinator can request remote work. Retry starts again from Q1.</p>
  <div><button>Local 32</button><button>Remote 32</button><button>Remote 256</button><button>Cancel</button><button>Retry</button></div>
@@ -79,18 +80,36 @@ export async function openLab() {
       /* optional */
     }
   }
+  function updateConsent() {
+    const n = s.net;
+    const ready = n?.state === 'open' && !!s.caps;
+    allow.disabled = !ready || !!n?.host;
+    share.disabled = !ready;
+    allow.checked = s.train;
+    share.checked = s.share;
+    const hint = !n
+      ? 'Pair first. Enable this on the browser that answers the offer.'
+      : n.state === 'closed'
+        ? 'Disconnected. Pair again to grant permission.'
+        : n.host
+          ? 'Coordinator • Enable training on the other browser (helper).'
+          : !ready
+            ? 'Waiting for the coordinator to finish pairing.'
+            : s.train
+              ? 'Training enabled on this helper. Keep this window visible.'
+              : 'Helper connected. Check the box to accept training requests.';
+    const status = el('permission');
+    if (status.textContent !== hint) status.textContent = hint;
+  }
   allow.onchange = () => {
-    s.train = allow.checked;
-    if (!s.train && !s.net?.host) s.cancel();
-    s.advertise();
+    s.setTraining(allow.checked);
+    updateConsent();
   };
   share.onchange = () => {
     s.share = share.checked;
     s.advertise();
   };
-  function resetConsent() {
-    allow.checked = share.checked = s.train = s.share = false;
-  }
+  updateConsent();
   async function action(label: string) {
     const n = s.net;
     switch (label) {
@@ -99,8 +118,8 @@ export async function openLab() {
         const host = label === 'Create offer';
         const session = host ? id() : signal(box.value, 'offer').session;
         if (!host && live) throw Error('Reload before switching authority');
-        resetConsent();
         const next = s.connect(host, session);
+        updateConsent();
         try {
           if (!host) await next.accept(box.value);
           const text = await next.describe();
@@ -140,7 +159,7 @@ export async function openLab() {
         if (n?.state === 'open') n.send('DISCONNECT', null);
         n?.close();
         box.value = '';
-        resetConsent();
+        updateConsent();
         break;
       case 'Local 32':
         s.start(32, true);
@@ -257,15 +276,20 @@ export async function openLab() {
     const n = s.net,
       j = s.job,
       m = s.compute.scheduler.frameMs;
-    if (n?.state === 'closed') resetConsent();
+    updateConsent();
     el('connection').textContent =
       (n?.state ?? 'offline') +
-      ' • ' +
-      (n?.host ? 'coordinator' : 'helper') +
-      ' • remote training ' +
-      (s.caps?.train ? 'enabled' : 'off') +
-      ' • sharing ' +
-      (s.caps?.share ? 'enabled' : 'off');
+      (!n || n.state === 'closed'
+        ? ''
+        : n.host
+          ? ' • coordinator'
+          : ' • helper') +
+      (s.caps
+        ? (n?.host ? ' • remote training ' : ' • local training ') +
+          ((n?.host ? s.caps.train : s.train) ? 'enabled' : 'off') +
+          ' • remote sharing ' +
+          (s.caps.share ? 'enabled' : 'off')
+        : '');
     el('progress').textContent =
       (j ? 'Working ' + j.done + ' / ' + j.episodes : 'Idle') +
       (s.transfer

@@ -29,13 +29,20 @@ def pair(a, b):
     print("Pair seconds", round(time.perf_counter() - start, 3))
     click(a, "Remote 32")
     wait(a, "Connect a willing helper")
+    assert a.is_disabled("#allow") and not b.is_checked("#allow")
+    b.locator('label[for="allow"]').tap()
+    wait(b, "local training enabled", "#connection")
+    wait(a, "training enabled", "#connection")
+    b.uncheck("#allow")
+    wait(a, "training off", "#connection")
     b.check("#allow")
     wait(a, "training enabled", "#connection")
 
 with sync_playwright() as runtime:
     browser = runtime.chromium.launch(executable_path=os.getenv("CHROMIUM"))
     print(browser.version)
-    a, b = [browser.new_context().new_page() for _ in range(2)]
+    a = browser.new_context().new_page()
+    b = browser.new_context(has_touch=True, viewport={"width":390,"height":844}).new_page()
     try:
         for page in (a, b):
             page.on("console", lambda m: errors.append(m.text[:180]) if m.type == "error" else None)
@@ -43,6 +50,7 @@ with sync_playwright() as runtime:
             page.on("response", lambda r: errors.append(r.url) if r.status >= 400 else None)
             page.goto(url, wait_until="networkidle")
             wait(page, "IndexedDB", "#stats")
+            assert page.is_disabled("#allow")
         click(a, "Local 32")
         wait(a, "Updates")
         pair(a, b)
@@ -95,6 +103,7 @@ with sync_playwright() as runtime:
         wait(a,"open","#connection")
         click(a, "Disconnect")
         wait(b, "closed", "#connection")
+        assert b.is_disabled("#allow") and not b.is_checked("#allow")
         assert not errors, errors
         print("PASS",a.inner_text("#log"))
     finally:
