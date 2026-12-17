@@ -1,0 +1,27 @@
+# Architecture (proposed target, phased implementation)
+
+## Module boundaries
+1. `world`: seeded ecology and ground-truth state; plants, climate, water, terrain, population.
+2. `perception`: line-of-sight/range/occlusion/noise + proprioception/physiology; serializable bounded observations.
+3. `agent`: private memory, recurrent belief/policy for partial observability, actions, experience capture.
+4. `safety`: authoritative action validator enforcing vegan diet and non-lethal conduct; denial does not leak hidden truth.
+5. `simulation`: fixed 20 Hz initial target, deterministic step order, headless tests, snapshot log.
+6. `render`: Three.js renderer, glTF assets, PBR, LOD, occlusion/instancing and adaptive pixel ratio.
+7. `learning`: isolated train/evaluation, candidate registry, rollback; do not block render loop.
+8. `network`: optional WebRTC channels and checkpoint verification; no network dependency for local play.
+
+## Data flow
+World truth -> sensor sampling (limited) -> Observation + agent-owned memory -> Policy proposed Action -> runtime safety gate -> accepted action applied by fixed-step simulator -> observed result/reward -> experience replay -> offline or budgeted training -> evaluation -> candidate promotion.
+
+Safety validation may see ground truth but is NOT a sensor. Reward is computed by the environment, not guessed by NPC. Art, physics and NPC reasoning are separately versioned.
+
+## Performance tiers (provisional targets, benchmark required)
+- Low phone: 24–30 fps aspiration, fractional render resolution, no active training unless user opts in and budget permits.
+- Integrated PC: 30 fps initial goal, bounded NPC detail, Web Workers for non-render workloads where beneficial.
+- Desktop GPU: render scale / NPC detail increase; never subtly wider sensory range or altered ecological laws.
+
+## Snapshots
+Header: schemaVersion, worldSeed, tick, worldHash, contentVersion. Data: external environment, NPC physiology, memories, policy references separate from model blobs; checksum each transfer. Serialize deterministically and accept only validated schemas. Failing or incomplete checkpoint never becomes authority.
+
+## Reliability
+When peers leave, simulation stalls or a peer with validated snapshot and explicit lease resumes. No promise of globally continuous life if every peer offline. Support rollback and fork identification. A distributed authority mechanism requires separate adversarial testing.

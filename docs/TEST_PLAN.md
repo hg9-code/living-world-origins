@@ -1,0 +1,23 @@
+# Test and acceptance plan
+
+## Commands
+`npm run typecheck`, `npm run test`, `npm run build`. Tests in this starter cover core safety and sensor DTO immutability property; add integration/browsers as phases progress.
+
+## Mandatory AI tests
+- Hidden food relocation beyond sight must not change observation.
+- A blocked line of sight hides a nearby object.
+- Policy interface rejects raw world state by architecture and dynamic tests.
+- Animal food consumption and intentional harmful action always denied in target simulator.
+- Observational learning only uses events within senses; private memories unchanged.
+- Held-out biome and seeds show learning trend compared with untrained baseline; report confidence and repetitions.
+- Model candidates violating policy are rejected and rollback tested.
+
+## Distributed tests
+- Invalid schema, oversized message, stale model/version, duplicate messages, tampered checksum, corrupted snapshots, peer dropout, leader conflict, offline reconnection.
+- Comparison of no-training, local-training and peer-assisted-training on same workload controlling compute and bandwidth.
+
+## Device tests
+- iOS Safari and Android Chromium, desktop browsers, Intel/AMD integrated graphics baseline; functional and measured benchmarks, no unsupported compatibility claims.
+
+## Explicit initial test limitations
+The packaged startup screen is a visualization plus sample contracts. It does **not** implement RL, P2P, sensory simulation or real assets. Mark follow-up tests as pending until actual feature code exists.

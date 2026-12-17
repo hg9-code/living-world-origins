@@ -1,0 +1,2 @@
+# Asset intake
+Only use models/textures/audio with explicit redistribution and game usage rights. For each asset record title, creator, source URL, licence, attribution, modification, texture resolution, triangle count, mobile LOD alternatives in `assets/MANIFEST.md`. No scraping paid model libraries. Never imply a geometry placeholder is photorealistic. Prefer glTF/GLB with PBR; record human resemblance source and consent when using identifiable faces.

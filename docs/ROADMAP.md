@@ -1,0 +1,27 @@
+# Codex milestone plan
+
+## PHASE 01 (first PR): runnable foundation
+Vite/TypeScript/Three.js scaffold, basic procedural natural glade, keyboard/camera/touch fallback, explicit visual placeholder notice, strict typecheck, unit safety-interface tests, CI and Pages. Acceptance: builds/tests locally and CI; low-tech browser scene loads without external backend. **No RL or P2P claimed.**
+
+## PHASE 02: headless sensory POMDP
+Seeded toy forest, bounded occluded observations, action schema, memory, physics-independent simulator and replay, hidden-state leak tests. Acceptance: blind policy cannot access resource ground truth.
+
+## PHASE 03: plant foraging RL
+Select small baseline algorithm, collect rollouts, train/eval split, measure held-out water/plant foraging, plant-only action shield, reproducible metrics and rollback.
+
+## PHASE 04: social learning and animals
+Observer-limited demonstrations, private memory isolation, herbivore behaviour, ecological resource loops; compare isolated vs observed trajectories.
+
+## PHASE 05: local multi-worker learning
+Separate inference, experience and training in workers; performance caps on phone, checkpoint storage and model registry. Prove no frame starvation.
+
+## PHASE 06: P2P experiment
+Two peers with manual signaling + schema validation, snapshots, unreliable connections, privacy, gates and training job scheduling. STUN/TURN requirements documented.
+
+## PHASE 07: scalable distributed coherence
+Authority lease, failover, partition consistency, adversarial inputs, candidate evaluation, rollback, transparent limitations of no permanent backend.
+
+## PHASE 08: visual fidelity and ecology expansion
+Licensed photorealistic assets and LOD, richer terrain and seasons, profiling across phone + integrated GPU, measure asset size and bandwidth.
+
+For each phase, Codex must create a reviewed branch/PR, run checks, include demos and measurements, and update README/checklist. No untested massive batch generation.

@@ -1,0 +1,25 @@
+# Distributed lifelong learning design (future phases)
+
+## Separate planes
+- Simulation plane: authoritative region updates, event log, state snapshots.
+- Experience plane: local observation/action/reward transitions with explicit schema, privacy caps and consent.
+- Compute plane: local CPU/WASM/WebGPU or worker-based training when allowed; capped runtime and battery use.
+- Model plane: hashed artifacts, candidate validation, human-configured promotion, versioned rollout and rollback.
+
+## Device scheduling
+Training is opt-in / adjustable. On low-end phone default to inference and local experience only. Pause on low FPS, hidden tab, low battery when visible, thermal throttling signals if available; browser may not expose all signals. Peers declare *claimed* capability, but scheduler measures real observed throughput; never trust a remote claim blindly.
+
+## Proposed protocol envelopes
+Common fields: protocolVersion, messageId, senderNonce, worldId, regionId, simulationTick, payloadType, byteLength, sha256, timestamp. Payload types: HELLO, CAPABILITIES, EXP_SAMPLE, TRAIN_JOB, CANDIDATE_MODEL, EVAL_REPORT, CHECKPOINT, LEASE_PROPOSAL. Add replay protection, size limits, schema validation, timeouts, and audit trail before accepting data.
+
+## Safe aggregation
+Start with isolated two-tab/local simulation and one learner. Do not average heterogeneous RL updates blindly: data is non-IID and stale/off-policy. Prefer trainer/evaluator roles, offline candidate aggregation only after compatibility and held-out tests. Reject untrusted peer executable binaries. Send model weights in inert formats, not arbitrary JS; checkpoint hashes alone cannot establish peer honesty.
+
+## Networking realism
+GitHub Pages hosts static client only. WebRTC browsers need exchanged offers/answers; across NAT often STUN and potentially TURN. Initial prototype may use manual copy-paste signaling; that supports demos but not seamless global discovery. Never claim a completely infrastructure-free multi-peer product.
+
+## Consistency
+A mutable region has at most one actively authorized lease per term in the intended model. Peers replicate snapshots/load-bearing events, detect forks, and cannot silently resolve conflicting valid histories. Merging arbitrary NPC memories is forbidden. Offline peers cannot keep an authoritative global simulation alive.
+
+## Definition of done for distributed MVP
+Two independent browser clients connect, exchange schema-validated small messages, demonstrate a capped training job, compare candidate against fixed evaluation scenes, accept only valid versions, recover from peer exit, and measure bandwidth/CPU/FPS.

@@ -1,0 +1,26 @@
+# NPC cognition and RL design
+
+## Embodied, not omniscient
+Innate: motor controller, visual/hearing/touch/proprioceptive input, hunger/thirst/fatigue/temperature state, primitive signaling. Learnt: resource identity, edible/unsafe plant response, route memory, shelter use, collaboration, social signals.
+
+## Partially observable model
+The simulator owns hidden state `S_t`. Agent receives bounded noisy `O_t` and maintains private memory `H_t`. `A_t ~ policy(O_t, H_t)`. Never include true global coordinates of plants, hidden labels, toxicity, other NPC memory, global nav mesh, or scheduler events in the observation. Internal physiology is sensed locally.
+
+## Sensor fidelity gates
+Start with relative bearing + distance bands + visual feature vectors + sound intensity + touch; raycast occlusion and finite FOV. Don't hand over semantic category labels as shortcuts. Later use camera/depth-derived embeddings with a clearly documented observation version. Prove occluded entity mutations cannot alter an observation.
+
+## Learning roadmap
+- Headless toy POMDP: tabular/recurrent baseline; separate seeds for train/validation/test.
+- Small actor-critic / recurrent PPO candidate only after baseline establishes learning curve. Choice is a proposal, not a guaranteed model.
+- Intrinsic curiosity bounded by resource/safety constraints, not a substitute for survival metrics.
+- Social learning observation trajectory with occlusion; optional imitation when witnessed. Never copy private memories directly.
+- Separate immutable shared pretrained motor primitives, model-family policy checkpoints, and per-NPC episodic memory/personal adapters.
+
+## Reward and constraints
+Measure survival time, hydration/nutrition recovery, novel environment success, exploration efficiency, and stability. Hard veto on consuming non-plant items, intentional lethal/hunting actions. Do not rely on penalty alone. Avoid rewarding harmful hoarding or unsafe trial-and-error. Prefer reversible learning sandbox episodes.
+
+## Anti-cheating tests
+Observations invariant to hidden resource changes; no policy imports `world/`; training never sees evaluation seeds; source data separated from objective; safety shield tested against adversarial actions; regression suite for catastrophic forgetting and previously learnt tasks.
+
+## Policy acceptance
+Candidate must outperform seeded baseline on held-out environments without violating constraints; report mean, spread, sample count, compute cost, model version, violations, and rollback path. Never promote using training-set-only score.

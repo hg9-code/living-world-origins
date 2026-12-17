@@ -1,0 +1,3 @@
+# Send this to Codex Cloud (first task only)
+
+Read AGENTS.md and all docs in its reading list, then inspect the repository. Work on a new branch; prepare a PR. Implement/fix the small Phase 01 browser nature demo, camera/touch interactions, type-safe separation of world and agent-facing observation contracts, runnable `typecheck`, `test`, `build`, and correct GitHub Pages Actions build/deploy. Preserve the non-lethal vegan and unknown-world constraints. Do not fake AI learning or add a city. Add a short progress report with exact commands and their actual results. Document visual placeholder assets; do not add unlicensed photorealistic assets. If dependencies cannot install or tests cannot run, report this fact and do not claim they passed. No automatic merge.
