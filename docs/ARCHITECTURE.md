@@ -43,3 +43,10 @@ The [headless sandbox](PHASE_02.md) separates simulator-owned state and
 sensory projection in src/simulation from private cognition in src/agent.
 The browser imports neither the sandbox nor its supervisor. Observation,
 experience and replay schemas start at version 1.
+
+## Phase 03 implementation
+src/simulation/survival.ts adapts the Phase 02 primitives for discrete survival
+decisions. src/rl separates inference, collection, reward, episode management,
+training, evaluation and checkpoint review. src/watch.ts reads a presentation
+projection and runs only inference. scripts/npc.mjs owns training file I/O.
+See the [Q-learning design](REINFORCEMENT_LEARNING.md).

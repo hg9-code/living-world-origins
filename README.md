@@ -3,7 +3,15 @@
 A browser-first, natural-environment survival simulation with sensory-limited humanoid NPCs, wildlife, plant-only humanoid nutrition, non-lethal interaction, lifelong learning, and a staged path toward peer-assisted training.
 
 ## Status
-**Architecture and minimal runnable baseline**, not a shipped photorealistic ecosystem or trained RL system. Initial app is a small procedural Three.js scene. Prototype interfaces and tests are deliberately honest about what is not implemented.
+Phase 03 adds a trained tabular Q policy to a single-agent sensory sandbox.
+Run `npm run dev` and choose **Xem NPC** to compare learned, reflex and random
+behavior on the same layout. The original glade remains player-controlled.
+Wildlife, lifelong learning and networking are future goals.
+
+Run `npm run train:npc` then `npm run eval:npc` for the CPU experiment.
+The shipped checkpoint completed 91 of 200 unseen combined layouts.
+See [results](docs/RL_EVALUATION.md), [design](docs/REINFORCEMENT_LEARNING.md)
+and [commands](docs/TRAINING_PIPELINE.md).
 
 ## Non-negotiables
 - No city. Natural biomes only.
@@ -18,7 +26,7 @@ A browser-first, natural-environment survival simulation with sensory-limited hu
 Use Node.js 22.12+ and npm. Run `npm ci`, then `npm run dev`. Check with `npm run typecheck`, `npm run test`, and `npm run build`. Serve the local build with `npm run preview`.
 
 ## Codex entry point
-Read `AGENTS.md`, then `docs/00_DECISIONS.md`, `docs/ARCHITECTURE.md`, and `docs/ROADMAP.md`. Execute only `prompts/PHASE_01.md` at first. Open a feature branch and PR. Never pretend later phases are complete.
+Read `AGENTS.md`, then `docs/00_DECISIONS.md`, `docs/ARCHITECTURE.md`, and `docs/ROADMAP.md`. Follow the prompt for the requested phase. Open a feature branch and PR. Never pretend later phases are complete.
 
 ## Deployment
 GitHub Settings > Pages > Source: GitHub Actions. Workflow builds `dist/`; `vite.config.ts` derives base from `GITHUB_REPOSITORY` or `VITE_BASE_PATH`. For project sites, URL is repository-relative; for local dev base is `/`.

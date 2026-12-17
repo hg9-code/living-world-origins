@@ -25,3 +25,9 @@ Authority lease, failover, partition consistency, adversarial inputs, candidate 
 Licensed photorealistic assets and LOD, richer terrain and seasons, profiling across phone + integrated GPU, measure asset size and bandwidth.
 
 For each phase, Codex must create a reviewed branch/PR, run checks, include demos and measurements, and update README/checklist. No untested massive batch generation.
+
+## Phase 03 progress
+Implemented [short-horizon Q-learning and evaluation](RL_EVALUATION.md).
+The combined task still fails more than half the time. Before Phase 04,
+benchmark repeated feeding and hydration, longer memory and regression
+gates across changed visual cues. Social observation and animals are pending.

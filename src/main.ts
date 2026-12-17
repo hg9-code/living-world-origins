@@ -14,6 +14,10 @@ async function start() {
     powerPreference: 'low-power',
   });
   if (!context) throw new Error('WebGL 2 unavailable');
+  if (new URLSearchParams(location.search).has('npc')) {
+    const { watch } = await import('./watch');
+    return watch(canvas, context);
+  }
   const { explore } = await import('./explore');
   explore(canvas, context);
 }

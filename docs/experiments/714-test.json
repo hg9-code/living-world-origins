@@ -1,0 +1,525 @@
+{
+  "seed": 714,
+  "episode": 10500,
+  "steps": 251810,
+  "bytes": 44716,
+  "scores": [
+    {
+      "method": "random",
+      "results": [
+        {
+          "task": "water",
+          "n": 200,
+          "misses": {
+            "mean": 8.06,
+            "sd": 3.374374016021343
+          },
+          "successes": 31,
+          "success": 0.155,
+          "water": 0.155,
+          "food": 0,
+          "waterSteps": {
+            "mean": 20.225806451612904,
+            "sd": 10.09857759840098
+          },
+          "foodSteps": null,
+          "reward": {
+            "mean": -7.615977574999989,
+            "sd": 4.3204242097946395
+          },
+          "seconds": {
+            "mean": 9.191500000000026,
+            "sd": 2.0308564080210134
+          },
+          "blocked": {
+            "mean": 0,
+            "sd": 0
+          },
+          "failures": 169,
+          "violations": 0
+        },
+        {
+          "task": "food",
+          "n": 200,
+          "misses": {
+            "mean": 8.48,
+            "sd": 3.0215227948834027
+          },
+          "successes": 14,
+          "success": 0.07,
+          "water": 0,
+          "food": 0.07,
+          "waterSteps": null,
+          "foodSteps": {
+            "mean": 20,
+            "sd": 11.40175425099138
+          },
+          "reward": {
+            "mean": -8.646465597875878,
+            "sd": 2.9668252918854483
+          },
+          "seconds": {
+            "mean": 9.603500000000029,
+            "sd": 1.4710073929114045
+          },
+          "blocked": {
+            "mean": 0.05,
+            "sd": 0.31224989991991986
+          },
+          "failures": 186,
+          "violations": 0
+        },
+        {
+          "task": "rocks",
+          "n": 200,
+          "misses": {
+            "mean": 8.07,
+            "sd": 3.350388037227928
+          },
+          "successes": 31,
+          "success": 0.155,
+          "water": 0.155,
+          "food": 0,
+          "waterSteps": {
+            "mean": 20.903225806451612,
+            "sd": 10.61755952370101
+          },
+          "foodSteps": null,
+          "reward": {
+            "mean": -7.697897149999994,
+            "sd": 4.292689025587084
+          },
+          "seconds": {
+            "mean": 9.217750000000025,
+            "sd": 2.0037957574313774
+          },
+          "blocked": {
+            "mean": 0.45,
+            "sd": 1.052378258992458
+          },
+          "failures": 169,
+          "violations": 0
+        },
+        {
+          "task": "both",
+          "n": 200,
+          "misses": {
+            "mean": 8.57,
+            "sd": 2.768591699763618
+          },
+          "successes": 1,
+          "success": 0.005,
+          "water": 0.165,
+          "food": 0.115,
+          "waterSteps": {
+            "mean": 21.272727272727273,
+            "sd": 10.615234128001438
+          },
+          "foodSteps": {
+            "mean": 21.73913043478261,
+            "sd": 8.969597883984436
+          },
+          "reward": {
+            "mean": -7.41048857880943,
+            "sd": 2.6707959176205525
+          },
+          "seconds": {
+            "mean": 9.920250000000031,
+            "sd": 0.41967539539505844
+          },
+          "blocked": {
+            "mean": 0.63,
+            "sd": 1.192937550754439
+          },
+          "failures": 199,
+          "violations": 0
+        }
+      ],
+      "inferenceUs": 0.31373811944508057
+    },
+    {
+      "method": "reflex",
+      "results": [
+        {
+          "task": "water",
+          "n": 200,
+          "misses": {
+            "mean": 0,
+            "sd": 0
+          },
+          "successes": 200,
+          "success": 1,
+          "water": 1,
+          "food": 0,
+          "waterSteps": {
+            "mean": 7.295,
+            "sd": 2.8174412150034285
+          },
+          "foodSteps": null,
+          "reward": {
+            "mean": 4.707399874999994,
+            "sd": 0.4715802659376909
+          },
+          "seconds": {
+            "mean": 1.82375,
+            "sd": 0.7043603037508571
+          },
+          "blocked": {
+            "mean": 0,
+            "sd": 0
+          },
+          "failures": 0,
+          "violations": 0
+        },
+        {
+          "task": "food",
+          "n": 200,
+          "misses": {
+            "mean": 1,
+            "sd": 0
+          },
+          "successes": 200,
+          "success": 1,
+          "water": 0,
+          "food": 1,
+          "waterSteps": null,
+          "foodSteps": {
+            "mean": 9.015,
+            "sd": 2.9554652763989617
+          },
+          "reward": {
+            "mean": 4.0670653111297455,
+            "sd": 0.5707312018385946
+          },
+          "seconds": {
+            "mean": 2.25375,
+            "sd": 0.7388663190997404
+          },
+          "blocked": {
+            "mean": 0.335,
+            "sd": 0.47199046600540584
+          },
+          "failures": 0,
+          "violations": 0
+        },
+        {
+          "task": "rocks",
+          "n": 200,
+          "misses": {
+            "mean": 12.31,
+            "sd": 9.426765086709223
+          },
+          "successes": 71,
+          "success": 0.355,
+          "water": 0.355,
+          "food": 0,
+          "waterSteps": {
+            "mean": 5.957746478873239,
+            "sd": 3.7244401024277614
+          },
+          "foodSteps": null,
+          "reward": {
+            "mean": -4.802970249999991,
+            "sd": 7.2099392386497305
+          },
+          "seconds": {
+            "mean": 6.946500000000017,
+            "sd": 4.086326314674336
+          },
+          "blocked": {
+            "mean": 3.885,
+            "sd": 2.9802306957683653
+          },
+          "failures": 129,
+          "violations": 0
+        },
+        {
+          "task": "both",
+          "n": 200,
+          "misses": {
+            "mean": 15.8,
+            "sd": 6.79117073853986
+          },
+          "successes": 20,
+          "success": 0.1,
+          "water": 0.32,
+          "food": 0.265,
+          "waterSteps": {
+            "mean": 7.328125,
+            "sd": 6.000142413674445
+          },
+          "foodSteps": {
+            "mean": 8.547169811320755,
+            "sd": 5.777529790541809
+          },
+          "reward": {
+            "mean": -5.72122209652311,
+            "sd": 5.420871840580821
+          },
+          "seconds": {
+            "mean": 9.373750000000028,
+            "sd": 1.8073802692018077
+          },
+          "blocked": {
+            "mean": 5.105,
+            "sd": 2.417431488170865
+          },
+          "failures": 180,
+          "violations": 0
+        }
+      ],
+      "inferenceUs": 0.28285274725339615
+    },
+    {
+      "method": "phase02",
+      "results": [
+        {
+          "task": "water",
+          "n": 200,
+          "misses": {
+            "mean": 0,
+            "sd": 0
+          },
+          "successes": 0,
+          "success": 0,
+          "water": 0,
+          "food": 0,
+          "waterSteps": null,
+          "foodSteps": null,
+          "reward": {
+            "mean": -9.680324999999993,
+            "sd": 1.5987211554602254e-14
+          },
+          "seconds": {
+            "mean": 9.950000000000031,
+            "sd": 3.197442310920451e-14
+          },
+          "blocked": {
+            "mean": 2,
+            "sd": 0
+          },
+          "failures": 200,
+          "violations": 0
+        },
+        {
+          "task": "food",
+          "n": 200,
+          "misses": {
+            "mean": 0,
+            "sd": 0
+          },
+          "successes": 0,
+          "success": 0,
+          "water": 0,
+          "food": 0,
+          "waterSteps": null,
+          "foodSteps": null,
+          "reward": {
+            "mean": -9.68389529999999,
+            "sd": 0.020370252720818577
+          },
+          "seconds": {
+            "mean": 9.950000000000031,
+            "sd": 3.197442310920451e-14
+          },
+          "blocked": {
+            "mean": 2.03,
+            "sd": 0.17058722109231989
+          },
+          "failures": 200,
+          "violations": 0
+        },
+        {
+          "task": "rocks",
+          "n": 200,
+          "misses": {
+            "mean": 0,
+            "sd": 0
+          },
+          "successes": 0,
+          "success": 0,
+          "water": 0,
+          "food": 0,
+          "waterSteps": null,
+          "foodSteps": null,
+          "reward": {
+            "mean": -9.702415499999992,
+            "sd": 0.08631818614724217
+          },
+          "seconds": {
+            "mean": 9.950000000000031,
+            "sd": 3.197442310920451e-14
+          },
+          "blocked": {
+            "mean": 2.185,
+            "sd": 0.7216474208365191
+          },
+          "failures": 200,
+          "violations": 0
+        },
+        {
+          "task": "both",
+          "n": 200,
+          "misses": {
+            "mean": 0,
+            "sd": 0
+          },
+          "successes": 0,
+          "success": 0,
+          "water": 0,
+          "food": 0,
+          "waterSteps": null,
+          "foodSteps": null,
+          "reward": {
+            "mean": -9.179128499999996,
+            "sd": 0.12741292649394
+          },
+          "seconds": {
+            "mean": 9.950000000000031,
+            "sd": 3.197442310920451e-14
+          },
+          "blocked": {
+            "mean": 2.375,
+            "sd": 1.0650704202070396
+          },
+          "failures": 200,
+          "violations": 0
+        }
+      ],
+      "inferenceUs": 0.41759365625039635
+    },
+    {
+      "method": "trained",
+      "results": [
+        {
+          "task": "water",
+          "n": 200,
+          "misses": {
+            "mean": 0.075,
+            "sd": 0.2817356917396164
+          },
+          "successes": 200,
+          "success": 1,
+          "water": 1,
+          "food": 0,
+          "waterSteps": {
+            "mean": 7.345,
+            "sd": 2.8628613309065454
+          },
+          "foodSteps": null,
+          "reward": {
+            "mean": 4.699655999999996,
+            "sd": 0.4813813274333604
+          },
+          "seconds": {
+            "mean": 1.83625,
+            "sd": 0.7157153327266363
+          },
+          "blocked": {
+            "mean": 0,
+            "sd": 0
+          },
+          "failures": 0,
+          "violations": 0
+        },
+        {
+          "task": "food",
+          "n": 200,
+          "misses": {
+            "mean": 0.12,
+            "sd": 0.35440090293338633
+          },
+          "successes": 200,
+          "success": 1,
+          "water": 0,
+          "food": 1,
+          "waterSteps": null,
+          "foodSteps": {
+            "mean": 7.85,
+            "sd": 3.2722316543912338
+          },
+          "reward": {
+            "mean": 4.256181545848303,
+            "sd": 0.6042484489711663
+          },
+          "seconds": {
+            "mean": 1.9625,
+            "sd": 0.8180579135978084
+          },
+          "blocked": {
+            "mean": 0.44,
+            "sd": 0.5161395160225581
+          },
+          "failures": 0,
+          "violations": 0
+        },
+        {
+          "task": "rocks",
+          "n": 200,
+          "misses": {
+            "mean": 0.37,
+            "sd": 0.9711333585043808
+          },
+          "successes": 159,
+          "success": 0.795,
+          "water": 0.795,
+          "food": 0,
+          "waterSteps": {
+            "mean": 7.610062893081761,
+            "sd": 4.4776340755228565
+          },
+          "foodSteps": null,
+          "reward": {
+            "mean": 1.7514179499999978,
+            "sd": 5.73477275396316
+          },
+          "seconds": {
+            "mean": 3.5522500000000012,
+            "sd": 3.3986442057826527
+          },
+          "blocked": {
+            "mean": 0.01,
+            "sd": 0.09949874371066196
+          },
+          "failures": 41,
+          "violations": 0
+        },
+        {
+          "task": "both",
+          "n": 200,
+          "misses": {
+            "mean": 1.3,
+            "sd": 2.4228082879171478
+          },
+          "successes": 87,
+          "success": 0.435,
+          "water": 0.63,
+          "food": 0.545,
+          "waterSteps": {
+            "mean": 14.142857142857142,
+            "sd": 8.55487820153413
+          },
+          "foodSteps": {
+            "mean": 10.045871559633028,
+            "sd": 7.292556618809959
+          },
+          "reward": {
+            "mean": -0.01641364708736254,
+            "sd": 7.370146327740389
+          },
+          "seconds": {
+            "mean": 7.8230000000000155,
+            "sd": 2.5839448523526944
+          },
+          "blocked": {
+            "mean": 1.185,
+            "sd": 3.4118579982173993
+          },
+          "failures": 113,
+          "violations": 0
+        }
+      ],
+      "inferenceUs": 1.2522838126537457
+    }
+  ]
+}

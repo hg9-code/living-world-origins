@@ -30,3 +30,13 @@ occlusion, audio bins and physical feedback. tests/episode.test.ts replays
 100 steps twice for each of 12 seeds and checks 50 continuation steps after
 a 103-step checkpoint. It covers safety, bounded buffers and invalid inputs.
 Phase 03 evaluation and distributed integrity tests remain pending.
+
+## Phase 03
+Run `npm run typecheck`, `npm run test` and `npm run build`.
+tests/learning.test.ts covers encoding, memory isolation, legal choices,
+reward, buffer ordering, episode boundaries, safety, deterministic evaluation,
+seed separation, corruption, promotion and rollback. A 40-episode CI run
+compares uninterrupted training against a restart after 17 episodes.
+Full training remains manual. See [commands](TRAINING_PIPELINE.md).
+For browser regression, open the Pages base path, enter Xem NPC, switch
+policies, replay, advance the scene, and return to keyboard or touch exploration.
