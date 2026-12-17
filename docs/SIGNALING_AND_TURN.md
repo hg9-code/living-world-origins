@@ -1,6 +1,6 @@
 # Optional infrastructure
 
-Manual data-only SDP pairing and offline play remain available. Run `npm run signal` with Node 24 for optional local discovery. It binds 127.0.0.1 on PORT (default 8787) and accepts the configured UI_ORIGIN (default http://localhost:4173). The local preview and service are separate processes. GitHub Pages serves only the static client.
+Manual data-only SDP pairing and offline play remain available. Run `npm run signal` with Node 20.19+ for optional local discovery. Signaling alone does not load SQLite. Leave VOTER_KEYS unset on Node 20. For voting use Node 24 or Node 22.13+ with node:sqlite enabled. It binds 127.0.0.1 on PORT (default 8787) and accepts the configured UI_ORIGIN (default http://localhost:4173). The local preview and service are separate processes. GitHub Pages serves only the static client.
 
 1. Open a host and worker, or host and viewer. On each expand Optional network settings and confirm the trusted endpoint. For a different HTTPS service set `&service=https://your-trusted-host.example` on both pages. Do not follow untrusted links that select a service.
 2. On the host choose the slot then Pair by code. Share the generated code privately. The worker must grant consent. Paste the code in the receiving page and press Pair by code. The host polls for the answer. Wait for ready and zero lag.

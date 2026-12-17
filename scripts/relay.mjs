@@ -1,6 +1,5 @@
 // One trusted rendezvous process. No simulation or policy execution.
 import { createServer } from 'node:http';
-import { DatabaseSync } from 'node:sqlite';
 import { createHash, randomBytes } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -48,17 +47,26 @@ const enabled =
   keys.length === 3 &&
   new Set(keys).size === 3 &&
   keys.every((k) => k.length >= 32);
-const db = new DatabaseSync(
-  enabled
-    ? (process.env.LEDGER ??
-        join(tmpdir(), 'origins-' + hash(JSON.stringify(keys)) + '.sqlite'))
-    : ':memory:',
-);
-db.exec(
-  'CREATE TABLE IF NOT EXISTS ledger(id INTEGER PRIMARY KEY, value TEXT)',
-);
-const get = db.prepare('SELECT value FROM ledger WHERE id=1');
-const put = db.prepare('INSERT OR REPLACE INTO ledger VALUES(1,?)');
+function openLedger() {
+  const sqlite = process.getBuiltinModule?.('node:sqlite');
+  if (!sqlite) {
+    console.error(
+      'Voting requires node:sqlite. Use Node.js 24 or unset VOTER_KEYS for signaling only.',
+    );
+    process.exit(1);
+  }
+  const db = new sqlite.DatabaseSync(
+    process.env.LEDGER ??
+      join(tmpdir(), 'origins-' + hash(JSON.stringify(keys)) + '.sqlite'),
+  );
+  db.exec(
+    'CREATE TABLE IF NOT EXISTS ledger(id INTEGER PRIMARY KEY, value TEXT)',
+  );
+  return db;
+}
+const db = enabled ? openLedger() : undefined;
+const get = db?.prepare('SELECT value FROM ledger WHERE id=1');
+const put = db?.prepare('INSERT OR REPLACE INTO ledger VALUES(1,?)');
 const membership = hash(JSON.stringify(keys));
 function elect({ key, boot, op, term, vote, snapshot, installed }) {
   const seat = keys.indexOf(key),
@@ -175,6 +183,7 @@ const server = createServer(async (req, res) => {
     guard(req.url === '/vote' || req.url === '/signal');
     let result;
     if (req.url === '/vote') {
+      guard(db);
       db.exec('BEGIN IMMEDIATE');
       try {
         result = elect(JSON.parse(data));

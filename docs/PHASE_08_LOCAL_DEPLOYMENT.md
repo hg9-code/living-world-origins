@@ -1,6 +1,6 @@
 # Phase 08 on one PC
 
-Use Node 24 with npm, Git and a current WebGL 2 browser. Run from the repository root in PowerShell, Linux or macOS. The optional service uses node:sqlite. Use Node 22.13 or later in the 22 line.
+Use Node 24 with npm, Git and a current WebGL 2 browser. Run from the repository root in PowerShell, Linux or macOS. Signaling alone works on Node 20.19.2. Only voting uses node:sqlite and needs Node 22.13+ or Node 24. When using dev on port 5173 set UI_ORIGIN=http://localhost:5173 in the service environment. Preview on port 4173 matches the default.
 
 ```sh
 npm ci
