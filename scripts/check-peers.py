@@ -1,4 +1,5 @@
 """Real, independent browser contexts with manual, non-trickle signaling."""
+import json
 import os
 import time
 from playwright.sync_api import sync_playwright
@@ -15,17 +16,31 @@ def wait(p, text, selector="#log"):
 def pair(a, b):
     start = time.perf_counter()
     click(a, "Create offer")
-    a.wait_for_function("() => document.querySelector('textarea').value.includes('offer')")
-    offer = a.locator("textarea").input_value()
+    a.wait_for_function("() => document.querySelector('#outgoing').value.includes('offer')")
+    offer = a.locator("#outgoing").input_value()
     assert "candidate:" in offer
-    b.fill("textarea", offer)
+    wait(a, "Time to paste", "#countdown")
+    assert a.is_disabled("#finish") and a.is_disabled("#answer")
+    a.fill("#incoming",offer)
+    click(a,"Finish pairing")
+    wait(a,"Expected an answer","#pairHint")
+    assert a.input_value("#outgoing")==offer
+    b.fill("#incoming", offer)
     click(b, "Answer")
-    b.wait_for_function("() => document.querySelector('textarea').value.includes('answer')")
-    a.fill("textarea", b.locator("textarea").input_value())
+    b.wait_for_function("() => document.querySelector('#outgoing').value.includes('answer')")
+    answer = b.input_value("#outgoing")
+    assert b.input_value("#incoming") == ""
+    stale = json.loads(answer)
+    stale["session"] = "00000000-0000-4000-8000-000000000000"
+    a.fill("#incoming",json.dumps(stale))
+    click(a,"Finish pairing")
+    wait(a,"Wrong session","#pairHint")
+    a.fill("#incoming",answer)
     click(a, "Finish pairing")
     for p in (a, b):
         wait(p, "open", "#connection")
         wait(p, "Peers 1", "#stats")
+        assert not p.inner_text("#countdown")
     print("Pair seconds", round(time.perf_counter() - start, 3))
     click(a, "Remote 32")
     wait(a, "Connect a willing helper")
@@ -75,7 +90,7 @@ with sync_playwright() as runtime:
         click(a, "Send samples")
         wait(b, "Validated transitions")
         click(a, "Local 32")
-        a.wait_for_function("() => document.querySelector('#log').innerText.split('Updates ').length >= 3")
+        a.wait_for_function("() => document.querySelector('#log').innerText.startsWith('Updates 733 ')")
         a.wait_for_timeout(2000)
         print("Connected sample seconds", round(time.perf_counter()-connected,3))
         for p in (a,b):
@@ -93,8 +108,7 @@ with sync_playwright() as runtime:
         pair(a, b)
         click(a, "Retry")
         wait(b, "Accepted 256")
-        a.wait_for_function(r"""() => /Verified candidate.*[\s\S]*Interrupted/.test(
-            document.querySelector('#log').innerText)""", timeout=55000)
+        a.wait_for_function("() => document.querySelector('#log').innerText.startsWith('Verified candidate 8a48239176')", timeout=55000)
         a.wait_for_timeout(2100)
         click(a,"Remote 256")
         b.wait_for_function("() => document.querySelector('#log').innerText.split('Accepted 256').length >= 3")

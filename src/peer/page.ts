@@ -17,9 +17,15 @@ export async function openLab() {
   document.body.innerHTML = `<article><a href="./">← Living World</a><h1>Peer lab</h1>
  <p>Pair two browsers over a private channel. Exchange invitations only with someone you trust. Signaling can reveal network addresses.</p>
  <div class="columns"><section><small>01 / Pair devices</small>
- <p>Create an offer here. Paste it on the helper and choose Answer. Return the answer here and finish pairing.</p>
- <textarea aria-label="Invitation" placeholder="Paste an offer or answer here" spellcheck="false"></textarea>
- <div><button>Create offer</button><button>Copy</button><button>Answer</button><button>Finish pairing</button><button>Disconnect</button></div>
+ <p>A creates an offer. B pastes it and chooses Answer. A pastes B’s answer and chooses Finish pairing.</p>
+ <button id="create">Create offer</button>
+ <label for="incoming">Received from the other browser</label>
+ <textarea id="incoming" placeholder="Paste A’s offer here on B" spellcheck="false" autocomplete="off"></textarea>
+ <div><button id="answer">Answer</button><button id="finish" disabled>Finish pairing</button><button>Disconnect</button></div>
+ <div id="outbox" hidden><label for="outgoing">Send to the other browser</label>
+ <textarea id="outgoing" readonly spellcheck="false"></textarea><button>Copy</button></div>
+ <output id="pairHint" role="status"></output>
+ <div id="countdown" role="timer"></div>
  <output id="connection"></output>
  <label for="allow"><input id="allow" type="checkbox" autocomplete="off" aria-describedby="permission" disabled> Accept training requests for this session</label>
  <div id="permission" role="status">Pair first. Enable this on the browser that answers the offer.</div>
@@ -36,6 +42,7 @@ export async function openLab() {
  <section><small>04 / Activity</small><pre id="log" role="log"></pre><button>Export activity</button></section></div></article>`;
   const el = (key: string) => document.getElementById(key)!;
   const lines: string[] = [];
+
   function log(s: string) {
     lines.unshift(s);
     lines.length = Math.min(16, lines.length);
@@ -54,8 +61,14 @@ export async function openLab() {
     await fetch(import.meta.env.BASE_URL + 'models/q1.json')
   ).text();
   if ((await decode(base)).id !== pinned) throw Error('Missing Q1');
-  const s = new Session(base, log),
-    box = document.querySelector('textarea')!,
+  const s = new Session(base, (message) => {
+      log(message);
+      if (s.net?.state === 'closed') el('pairHint').textContent = message;
+      else if (message === 'Capabilities received')
+        el('pairHint').textContent = 'Connected';
+    }),
+    box = el('incoming') as HTMLTextAreaElement,
+    outgoing = el('outgoing') as HTMLTextAreaElement,
     pool = new WorkerPool(browserWorker, 2);
   const allow = el('allow') as HTMLInputElement,
     share = el('share') as HTMLInputElement;
@@ -110,6 +123,41 @@ export async function openLab() {
     s.advertise();
   };
   updateConsent();
+  let busy = false;
+  const hint = (text: string) => {
+    el('pairHint').textContent = text;
+    log(text);
+  };
+  function controls() {
+    const n = s.net;
+    const active = !!n && n.state !== 'closed';
+    const waiting =
+      active &&
+      n.host &&
+      n.pc.signalingState === 'have-local-offer' &&
+      !!outgoing.value;
+    (el('create') as HTMLButtonElement).disabled =
+      busy || active || !!box.value.trim();
+    (el('answer') as HTMLButtonElement).disabled =
+      busy || active || !box.value.trim();
+    (el('finish') as HTMLButtonElement).disabled =
+      busy || !waiting || !box.value.trim();
+    box.disabled = busy || (active && !waiting);
+    box.placeholder = waiting
+      ? 'Paste B’s answer here on A'
+      : active
+        ? 'Disconnect to start again'
+        : 'Paste A’s offer here on B';
+    if ((!active || n?.state === 'open') && outgoing.value) outgoing.value = '';
+    el('outbox').hidden = !outgoing.value;
+    const seconds = n?.remainingSeconds ?? 0;
+    const time =
+      Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
+    el('countdown').textContent =
+      waiting && seconds ? 'Time to paste B’s answer on A • ' + time : '';
+  }
+  box.oninput = controls;
+  controls();
   async function action(label: string) {
     const n = s.net;
     switch (label) {
@@ -119,20 +167,30 @@ export async function openLab() {
         const session = host ? id() : signal(box.value, 'offer').session;
         if (!host && live) throw Error('Reload before switching authority');
         const next = s.connect(host, session);
+        busy = true;
+        controls();
         updateConsent();
         try {
           if (!host) await next.accept(box.value);
           const text = await next.describe();
           if (next === s.net && next.state !== 'closed') {
-            box.value = text;
-            log(host ? 'Offer ready' : 'Answer ready');
+            box.value = '';
+            outgoing.value = text;
+            hint(
+              host
+                ? 'Offer ready. Copy it to B, then paste B’s answer above.'
+                : 'Answer ready. Send it to A now and choose Finish pairing there. Browser ICE checks can expire before A’s timer.',
+            );
           }
         } catch (e) {
           next.close(
-            e instanceof Error && e.message.startsWith('No ICE')
+            e instanceof Error && !(e instanceof DOMException)
               ? e.message
-              : 'Signaling failed',
+              : 'Signaling failed. Start a new session.',
           );
+        } finally {
+          busy = false;
+          controls();
         }
         break;
       }
@@ -147,18 +205,34 @@ export async function openLab() {
         break;
       }
       case 'Copy':
-        await navigator.clipboard.writeText(box.value);
-        log('Copied');
+        try {
+          await navigator.clipboard.writeText(outgoing.value);
+          hint('Copied. Paste into the other browser.');
+        } catch {
+          outgoing.select();
+          hint('Copy the selected invitation manually.');
+        }
         break;
       case 'Finish pairing':
         if (!n?.host) throw Error('Create offer first');
-        await n.accept(box.value);
-        box.value = '';
+        busy = true;
+        controls();
+        try {
+          await n.accept(box.value);
+          box.value = '';
+          outgoing.value = '';
+          hint('Answer accepted. Waiting for the WebRTC channel.');
+        } finally {
+          busy = false;
+          controls();
+        }
         break;
       case 'Disconnect':
         if (n?.state === 'open') n.send('DISCONNECT', null);
         n?.close();
         box.value = '';
+        outgoing.value = '';
+        controls();
         updateConsent();
         break;
       case 'Local 32':
@@ -229,7 +303,9 @@ export async function openLab() {
       (b) =>
         (b.onclick = () =>
           void action(b.innerText).catch((e) =>
-            log(
+            (b.id === 'answer' || b.id === 'finish' || b.id === 'create'
+              ? hint
+              : log)(
               e instanceof SyntaxError
                 ? 'Invalid JSON'
                 : e instanceof DOMException
@@ -273,12 +349,14 @@ export async function openLab() {
   requestAnimationFrame(frame);
   const timer = setInterval(() => {
     s.tick();
+    controls();
     const n = s.net,
       j = s.job,
       m = s.compute.scheduler.frameMs;
     updateConsent();
     el('connection').textContent =
       (n?.state ?? 'offline') +
+      (n?.state === 'signaling' ? ' • ICE ' + n.pc.iceConnectionState : '') +
       (!n || n.state === 'closed'
         ? ''
         : n.host

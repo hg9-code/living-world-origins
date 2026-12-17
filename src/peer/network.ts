@@ -1,7 +1,27 @@
 import { id, Wire, uuid, exact, size, type Packet } from './wire';
 export function signal(text: string, type: 'offer' | 'answer') {
   if (text.length > 32000) throw Error('Signaling size');
-  const o = JSON.parse(text);
+  if (!text.trim())
+    throw Error('Paste the other browser’s ' + type + ' first.');
+  let o: unknown;
+  try {
+    o = JSON.parse(text.trim());
+  } catch {
+    throw Error(
+      'Copy the entire ' +
+        type +
+        ' JSON from the other browser, including both braces.',
+    );
+  }
+  if (
+    exact(o, 'version session type sdp') &&
+    o.type === (type === 'answer' ? 'offer' : 'answer')
+  )
+    throw Error(
+      type === 'answer'
+        ? 'Expected an answer. Send the offer to B and paste B’s answer here.'
+        : 'Expected an offer from A. Return the answer to A instead.',
+    );
   if (
     !exact(o, 'version session type sdp') ||
     o.version !== 1 ||
@@ -12,9 +32,14 @@ export function signal(text: string, type: 'offer' | 'answer') {
     !o.sdp.includes('m=application') ||
     /m=(audio|video)/.test(o.sdp)
   )
-    throw Error('Invalid signaling');
+    throw Error(
+      'Incompatible ' +
+        type +
+        '. Use the same Peer Lab version and copy again.',
+    );
   return { session: o.session, description: { type, sdp: o.sdp } };
 }
+const pairingWindowMs = 10 * 60_000;
 export class PeerNetwork {
   readonly pc = new RTCPeerConnection({ iceServers: [] });
   readonly wire: Wire;
@@ -24,6 +49,17 @@ export class PeerNetwork {
   private chain = Promise.resolve();
   private timer: number;
   private born = Date.now();
+  private pairingDeadline = this.born + pairingWindowMs;
+  get remainingSeconds() {
+    return Math.max(0, Math.ceil((this.pairingDeadline - Date.now()) / 1000));
+  }
+  private expireInvitation() {
+    if (this.state !== 'signaling' || this.remainingSeconds > 0) return false;
+    this.close(
+      'Pairing expired. Disconnect both browsers and create a fresh offer on A.',
+    );
+    return true;
+  }
   private beat = 0;
   last = this.born;
   state = 'signaling';
@@ -40,14 +76,21 @@ export class PeerNetwork {
   ) {
     this.wire = new Wire(session, id());
     this.pc.onconnectionstatechange = () => {
-      if (['closed', 'failed'].includes(this.pc.connectionState))
-        this.close('Connection failed');
+      if (this.pc.connectionState === 'failed') {
+        this.close(
+          this.pc.iceConnectionState === 'failed'
+            ? 'ICE failed. Try the same Wi-Fi without guest isolation. This build has no TURN relay.'
+            : 'WebRTC failed. Disconnect both browsers and repeat pairing with a new offer.',
+        );
+      } else if (this.pc.connectionState === 'closed')
+        this.close('Connection closed');
     };
     if (host)
       this.attach(this.pc.createDataChannel('origins-v1', { ordered: true }));
     else this.pc.ondatachannel = (e) => this.attach(e.channel);
     this.timer = window.setInterval(() => {
-      if (Date.now() - this.last > (this.state === 'open' ? 15000 : 120000))
+      if (this.expireInvitation()) return;
+      if (this.state === 'open' && Date.now() - this.last > 15000)
         return this.close('Peer timeout');
       if (
         this.state === 'open' &&
@@ -71,6 +114,7 @@ export class PeerNetwork {
     }
     if (!this.pc.localDescription?.sdp.includes('a=candidate:'))
       throw Error('No ICE candidates. Check browser network policy.');
+    this.pairingDeadline = Date.now() + pairingWindowMs;
     return JSON.stringify({
       version: 1,
       session: this.wire.session,
@@ -79,9 +123,24 @@ export class PeerNetwork {
     });
   }
   async accept(text: string) {
+    if (this.state === 'signaling' && this.expireInvitation())
+      throw Error('Invitation expired. Create a fresh offer.');
     const s = signal(text, this.host ? 'answer' : 'offer');
-    if (s.session !== this.wire.session) throw Error('Wrong session');
-    await this.pc.setRemoteDescription(s.description);
+    if (s.session !== this.wire.session)
+      throw Error('Wrong session. Answer the newest offer from this browser.');
+    if (!/^a=candidate:/m.test(s.description.sdp))
+      throw Error('Missing ICE candidates. Generate a fresh invitation.');
+    try {
+      await this.pc.setRemoteDescription(s.description);
+      // A timely paste should leave enough time for ICE and DTLS.
+      if (this.host) this.pairingDeadline = Date.now() + 60_000;
+    } catch {
+      throw Error(
+        'Browser rejected the ' +
+          s.description.type +
+          '. Copy it again or restart pairing.',
+      );
+    }
   }
   private attach(c: RTCDataChannel) {
     if (
@@ -97,7 +156,7 @@ export class PeerNetwork {
     c.bufferedAmountLowThreshold = 16384;
     c.onbufferedamountlow = () => this.flush();
     c.onopen = () => {
-      if (this.state === 'closed') return;
+      if (this.state === 'closed' || this.expireInvitation()) return;
       this.state = 'open';
       this.last = Date.now();
       this.connectMs = this.last - this.born;
