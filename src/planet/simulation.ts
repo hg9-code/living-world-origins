@@ -1,0 +1,271 @@
+import {
+  axes,
+  cross,
+  dot,
+  faces,
+  mix,
+  normal,
+  region,
+  SphericalWorld,
+  type Face,
+  type Pose,
+  type V,
+} from './geometry';
+import {
+  advance,
+  configure,
+  generate,
+  type World,
+  type ObjectState,
+} from '../simulation/world';
+import { SensoryManager } from '../simulation/sensors';
+import {
+  choices,
+  Encoder,
+  random,
+  RLPolicy,
+  type Table,
+  type Choice,
+} from '../rl/policy';
+import { validateAction } from '../safety';
+import { pinned } from '../workers/protocol';
+import type { NPCObservation } from '../agent/protocol';
+
+export const period = 120;
+export type Actor = Pose & {
+  id: string;
+  policy: 'orbit' | 'grazer' | typeof pinned;
+  body: World['body'];
+  vitals: World['physiology'];
+  contacts: World['contacts'];
+  action: Choice;
+  distance: number;
+  age: number;
+  memory: string[];
+  previous: number | null;
+  meals: number;
+};
+export type Patch = { up: V; kind: 'plant' | 'water'; stock: number };
+export type Region = {
+  id: Face;
+  seed: number;
+  radius: number;
+  tick: number;
+  epoch: number;
+  owner: string;
+  ambient: number;
+  actors: Actor[];
+  patches: Patch[];
+};
+export type Border = Patch[];
+export function actor(
+  id: string,
+  policy: Actor['policy'],
+  up: V,
+  forward: V,
+): Actor {
+  const w = generate(1);
+  return {
+    id,
+    policy,
+    up,
+    forward,
+    body: w.body,
+    vitals: w.physiology,
+    contacts: w.contacts,
+    action: 'stop',
+    distance: 0,
+    age: 0,
+    memory: [],
+    previous: null,
+    meals: 0,
+  };
+}
+export function initial(w: SphericalWorld, f: Face, owner: string): Region {
+  const up = axes[f],
+    forward: V = f === 'N' || f === 'S' ? [1, 0, 0] : [0, 1, 0];
+  const point = (d: number) => w.travel({ up, forward }, d).up;
+  const actors: Actor[] = [];
+  if (f === 'E') actors.push(actor('Nova', 'orbit', up, [0, 0, 1]));
+  if (f === 'F' || f === 'E') {
+    actors.push(actor('Fern-' + f, pinned, up, forward));
+    actors.push(
+      actor(
+        'Deer-' + f,
+        'grazer',
+        point(-2),
+        w.travel({ up, forward }, -2).forward,
+      ),
+    );
+  }
+  return {
+    id: f,
+    radius: w.radius,
+    seed: w.seed,
+    tick: 0,
+    owner,
+    epoch: 1,
+    ambient: 22,
+    actors,
+    patches: [
+      { up: point(2), kind: 'plant', stock: 3 },
+      { up: point(-3), kind: 'water', stock: 3 },
+    ],
+  };
+}
+function patchObject(w: SphericalWorld, a: Actor, p: Patch): ObjectState {
+  const d = w.distance(a.up, p.up),
+    side = cross(a.up, a.forward);
+  const angle = Math.atan2(dot(side, p.up), dot(a.forward, p.up));
+  return {
+    ...(p.kind === 'plant'
+      ? { kind: 'plant' as const, nutrition: 0.6, toxicity: 0 }
+      : { kind: 'water' as const }),
+    x: d * Math.cos(angle),
+    y: d * Math.sin(angle),
+    radius: 0.45,
+    hue: p.kind === 'water' ? 0.56 : 0.32,
+    sound: p.kind === 'water' ? 0.8 : 0,
+  };
+}
+const sensors = new SensoryManager();
+function decide(
+  o: NPCObservation,
+  previous: number | null,
+  table: Table,
+  age: number,
+) {
+  const enc = new Encoder(previous);
+  const key = enc.encode(o);
+  return {
+    key,
+    action: choices[new RLPolicy(table, random(age + 901)).choose(key)],
+  };
+}
+export function simulate(r: Region, table: Table, border: Border = []): Region {
+  const next = structuredClone(r),
+    w = new SphericalWorld(r.radius, r.seed);
+  next.tick++;
+  next.ambient =
+    22 - 10 * Math.abs(axes[r.id][1]) + 3 * Math.sin((next.tick + r.seed) / 80);
+  const config = configure({
+    ambient: next.ambient,
+    hungerRate: 0.002,
+    thirstRate: 0.003,
+  });
+  for (const p of next.patches)
+    if (next.tick % 30 === 0) p.stock = Math.min(3, p.stock + 1);
+  for (const a of next.actors) {
+    if (a.vitals.health <= 0) continue;
+    a.age++;
+    let distance = 0;
+    if (a.policy === 'orbit') {
+      distance = (2 * Math.PI * w.radius) / period;
+      a.action = 'move';
+      if (!validateAction({ kind: a.action }).allowed) throw Error('Safety');
+      a.memory.push('move');
+    } else {
+      const visible = [...next.patches, ...border].filter(
+        (p) => p.stock > 0 && w.distance(a.up, p.up) <= 12,
+      );
+      const local: World = {
+        tick: r.tick,
+        seed: r.seed,
+        x: 0,
+        y: 0,
+        objects: visible.map((p) => patchObject(w, a, p)),
+        physiology: a.vitals,
+        body: { ...a.body, orientation: 0 },
+        contacts: a.contacts,
+        warning: null,
+      };
+      const o = sensors.read(local, config);
+      const target = next.patches.find(
+        (p) => p.stock > 0 && w.distance(a.up, p.up) < 1,
+      );
+      const d = decide(o, a.previous, table, a.age);
+      a.action =
+        a.policy === 'grazer'
+          ? target?.kind === 'plant'
+            ? 'consume'
+            : a.age % 24 === 0
+              ? 'right'
+              : 'move'
+          : d.action;
+      a.previous = o.vision[0]?.bearing ?? null;
+      const facts = target
+        ? {
+            material: target.kind,
+            entityClass:
+              target.kind === 'plant'
+                ? ('flora' as const)
+                : ('inanimate' as const),
+            wouldIntentionallyHarm: false,
+          }
+        : undefined;
+      const allowed = validateAction({ kind: a.action }, facts).allowed;
+      if (!allowed) a.action = 'stop';
+      if (target && (a.action === 'consume' || a.action === 'drink')) {
+        target.stock--;
+        a.meals++;
+        const need = a.action === 'consume' ? 'hunger' : 'thirst';
+        local.physiology = {
+          ...a.vitals,
+          [need]: Math.max(0, a.vitals[need] - 0.6),
+        };
+      }
+      const motor =
+        a.action === 'consume' || a.action === 'drink' ? 'interact' : a.action;
+      // Each legacy step runs in a fresh tangent chart centred on this actor.
+      advance(local, motor, config);
+      a.vitals = local.physiology;
+      a.contacts = local.contacts;
+      a.body = local.body;
+      const angle = local.body.orientation;
+      a.forward = normal(
+        mix(
+          a.forward,
+          Math.cos(angle),
+          cross(a.up, a.forward),
+          Math.sin(angle),
+        ),
+      );
+      distance = local.body.direction * 0.1;
+      a.memory.push(d.key + ' ' + a.action);
+    }
+    if (a.memory.length > 8) a.memory.shift();
+    Object.assign(a, w.travel(a, distance));
+    a.distance += Math.abs(distance);
+  }
+  return next;
+}
+export function publicView(r: Region) {
+  return {
+    id: r.id,
+    tick: r.tick,
+    epoch: r.epoch,
+    owner: r.owner,
+    ambient: r.ambient,
+    stock: r.patches.map((p) => p.stock),
+    actors: r.actors.map(({ id, up, forward, distance }) => ({
+      id,
+      up,
+      forward,
+      distance,
+    })),
+  };
+}
+export type View = ReturnType<typeof publicView>;
+export function borders(all: Region[], r: Region) {
+  return all
+    .filter((b) => dot(axes[b.id], axes[r.id]) === 0)
+    .flatMap((b) =>
+      b.patches.filter((p) =>
+        r.actors.some(
+          (a) =>
+            a.policy !== 'orbit' &&
+            new SphericalWorld(r.radius, r.seed).distance(a.up, p.up) <= 12,
+        ),
+      ),
+    );
+}

@@ -34,3 +34,7 @@ one pinned Q1 base, independent reproduction and opt-in checkpoint
 replication. See [protocol](WEBRTC_PROTOCOL.md), [security](PEER_SECURITY.md)
 and [measurements](DISTRIBUTED_BENCHMARKS.md). The earlier proposal for
 leases, discovery and aggregation remains future work.
+
+## Region computation
+
+[Planet leases](REGION_AUTHORITY.md) grant simulation rights only. The session worker verifies the pinned Q1 artifact locally. Accepting training in the peer lab grants no permission to receive NPC records. A region lease neither promotes weights nor contributes experience to any trainer.

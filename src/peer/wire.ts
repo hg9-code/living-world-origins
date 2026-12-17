@@ -1,30 +1,10 @@
+import { packet, type Message } from '../planet/envelope';
 import { pinned } from '../workers/protocol';
-export const id = () => crypto.randomUUID();
-export const uuid = (v: unknown): v is string =>
-  typeof v === 'string' &&
-  /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(v);
+import { id, uuid, exact, size, digest } from './fields';
+export { id, uuid, exact, size, digest } from './fields';
 const hash = (v: unknown) => typeof v === 'string' && /^[a-f0-9]{64}$/.test(v);
 const int = (n: unknown, max = Number.MAX_SAFE_INTEGER) =>
   Number.isSafeInteger(n) && Number(n) >= 0 && Number(n) <= max;
-export const size = (s: string) => new TextEncoder().encode(s).length;
-export async function digest(text: string) {
-  const bytes = await crypto.subtle.digest(
-    'SHA-256',
-    new TextEncoder().encode(text),
-  );
-  return Array.from(new Uint8Array(bytes), (b) =>
-    b.toString(16).padStart(2, '0'),
-  ).join('');
-}
-export function exact(o: unknown, keys: string): o is Record<string, unknown> {
-  return (
-    !!o &&
-    typeof o === 'object' &&
-    !Array.isArray(o) &&
-    Object.keys(o).sort().join(' ') === keys.split(' ').sort().join(' ') &&
-    keys.split(' ').every((k) => Object.hasOwn(o, k))
-  );
-}
 export type Caps = {
   train: boolean;
   share: boolean;
@@ -33,6 +13,7 @@ export type Caps = {
   base: string;
 };
 type Payloads = {
+  REGION: Message;
   HELLO: 'host' | 'helper';
   CAPABILITIES: Caps;
   HEARTBEAT: number;
@@ -57,6 +38,8 @@ export type Kind = keyof Payloads;
 export type Packet = { [K in Kind]: { kind: K; payload: Payloads[K] } }[Kind];
 function valid(k: unknown, v: unknown) {
   switch (k) {
+    case 'REGION':
+      return packet(v);
     case 'HELLO':
       return v === 'host' || v === 'helper';
     case 'CAPABILITIES':

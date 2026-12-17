@@ -2,6 +2,12 @@
 
 A browser-first, natural-environment survival simulation with sensory-limited humanoid NPCs, wildlife, plant-only humanoid nutrition, non-lethal interaction, local learning and optional peer-assisted training.
 
+## Phase 07 · Meridian
+
+Run `npm ci` and `npm run dev`, then open `?planet` on localhost. Select Nova and Run for a 120-tick circuit. The spherical world works locally. Optionally pair an explicitly trusted region worker and a read-only viewer.
+
+[Local and LAN walkthrough](docs/PHASE_07_LOCAL_TESTING.md) · [Architecture](docs/DISTRIBUTED_WORLD.md) · [Geometry](docs/SPHERICAL_WORLD.md) · [Measurements and limitations](docs/PHASE_07_BENCHMARKS.md)
+
 ## Phase 06 · Peer lab
 
 Run `npm ci`, then `npm run dev` and open `?peers` in two independent

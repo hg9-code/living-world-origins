@@ -1,0 +1,5 @@
+# Three movement modes
+
+1. Nova and the three optional scouts advance on great circles without obstacles, hunger or steering. Their original heading fixes the plane of travel. Only this mode reports circuits.
+2. SphericalWorld.navigate takes a supplied destination and positive step. It tries the great-circle tangent followed by bounded left and right alternatives, optionally rejecting water and mountains. At an antipode it uses the current heading. waypoint selects a nearby biome match from caller-provided candidates. Repeated local steps can cross faces. Endpoint sampling can miss narrow obstacles, and greedy steering can stall. There is no global optimality or automatic return guarantee.
+3. Fern uses Q1 on local sensory observations with one remembered bearing. Local distances and bearings project patches into a tangent chart. The existing movement and physiology step produces a signed displacement and turn, then the planet transports the frame. Q1 receives no waypoint list, terrain labels, world coordinates, peer IDs or remote memories. The climate mesh does not block Q1 travel. No new survival improvement is claimed.

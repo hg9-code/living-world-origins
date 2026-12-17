@@ -69,3 +69,7 @@ The full suite includes peer validation and timeout tests. Run the
 [real two-browser procedure](P2P_TEST_PLAN.md) separately, then
 [LAN validation](LOCAL_NETWORK_TESTING.md) with two physical devices
 when available. Record failures separately from single-machine results.
+
+## Phase 07
+
+Run `npm run test:planet` for coordinate, replay, Q memory migration, epoch, malformed input, snapshot, quota, timeout and interrupted commit cases. Run `npm run test` for all earlier safety and transport tests. The [browser exercise](PHASE_07_LOCAL_TESTING.md) adds real WebRTC, IndexedDB and Three.js coverage. Complete the physical LAN and cross-engine cases separately before broader deployment.

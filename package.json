@@ -16,16 +16,18 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "build": "tsc --noEmit && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "benchmark:planet": "node scripts/planet.mjs",
+    "test:planet": "vitest run tests/planet.test.ts"
   },
   "dependencies": {
     "three": "^0.181.0"
   },
   "devDependencies": {
+    "@types/node": "^22.15.0",
     "@types/three": "^0.181.0",
     "typescript": "^5.9.3",
     "vite": "^7.2.0",
-    "vitest": "^4.0.0",
-    "@types/node": "^22.15.0"
+    "vitest": "^4.0.0"
   }
 }
