@@ -48,3 +48,18 @@ covers sensory isolation, simultaneous safety, finite stock, contact,
 replay, exchange choices, wildlife, five matched training conditions
 and frozen demo parity. Browser checks should switch NPCs, follow,
 pause and replay ?ecosystem and verify the glade and ?npc separately.
+
+## Phase 05
+Run `npm run test:workers` for real Node threads, deterministic continuation,
+transfer ownership, replay bounds, lifecycle faults, privacy, safety,
+rollback fixtures and scheduler guards. The complete CI suite includes
+these tests. Run [benchmarks](PERFORMANCE_BENCHMARKS.md) separately.
+
+Optional browser check after build and preview with Python Playwright and
+Chromium installed, using a fresh disposable context for the corruption test.
+
+```sh
+CHROMIUM=/usr/bin/chromium PREVIEW_URL=http://localhost:4173/ python scripts/check-browser.py
+```
+
+Include the repository subpath and trailing slash when previewing a Pages build.

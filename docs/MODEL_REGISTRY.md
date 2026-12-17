@@ -1,0 +1,7 @@
+# Q1 review and rollback
+
+Version identity is the SHA-256 digest of model JSON. Registry entries retain checkpoint text, algorithm, schema versions, config, progress and an optional separate review. Boot pins the shipped Q1 hash. Submit creates a candidate. Evaluate transitions it through evaluating and compares it with the current approved model on 100 validation seeds per task. The result records success, water and food discovery, survival duration, violations, microseconds per inference and serialized size.
+
+Require zero violations, at most 500000 bytes for generated ASCII JSON, latency at most the greater of 100 microseconds and five times incumbent latency, no per-task success or discovery regression and at least one strict success improvement. Timing varies by machine. Invalid, stale or failed reviews reject the entry. A pass still requires Approve. Inference verifies the hash and independently checks replacements against the pinned base before resetting controllers. Rollback reactivates the last archived approval and resets the scene. The in-memory registry holds eight entries and protects the pinned version and active model. Reload always boots pinned Q1. Persisted summaries never authorize activation.
+
+The gate is a local screening rule. Repeated use of the validation split risks overfitting. Keep final test seeds separate and conduct a fresh study before shipping new weights.

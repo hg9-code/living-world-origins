@@ -1,0 +1,335 @@
+{
+  "cpu": "AMD EPYC 9V74 80-Core Processor",
+  "node": "v24.22.3",
+  "work": [
+    {
+      "seed": 510000000,
+      "rounds": 80
+    },
+    {
+      "seed": 510000001,
+      "rounds": 80
+    },
+    {
+      "seed": 510000002,
+      "rounds": 80
+    },
+    {
+      "seed": 510000003,
+      "rounds": 80
+    },
+    {
+      "seed": 510000004,
+      "rounds": 80
+    },
+    {
+      "seed": 510000005,
+      "rounds": 80
+    },
+    {
+      "seed": 510000006,
+      "rounds": 80
+    },
+    {
+      "seed": 510000007,
+      "rounds": 80
+    },
+    {
+      "seed": 510000008,
+      "rounds": 80
+    },
+    {
+      "seed": 510000009,
+      "rounds": 80
+    },
+    {
+      "seed": 510000010,
+      "rounds": 80
+    },
+    {
+      "seed": 510000011,
+      "rounds": 80
+    },
+    {
+      "seed": 510000012,
+      "rounds": 80
+    },
+    {
+      "seed": 510000013,
+      "rounds": 80
+    },
+    {
+      "seed": 510000014,
+      "rounds": 80
+    },
+    {
+      "seed": 510000015,
+      "rounds": 80
+    },
+    {
+      "seed": 510000016,
+      "rounds": 80
+    },
+    {
+      "seed": 510000017,
+      "rounds": 80
+    },
+    {
+      "seed": 510000018,
+      "rounds": 80
+    },
+    {
+      "seed": 510000019,
+      "rounds": 80
+    },
+    {
+      "seed": 510000020,
+      "rounds": 80
+    },
+    {
+      "seed": 510000021,
+      "rounds": 80
+    },
+    {
+      "seed": 510000022,
+      "rounds": 80
+    },
+    {
+      "seed": 510000023,
+      "rounds": 80
+    }
+  ],
+  "transfer": [
+    {
+      "bytes": 0,
+      "roundTripMs": 0.18371884375001457
+    },
+    {
+      "bytes": 2560,
+      "roundTripMs": 0.15915612500003107
+    },
+    {
+      "bytes": 262144,
+      "roundTripMs": 1.8727898437500201
+    }
+  ],
+  "samples": [
+    {
+      "rep": 0,
+      "simulationWorkers": 0,
+      "enabled": false,
+      "rounds": 1920,
+      "elapsedMs": 700.4625849999998,
+      "simTime": 700.450988,
+      "roundsPerSecond": 2741.0457619231734,
+      "updates": 0,
+      "updatesPerSecond": 0,
+      "rss": 339750912
+    },
+    {
+      "rep": 0,
+      "simulationWorkers": 0,
+      "enabled": true,
+      "rounds": 1920,
+      "elapsedMs": 907.707723,
+      "simTime": 907.7049379999999,
+      "roundsPerSecond": 2115.218314607201,
+      "updates": 19846,
+      "updatesPerSecond": 21863.86597484089,
+      "rss": 359550976
+    },
+    {
+      "rep": 0,
+      "simulationWorkers": 1,
+      "enabled": false,
+      "rounds": 1920,
+      "elapsedMs": 736.2627000000002,
+      "simTime": 736.2567310000004,
+      "roundsPerSecond": 2607.7648643615917,
+      "updates": 0,
+      "updatesPerSecond": 0,
+      "rss": 369250304
+    },
+    {
+      "rep": 0,
+      "simulationWorkers": 1,
+      "enabled": true,
+      "rounds": 1920,
+      "elapsedMs": 1095.2533269999994,
+      "simTime": 1095.2479389999999,
+      "roundsPerSecond": 1753.0190985669574,
+      "updates": 19846,
+      "updatesPerSecond": 18120.008869874913,
+      "rss": 421040128
+    },
+    {
+      "rep": 0,
+      "simulationWorkers": 2,
+      "enabled": false,
+      "rounds": 1920,
+      "elapsedMs": 638.5275599999995,
+      "simTime": 638.5238249999993,
+      "roundsPerSecond": 3006.9179786069085,
+      "updates": 0,
+      "updatesPerSecond": 0,
+      "rss": 489328640
+    },
+    {
+      "rep": 0,
+      "simulationWorkers": 2,
+      "enabled": true,
+      "rounds": 1920,
+      "elapsedMs": 712.690466,
+      "simTime": 612.3065550000001,
+      "roundsPerSecond": 2694.016675676983,
+      "updates": 19846,
+      "updatesPerSecond": 27846.591117440315,
+      "rss": 520323072
+    },
+    {
+      "rep": 1,
+      "simulationWorkers": 0,
+      "enabled": false,
+      "rounds": 1920,
+      "elapsedMs": 1015.7040779999998,
+      "simTime": 1015.6929609999997,
+      "roundsPerSecond": 1890.314355910266,
+      "updates": 0,
+      "updatesPerSecond": 0,
+      "rss": 584155136
+    },
+    {
+      "rep": 1,
+      "simulationWorkers": 0,
+      "enabled": true,
+      "rounds": 1920,
+      "elapsedMs": 863.021788,
+      "simTime": 863.0043320000004,
+      "roundsPerSecond": 2224.7410513811965,
+      "updates": 19846,
+      "updatesPerSecond": 22995.94318005793,
+      "rss": 604114944
+    },
+    {
+      "rep": 1,
+      "simulationWorkers": 1,
+      "enabled": false,
+      "rounds": 1920,
+      "elapsedMs": 547.099787000001,
+      "simTime": 547.093648,
+      "roundsPerSecond": 3509.41463627365,
+      "updates": 0,
+      "updatesPerSecond": 0,
+      "rss": 619188224
+    },
+    {
+      "rep": 1,
+      "simulationWorkers": 1,
+      "enabled": true,
+      "rounds": 1920,
+      "elapsedMs": 657.2572140000011,
+      "simTime": 657.2526070000004,
+      "roundsPerSecond": 2921.2307740451774,
+      "updates": 19846,
+      "updatesPerSecond": 30195.180177969058,
+      "rss": 628375552
+    },
+    {
+      "rep": 1,
+      "simulationWorkers": 2,
+      "enabled": false,
+      "rounds": 1920,
+      "elapsedMs": 491.33665499999915,
+      "simTime": 491.32987499999945,
+      "roundsPerSecond": 3907.707638869327,
+      "updates": 0,
+      "updatesPerSecond": 0,
+      "rss": 632078336
+    },
+    {
+      "rep": 1,
+      "simulationWorkers": 2,
+      "enabled": true,
+      "rounds": 1920,
+      "elapsedMs": 769.1286300000011,
+      "simTime": 769.1244940000015,
+      "roundsPerSecond": 2496.331465388302,
+      "updates": 19846,
+      "updatesPerSecond": 25803.22617817513,
+      "rss": 645578752
+    },
+    {
+      "rep": 2,
+      "simulationWorkers": 0,
+      "enabled": false,
+      "rounds": 1920,
+      "elapsedMs": 559.746251999999,
+      "simTime": 559.7330129999991,
+      "roundsPerSecond": 3430.125692025185,
+      "updates": 0,
+      "updatesPerSecond": 0,
+      "rss": 645578752
+    },
+    {
+      "rep": 2,
+      "simulationWorkers": 0,
+      "enabled": true,
+      "rounds": 1920,
+      "elapsedMs": 939.8348900000001,
+      "simTime": 939.8317150000003,
+      "roundsPerSecond": 2042.9120268135607,
+      "updates": 19846,
+      "updatesPerSecond": 21116.47504382392,
+      "rss": 652263424
+    },
+    {
+      "rep": 2,
+      "simulationWorkers": 1,
+      "enabled": false,
+      "rounds": 1920,
+      "elapsedMs": 549.4212590000006,
+      "simTime": 549.4160009999996,
+      "roundsPerSecond": 3494.5862915726707,
+      "updates": 0,
+      "updatesPerSecond": 0,
+      "rss": 660783104
+    },
+    {
+      "rep": 2,
+      "simulationWorkers": 1,
+      "enabled": true,
+      "rounds": 1920,
+      "elapsedMs": 500.29890500000147,
+      "simTime": 500.2951499999999,
+      "roundsPerSecond": 3837.7057811069853,
+      "updates": 19846,
+      "updatesPerSecond": 39668.285902004805,
+      "rss": 678084608
+    },
+    {
+      "rep": 2,
+      "simulationWorkers": 2,
+      "enabled": false,
+      "rounds": 1920,
+      "elapsedMs": 351.17202,
+      "simTime": 351.16740299999947,
+      "roundsPerSecond": 5467.405973858624,
+      "updates": 0,
+      "updatesPerSecond": 0,
+      "rss": 687316992
+    },
+    {
+      "rep": 2,
+      "simulationWorkers": 2,
+      "enabled": true,
+      "rounds": 1920,
+      "elapsedMs": 622.5772010000001,
+      "simTime": 581.142557000001,
+      "roundsPerSecond": 3083.954884496324,
+      "updates": 19846,
+      "updatesPerSecond": 31877.17116547607,
+      "rss": 708026368
+    }
+  ],
+  "expected": "9486269f610dc85529bdcd69e28007812ea77beb05ebbf2367bb12666bb57ed9"
+}

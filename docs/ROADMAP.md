@@ -39,3 +39,10 @@ Communication semantics and deliberate cooperation remain open. Before
 Phase 05, benchmark on physical mobile devices, define worker message
 validation and backpressure, and test replay equivalence at a worker
 boundary. No worker pool or distributed aggregation has been started.
+
+## Phase 05 progress
+[Local workers](WORKER_ARCHITECTURE.md), adaptive budgets, model review,
+persistence and [benchmarks](PERFORMANCE_BENCHMARKS.md) are implemented.
+Before Phase 06, test physical phones, profile sustained foreground load
+and resolve the [external trust requirements](DISTRIBUTED_PREPARATION.md).
+Peer networking has not started.

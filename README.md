@@ -73,3 +73,23 @@ After `npm ci`, run `npm run headless` to simulate ten single-agent episodes
 on CPU. The temporary reflex responds to local observations. No training
 or networking runs. See the [sensory sandbox guide](docs/PHASE_02.md)
 for configuration, replay, measurements and limitations.
+
+## Phase 05 · Local workers
+
+Open `?ecosystem` and expand **CPU · Workers**. Training defaults to Off.
+Start a local candidate, Pause, Save, Stop, Load and Resume. Pause the scene
+separately if slow graphics suspend training. Evaluate reviews the last
+saved candidate. Approval is manual and resets the scene. The shipped
+policy stays active on rejection.
+
+```sh
+npm run test:workers
+npm run train:local
+npm run benchmark:workers
+```
+
+See [worker architecture](docs/WORKER_ARCHITECTURE.md),
+[adaptive profiles](docs/ADAPTIVE_TRAINING.md),
+[checkpoint recovery](docs/CHECKPOINT_PERSISTENCE.md),
+[model review](docs/MODEL_REGISTRY.md) and
+[actual measurements](docs/PERFORMANCE_BENCHMARKS.md).

@@ -58,3 +58,9 @@ decision and personal step contracts. Only the supervisor and Three.js
 viewer see the presentation projection. Social inference, exchange choices
 and wildlife consume sensory DTOs. The headless study is separate from the
 browser's frozen controllers.
+
+## Phase 05
+The [worker topology](WORKER_ARCHITECTURE.md) replaces the spectator's
+frame-coupled simulation. Independent timers and bounded requests keep
+training off the render path. [Scheduling](ADAPTIVE_TRAINING.md) changes
+work allocation without altering the deterministic transition function.

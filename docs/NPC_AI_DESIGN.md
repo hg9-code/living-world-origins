@@ -36,3 +36,9 @@ memory resets independently. See [held-out results](RL_EVALUATION.md).
 silhouettes and gestures. Its imitation prior and personal TD updates are
 separate. The optional exchange selector learns solely from local rewards.
 No teacher parameters, private needs or reward values reach the learner.
+
+## Phase 05
+The [inference lane](WORKER_ARCHITECTURE.md) routes fixed sensory rows
+to separate controllers. Epoch changes reset private controller state.
+Live records stay local. The [Q1 review gate](MODEL_REGISTRY.md) protects
+the base model. Individual lifelong adaptation remains future work.
