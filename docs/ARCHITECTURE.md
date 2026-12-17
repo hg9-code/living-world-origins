@@ -37,3 +37,9 @@ and freezes nested arrays. This does not implement visibility or occlusion.
 Privileged TargetInfo belongs to src/world.ts. Only the validator receives it.
 Its reasons are for simulator diagnostics and must stay outside policy input.
 Action execution, audit logs, replay and sensor sampling remain future work.
+
+## Phase 02 implementation
+The [headless sandbox](PHASE_02.md) separates simulator-owned state and
+sensory projection in src/simulation from private cognition in src/agent.
+The browser imports neither the sandbox nor its supervisor. Observation,
+experience and replay schemas start at version 1.
