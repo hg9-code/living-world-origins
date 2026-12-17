@@ -43,6 +43,13 @@ have no collision and can obscure the camera.
 - [x] Pull request checks and main-only Pages workflow configured
 - [ ] Hosted CI and live deployment verified
 - [ ] Physical mobile device tests and performance profiling
-- [ ] Phase 02 headless perception, fixed ticks and replay
+- [x] Phase 02 headless perception, fixed ticks and replay
 
 See [verification notes](docs/PHASE_01_REPORT.md).
+
+## Phase 02 headless demo
+
+After `npm ci`, run `npm run headless` to simulate ten single-agent episodes
+on CPU. The temporary reflex responds to local observations. No training
+or networking runs. See the [sensory sandbox guide](docs/PHASE_02.md)
+for configuration, replay, measurements and limitations.

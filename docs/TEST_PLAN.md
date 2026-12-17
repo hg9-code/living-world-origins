@@ -21,3 +21,12 @@
 
 ## Explicit initial test limitations
 The packaged startup screen is a visualization plus sample contracts. It does **not** implement RL, P2P, sensory simulation or real assets. Mark follow-up tests as pending until actual feature code exists.
+
+## Phase 02 regression checks
+Run `npm run typecheck`, `npm run test`, `npm run build` and `npm run headless`.
+tests/perception.test.ts changes hidden plants and private metadata while
+comparing sensory bytes, brain memory and proposals. It also checks imports,
+occlusion, audio bins and physical feedback. tests/episode.test.ts replays
+100 steps twice for each of 12 seeds and checks 50 continuation steps after
+a 103-step checkpoint. It covers safety, bounded buffers and invalid inputs.
+Phase 03 evaluation and distributed integrity tests remain pending.
