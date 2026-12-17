@@ -2,6 +2,12 @@
 
 A browser-first, natural-environment survival simulation with sensory-limited humanoid NPCs, wildlife, plant-only humanoid nutrition, non-lethal interaction, local learning and optional peer-assisted training.
 
+## Phase 08 · Distributed planet
+
+Use Node 24. Run `npm ci`, then `npm run dev` and open `?planet&face=E`. Choose Survey to watch an explorer build a private return route. New session settings control quality, delegation target and verification. All six faces support the single worker slot. Code pairing and three-voter recovery are optional services. Ordinary local play needs neither.
+
+[Setup and testing](docs/PHASE_08_LOCAL_DEPLOYMENT.md) · [Voting](docs/COORDINATOR_ELECTION.md) · [Rendering](docs/ADVANCED_PLANET_RENDERING.md) · [Performance](docs/PHASE_08_BENCHMARKS.md) · [Device matrix](docs/CROSS_DEVICE_COMPATIBILITY.md)
+
 ## Phase 07 · Meridian
 
 Run `npm ci` and `npm run dev`, then open `?planet` on localhost. Select Nova and Run for a 120-tick circuit. The spherical world works locally. Optionally pair an explicitly trusted region worker and a read-only viewer.

@@ -58,3 +58,7 @@ retention across curriculum changes before promoting new weights.
 ## Phase 07 prototype
 
 [Meridian](DISTRIBUTED_WORLD.md) delivers a spherical six-face barrier, one transferable region, one viewer and journal recovery for trusted sessions. [Measurements](PHASE_07_BENCHMARKS.md) cover one machine. Before Phase 08 verify physical LAN and mobile use, test heterogeneous numeric replay, strengthen invitation authentication, budget larger snapshots and design coordinator restart and general multi-region scheduling. Phase 08 has not started.
+
+## Phase 08 prototype
+
+All six faces now support delegation one at a time. Optional recovery uses a trusted ledger. See [measurements](PHASE_08_BENCHMARKS.md). Before Phase 09 run the [physical device matrix](CROSS_DEVICE_COMPATIBILITY.md), verify relay behavior and secure deployment, improve high-detail frame pacing, address adversarial verification, validate concurrent leases and broaden route integration. No Phase 09 implementation is included.
