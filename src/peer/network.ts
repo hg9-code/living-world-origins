@@ -1,7 +1,27 @@
 import { id, Wire, uuid, exact, size, type Packet } from './wire';
 export function signal(text: string, type: 'offer' | 'answer') {
   if (text.length > 32000) throw Error('Signaling size');
-  const o = JSON.parse(text);
+  if (!text.trim())
+    throw Error('Paste the other browser’s ' + type + ' first.');
+  let o: unknown;
+  try {
+    o = JSON.parse(text.trim());
+  } catch {
+    throw Error(
+      'Copy the entire ' +
+        type +
+        ' JSON from the other browser, including both braces.',
+    );
+  }
+  if (
+    exact(o, 'version session type sdp') &&
+    o.type === (type === 'answer' ? 'offer' : 'answer')
+  )
+    throw Error(
+      type === 'answer'
+        ? 'Expected an answer. Send the offer to B and paste B’s answer here.'
+        : 'Expected an offer from A. Return the answer to A instead.',
+    );
   if (
     !exact(o, 'version session type sdp') ||
     o.version !== 1 ||
@@ -12,7 +32,11 @@ export function signal(text: string, type: 'offer' | 'answer') {
     !o.sdp.includes('m=application') ||
     /m=(audio|video)/.test(o.sdp)
   )
-    throw Error('Invalid signaling');
+    throw Error(
+      'Incompatible ' +
+        type +
+        '. Use the same Peer Lab version and copy again.',
+    );
   return { session: o.session, description: { type, sdp: o.sdp } };
 }
 export class PeerNetwork {
@@ -40,8 +64,14 @@ export class PeerNetwork {
   ) {
     this.wire = new Wire(session, id());
     this.pc.onconnectionstatechange = () => {
-      if (['closed', 'failed'].includes(this.pc.connectionState))
-        this.close('Connection failed');
+      if (this.pc.connectionState === 'failed') {
+        this.close(
+          this.pc.iceConnectionState === 'failed'
+            ? 'ICE failed. Try the same Wi-Fi without guest isolation. This build has no TURN relay.'
+            : 'WebRTC failed. Disconnect both browsers and repeat pairing with a new offer.',
+        );
+      } else if (this.pc.connectionState === 'closed')
+        this.close('Connection closed');
     };
     if (host)
       this.attach(this.pc.createDataChannel('origins-v1', { ordered: true }));
@@ -80,8 +110,19 @@ export class PeerNetwork {
   }
   async accept(text: string) {
     const s = signal(text, this.host ? 'answer' : 'offer');
-    if (s.session !== this.wire.session) throw Error('Wrong session');
-    await this.pc.setRemoteDescription(s.description);
+    if (s.session !== this.wire.session)
+      throw Error('Wrong session. Answer the newest offer from this browser.');
+    if (!/^a=candidate:/m.test(s.description.sdp))
+      throw Error('Missing ICE candidates. Generate a fresh invitation.');
+    try {
+      await this.pc.setRemoteDescription(s.description);
+    } catch {
+      throw Error(
+        'Browser rejected the ' +
+          s.description.type +
+          '. Copy it again or restart pairing.',
+      );
+    }
   }
   private attach(c: RTCDataChannel) {
     if (

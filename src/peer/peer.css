@@ -91,3 +91,10 @@
   color: #c4e7d7;
   font-size: 14px;
 }
+.lab button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.lab #outgoing {
+  border-color: #ffda87;
+}

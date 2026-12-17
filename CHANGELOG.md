@@ -39,3 +39,6 @@
 
 ## Peer training consent fix
 The answering helper now shows its own training permission. Pairing instructions explain when the control becomes available. Disconnecting clears consent.
+
+## Peer signaling fix
+Separate generated invitations from incoming text, guard actions by pairing stage, and distinguish role, session, ICE and WebRTC errors. A mistaken answer can be replaced without regenerating the offer.

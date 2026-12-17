@@ -232,3 +232,27 @@ it('only advertises training consent from a connected helper', () => {
     vi.unstubAllGlobals();
   }
 });
+
+it('distinguishes malformed invitations, a local offer and an obsolete answer', async () => {
+  const session = id();
+  const offer = {
+    session,
+    type: 'offer',
+    version: 1,
+    sdp: 'v=0\r\nm=application 9',
+  };
+  expect(() => signal('{', 'answer')).toThrow(/entire answer/);
+  expect(() => signal(JSON.stringify(offer), 'answer')).toThrow(
+    /Expected an answer/,
+  );
+  const accept = PeerNetwork.prototype.accept.bind({
+    host: true,
+    wire: { session },
+  } as PeerNetwork);
+  await expect(
+    accept(JSON.stringify({ ...offer, type: 'answer', session: id() })),
+  ).rejects.toThrow(/Wrong session/);
+  await expect(
+    accept(JSON.stringify({ ...offer, type: 'answer' })),
+  ).rejects.toThrow(/Missing ICE/);
+});
