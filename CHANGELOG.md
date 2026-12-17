@@ -36,3 +36,6 @@
 - Added deterministic local verification, isolated replica storage, explicit retry, diagnostics and sensory sample validation.
 - Added local HTTPS configuration, two-context browser checks and PC and LAN guides.
 - Retained shipped Q1 after both short updates failed held-out review.
+
+## Peer training consent fix
+The answering helper now shows its own training permission. Pairing instructions explain when the control becomes available. Disconnecting clears consent.
