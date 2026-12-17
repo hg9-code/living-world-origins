@@ -1,0 +1,112 @@
+151.0.7922.34
+Pair seconds 0.762
+Remote including verification seconds 0.831
+Connected sample seconds 5.027
+Origins 0.1.0 • production • protocol 1
+Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/151.0.7922.34 Safari/537.36
+WebGL2 true • WebRTC yes • Workers yes
+IndexedDB available • Q1 replica absent
+Q1 3a28b64063b8 • training workers 0
+Connect 400 ms • RTT 1 ms
+Sent 53022 B • received 50582 B • messages 52
+60.0 fps • frame SD 0.06 ms • round 10 Updates 733 in 27 ms • 27249/s • worker 90%
+Local training
+Capabilities received
+Habitat running
+Error: No eligible model
+Verified candidate 9f5bc1528a • rejected • 1 / 1 / 0.53 / 0.34 • violations 0
+Returned in 253 ms • verifying
+CANDIDATE 43011 bytes in 5 ms
+Assigned 32
+Capabilities received
+Error: Connect a willing helper
+Capabilities received
+Offer ready
+Updates 733 in 36 ms • 20532/s • worker 77%
+Local training {'usedSize': 5199188, 'totalSize': 8503296, 'embedderHeapUsedSize': 4044824, 'backingStorageSize': 680844}
+Origins 0.1.0 • production • protocol 1
+Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/151.0.7922.34 Safari/537.36
+WebGL2 true • WebRTC yes • Workers yes
+IndexedDB available • Q1 replica available
+Q1 3a28b64063b8 • training workers 0
+Connect 142 ms • RTT 1 ms
+Sent 50582 B • received 53022 B • messages 52
+60.0 fps • frame SD 0.05 ms • round 0 Validated transitions 4
+EXPERIENCE 2999 bytes in 0 ms
+Capabilities received
+Replica saved and verified
+Replica verified
+CHECKPOINT 42937 bytes in 1 ms
+Q1 offered
+Updates 733 in 36 ms • 20475/s • worker 90%
+Accepted 32
+Capabilities received
+Answer ready {'usedSize': 4612504, 'totalSize': 7454720, 'embedderHeapUsedSize': 3592408, 'backingStorageSize': 804755}
+Reload and detection seconds 0.586
+Pair seconds 0.525
+PASS Disconnected
+Interrupted • retry from Q1
+Assigned 256
+Verified candidate 8a48239176 • rejected • 1 / 1 / 0.6 / 0.28 • violations 0
+Returned in 229 ms • verifying
+CANDIDATE 43463 bytes in 3 ms
+Assigned 256
+Capabilities received
+Error: Connect a willing helper
+Capabilities received
+Offer ready
+Channel lost
+Interrupted • retry from Q1
+Assigned 256
+Updates 733 in 27 ms • 27249/s • worker 90%
+Local training
+922.34 Safari/537.36
+WebGL2 true • WebRTC yes • Workers yes
+IndexedDB available • Q1 replica absent
+Q1 3a28b64063b8 • training workers 0
+Connect 381 ms • RTT 1 ms
+Sent 2227 B • received 50517 B • messages 34
+60.0 fps • frame SD 0.06 ms • round 25
+04 / Activity
+Disconnected
+Interrupted • retry from Q1
+Assigned 256
+Verified candidate 8a48239176 • rejected • 1 / 1 / 0.6 / 0.28 • violations 0
+Returned in 229 ms • verifying
+CANDIDATE 43463 bytes in 3 ms
+Assigned 256
+Capabilities received
+Error: Connect a willing helper
+Capabilities received
+Offer ready
+Channel lost
+Interrupted • retry from Q1
+Assigned 256
+Updates 733 in 27 ms • 27249/s • worker 90%
+Local training
+Export activity
+ candidates inactive. Start a local habitat on the coordinator to collect samples.
+
+Start habitatSend samples
+03 / Diagnostics
+Origins 0.1.0 • production • protocol 1
+Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/151.0.7922.34 Safari/537.36
+WebGL2 true • WebRTC yes • Workers yes
+IndexedDB available • Q1 replica available
+Q1 3a28b64063b8 • training workers 0
+Connect 122 ms • RTT 1 ms
+Sent 50517 B • received 2425 B • messages 35
+60.0 fps • frame SD 0.06 ms • round 0
+04 / Activity
+Peer left
+Interrupted • retry from Q1
+Accepted 256
+Updates 6113 in 82 ms • 74277/s • worker 89%
+Accepted 256
+Capabilities received
+Answer ready
+Export activity
+
+real	0m14.588s
+user	0m1.586s
+sys	0m1.223s

@@ -27,3 +27,10 @@ Two independent browser clients connect, exchange schema-validated small message
 ## Phase 05 local boundary
 See [local contracts and remaining trust boundaries](DISTRIBUTED_PREPARATION.md).
 All worker messages stay on one device. External jobs remain unsupported.
+
+## Phase 06 implementation
+[Remote continuation](PEER_TRAINING.md) uses a manually paired helper,
+one pinned Q1 base, independent reproduction and opt-in checkpoint
+replication. See [protocol](WEBRTC_PROTOCOL.md), [security](PEER_SECURITY.md)
+and [measurements](DISTRIBUTED_BENCHMARKS.md). The earlier proposal for
+leases, discovery and aggregation remains future work.
