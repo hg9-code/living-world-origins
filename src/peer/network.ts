@@ -1,3 +1,4 @@
+import { iceFailure } from './ice';
 import { id, Wire, uuid, exact, size, type Packet } from './wire';
 export function signal(text: string, type: 'offer' | 'answer') {
   if (text.length > 32000) throw Error('Signaling size');
@@ -42,6 +43,7 @@ export function signal(text: string, type: 'offer' | 'answer') {
 const pairingWindowMs = 10 * 60_000;
 export class PeerNetwork {
   readonly pc: RTCPeerConnection;
+  private readonly turn: boolean;
   readonly wire: Wire;
   private channel?: RTCDataChannel;
   private queue: string[] = [];
@@ -93,16 +95,37 @@ export class PeerNetwork {
     config: RTCConfiguration = { iceServers: [] },
   ) {
     this.pc = new RTCPeerConnection(config);
+    this.turn =
+      config.iceServers?.some((server) =>
+        [server.urls].flat().some((url) => /^turns?:/i.test(url)),
+      ) ?? false;
+    let serverCode: number | undefined;
+    this.pc.onicecandidateerror = (e) => {
+      serverCode = e.errorCode;
+    };
+    const failed = () => {
+      const reason = iceFailure(
+        this.pc.localDescription?.sdp,
+        this.pc.remoteDescription?.sdp,
+        this.turn,
+        serverCode,
+      );
+      this.route = reason;
+      this.close(reason);
+    };
+    this.pc.oniceconnectionstatechange = () => {
+      if (this.pc.iceConnectionState === 'failed') failed();
+    };
     this.wire = new Wire(session, id());
     this.pc.onconnectionstatechange = () => {
       if (this.pc.connectionState === 'connected')
         void this.inspectRoute().catch(() => (this.route = 'unknown'));
       if (this.pc.connectionState === 'failed') {
-        this.close(
-          this.pc.iceConnectionState === 'failed'
-            ? 'ICE failed. Try the same Wi-Fi without guest isolation. Check relay configuration.'
-            : 'WebRTC failed. Disconnect both browsers and repeat pairing with a new offer.',
-        );
+        if (this.pc.iceConnectionState === 'failed') failed();
+        else
+          this.close(
+            'WebRTC failed. Disconnect both browsers and repeat pairing with a new offer.',
+          );
       } else if (this.pc.connectionState === 'closed')
         this.close('Connection closed');
     };
@@ -134,7 +157,11 @@ export class PeerNetwork {
       await new Promise((r) => setTimeout(r, 50));
     }
     if (!this.pc.localDescription?.sdp.includes('a=candidate:'))
-      throw Error('No ICE candidates. Check browser network policy.');
+      throw Error(
+        this.turn
+          ? 'No ICE candidates. Check TURN availability, credentials and browser network permissions.'
+          : 'No ICE candidates. Check browser network policy.',
+      );
     this.pairingDeadline = Date.now() + pairingWindowMs;
     return JSON.stringify({
       version: 1,
