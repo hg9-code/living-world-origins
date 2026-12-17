@@ -213,3 +213,38 @@ select,
     font-size: 12px;
   }
 }
+.ecosystem nav button {
+  font-size: 14px;
+  padding: 0 12px;
+}
+.ecosystem #follow[aria-pressed='true'] {
+  background: #ffd47c;
+  color: #163930;
+}
+#compare {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+#compare span {
+  font-size: inherit;
+}
+@media (max-width: 680px) {
+  .ecosystem nav {
+    grid-template-columns: repeat(3, auto);
+    gap: 3px;
+  }
+  .ecosystem nav select {
+    grid-column: span 3;
+  }
+  .ecosystem nav button {
+    padding: 0 7px;
+    min-width: 40px;
+  }
+  .ecosystem header {
+    max-width: 38vw;
+  }
+  .ecosystem footer {
+    bottom: 8px;
+  }
+}

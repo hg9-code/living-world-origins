@@ -1,0 +1,17 @@
+{
+  "seed": 450000000,
+  "rounds": 200,
+  "elapsedMs": 18.5927029999998,
+  "heapUsed": 52634648,
+  "snapshotBytes": 9115,
+  "metrics": {
+    "violations": 0,
+    "contests": 0,
+    "shared": 0,
+    "yielded": 0,
+    "plants": 11,
+    "drinks": 10,
+    "grazed": 8,
+    "signals": 0
+  }
+}

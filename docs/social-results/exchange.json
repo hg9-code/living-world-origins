@@ -1,0 +1,170 @@
+[
+  {
+    "seed": 450002000,
+    "heard": 263,
+    "metrics": {
+      "violations": 0,
+      "contests": 0,
+      "shared": 0,
+      "yielded": 0,
+      "plants": 7,
+      "drinks": 5,
+      "grazed": 7,
+      "signals": 89
+    }
+  },
+  {
+    "seed": 450002001,
+    "heard": 251,
+    "metrics": {
+      "violations": 0,
+      "contests": 0,
+      "shared": 0,
+      "yielded": 0,
+      "plants": 1,
+      "drinks": 0,
+      "grazed": 1,
+      "signals": 86
+    }
+  },
+  {
+    "seed": 450002002,
+    "heard": 272,
+    "metrics": {
+      "violations": 0,
+      "contests": 0,
+      "shared": 0,
+      "yielded": 0,
+      "plants": 7,
+      "drinks": 3,
+      "grazed": 4,
+      "signals": 99
+    }
+  },
+  {
+    "seed": 450002003,
+    "heard": 266,
+    "metrics": {
+      "violations": 0,
+      "contests": 0,
+      "shared": 0,
+      "yielded": 0,
+      "plants": 2,
+      "drinks": 1,
+      "grazed": 2,
+      "signals": 91
+    }
+  },
+  {
+    "seed": 450002004,
+    "heard": 270,
+    "metrics": {
+      "violations": 0,
+      "contests": 0,
+      "shared": 0,
+      "yielded": 0,
+      "plants": 3,
+      "drinks": 1,
+      "grazed": 3,
+      "signals": 92
+    }
+  },
+  {
+    "seed": 450002005,
+    "heard": 270,
+    "metrics": {
+      "violations": 0,
+      "contests": 0,
+      "shared": 0,
+      "yielded": 0,
+      "plants": 5,
+      "drinks": 3,
+      "grazed": 5,
+      "signals": 91
+    }
+  },
+  {
+    "seed": 450002006,
+    "heard": 276,
+    "metrics": {
+      "violations": 0,
+      "contests": 0,
+      "shared": 0,
+      "yielded": 0,
+      "plants": 7,
+      "drinks": 7,
+      "grazed": 7,
+      "signals": 94
+    }
+  },
+  {
+    "seed": 450002007,
+    "heard": 273,
+    "metrics": {
+      "violations": 0,
+      "contests": 0,
+      "shared": 0,
+      "yielded": 0,
+      "plants": 11,
+      "drinks": 9,
+      "grazed": 11,
+      "signals": 93
+    }
+  },
+  {
+    "seed": 450002008,
+    "heard": 237,
+    "metrics": {
+      "violations": 0,
+      "contests": 0,
+      "shared": 0,
+      "yielded": 0,
+      "plants": 6,
+      "drinks": 0,
+      "grazed": 2,
+      "signals": 88
+    }
+  },
+  {
+    "seed": 450002009,
+    "heard": 263,
+    "metrics": {
+      "violations": 0,
+      "contests": 0,
+      "shared": 0,
+      "yielded": 0,
+      "plants": 3,
+      "drinks": 2,
+      "grazed": 3,
+      "signals": 89
+    }
+  },
+  {
+    "seed": 450002010,
+    "heard": 278,
+    "metrics": {
+      "violations": 0,
+      "contests": 0,
+      "shared": 0,
+      "yielded": 0,
+      "plants": 7,
+      "drinks": 6,
+      "grazed": 7,
+      "signals": 94
+    }
+  },
+  {
+    "seed": 450002011,
+    "heard": 278,
+    "metrics": {
+      "violations": 0,
+      "contests": 0,
+      "shared": 0,
+      "yielded": 0,
+      "plants": 9,
+      "drinks": 8,
+      "grazed": 9,
+      "signals": 94
+    }
+  }
+]

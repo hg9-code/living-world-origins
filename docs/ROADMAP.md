@@ -31,3 +31,11 @@ Implemented [short-horizon Q-learning and evaluation](RL_EVALUATION.md).
 The combined task still fails more than half the time. Before Phase 04,
 benchmark repeated feeding and hydration, longer memory and regression
 gates across changed visual cues. Social observation and animals are pending.
+
+## Phase 04 progress
+The [observational learning study](SOCIAL_EVALUATION.md), shared habitat,
+finite resources, calls, scripted wildlife and spectator are implemented.
+Communication semantics and deliberate cooperation remain open. Before
+Phase 05, benchmark on physical mobile devices, define worker message
+validation and backpressure, and test replay equivalence at a worker
+boundary. No worker pool or distributed aggregation has been started.

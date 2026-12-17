@@ -2,11 +2,23 @@
 
 A browser-first, natural-environment survival simulation with sensory-limited humanoid NPCs, wildlife, plant-only humanoid nutrition, non-lethal interaction, lifelong learning, and a staged path toward peer-assisted training.
 
-## Status
+## Phase 04 ecosystem
+Run `npm ci` and `npm run dev`, then choose **Hệ sinh thái** to compare
+four NPCs and watch hares and deer use the same resources. Use localhost
+or HTTPS for checkpoint verification. The field uses placeholder art and
+scripted wildlife. The other browser modes remain available.
+
+Run `npm run train:social` then `npm run eval:social` for the CPU study.
+The visible-teacher group improved on short solo tasks. Meaningful signals
+and intentional cooperation remain unproven.
+
+[Shared simulator](docs/MULTI_AGENT_SIMULATION.md) · [Learning](docs/SOCIAL_LEARNING.md) · [Ecology](docs/WILDLIFE_SIMULATION.md) · [Experiment report](docs/SOCIAL_EVALUATION.md)
+
+## Phase 03 baseline
 Phase 03 adds a trained tabular Q policy to a single-agent sensory sandbox.
 Run `npm run dev` and choose **Xem NPC** to compare learned, reflex and random
 behavior on the same layout. The original glade remains player-controlled.
-Wildlife, lifelong learning and networking are future goals.
+Lifelong learning and networking are future goals.
 
 Run `npm run train:npc` then `npm run eval:npc` for the CPU experiment.
 The shipped checkpoint completed 91 of 200 unseen combined layouts.

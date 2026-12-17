@@ -7,6 +7,8 @@
     "dev": "vite",
     "headless": "node scripts/headless.mjs",
     "train:npc": "node scripts/npc.mjs train",
+    "train:social": "node scripts/social.mjs train",
+    "eval:social": "node scripts/social.mjs eval",
     "eval:npc": "node scripts/npc.mjs eval",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",

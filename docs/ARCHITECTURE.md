@@ -50,3 +50,11 @@ decisions. src/rl separates inference, collection, reward, episode management,
 training, evaluation and checkpoint review. src/watch.ts reads a presentation
 projection and runs only inference. scripts/npc.mjs owns training file I/O.
 See the [Q-learning design](REINFORCEMENT_LEARNING.md).
+
+## Phase 04
+[MultiAgentEnvironment](MULTI_AGENT_SIMULATION.md) owns shared stock, clock,
+bodies and conflict order. src/social/protocol.ts separates observation,
+decision and personal step contracts. Only the supervisor and Three.js
+viewer see the presentation projection. Social inference, exchange choices
+and wildlife consume sensory DTOs. The headless study is separate from the
+browser's frozen controllers.
