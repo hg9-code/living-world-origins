@@ -24,3 +24,9 @@
 - Added simultaneous embodied agents, finite regenerating resources and scripted herbivores.
 - Added private Q updates, observable imitation, acoustic calls and optional exchange actions.
 - Added a selectable Three.js field, 19 regression tests and five-condition CPU experiments.
+
+## Phase 05 · Local compute
+- Moved ecosystem simulation, replay and inference to module workers.
+- Added optional adaptive Q training, IndexedDB recovery, review and rollback.
+- Added worker CI coverage, local training and reproducible Node and browser benchmarks.
+- Retained shipped Q1 after both short candidates failed validation.

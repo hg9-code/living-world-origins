@@ -23,3 +23,7 @@ A mutable region has at most one actively authorized lease per term in the inten
 
 ## Definition of done for distributed MVP
 Two independent browser clients connect, exchange schema-validated small messages, demonstrate a capped training job, compare candidate against fixed evaluation scenes, accept only valid versions, recover from peer exit, and measure bandwidth/CPU/FPS.
+
+## Phase 05 local boundary
+See [local contracts and remaining trust boundaries](DISTRIBUTED_PREPARATION.md).
+All worker messages stay on one device. External jobs remain unsupported.

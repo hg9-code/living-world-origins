@@ -15,5 +15,6 @@ jobs:
           node-version: '22'
       - run: npm ci
       - run: npm run typecheck
-      - run: npm run test
+      - name: Unit, worker and checkpoint tests
+        run: npm run test
       - run: npm run build
