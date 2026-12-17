@@ -30,3 +30,9 @@ Candidate must outperform seeded baseline on held-out environments without viola
 plus one previous bearing. It cannot access the renderer, target registry
 or audit log. Its sparse table is shared read-only at inference. Per-agent
 memory resets independently. See [held-out results](RL_EVALUATION.md).
+
+## Phase 04
+[S1](SOCIAL_LEARNING.md) infers stimulus-action examples from witnessed
+silhouettes and gestures. Its imitation prior and personal TD updates are
+separate. The optional exchange selector learns solely from local rewards.
+No teacher parameters, private needs or reward values reach the learner.

@@ -1,0 +1,662 @@
+[
+  {
+    "seed": 450001000,
+    "metrics": {
+      "violations": 0,
+      "contests": 0,
+      "shared": 2,
+      "yielded": 0,
+      "plants": 33,
+      "drinks": 20,
+      "grazed": 21,
+      "signals": 0
+    },
+    "people": [
+      {
+        "condition": "independent",
+        "id": "a0",
+        "food": 0,
+        "water": 0,
+        "seconds": 9.95,
+        "alive": false
+      },
+      {
+        "condition": "trained",
+        "id": "a1",
+        "food": 12,
+        "water": 0,
+        "seconds": 13.05,
+        "alive": false
+      },
+      {
+        "condition": "random",
+        "id": "a2",
+        "food": 0,
+        "water": 0,
+        "seconds": 10.3,
+        "alive": false
+      },
+      {
+        "condition": "blocked",
+        "id": "a3",
+        "food": 0,
+        "water": 0,
+        "seconds": 10.5,
+        "alive": false
+      },
+      {
+        "condition": "novel",
+        "id": "a4",
+        "food": 3,
+        "water": 0,
+        "seconds": 12.75,
+        "alive": false
+      }
+    ]
+  },
+  {
+    "seed": 450001001,
+    "metrics": {
+      "violations": 0,
+      "contests": 0,
+      "shared": 0,
+      "yielded": 0,
+      "plants": 18,
+      "drinks": 25,
+      "grazed": 8,
+      "signals": 0
+    },
+    "people": [
+      {
+        "condition": "trained",
+        "id": "a0",
+        "food": 10,
+        "water": 2,
+        "seconds": 40,
+        "alive": true
+      },
+      {
+        "condition": "random",
+        "id": "a1",
+        "food": 0,
+        "water": 0,
+        "seconds": 10.15,
+        "alive": false
+      },
+      {
+        "condition": "blocked",
+        "id": "a2",
+        "food": 0,
+        "water": 0,
+        "seconds": 10.3,
+        "alive": false
+      },
+      {
+        "condition": "novel",
+        "id": "a3",
+        "food": 0,
+        "water": 28,
+        "seconds": 10.5,
+        "alive": false
+      },
+      {
+        "condition": "independent",
+        "id": "a4",
+        "food": 0,
+        "water": 0,
+        "seconds": 10.65,
+        "alive": false
+      }
+    ]
+  },
+  {
+    "seed": 450001002,
+    "metrics": {
+      "violations": 0,
+      "contests": 0,
+      "shared": 0,
+      "yielded": 0,
+      "plants": 8,
+      "drinks": 13,
+      "grazed": 6,
+      "signals": 0
+    },
+    "people": [
+      {
+        "condition": "random",
+        "id": "a0",
+        "food": 0,
+        "water": 0,
+        "seconds": 9.95,
+        "alive": false
+      },
+      {
+        "condition": "blocked",
+        "id": "a1",
+        "food": 0,
+        "water": 0,
+        "seconds": 10.15,
+        "alive": false
+      },
+      {
+        "condition": "novel",
+        "id": "a2",
+        "food": 0,
+        "water": 4,
+        "seconds": 10.3,
+        "alive": false
+      },
+      {
+        "condition": "independent",
+        "id": "a3",
+        "food": 0,
+        "water": 0,
+        "seconds": 10.5,
+        "alive": false
+      },
+      {
+        "condition": "trained",
+        "id": "a4",
+        "food": 37,
+        "water": 46,
+        "seconds": 38.95,
+        "alive": false
+      }
+    ]
+  },
+  {
+    "seed": 450001003,
+    "metrics": {
+      "violations": 0,
+      "contests": 1,
+      "shared": 0,
+      "yielded": 0,
+      "plants": 24,
+      "drinks": 18,
+      "grazed": 14,
+      "signals": 0
+    },
+    "people": [
+      {
+        "condition": "blocked",
+        "id": "a0",
+        "food": 0,
+        "water": 0,
+        "seconds": 9.95,
+        "alive": false
+      },
+      {
+        "condition": "novel",
+        "id": "a1",
+        "food": 7,
+        "water": 29,
+        "seconds": 36.55,
+        "alive": false
+      },
+      {
+        "condition": "independent",
+        "id": "a2",
+        "food": 0,
+        "water": 0,
+        "seconds": 10.3,
+        "alive": false
+      },
+      {
+        "condition": "trained",
+        "id": "a3",
+        "food": 10,
+        "water": 5,
+        "seconds": 35.55,
+        "alive": false
+      },
+      {
+        "condition": "random",
+        "id": "a4",
+        "food": 0,
+        "water": 0,
+        "seconds": 10.65,
+        "alive": false
+      }
+    ]
+  },
+  {
+    "seed": 450001004,
+    "metrics": {
+      "violations": 0,
+      "contests": 0,
+      "shared": 1,
+      "yielded": 0,
+      "plants": 29,
+      "drinks": 14,
+      "grazed": 9,
+      "signals": 0
+    },
+    "people": [
+      {
+        "condition": "novel",
+        "id": "a0",
+        "food": 4,
+        "water": 0,
+        "seconds": 13.1,
+        "alive": false
+      },
+      {
+        "condition": "independent",
+        "id": "a1",
+        "food": 0,
+        "water": 0,
+        "seconds": 10.15,
+        "alive": false
+      },
+      {
+        "condition": "trained",
+        "id": "a2",
+        "food": 7,
+        "water": 16,
+        "seconds": 40,
+        "alive": true
+      },
+      {
+        "condition": "random",
+        "id": "a3",
+        "food": 0,
+        "water": 0,
+        "seconds": 10.5,
+        "alive": false
+      },
+      {
+        "condition": "blocked",
+        "id": "a4",
+        "food": 0,
+        "water": 0,
+        "seconds": 10.65,
+        "alive": false
+      }
+    ]
+  },
+  {
+    "seed": 450001005,
+    "metrics": {
+      "violations": 0,
+      "contests": 1,
+      "shared": 0,
+      "yielded": 0,
+      "plants": 23,
+      "drinks": 11,
+      "grazed": 12,
+      "signals": 0
+    },
+    "people": [
+      {
+        "condition": "independent",
+        "id": "a0",
+        "food": 0,
+        "water": 0,
+        "seconds": 9.95,
+        "alive": false
+      },
+      {
+        "condition": "trained",
+        "id": "a1",
+        "food": 8,
+        "water": 0,
+        "seconds": 13.05,
+        "alive": false
+      },
+      {
+        "condition": "random",
+        "id": "a2",
+        "food": 4,
+        "water": 0,
+        "seconds": 12.95,
+        "alive": false
+      },
+      {
+        "condition": "blocked",
+        "id": "a3",
+        "food": 0,
+        "water": 0,
+        "seconds": 10.5,
+        "alive": false
+      },
+      {
+        "condition": "novel",
+        "id": "a4",
+        "food": 2,
+        "water": 0,
+        "seconds": 12.75,
+        "alive": false
+      }
+    ]
+  },
+  {
+    "seed": 450001006,
+    "metrics": {
+      "violations": 0,
+      "contests": 0,
+      "shared": 0,
+      "yielded": 0,
+      "plants": 22,
+      "drinks": 9,
+      "grazed": 11,
+      "signals": 0
+    },
+    "people": [
+      {
+        "condition": "trained",
+        "id": "a0",
+        "food": 4,
+        "water": 0,
+        "seconds": 13.1,
+        "alive": false
+      },
+      {
+        "condition": "random",
+        "id": "a1",
+        "food": 0,
+        "water": 0,
+        "seconds": 10.15,
+        "alive": false
+      },
+      {
+        "condition": "blocked",
+        "id": "a2",
+        "food": 0,
+        "water": 0,
+        "seconds": 10.3,
+        "alive": false
+      },
+      {
+        "condition": "novel",
+        "id": "a3",
+        "food": 41,
+        "water": 0,
+        "seconds": 11.35,
+        "alive": false
+      },
+      {
+        "condition": "independent",
+        "id": "a4",
+        "food": 0,
+        "water": 0,
+        "seconds": 10.65,
+        "alive": false
+      }
+    ]
+  },
+  {
+    "seed": 450001007,
+    "metrics": {
+      "violations": 0,
+      "contests": 0,
+      "shared": 0,
+      "yielded": 0,
+      "plants": 26,
+      "drinks": 16,
+      "grazed": 16,
+      "signals": 0
+    },
+    "people": [
+      {
+        "condition": "random",
+        "id": "a0",
+        "food": 0,
+        "water": 0,
+        "seconds": 9.95,
+        "alive": false
+      },
+      {
+        "condition": "blocked",
+        "id": "a1",
+        "food": 0,
+        "water": 0,
+        "seconds": 10.15,
+        "alive": false
+      },
+      {
+        "condition": "novel",
+        "id": "a2",
+        "food": 10,
+        "water": 2,
+        "seconds": 31.3,
+        "alive": false
+      },
+      {
+        "condition": "independent",
+        "id": "a3",
+        "food": 0,
+        "water": 0,
+        "seconds": 10.5,
+        "alive": false
+      },
+      {
+        "condition": "trained",
+        "id": "a4",
+        "food": 0,
+        "water": 0,
+        "seconds": 10.65,
+        "alive": false
+      }
+    ]
+  },
+  {
+    "seed": 450001008,
+    "metrics": {
+      "violations": 0,
+      "contests": 0,
+      "shared": 0,
+      "yielded": 0,
+      "plants": 5,
+      "drinks": 7,
+      "grazed": 5,
+      "signals": 0
+    },
+    "people": [
+      {
+        "condition": "blocked",
+        "id": "a0",
+        "food": 0,
+        "water": 0,
+        "seconds": 9.95,
+        "alive": false
+      },
+      {
+        "condition": "novel",
+        "id": "a1",
+        "food": 0,
+        "water": 8,
+        "seconds": 10.15,
+        "alive": false
+      },
+      {
+        "condition": "independent",
+        "id": "a2",
+        "food": 0,
+        "water": 0,
+        "seconds": 10.3,
+        "alive": false
+      },
+      {
+        "condition": "trained",
+        "id": "a3",
+        "food": 0,
+        "water": 0,
+        "seconds": 10.5,
+        "alive": false
+      },
+      {
+        "condition": "random",
+        "id": "a4",
+        "food": 0,
+        "water": 0,
+        "seconds": 10.65,
+        "alive": false
+      }
+    ]
+  },
+  {
+    "seed": 450001009,
+    "metrics": {
+      "violations": 0,
+      "contests": 0,
+      "shared": 0,
+      "yielded": 0,
+      "plants": 14,
+      "drinks": 12,
+      "grazed": 10,
+      "signals": 0
+    },
+    "people": [
+      {
+        "condition": "novel",
+        "id": "a0",
+        "food": 6,
+        "water": 0,
+        "seconds": 13.1,
+        "alive": false
+      },
+      {
+        "condition": "independent",
+        "id": "a1",
+        "food": 0,
+        "water": 0,
+        "seconds": 10.15,
+        "alive": false
+      },
+      {
+        "condition": "trained",
+        "id": "a2",
+        "food": 0,
+        "water": 6,
+        "seconds": 10.3,
+        "alive": false
+      },
+      {
+        "condition": "random",
+        "id": "a3",
+        "food": 0,
+        "water": 0,
+        "seconds": 10.5,
+        "alive": false
+      },
+      {
+        "condition": "blocked",
+        "id": "a4",
+        "food": 0,
+        "water": 0,
+        "seconds": 10.65,
+        "alive": false
+      }
+    ]
+  },
+  {
+    "seed": 450001010,
+    "metrics": {
+      "violations": 0,
+      "contests": 1,
+      "shared": 0,
+      "yielded": 0,
+      "plants": 21,
+      "drinks": 17,
+      "grazed": 8,
+      "signals": 0
+    },
+    "people": [
+      {
+        "condition": "independent",
+        "id": "a0",
+        "food": 0,
+        "water": 0,
+        "seconds": 9.95,
+        "alive": false
+      },
+      {
+        "condition": "trained",
+        "id": "a1",
+        "food": 0,
+        "water": 7,
+        "seconds": 10.15,
+        "alive": false
+      },
+      {
+        "condition": "random",
+        "id": "a2",
+        "food": 0,
+        "water": 0,
+        "seconds": 10.3,
+        "alive": false
+      },
+      {
+        "condition": "blocked",
+        "id": "a3",
+        "food": 0,
+        "water": 0,
+        "seconds": 10.5,
+        "alive": false
+      },
+      {
+        "condition": "novel",
+        "id": "a4",
+        "food": 13,
+        "water": 5,
+        "seconds": 40,
+        "alive": true
+      }
+    ]
+  },
+  {
+    "seed": 450001011,
+    "metrics": {
+      "violations": 0,
+      "contests": 0,
+      "shared": 1,
+      "yielded": 0,
+      "plants": 19,
+      "drinks": 10,
+      "grazed": 3,
+      "signals": 0
+    },
+    "people": [
+      {
+        "condition": "trained",
+        "id": "a0",
+        "food": 5,
+        "water": 9,
+        "seconds": 40,
+        "alive": true
+      },
+      {
+        "condition": "random",
+        "id": "a1",
+        "food": 0,
+        "water": 0,
+        "seconds": 10.15,
+        "alive": false
+      },
+      {
+        "condition": "blocked",
+        "id": "a2",
+        "food": 0,
+        "water": 0,
+        "seconds": 10.3,
+        "alive": false
+      },
+      {
+        "condition": "novel",
+        "id": "a3",
+        "food": 0,
+        "water": 5,
+        "seconds": 10.5,
+        "alive": false
+      },
+      {
+        "condition": "independent",
+        "id": "a4",
+        "food": 0,
+        "water": 0,
+        "seconds": 10.65,
+        "alive": false
+      }
+    ]
+  }
+]

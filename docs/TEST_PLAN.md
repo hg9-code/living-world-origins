@@ -40,3 +40,11 @@ compares uninterrupted training against a restart after 17 episodes.
 Full training remains manual. See [commands](TRAINING_PIPELINE.md).
 For browser regression, open the Pages base path, enter Xem NPC, switch
 policies, replay, advance the scene, and return to keyboard or touch exploration.
+
+## Phase 04
+Run `npm run typecheck`, `npm run test`, `npm run build` and the
+[standalone social study](SOCIAL_EVALUATION.md). tests/social.test.ts
+covers sensory isolation, simultaneous safety, finite stock, contact,
+replay, exchange choices, wildlife, five matched training conditions
+and frozen demo parity. Browser checks should switch NPCs, follow,
+pause and replay ?ecosystem and verify the glade and ?npc separately.

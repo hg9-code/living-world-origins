@@ -19,3 +19,8 @@
 - Added tabular Q-learning, discrete survival scenarios and shielded food and water use.
 - Added CPU training, restart, checkpoint checks, explicit promotion, rollback and held-out comparisons.
 - Added a Three.js policy viewer with a pinned checkpoint, 14 tests and measured learning curves.
+
+## Phase 04
+- Added simultaneous embodied agents, finite regenerating resources and scripted herbivores.
+- Added private Q updates, observable imitation, acoustic calls and optional exchange actions.
+- Added a selectable Three.js field, 19 regression tests and five-condition CPU experiments.

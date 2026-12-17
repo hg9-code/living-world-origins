@@ -15,3 +15,10 @@ The viewer reuses the project explorer and adds project-authored Three.js
 primitive markers and grass in src/watch.ts. The Q1 JSON file is a local
 training artifact from seed 713 at episode 7,500. The validation chart
 plots this repository's own three experiment logs. No third-party art.
+
+## Phase 04
+The project-authored viewer in src/ecosystem.ts reuses the explorer with
+primitive deer, hares, trees, grass, rocks, berries and pools. No external
+art. src/social/demo.json contains run-zero S1 tables from local experiments.
+The spectator screenshot and comparison chart derive from the project
+build and the recorded evaluation data respectively.

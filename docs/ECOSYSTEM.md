@@ -14,3 +14,8 @@ Flight/warning noises, footsteps, obstruction, cover, weather-driven perceptual 
 
 ## Integrity checks
 Conservation-ish resource budgets, snapshots reproduce plant regrowth with same seed and ticks, inaccessible plants cannot influence policy observation, no negative resources, deterministic weather seeds for testing, fixed timestep outside renderer.
+
+## Phase 04
+[Finite field resources](WILDLIFE_SIMULATION.md) now support competition,
+shared consumption, independent replenishment and scripted deer and hares.
+Atmospheric variation is limited to seed-specific ambient temperature.
