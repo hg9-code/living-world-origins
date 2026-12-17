@@ -1,13 +1,17 @@
 import * as T from 'three';
 import { explorer } from './glade';
-import { PolicyValidator } from './rl/checkpoint';
-import { controller } from './rl/evaluator';
-import { random, type Choice, type Table } from './rl/policy';
-import { MultiAgentEnvironment } from './social/environment';
-import { ObservationalLearner } from './social/learner';
-import raw from './social/demo.json?raw';
+import { random, type Choice } from './rl/policy';
+import { WorkerPool } from './workers/pool';
+import { browserWorker } from './workers/browser';
+import { LiveSession } from './workers/live';
+import {
+  ComputePerformanceMonitor,
+  AdaptiveTrainingScheduler,
+} from './workers/scheduler';
+import { unpack, width } from './workers/codec';
+import { panel } from './workers/panel';
 
-const names = ['S1 · Quan sát', 'S1 · Tự học', 'Q1 · 7.500', 'Phản xạ'];
+const names = ['S1 · Quan sát', 'S1 · Tự học', 'Q1', 'Phản xạ'];
 const colors = [0xfad052, 0xf9825f, 0x68e4ed, 0xe4abff];
 const verbs: Record<Choice, string> = {
   move: 'Tiến',
@@ -48,14 +52,32 @@ export async function ecosystem(
   canvas: HTMLCanvasElement,
   context: WebGL2RenderingContext,
 ) {
-  const model = await PolicyValidator.load(
-    await (await fetch(import.meta.env.BASE_URL + 'models/q1.json')).text(),
+  const base = await (
+    await fetch(import.meta.env.BASE_URL + 'models/q1.json')
+  ).text();
+  const monitor = new ComputePerformanceMonitor();
+  const scheduler = new AdaptiveTrainingScheduler(
+    monitor,
+    matchMedia('(pointer:coarse)').matches,
   );
-  const { tables } = JSON.parse(raw) as { tables: Table[] };
+  const pool = new WorkerPool(browserWorker, 3);
+  const live = new LiveSession(pool, scheduler, base, (msg) => {
+    const output = document.querySelector('output');
+    if (output) output.textContent = msg;
+  });
+  let current = await live.open();
+  const dispose = await panel(pool, scheduler, live, base);
+  window.addEventListener('pagehide', (event) => {
+    if (!event.persisted) {
+      live.close();
+      dispose();
+      pool.terminate();
+    }
+  });
   document.body.classList.add('watching', 'ecosystem');
   canvas.setAttribute('aria-label', 'Khu rừng với bốn NPC, hươu và thỏ');
   document.querySelector('header')!.innerHTML =
-    '<small>ORIGINS / 04</small><h1>Hệ sinh thái</h1><span>Đồ họa tạm thời</span><a class="watch" href="./">← Khám phá</a>';
+    '<small>ORIGINS / 05</small><h1>Hệ sinh thái</h1><span>Đồ họa tạm thời</span><a class="watch" href="./">← Khám phá</a>';
   document.querySelector('nav')!.innerHTML =
     `<select aria-label="Chọn NPC">${names.map((n, i) => '<option value="' + i + '">' + (i + 1) + ' · ' + n + '</option>').join('')}</select><button id="follow" aria-pressed="false">Theo dõi</button><button id="pause" aria-label="Tạm dừng">Ⅱ</button><button id="reset" aria-label="Chạy lại">↺</button>`;
   const footer = document.querySelector('footer')!;
@@ -70,12 +92,7 @@ export async function ecosystem(
   const sun = new T.DirectionalLight(0xffefd2, 2);
   sun.position.set(-5, 9, 4);
   scene.add(sun, new T.HemisphereLight(0xfffaff, 0x899970, 1.8));
-  const env = new MultiAgentEnvironment(460000000, {
-    humans: 4,
-    animals: 4,
-    horizon: 180,
-  });
-  let view = env.view();
+  let view = current.view;
   const disk = new T.CircleGeometry(1, 20).rotateX(-Math.PI / 2),
     stone = new T.DodecahedronGeometry(1);
   const tree = new T.ConeGeometry(1, 1, 7);
@@ -179,29 +196,18 @@ export async function ecosystem(
     new T.MeshBasicMaterial({ color: 0xfffce5 }),
   );
   scene.add(ring);
-  let paused = false,
+  let dirty = true,
+    paused = false,
     follow = false,
     selected = 0,
     last = 0;
-  function controllers() {
-    return [
-      ...tables.map((table, i) => {
-        const agent = new ObservationalLearner(table),
-          rng = random(91 + i);
-        return (id: string) => agent.choose(env.observe(id), rng, 0.05);
-      }),
-      ...(['trained', 'reflex'] as const).map((method, i) => {
-        const policy = controller(method, model.table, 500 + i);
-        return (id: string) => policy.act(env.observe(id));
-      }),
-    ];
-  }
-  let policies = controllers();
   function report() {
-    const p = env.observe('a' + selected).physiology;
+    const p = unpack(
+      current.senses.subarray(selected * width, (selected + 1) * width),
+    ).physiology;
     const pct = (n: number) => Math.round(n * 100) + '%';
     el('step').textContent =
-      `${names[selected]} · ${env.round} / 180 · ${view.bodies[selected].health > 0 ? verbs[view.bodies[selected].action as Choice] : 'Kiệt sức'}`;
+      `${names[selected]} · ${current.round} / 180 · ${view.bodies[selected].health > 0 ? verbs[view.bodies[selected].action as Choice] : 'Kiệt sức'}`;
     el('vitals').textContent =
       `Đói ${pct(p.hunger)} · Khát ${pct(p.thirst)} · Máu ${pct(p.health)} · Sức ${pct(p.energy)}`;
     el('compare').innerHTML = view.bodies
@@ -213,6 +219,7 @@ export async function ecosystem(
       .join('');
   }
   function resize() {
+    dirty = true;
     const a = innerWidth / innerHeight;
     camera.right = Math.max(7.5, 9 * a) * (follow ? 0.48 : 1);
     camera.left = -camera.right;
@@ -224,6 +231,7 @@ export async function ecosystem(
   window.addEventListener('resize', resize);
   resize();
   select.onchange = () => {
+    dirty = true;
     selected = Number(select.value);
     report();
   };
@@ -233,37 +241,43 @@ export async function ecosystem(
     resize();
   };
   function pause(value: boolean) {
-    paused = value;
+    dirty = true;
+    paused = scheduler.scenePaused = live.paused = value;
     el('pause').textContent = paused ? '▶' : 'Ⅱ';
     el('pause').setAttribute('aria-label', paused ? 'Tiếp tục' : 'Tạm dừng');
   }
   el('pause').onclick = () => pause(!paused);
-  function reset() {
-    env.reset(460000000);
-    policies = controllers();
-    view = env.view();
+  function place() {
     view.bodies.forEach((b, i) => bodies[i].position.set(b.x, 0, -b.y));
-    last = performance.now();
-    pause(false);
     report();
   }
-  el('reset').onclick = reset;
-  reset();
+  el('reset').onclick = async () => {
+    await live.reset();
+    pause(false);
+  };
+  place();
+  live.start((next) => {
+    dirty = true;
+    current = next;
+    view = next.view;
+    if (!next.round) place();
+    if (!view.bodies.some((b) => b.active)) pause(true);
+    report();
+  });
   function frame(time: number) {
-    if (!paused && time - last > 360) {
-      const actions: Record<string, Choice> = {};
-      const active = env.getActiveAgents();
-      if (active.length) {
-        for (const id of active) {
-          const policy = policies[Number(id.slice(1))];
-          if (policy) actions[id] = policy(id);
-        }
-        env.step(actions);
-        view = env.view();
-        report();
-      } else pause(true);
-      last = time;
+    if (last && time > last) {
+      const dt = time - last;
+      monitor.add('frame', dt);
+      scheduler.frameMs = scheduler.frameMs
+        ? 0.9 * scheduler.frameMs + 0.1 * dt
+        : dt;
     }
+    last = time;
+    if (paused && !dirty) {
+      requestAnimationFrame(frame);
+      return;
+    }
+    dirty = false;
     patches.forEach((g, i) => {
       g.visible = view.patches[i].stock > 0;
     });
