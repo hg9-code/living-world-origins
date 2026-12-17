@@ -47,18 +47,21 @@ with sync_playwright() as runtime:
     click("Save", "Saved locally")
     click("Evaluate", "Rejected on validation")
     click("Stop", "Training stopped")
-    page.evaluate("""() => new Promise((resolve,reject) => {
+    # A timed autosave may have rotated the previous slot since the first manual save.
+    previous = page.evaluate("""() => new Promise((resolve,reject) => {
         const db = indexedDB.open('origins-local-v1')
         db.onsuccess = () => {
             const tx = db.result.transaction('versions','readwrite')
             const store = tx.objectStore('versions')
+            const previous = store.get('candidate-previous')
             const item = store.get('candidate')
             item.onsuccess = () => store.put({...item.result, checksum:'broken'},'candidate')
-            tx.oncomplete = () => { db.result.close(); resolve() }
+            tx.oncomplete = () => { db.result.close(); resolve(JSON.parse(previous.result.checkpoint).model.episode) }
             tx.onabort = () => reject(tx.error)
         }
     })""")
-    click("Load", f"Restored {first}")
-    assert episode() == first and not errors, errors
+    assert first <= previous < second, (first,previous,second)
+    click("Load", f"Restored {previous}")
+    assert episode() == previous and not errors, errors
     print(browser.version, "restored", first, "resumed", second, "fallback", episode())
     browser.close()

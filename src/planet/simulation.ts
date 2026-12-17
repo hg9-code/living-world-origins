@@ -1,3 +1,4 @@
+import { survey, type Trail } from './navigation';
 import {
   axes,
   cross,
@@ -34,7 +35,8 @@ import type { NPCObservation } from '../agent/protocol';
 export const period = 120;
 export type Actor = Pose & {
   id: string;
-  policy: 'orbit' | 'grazer' | typeof pinned;
+  trail?: Trail;
+  policy: 'survey' | 'orbit' | 'grazer' | typeof pinned;
   body: World['body'];
   vitals: World['physiology'];
   contacts: World['contacts'];
@@ -159,7 +161,38 @@ export function simulate(r: Region, table: Table, border: Border = []): Region {
     if (a.vitals.health <= 0) continue;
     a.age++;
     let distance = 0;
-    if (a.policy === 'orbit') {
+    if (a.policy === 'survey' && a.trail) {
+      const step = Math.min(1.6, w.radius * 0.05);
+      const scans = [0, 0.55, -0.55, 1.1, -1.1, 1.65, -1.65].map((angle) => {
+        const forward = mix(
+          a.forward,
+          Math.cos(angle),
+          cross(a.up, a.forward),
+          Math.sin(angle),
+        );
+        const samples = [0.25, 0.5, 0.75, 1].map((k) =>
+          w.terrain(w.travel({ up: a.up, forward }, k * step).up),
+        );
+        return {
+          angle,
+          water: samples.some((t) => t.water),
+          rise: samples[3].height - w.terrain(a.up).height,
+        };
+      });
+      const decision = survey(a.trail, w.radius, scans);
+      distance = decision.distance;
+      a.action = distance ? 'move' : 'stop';
+      if (!validateAction({ kind: a.action }).allowed) throw Error('Safety');
+      a.forward = normal(
+        mix(
+          a.forward,
+          Math.cos(decision.angle),
+          cross(a.up, a.forward),
+          Math.sin(decision.angle),
+        ),
+      );
+      a.memory.push(a.trail.returning ? 'return' : 'explore');
+    } else if (a.policy === 'orbit') {
       distance = (2 * Math.PI * w.radius) / period;
       a.action = 'move';
       if (!validateAction({ kind: a.action }).allowed) throw Error('Safety');
@@ -247,11 +280,12 @@ export function publicView(r: Region) {
     owner: r.owner,
     ambient: r.ambient,
     stock: r.patches.map((p) => p.stock),
-    actors: r.actors.map(({ id, up, forward, distance }) => ({
+    actors: r.actors.map(({ id, up, forward, distance, action }) => ({
       id,
       up,
       forward,
       distance,
+      action,
     })),
   };
 }

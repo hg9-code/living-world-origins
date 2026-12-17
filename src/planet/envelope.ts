@@ -1,5 +1,6 @@
 import { exact, uuid } from '../peer/fields';
 const nat = (n: number) => Number.isSafeInteger(n) && n >= 0;
+import { faces, type Face } from './geometry';
 const kinds = [
   'REGION_HELLO',
   'REGION_STATE',
@@ -20,7 +21,7 @@ const kinds = [
 export type Op = (typeof kinds)[number];
 export type Message = {
   world: string;
-  region: 'F';
+  region: Face;
   epoch: number;
   tick: number;
   event: string;
@@ -33,7 +34,7 @@ export function packet(v: unknown): v is Message {
   const p = v as Message;
   return (
     uuid(p.world) &&
-    p.region === 'F' &&
+    faces.includes(p.region) &&
     nat(p.epoch) &&
     p.epoch > 0 &&
     nat(p.tick) &&

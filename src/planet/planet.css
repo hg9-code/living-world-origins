@@ -109,3 +109,27 @@
     padding: 18px;
   }
 }
+.planet .top a {
+  pointer-events: auto;
+}
+.desk input:not([type='checkbox']),
+.desk select {
+  box-sizing: border-box;
+  max-width: 100%;
+  background: #09252c;
+  color: #dbf5e9;
+  border: 1px solid #ffffff44;
+  border-radius: 6px;
+  padding: 8px;
+}
+.desk label {
+  display: block;
+  margin: 10px 0;
+}
+.desk pre {
+  font-variant-numeric: tabular-nums;
+}
+.desk #diagnostics {
+  border-left: 2px solid #efbc65;
+  padding-left: 12px;
+}

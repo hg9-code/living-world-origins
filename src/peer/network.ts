@@ -41,7 +41,7 @@ export function signal(text: string, type: 'offer' | 'answer') {
 }
 const pairingWindowMs = 10 * 60_000;
 export class PeerNetwork {
-  readonly pc = new RTCPeerConnection({ iceServers: [] });
+  readonly pc: RTCPeerConnection;
   readonly wire: Wire;
   private channel?: RTCDataChannel;
   private queue: string[] = [];
@@ -68,18 +68,39 @@ export class PeerNetwork {
   messages = 0;
   rtt = 0;
   connectMs = 0;
+  route = 'ICE pending';
+  private async inspectRoute() {
+    const stats = await this.pc.getStats();
+    stats.forEach((row) => {
+      if (
+        row.type === 'candidate-pair' &&
+        row.state === 'succeeded' &&
+        row.nominated
+      ) {
+        this.route = [row.localCandidateId, row.remoteCandidateId].some(
+          (key) => stats.get(key)?.candidateType === 'relay',
+        )
+          ? 'relay'
+          : 'direct';
+      }
+    });
+  }
   constructor(
     readonly host: boolean,
     session: string,
     private handle: (p: Packet) => Promise<void>,
     private ended: (reason: string) => void,
+    config: RTCConfiguration = { iceServers: [] },
   ) {
+    this.pc = new RTCPeerConnection(config);
     this.wire = new Wire(session, id());
     this.pc.onconnectionstatechange = () => {
+      if (this.pc.connectionState === 'connected')
+        void this.inspectRoute().catch(() => (this.route = 'unknown'));
       if (this.pc.connectionState === 'failed') {
         this.close(
           this.pc.iceConnectionState === 'failed'
-            ? 'ICE failed. Try the same Wi-Fi without guest isolation. This build has no TURN relay.'
+            ? 'ICE failed. Try the same Wi-Fi without guest isolation. Check relay configuration.'
             : 'WebRTC failed. Disconnect both browsers and repeat pairing with a new offer.',
         );
       } else if (this.pc.connectionState === 'closed')
