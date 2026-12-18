@@ -1,5 +1,7 @@
 # Phase 10 review · Persistent planet and dedicated authority
 
+> Historical audit of ebbeaa13. For current commands and validation after corrections, use [host recovery testing](HOST_RECOVERY_TESTING.md). The original HTTP LAN procedure below is superseded by [TLS migration](DEDICATED_HOST_MIGRATION.md).
+
 **Release decision — hold two-PC deployment.** The experimental host can run unattended, save and resume. The coordinated migration path worked with separate processes on one Linux machine. A copied standalone database produced two active writers for the same world ID. Do not copy a live or stopped authority directory to create a replacement host.
 
 ## A–B. Executive summary and scope

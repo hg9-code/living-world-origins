@@ -81,3 +81,7 @@ The [distributed world](DISTRIBUTED_WORLD.md) uses [spherical coordinates](PLANE
 
 ## Phase 09 · Optional cognition
 The planet worker projects local observations and prior-tick gestures, gets a Q1 proposal, invokes the [personal controller](ADVANCED_NPC_COGNITION.md) and applies the existing safety gate. Internal and body sensors supply feedback after the step. The experiment worker is independent. Rendering receives projections, while the coordinator dashboard can inspect a cloned state. Only the coordinator writes final commits.
+
+## Phase 10 · Independent authority
+
+scripts/host/main.mjs loads src/host/engine.ts in Node 24. Each job advances all faces using prior borders, migrates once and seals one versioned world. Region ownership changes preserve actor data. The optional viewer polls a projection. The coordinator replays proposals and persists voting decisions in its own transaction. Protocol 2 is separate from the browser election relay. A maximum of 64 queued operations, bounded response bodies and skipped busy intervals limit load. SQLite writes and replay remain synchronous work on the host. See [authority](HOST_AUTHORITY.md) and [limitations](HOST_FAILOVER.md).

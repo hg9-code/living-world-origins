@@ -1,0 +1,35 @@
+# Phase 10 · Authority and checkpoints
+
+Use Node 24, a local disk with SQLite file locks and a complete `npm ci` installation. The Node process loads TypeScript using Vite's module loader and closes that loader. The simulation runs without a browser, DOM, Three.js rendering or a GPU. It does not run from the static Pages bundle.
+
+## Solo operation
+
+From the repository root in CMD, PowerShell or a Linux terminal, run the first line and use another terminal for commands two through five. Wait for exit before the last line.
+
+```sh
+npm run sim:host -- start --port 8790 --dir runs/solo
+npm run sim:host -- status --port 8790
+npm run sim:host -- pause --port 8790
+npm run sim:host -- save --port 8790
+npm run sim:host -- stop --port 8790
+npm run sim:host -- restore --port 8790 --dir runs/solo
+```
+
+Use `npm run sim:host -- resume --port 8790` to unpause. Bare `npm run sim:host` starts or resumes runs/host-8790. Start may create a world. Restore requires a committed head. Optional `--seed 73` sets the creation seed. `--ms 250` sets the requested interval, allowed range 25–1000 ms. Busy intervals are skipped. The clock does not advance over downtime.
+
+The CLI discovers a random per-boot control credential in the same OS user's authority directory by port. Keep HOST_VAULT identical in both terminals. Only loopback requests with the correct Host, token and no Origin may control a process. Stop drains prior work, writes a final record, closes the store and returns its sequence and world hash. A witness has no snapshot. SIGINT and SIGTERM use the same finalization. A crash relies on the last fully committed transaction. The member receipt identifies local state. Check coordinator status for cluster authority.
+
+## Recovery boundary
+
+HOST_VAULT defaults to living-world-origins/authority under LOCALAPPDATA, XDG_STATE_HOME or ~/.local/state, in that order. Use a private local path outside the world directory and any web root. Preserve permissions, including Windows ACLs. The key is the SHA-256 of the canonical world directory. A second lock in this vault guards against renaming a live directory. The scope distinguishes solo, ordered coordinator membership and individual replicas. Do not copy the vault, run duplicate arbiters or snapshot and clone the whole machine. Local software cannot fence two independent copies of every trust anchor. Cross-PC ownership requires the [coordinated path](DEDICATED_HOST_MIGRATION.md).
+
+One SQLite transaction uses ATTACH, rollback journals and FULL synchronization to persist the latest format-2 record in a separate database alongside a rolling three-record journal. The vault retains the latest payload and expected digest. Startup verifies the exact sequence and digest, then the inner world checksum, schema and private memories. It tries primary, mirror, then vault payload. A stale local row cannot override the vault. A missing binding with existing records, incompatible scope, newer unmatched journal, loss of all current payloads or failure to open a damaged SQLite file stops recovery. Preserve evidence and investigate. There is no automatic rollback. Same-disk redundancy does not protect against loss of the device.
+
+A world remains bound even if the primary directory is deleted. Do not recycle paths for unrelated worlds. Save writes a private transfer.json. To verify an exact export during a solo restart add `--import runs/solo/transfer.json` to restore. An older revision, even at the same tick, is refused. For an independent copy use a new empty directory and one of these alternatives.
+
+```sh
+npm run sim:host -- fork --import runs/solo/transfer.json --dir runs/copy --port 8795
+npm run sim:host -- fork --from runs/old-world --dir runs/recovered --port 8796
+```
+
+The second command reads a stopped legacy journal in read-only mode. Both create a paused world with a new session and owners, preserving the validated tick, actors and memories. Pre-correction journals cannot automatically claim their old identities. Transfer files contain private data and are checksummed, not signed. Accept files only from trusted sources.

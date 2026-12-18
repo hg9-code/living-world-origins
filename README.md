@@ -1,5 +1,13 @@
 # Living World: Origins
 
+## Phase 10 · Dedicated planet host
+
+Use **Node 24** and `npm ci`, then run `npm run sim:host` in a terminal. No browser is required. In another terminal run `npm run sim:host -- status`. Pause, resume, save and stop use the same syntax. The optional viewer is available via `npm run dev` at `?host`. The original `?planet` remains independent.
+
+World directories require their matching external authority vault. Legacy or copied data needs an explicit new-ID fork. Use coordinated migration for same-ID continuation across PCs. Physical two-PC testing remains outstanding.
+
+[Authority and recovery](docs/HOST_AUTHORITY.md) · [TLS and migration](docs/DEDICATED_HOST_MIGRATION.md) · [Failover](docs/HOST_FAILOVER.md) · [Tests](docs/HOST_RECOVERY_TESTING.md)
+
 ## Phase 09 · Cognitive learning
 Run `npm ci` and `npm run dev` with Node 24, then open `?COGNITIVE_LEARNING_DEMO`. Compare eight conditions with `npm run eval:cognition`. New-start meal success was 64/64 with planning and 38/64 with Phase 08. Social advice improved first attempts over individual exploration only. The controlled trials do not establish open-world survival.
 
