@@ -45,13 +45,17 @@ The vault binds the canonical path and authority scope. Recovery checks the expe
 
 The host requests a 250 ms interval by default and skips busy intervals. The queue is bounded at 64 operations. Status reports CPU time, RSS, tick, queue and step diagnostics, with transfer counters on members. [Measurements](HOST_RECOVERY_TESTING.md) separate in-memory advancement from process recovery. Rendering quality and [worker budgets](ADAPTIVE_TRAINING.md) must preserve sensory and safety semantics.
 
+### Phase 11 ecology mode
+
+The [local chart](../src/biosphere/demo.ts), headless trials and dedicated ecology model use the same advance function. Region simulation receives the optional private life extension. Prior borders, local decisions, [physical authorization](../src/biosphere/navigation.ts), region fencing, [turnover](../src/biosphere/population.ts) and migration occur before sealing. Directed travel uses separate bounded landmarks. The public view adds aggregate ecology only. See [model and persistence](ADVANCED_ECOLOGY.md).
+
 ## KNOWN LIMITATIONS
 
 - The trusted coordinator serializes writes. Voting does not guarantee synchronous storage on two devices. Full installation cloning, malicious administrators and loss of all current payloads exceed the recovery contract.
 - Private snapshots require trusted storage and transport. A checksum cannot authenticate a sender. Restrict public state access at the network boundary.
-- Synchronous replay and SQLite writes compete with tick execution. Validation caps each face at eight actors and the serialized world data at 64,000 JavaScript string units. Fixed populations cannot demonstrate evolution.
+- Synchronous replay and SQLite writes compete with tick execution. Legacy validation caps each face at eight actors and the serialized world data at 64,000 JavaScript string units. Ecology allows up to 20 records across all faces and keeps the same serialization bound.
 - Local tests cover processes and loopback TLS. Physical LAN, platform-specific locking, heterogeneous replay and sustained mobile rendering remain unverified.
 
 ## PLANNED ARCHITECTURE
 
-[Phase 11 prerequisites](ROADMAP.md#phase-11--planned) cover habitat and resource accounting, population turnover, longer environmental cycles, adaptation and comparative evaluation. They require schema and performance budgets before implementation. Replicated coordinator storage, concurrent face delegation and automatic endpoint discovery remain separate open designs.
+Replicated coordinator storage, concurrent ecology face delegation and automatic endpoint discovery remain open designs. See [remaining gates](ROADMAP.md).

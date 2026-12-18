@@ -2,7 +2,13 @@
 
 [Roadmap](docs/ROADMAP.md) · [Runtime architecture](docs/ARCHITECTURE.md) · [Validation results](docs/TEST_PLAN.md#phase-10-validation)
 
-Phase 10 passed local host checks. Physical LAN deployment remains unverified. Phase 11 is **PLANNED**.
+Phase 10 passed local host checks. Physical LAN deployment remains unverified.
+
+## Phase 11 · Experimental ecology
+
+Use Node 24, run `npm ci` and `npm run dev`, then open `?PHASE_11_ECOSYSTEM_DEMO`. Assign a destination on the map or let Nova search for the ford. Run `npm run eval:ecology` and `npm run eval:terrain` for controlled trials. Dedicated ecology requires a fresh world created with `--model ecology`. Existing worlds retain their rules.
+
+[Run locally](docs/PHASE_11_LOCAL_TESTING.md) · [Model](docs/ADVANCED_ECOLOGY.md) · [Results](docs/PHASE_11_BENCHMARKS.md)
 
 ## Phase 10 · Dedicated planet host
 

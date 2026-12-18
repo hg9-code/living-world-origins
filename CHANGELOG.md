@@ -1,5 +1,9 @@
 # Changelog
 
+## Phase 11 · Experimental
+- Added opt-in ecological cohorts, heritable variation, resource-limited recruitment and terrain-constrained journeys on six faces.
+- Added a local Vietnamese map, host projection, snapshot validation, controlled studies and migration regressions. [Scope and limitations](docs/ADVANCED_ECOLOGY.md).
+
 ## Documentation review
 - Reconciled the [roadmap](docs/ROADMAP.md) and [architecture](docs/ARCHITECTURE.md) with PR #14. Recorded local validation and physical deployment gaps. Phase 11 remains planned.
 
