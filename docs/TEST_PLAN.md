@@ -163,3 +163,8 @@ The embodiment suite exercises patch allocation, repeat coarsening, geometry dis
   - `sim:host start --world natural --radius 128 --model ecology`, plus the refusal cases;
   - `scripts/check-terrain-visual.py` with `WORLD=legacy|natural` and `RADIUS=32|128`.
 - **Results:** see [authority migration](PHASE_12A1R2_AUTHORITY_MIGRATION.md#validation).
+
+### Terrain performance profiling (OPT.1)
+
+- `tests/terrain-profiler.test.ts` checks that profiling on and off yields byte-identical legacy and natural geometry with the same LOD and build counts. It also checks that live byte accounting returns to 0 after dispose, and that p95 is reported only for n ≥ 20.
+- Benchmarks are manual and not part of `npm test`: `node --expose-gc scripts/bench-terrain.mjs` and `scripts/profile-terrain-browser.py`. See [the report](performance/PHASE_12A_OPT1_REPORT.md#reproduction).
