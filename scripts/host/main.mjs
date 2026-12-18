@@ -1,4 +1,9 @@
-import { createServer } from 'node:http';
+import {
+  controlEndpoint,
+  equal,
+  publishControl,
+  transport,
+} from './security.mjs';
 import { parseArgs } from 'node:util';
 import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -19,9 +24,17 @@ const {
 } = parseArgs({
   allowPositionals: true,
   options: Object.fromEntries(
-    ['port', 'dir', 'bind', 'id', 'coordinator', 'ms', 'seed', 'import'].map(
-      (k) => [k, { type: 'string' }],
-    ),
+    [
+      'port',
+      'dir',
+      'bind',
+      'id',
+      'coordinator',
+      'ms',
+      'seed',
+      'import',
+      'from',
+    ].map((k) => [k, { type: 'string' }]),
   ),
 });
 const port = Number(opts.port ?? 8790),
@@ -30,12 +43,19 @@ const port = Number(opts.port ?? 8790),
 const loopback = '127.0.0.1';
 const root = opts.dir ?? 'runs/host-' + port,
   file = join(root, 'transfer.json');
-const local = 'http://' + loopback + ':' + port;
+
 requireOk(Number.isInteger(port) && port > 0 && port < 65536);
-if (!['start', 'standby', 'witness', 'coordinator'].includes(cmd)) {
-  const r = await fetch(local + '/control', {
+if (
+  !['fork', 'restore', 'start', 'standby', 'witness', 'coordinator'].includes(
+    cmd,
+  )
+) {
+  const { url, token } = controlEndpoint(port);
+  requireOk(env.NODE_TLS_REJECT_UNAUTHORIZED !== '0');
+  const r = await fetch(url, {
+    redirect: 'error',
     method: 'POST',
-    headers: { 'X-Origins-Control': '1' },
+    headers: { 'X-Origins-Control': token },
     body: JSON.stringify({ cmd, target }),
     signal: AbortSignal.timeout(5000),
   });
@@ -55,14 +75,35 @@ async function launch() {
       tickMs <= 1000 &&
       members.includes(seat),
   );
-  requireOk(cmd === 'start' || coord || url, 'Provide --coordinator');
+  requireOk(
+    ['start', 'restore', 'fork'].includes(cmd) || coord || url,
+    'Provide --coordinator',
+  );
+  requireOk(
+    !['restore', 'fork'].includes(cmd) || !url,
+    'Restore and fork are solo only',
+  );
+  requireOk(!opts.from || cmd === 'fork', 'Only fork accepts --from');
+  requireOk(
+    cmd !== 'fork' || Boolean(opts.from) !== Boolean(opts.import),
+    'Fork requires either --import transfer.json or --from directory',
+  );
+  const { server, tls } = transport(bind, url, env);
+  let controlKey;
+
   requireOk(!coord || !url);
+  requireOk(!opts.id || url, 'Member ID requires --coordinator');
   requireOk(
     [loopback, '0.0.0.0'].includes(bind),
     'Bind to 127.0.0.1 or 0.0.0.0',
   );
   requireOk((seat === 'W') === (cmd === 'witness'));
-  requireOk(!opts.import || (url && seat !== 'W'));
+  requireOk(
+    !opts.import ||
+      cmd === 'fork' ||
+      cmd === 'restore' ||
+      (url && seat !== 'W'),
+  );
   requireOk(!url || !opts.seed, 'Seed is managed at the coordinator');
   const keys = (env.HOST_KEYS ?? '').split(',');
   if (coord)
@@ -99,15 +140,34 @@ async function launch() {
   const current = await store?.load(sim);
   const solo = !coord && !url;
   const boot = randomUUID();
+  if (cmd === 'restore') {
+    requireOk(current, 'No committed world in this directory');
+    if (opts.import) {
+      const s = await WorldSnapshotTransfer.read(opts.import, sim);
+      requireOk(
+        current.snapshot.hash === s.hash,
+        'Checkpoint does not match the latest committed world',
+      );
+    }
+  }
+  if (cmd === 'fork') requireOk(!current, 'Fork requires a fresh directory');
   if (!url) {
-    const snapshot = current
-      ? solo
-        ? await sim.transfer(current.snapshot, boot)
-        : current.snapshot
-      : await sim.create(boot, Number(opts.seed ?? 73));
+    const snapshot =
+      cmd === 'fork'
+        ? await sim.fork(
+            opts.from
+              ? await WorldSnapshotTransfer.legacy(opts.from, sim)
+              : await WorldSnapshotTransfer.read(opts.import, sim),
+            boot,
+          )
+        : current
+          ? solo
+            ? await sim.transfer(current.snapshot, boot)
+            : current.snapshot
+          : await sim.create(boot, Number(opts.seed ?? 73));
     store.save({
       snapshot,
-      paused: current?.paused ?? false,
+      paused: current?.paused ?? cmd === 'fork',
       term: (current?.term ?? 0) + 1,
       leader: solo ? 'solo' : null,
       boot: solo ? boot : null,
@@ -116,7 +176,7 @@ async function launch() {
   }
   const election = coord ? new HostElectionIntegration(store, sim) : null;
   let manual, imported;
-  if (opts.import) {
+  if (opts.import && url) {
     requireOk(url && store, 'Manual import requires a cluster member');
     const s = await WorldSnapshotTransfer.read(opts.import, sim);
     manual = s.hash;
@@ -140,9 +200,16 @@ async function launch() {
   let error = '',
     closing = false,
     running = false,
-    queue = Promise.resolve();
+    queue = Promise.resolve(),
+    depth = 0,
+    skipped = 0,
+    lastStepMs = 0;
   function serial(task) {
-    const result = queue.then(task);
+    requireOk(depth < 64, 'Queue full');
+    depth++;
+    const result = queue.then(task).finally(() => {
+      depth--;
+    });
     queue = result.catch(() => {});
     return result;
   }
@@ -154,6 +221,10 @@ async function launch() {
       cpu = process.cpuUsage(initialCPU);
     return {
       role: cmd,
+      recoveredFrom: store?.recoveredFrom,
+      skipped,
+      lastStepMs,
+      queueDepth: depth,
       seat: url ? seat : undefined,
       leader: member && !member.ready ? null : a?.leader,
       term: a?.term,
@@ -181,7 +252,8 @@ async function launch() {
   }
   async function control({ cmd: action, target }) {
     if (action === 'stop') {
-      setImmediate(shutdown);
+      const receipt = finalize();
+      return { ...status(), stopped: true, receipt };
     } else if (action === 'save') {
       requireOk(store?.current);
       WorldSnapshotTransfer.export(file, store.current.snapshot);
@@ -197,12 +269,23 @@ async function launch() {
     else requireOk(action === 'status', 'Unknown command');
     return status();
   }
-  const server = createServer(async (req, res) => {
+  server.on('request', async (req, res) => {
     try {
       res.setHeader('Cache-Control', 'no-store');
       res.setHeader('Content-Type', 'application/json');
       if (req.method === 'GET' && req.url === '/state' && !url) {
-        res.setHeader('Access-Control-Allow-Origin', '*');
+        const origin = req.headers.origin;
+        if (origin) {
+          const u = new URL(origin);
+          requireOk(
+            origin === env.HOST_UI_ORIGIN ||
+              origin === (tls ? 'https' : 'http') + '://' + req.headers.host ||
+              ['localhost', '127.0.0.1', '[::1]'].includes(u.hostname),
+            'Untrusted viewer origin',
+          );
+          res.setHeader('Access-Control-Allow-Origin', origin);
+          res.setHeader('Vary', 'Origin');
+        }
         const frame = store.current;
         res.end(
           JSON.stringify({
@@ -228,16 +311,21 @@ async function launch() {
           requireOk(
             req.socket.remoteAddress === loopback &&
               req.headers.host === '127.0.0.1:' + port &&
-              req.headers['x-origins-control'] === '1',
+              equal(req.headers['x-origins-control'], controlKey),
           );
           return control(data);
         }
         requireOk(coord && req.url === '/member');
         const id =
           members[
-            keys.findIndex((k) => req.headers.authorization === 'Bearer ' + k)
+            keys.findIndex((k) =>
+              equal(req.headers.authorization, 'Bearer ' + k),
+            )
           ];
-        requireOk(id && id === data.seat);
+        requireOk(
+          id && id === data.seat && data.protocol === 2,
+          'Invalid membership or protocol',
+        );
         return election.request(id, data);
       });
       res.end(JSON.stringify(result));
@@ -247,7 +335,12 @@ async function launch() {
     }
   });
   const timer = setInterval(() => {
-    if (running || closing) return;
+    if (closing) return;
+    if (running || depth >= 60) {
+      skipped++;
+      return;
+    }
+    const tickStart = performance.now();
     running = true;
     serial(async () => {
       if (closing) return;
@@ -265,20 +358,46 @@ async function launch() {
         error = e.message;
       })
       .finally(() => {
+        lastStepMs = performance.now() - tickStart;
         running = false;
       });
   }, tickMs);
-  function shutdown() {
+  function finalize() {
     if (closing) return;
     closing = true;
     clearInterval(timer);
+    try {
+      if (!store?.current) return null;
+      store.save(store.current);
+      return { seq: store.head.seq, hash: store.current.snapshot.hash };
+    } catch (e) {
+      process.exitCode = 1;
+      throw e;
+    } finally {
+      store?.close();
+      setImmediate(() => server.close());
+    }
+  }
+  function shutdown() {
+    if (closing) return;
+    clearInterval(timer);
     server.close();
-    server.closeIdleConnections();
-    void serial(() => store?.close());
+    closing = true;
+    queue
+      .then(() => {
+        closing = false;
+        const receipt = finalize();
+        console.log(JSON.stringify({ stopped: true, receipt }));
+      })
+      .catch((e) => {
+        console.error(e.message);
+        process.exitCode = 1;
+      });
   }
   process.on('SIGINT', shutdown);
   process.on('SIGTERM', shutdown);
-  server.listen(port, bind, () =>
-    console.log(JSON.stringify({ listening: port, ...status() })),
-  );
+  server.listen(port, bind, () => {
+    controlKey = publishControl(port, tls);
+    console.log(JSON.stringify({ listening: port, ...status() }));
+  });
 }

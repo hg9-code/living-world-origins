@@ -1,3 +1,4 @@
+import { seasonAt, census } from './ecology';
 import { id } from '../peer/fields';
 import { decode } from '../workers/models';
 import { pinned } from '../workers/protocol';
@@ -32,10 +33,25 @@ export async function engine(checkpoint: string) {
           if (a.brain) a.vitals = { ...a.vitals, hunger: 0.85 };
       return snapshots.seal(p);
     },
+    async fork(s: Snapshot, owner: string) {
+      const p = await snapshots.restore(s);
+      p.session = id();
+      p.revision = 1;
+      for (const r of p.regions) {
+        r.owner = owner;
+        r.epoch++;
+      }
+      return snapshots.seal(p);
+    },
     async advance(s: Snapshot) {
       const p = await snapshots.restore(s);
       p.regions = p.regions.map((r) =>
-        simulate(r, model.model.table, borders(p.regions, r)),
+        simulate(
+          r,
+          model.model.table,
+          borders(p.regions, r),
+          seasonAt(r.tick + 1, r.seed, r.id),
+        ),
       );
       p.revision++;
       migrate(p);
@@ -58,6 +74,8 @@ export async function engine(checkpoint: string) {
         seed: p.regions[0].seed,
         radius: p.regions[0].radius,
         regions: p.regions.map(publicView),
+        census: census(p),
+        seasons: p.regions.map((r) => seasonAt(r.tick, r.seed, r.id).season),
       };
     },
     restore: (s: Snapshot) => snapshots.restore(s),

@@ -7,8 +7,9 @@ def tick():
     with urllib.request.urlopen(endpoint+'/state') as r:
         return json.load(r)['regions'][0]['tick']
 with tempfile.TemporaryDirectory() as root:
+    os.environ['HOST_VAULT']=root+'/authority'
     def launch():
-        p=subprocess.Popen(['node','scripts/host/main.mjs','start','--dir',root,'--port','19015','--ms','80'],stdout=subprocess.PIPE,text=True)
+        p=subprocess.Popen(['node','scripts/host/main.mjs','start','--dir',root+'/world','--port','19015','--ms','80'],stdout=subprocess.PIPE,text=True)
         assert 'listening' in p.stdout.readline()
         return p
     host=launch()

@@ -23,7 +23,7 @@
     "benchmark:scaling": "node scripts/scaling.mjs",
     "eval:cognition": "node scripts/cognition.mjs",
     "sim:host": "node scripts/host/main.mjs",
-    "test:host": "node scripts/check-host.mjs",
+    "test:host": "node scripts/check-host.mjs && node scripts/check-host-security.mjs",
     "benchmark:host": "node scripts/host-soak.mjs"
   },
   "dependencies": {

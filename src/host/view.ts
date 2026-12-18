@@ -42,18 +42,28 @@ export async function watchHost() {
         ' · ' +
         (f.leader ?? 'fenced') +
         (f.paused ? ' · paused' : '');
-      document.querySelector('pre')!.textContent = f.regions
-        .map(
-          (r) =>
-            r.id +
-            ' · ' +
-            r.ambient.toFixed(1) +
-            ' °C · stock ' +
-            r.stock.join('/') +
-            '\n' +
-            r.actors.map((a) => a.id + ' / ' + a.action).join('\n'),
-        )
-        .join('\n\n');
+      document.querySelector('pre')!.textContent =
+        'Living ' +
+        f.census.alive +
+        ' · Plants ' +
+        f.census.plants +
+        ' · Water ' +
+        f.census.water +
+        '\n\n' +
+        f.regions
+          .map(
+            (r, i) =>
+              r.id +
+              ' · ' +
+              f.seasons[i] +
+              ' · ' +
+              r.ambient.toFixed(1) +
+              ' °C · stock ' +
+              r.stock.join('/') +
+              '\n' +
+              r.actors.map((a) => a.id + ' / ' + a.action).join('\n'),
+          )
+          .join('\n\n');
     } catch {
       notice.textContent = 'Disconnected · retrying same world…';
     }

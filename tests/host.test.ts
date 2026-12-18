@@ -33,3 +33,37 @@ it('recovers committed public frames without private records, rejects stale or a
   ).toBe(true);
   await expect(sim.advance({ ...next, data: s.data })).rejects.toThrow();
 });
+import { seasonAt, census } from '../src/host/ecology';
+it('conserves stock under seasonal renewal, migration and restart', async () => {
+  const sim = await engine(model);
+  let s = await sim.create(id(), 72);
+  const visited = new Set<string>();
+  for (let i = 1; i <= 1801; i++) {
+    const a = await sim.restore(s);
+    if (i === 600)
+      expect(await sim.advance(JSON.parse(JSON.stringify(s)))).toEqual(
+        await sim.advance(s),
+      );
+    s = await sim.advance(s);
+    const b = await sim.restore(s);
+    let spent = 0;
+    for (const [j, r] of a.regions.entries()) {
+      const climate = seasonAt(i, r.seed, r.id);
+      if (!j) visited.add(climate.season);
+      for (const [k, p] of r.patches.entries()) {
+        const after = b.regions[j].patches[k].stock;
+        const available = Math.min(
+          3,
+          p.stock +
+            Number(i % (p.kind === 'plant' ? climate.growthTicks : 30) === 0),
+        );
+        if (after < 0 || after > available) throw Error('Stock out of range');
+        spent += available - after;
+      }
+    }
+    if (spent !== census(b).intakes - census(a).intakes)
+      throw Error('Resource imbalance');
+  }
+  expect(visited.size).toBe(4);
+  expect((await sim.view(s)).census.intakes).toBeGreaterThan(0);
+}, 30000);

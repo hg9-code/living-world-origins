@@ -1,6 +1,6 @@
 import { createServer, connect } from 'node:net';
 import { spawn } from 'node:child_process';
-import { mkdtempSync, readFileSync, copyFileSync } from 'node:fs';
+import { cpSync, mkdtempSync, readFileSync, copyFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { randomBytes } from 'node:crypto';
@@ -13,6 +13,14 @@ const root = mkdtempSync(join(tmpdir(), 'origins-')),
 const port = Number(process.env.TEST_PORT ?? 18970);
 const url = (i) => 'http://127.0.0.1:' + (port + i);
 const children = new Set();
+process.env.HOST_VAULT = join(root, 'authority');
+const token = (i) =>
+  JSON.parse(
+    readFileSync(
+      join(process.env.HOST_VAULT, 'control-' + (port + i) + '.json'),
+      'utf8',
+    ),
+  ).token;
 // Route A through a cuttable TCP link. Leave the host process and its control socket alive.
 let partition = false;
 const paths = new Set();
@@ -71,7 +79,7 @@ function start(i, ...args) {
 async function control(i, cmd = 'status', target) {
   const r = await fetch(url(i) + '/control', {
     method: 'POST',
-    headers: { 'X-Origins-Control': '1' },
+    headers: { 'X-Origins-Control': token(i) },
     body: JSON.stringify({ cmd, target }),
   });
   const v = await r.json();
@@ -92,8 +100,13 @@ async function wait(i, fn) {
 async function stop(i, p, kill = false) {
   const end = once(p, 'exit');
   if (kill) p.kill('SIGKILL');
-  else await control(i, 'stop');
-  await end;
+  else {
+    const result = await control(i, 'stop');
+    assert.equal(result.stopped, true);
+    if (i !== 3) assert.equal(result.receipt.hash, result.hash);
+  }
+  const [code] = await end;
+  if (!kill) assert.equal(code, 0);
 }
 const read = (i) =>
   JSON.parse(
@@ -126,18 +139,52 @@ try {
   assert.notEqual((await once(duplicate, 'exit'))[0], 0);
   assert.match(duplicate.log, /locked/);
   await stop(4, solo);
+  const copy = join(root, 'clone');
+  cpSync(join(root, '4'), copy, { recursive: true });
+  const clone = spawn(
+    process.execPath,
+    [
+      'scripts/host/main.mjs',
+      'start',
+      '--dir',
+      copy,
+      '--port',
+      String(port + 6),
+    ],
+    { stdio: ['ignore', 'ignore', 'pipe'] },
+  );
+  let reason = '';
+  clone.stderr.on('data', (data) => (reason += data));
+  assert.equal((await once(clone, 'exit'))[0], 1);
+  assert.match(reason, /Missing authority binding/);
+  console.log('PASS cloned directory refused');
   const db = new DatabaseSync(join(root, '4', 'world.sqlite'));
   db.exec(
     "UPDATE commits SET primaryCopy='incomplete' WHERE seq=(SELECT max(seq) FROM commits)",
   );
   db.close();
   const restarted = start(4);
-  await wait(4, (x) => x.paused && x.tick === paused.tick);
+  const recoveredSolo = await wait(
+    4,
+    (x) => x.paused && x.tick === paused.tick,
+  );
+  assert.equal(recoveredSolo.recoveredFrom, 'mirror');
+  await stop(4, restarted);
+  const broken = new DatabaseSync(join(root, '4', 'world.sqlite'));
+  broken.exec(
+    "UPDATE commits SET primaryCopy='bad',mirror='bad' WHERE seq=(SELECT max(seq) FROM commits)",
+  );
+  broken.close();
+  const repaired = start(4);
+  const receipt = await wait(4, (x) => x.paused && x.tick === paused.tick);
+  assert.equal(receipt.session, paused.session);
+  assert.equal(receipt.recoveredFrom, 'vault');
+  console.log('PASS double damage recovered at exact head');
   await control(4, 'save');
   assert.deepEqual(minds(read(4)), minds(after));
   await control(4, 'resume');
   await wait(4, (x) => x.tick > paused.tick);
-  await stop(4, restarted);
+  await stop(4, repaired);
   console.log(
     'PASS headless',
     before.tick,

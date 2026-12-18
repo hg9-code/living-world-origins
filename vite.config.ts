@@ -10,7 +10,21 @@ const https =
     : undefined;
 export default defineConfig({
   base,
-  server: { https },
+  server: {
+    https,
+    fs: {
+      deny: [
+        '.env',
+        '.env.*',
+        '*.{crt,pem,key}',
+        '**/.git/**',
+        '**/runs/**',
+        '**/*.sqlite*',
+        '**/transfer.json',
+        '**/control-*.json',
+      ],
+    },
+  },
   preview: { https },
   build: {
     rollupOptions: {

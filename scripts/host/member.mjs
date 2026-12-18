@@ -53,6 +53,7 @@ export class StandbySimulationHost {
     const prev = this.remote;
     const body = JSON.stringify({
       ...command,
+      protocol: 2,
       seat: this.id,
       boot: this.boot,
       term: prev?.term,
@@ -71,8 +72,14 @@ export class StandbySimulationHost {
       redirect: 'error',
     });
     requireOk(res.ok, 'Coordinator refused ' + command.op);
-    const raw = await res.text();
-    requireOk(raw.length < 150000);
+    const chunks = [];
+    let size = 0;
+    for await (const part of res.body) {
+      size += part.byteLength;
+      requireOk(size <= 150000, 'Oversized coordinator response');
+      chunks.push(part);
+    }
+    const raw = Buffer.concat(chunks).toString('utf8');
     this.bytes += Buffer.byteLength(body) + Buffer.byteLength(raw);
     const next = JSON.parse(raw);
     if (next.snapshot) this.transferMs = performance.now() - start;

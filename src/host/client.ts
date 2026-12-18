@@ -3,6 +3,8 @@ import { faces, SphericalWorld } from '../planet/geometry';
 import type { View } from '../planet/simulation';
 import { uuid } from '../peer/fields';
 export type Frame = {
+  census: ReturnType<typeof import('./ecology').census>;
+  seasons: string[];
   session: string;
   revision: number;
   term: number;
