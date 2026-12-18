@@ -1,7 +1,7 @@
 # Test and acceptance plan
 
 ## Commands
-`npm run typecheck`, `npm run test`, `npm run build`. Tests in this starter cover core safety and sensor DTO immutability property; add integration/browsers as phases progress.
+`npm run typecheck`, `npm run test`, `npm run build`. Run the dedicated process and browser checks separately. The acceptance criteria below include open research and device tests.
 
 ## Mandatory AI tests
 - Hidden food relocation beyond sight must not change observation.
@@ -19,9 +19,6 @@
 ## Device tests
 - iOS Safari and Android Chromium, desktop browsers, Intel/AMD integrated graphics baseline; functional and measured benchmarks, no unsupported compatibility claims.
 
-## Explicit initial test limitations
-The packaged startup screen is a visualization plus sample contracts. It does **not** implement RL, P2P, sensory simulation or real assets. Mark follow-up tests as pending until actual feature code exists.
-
 ## Phase 02 regression checks
 Run `npm run typecheck`, `npm run test`, `npm run build` and `npm run headless`.
 tests/perception.test.ts changes hidden plants and private metadata while
@@ -29,7 +26,7 @@ comparing sensory bytes, brain memory and proposals. It also checks imports,
 occlusion, audio bins and physical feedback. tests/episode.test.ts replays
 100 steps twice for each of 12 seeds and checks 50 continuation steps after
 a 103-step checkpoint. It covers safety, bounded buffers and invalid inputs.
-Phase 03 evaluation and distributed integrity tests remain pending.
+See subsequent sections for evaluation and distributed coverage.
 
 ## Phase 03
 Run `npm run typecheck`, `npm run test` and `npm run build`.
@@ -94,5 +91,22 @@ Before changes 114 tests passed. Focused stages 1–7 passed with 1, 2, 3, 4, 5,
 
 See [instructions](PHASE_09_LOCAL_TESTING.md). For regression, verify checksum rejection, role isolation and identical timed trajectories for an unchanged seed. Timing fields may vary.
 
-## Phase 10 · Corrective regression
-Run the [dedicated validation sequence](HOST_RECOVERY_TESTING.md). CI uses a separate Node 24 job for the process, storage and TLS tests. The browser matrix remains on Node 20.19.2 and 22.
+## Phase 10 validation
+
+[CI](../.github/workflows/ci.yml) runs typecheck, unit tests and build on Node 20.19.2 and 22. A separate Node 24 job runs the host process tests. The browser smoke and benchmark require separate runs.
+
+Reviewed main at `de7eb2b` on Linux with Node 24.22.3. See [process and browser reproduction](HOST_RECOVERY_TESTING.md). Measurements below are individual runs. Earlier samples in the host guide are independent.
+
+|Check|Observed result|
+|---|---|
+|`npm ci --prefer-offline`, `npm run typecheck`|PASS. TypeScript coverage excludes Node .mjs entry points.|
+|`npm run test`|PASS, 130 tests across 14 files in 13.68 s.|
+|`npm run build`|PASS, production build in 2.37 s.|
+|`npm run headless`|PASS, finite episode runner exited successfully.|
+|[Process checks](../scripts/check-host.mjs) via `npm run test:host`|PASS, no-client tick 0 to 19, duplicate and copied directory refusal, redundant recovery, manual and live transfers, quorum loss, cancellation, partition and stale writer refusal. Crash recovery observed at tick 41 after tick 40 in 2.51 s.|
+|[Security checks](../scripts/check-host-security.mjs) in the same command|PASS, TLS commits, rejection of untrusted certificates, insecure LAN configuration, unauthorized controls and invalid exports. Direct restore, receipt and independent forks passed.|
+|`npm run benchmark:host`|PASS, 10,000 in-memory ticks in 17.50 s wall and 17.87 s CPU. Largest snapshot 10,269 bytes, sampled peak RSS 163,483,648 bytes. Excludes persistence, transport and rendering.|
+|[Chromium smoke](../scripts/check-host-browser.py) against production preview|PASS, tick 46 to 66 while closed. Viewer reconnected after host restart at tick 86.|
+|Additional manual migration check using the CLI and Chromium on loopback|PASS, A paused at tick 28 term 2. After manual export, A shutdown, local file copy and B import, the same viewer showed B paused at tick 28 term 4. Same session and equal six region records including brains and stocks after excluding owner and verifying each epoch advanced by one. Reload after resume showed B at tick 40.|
+
+The [historical failures](PHASE_10_REVIEW_REPORT.md) for cloned directories and direct restore did not recur. No failing command in this run. Physical two-PC file transfer, browser trust across the LAN, Windows/macOS, hardware power loss, whole-disk failure and mobile performance were **NOT EXECUTED**. Follow the [acceptance checklist](HOST_RECOVERY_TESTING.md#physical-acceptance-checklist) before signing off deployment.

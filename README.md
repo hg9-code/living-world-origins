@@ -1,5 +1,9 @@
 # Living World: Origins
 
+[Roadmap](docs/ROADMAP.md) · [Runtime architecture](docs/ARCHITECTURE.md) · [Validation results](docs/TEST_PLAN.md#phase-10-validation)
+
+Phase 10 passed local host checks. Physical LAN deployment remains unverified. Phase 11 is **PLANNED**.
+
 ## Phase 10 · Dedicated planet host
 
 Use **Node 24** and `npm ci`, then run `npm run sim:host` in a terminal. No browser is required. In another terminal run `npm run sim:host -- status`. Pause, resume, save and stop use the same syntax. The optional viewer is available via `npm run dev` at `?host`. The original `?planet` remains independent.
@@ -73,7 +77,7 @@ and [commands](docs/TRAINING_PIPELINE.md).
 - Static deployment does not itself provide P2P discovery, TURN, persistence across offline peers, or always-on training.
 
 ## Quick start
-Use Node.js 22.12+ and npm. Run `npm ci`, then `npm run dev`. Check with `npm run typecheck`, `npm run test`, and `npm run build`. Serve the local build with `npm run preview`.
+Use Node 24 for the full project. Node.js 22.12+ also supports the browser build. Run `npm ci`, then `npm run dev`. Check with `npm run typecheck`, `npm run test`, and `npm run build`. Serve the local build with `npm run preview`.
 
 ## Codex entry point
 Read `AGENTS.md`, then `docs/00_DECISIONS.md`, `docs/ARCHITECTURE.md`, and `docs/ROADMAP.md`. Follow the prompt for the requested phase. Open a feature branch and PR. Never pretend later phases are complete.

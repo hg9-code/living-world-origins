@@ -1,6 +1,6 @@
 # Phase 10 review · Persistent planet and dedicated authority
 
-> Historical audit of ebbeaa13. For current commands and validation after corrections, use [host recovery testing](HOST_RECOVERY_TESTING.md). The original HTTP LAN procedure below is superseded by [TLS migration](DEDICATED_HOST_MIGRATION.md).
+> Historical audit of ebbeaa13. For current commands and validation after corrections, use [host recovery testing](HOST_RECOVERY_TESTING.md). The original HTTP LAN procedure is superseded by [TLS migration](DEDICATED_HOST_MIGRATION.md).
 
 **Release decision — hold two-PC deployment.** The experimental host can run unattended, save and resume. The coordinated migration path worked with separate processes on one Linux machine. A copied standalone database produced two active writers for the same world ID. Do not copy a live or stopped authority directory to create a replacement host.
 
@@ -98,35 +98,7 @@ P1 confirmed exact world equality after stripping only expected revision, owner 
 
 ## L. Physical two-PC runbook · NOT EXECUTED
 
-Use disposable data, the same source revision, Node 24 patch version, model and lockfile. Run `npm ci` on both PCs. Use a protected private network or encrypted tunnel. The built-in service uses HTTP bearer keys. Do not expose it directly on the Internet. Allow only the intended machines to reach TCP 8790. Do not forward the loopback /control route. Example coordinator address 192.168.1.20 is PC B. Replace it consistently. Keeping coordinator and witness on B permits migration off A. Loss of B would also remove arbitration. For independent failure tests put them on separate protected infrastructure.
-
-Generate three distinct random secrets locally with `node -e "console.log(Array.from({length:3},()=>require('node:crypto').randomBytes(32).toString('hex')).join(','))"`. Give only the appropriate single secret to each member. In separate shells set HOST_KEYS on the coordinator and HOST_KEY on each member. Replace placeholders before use. For example PowerShell uses `$env:HOST_KEYS='Akey,Bkey,Wkey'` and `$env:HOST_KEY='Akey'`, CMD uses `set "HOST_KEY=Akey"`, Bash uses `export HOST_KEY='Akey'`. Apply the corresponding syntax to HOST_KEYS as well. Keep the keys in A,B,W order on restart.
-
-1. PC B, coordinator shell with HOST_KEYS. Start exactly one ledger.
-   ```sh
-   npm run sim:host -- coordinator --bind 0.0.0.0 --port 8790 --dir runs/ledger
-   ```
-2. PC B, separate witness shell with W key. PC A, active shell with A key. Run the respective lines.
-   ```sh
-   npm run sim:host -- witness --port 8793 --coordinator http://192.168.1.20:8790
-   npm run sim:host -- start --id A --port 8791 --dir runs/A --coordinator http://192.168.1.20:8790
-   ```
-3. On B run `npm run sim:host -- status --port 8790`. Confirm A, quorum true and advancing ticks. Optionally run `npm run dev` and open the printed local site with `?host=http://192.168.1.20:8790`. Avoid mixed HTTPS and HTTP. Record the session, tick and term.
-4. Manual test with B member stopped. On A run the following and require successful responses.
-   ```sh
-   npm run sim:host -- pause --port 8791
-   npm run sim:host -- save --port 8791
-   npm run sim:host -- manual B --port 8791
-   npm run sim:host -- status --port 8791
-   ```
-   Confirm on the coordinator that leader is null, pending target is B, manual is true and the hash matches. Only then run `npm run sim:host -- stop --port 8791` on A. Wait for exit. Transfer only `runs/A/transfer.json` over authenticated file transfer to `incoming/transfer.json` on B. Create the incoming folder first. With SSH enabled an example from A is `scp runs/A/transfer.json operator@192.168.1.20:incoming/transfer.json` if the destination resolves to the intended folder. Compare file hashes on both machines with `node -e "console.log(require('node:crypto').createHash('sha256').update(require('node:fs').readFileSync(process.argv[1])).digest('hex'))" incoming/transfer.json` using the source path on A. The whole-file hash differs from the internal world digest.
-5. On B use the B key in a new shell.
-   ```sh
-   npm run sim:host -- standby --id B --port 8792 --dir runs/B --coordinator http://192.168.1.20:8790 --import incoming/transfer.json
-   ```
-   Verify `npm run sim:host -- status --port 8792` and coordinator status. Require B, no pending transfer, same session and paused tick, higher term, no errors. Save B with `npm run sim:host -- save --port 8792`. Compare parsed snapshot data on both sides, excluding revision, region owner and epoch only. All actor fields including brains and stocks must match. Require every epoch to increase by one. Stop on any discrepancy. Resume with `npm run sim:host -- resume --port 8792`. Verify advancing ticks and reload the viewer.
-6. Restart A with the original clustered start command. Confirm it follows B. Request return on B with `npm run sim:host -- migrate A --port 8792`. After A takes ownership request `npm run sim:host -- migrate B --port 8791` on A. For normal subsequent B starts use the same standby line without --import. A member's launch role is not its current leadership.
-7. For a failed pending transfer reconnect the initiating seat, verify quorum and pending status, and use `npm run sim:host -- cancel --port 8791` for an A-initiated transfer. Check a fresh election. Never cancel by reverting a database. To test failover disconnect A when A leads and B and W remain connected. Wait for B and higher term. Reconnect A and verify a control requiring leadership is rejected. Then remove quorum and confirm the committed hash freezes after expiry. Restart the same ledger after a coordinator outage. Record times, session, terms, ticks, epochs and resource/NPC comparisons at each boundary.
+The historical HTTP instructions at revision `de7eb2b` are retired. Follow the [current TLS procedure](DEDICATED_HOST_MIGRATION.md) and [record acceptance evidence](HOST_RECOVERY_TESTING.md#physical-acceptance-checklist). See [post-correction results](TEST_PLAN.md#phase-10-validation) for the scope of local verification.
 
 ## M. Planet and ecosystem
 

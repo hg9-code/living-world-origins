@@ -1,5 +1,7 @@
 # Natural ecosystem specification
 
+[Dedicated-world seasons](#phase-10--dedicated-world-season-model) and the Phase 04 field below describe running simulations. The richer world and plant models in the following specification are design targets.
+
 ## World
 Procedural multi-biome terrain with height, soil moisture, sunlight, weather, temperature, water uptake, plant growth/reproduction, species competition and respawn. Start with one glade/stream for evaluation. Define units explicitly (metres, seconds, normalized physiology only when marked).
 

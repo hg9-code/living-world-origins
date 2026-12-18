@@ -1,70 +1,47 @@
-# Codex milestone plan
+# Living World: Origins roadmap
 
-## PHASE 01 (first PR): runnable foundation
-Vite/TypeScript/Three.js scaffold, basic procedural natural glade, keyboard/camera/touch fallback, explicit visual placeholder notice, strict typecheck, unit safety-interface tests, CI and Pages. Acceptance: builds/tests locally and CI; low-tech browser scene loads without external backend. **No RL or P2P claimed.**
+## Phases 01–09 · Delivered experiments
 
-## PHASE 02: headless sensory POMDP
-Seeded toy forest, bounded occluded observations, action schema, memory, physics-independent simulator and replay, hidden-state leak tests. Acceptance: blind policy cannot access resource ground truth.
+|Phase|Working scope|Evidence and open questions|
+|---|---|---|
+|01|Browser glade, movement, safety contracts and static Pages workflow|[Demo](../README.md#phase-01-demo) uses illustrative geometry. Device profiling remains open.|
+|02|Seeded headless episodes, limited senses, private memory and replay|[Sandbox](PHASE_02.md) uses a finite environment.|
+|03|Tabular Q-learning, evaluation and checkpoint review|[Held-out results](RL_EVALUATION.md) show less than half of combined trials succeeded.|
+|04|Shared stock, herbivores, calls and observed actions|[Social trials](SOCIAL_EVALUATION.md) do not establish deliberate cooperation.|
+|05|[Local workers](WORKER_ARCHITECTURE.md), adaptive budgets and model review|[Benchmarks](PERFORMANCE_BENCHMARKS.md) need sustained phone measurements.|
+|06|[Trusted helper experiment](P2P_ARCHITECTURE.md) with bounded jobs|Short candidate updates regressed. Retain evaluation gates and test physical links.|
+|07|[Six-face planet](DISTRIBUTED_WORLD.md), journal and first transferable region|[Circuit test](PLANET_CIRCUMNAVIGATION_TEST.md) controls movement. It does not measure learned navigation.|
+|08|Any one face can be delegated, with optional trusted election service|[Measurements](PHASE_08_BENCHMARKS.md) leave concurrent delegation, adversarial verification and heterogeneous replay open.|
+|09|Private cognition, planning, personal feedback and local reports|[Eight conditions](COGNITIVE_EVALUATION.md) cover controlled tasks. Longer survival, misleading advice and interrupted cognitive crossings need testing.|
 
-## PHASE 03: plant foraging RL
-Select small baseline algorithm, collect rollouts, train/eval split, measure held-out water/plant foraging, plant-only action shield, reproducible metrics and rollback.
+## Phase 10 · PARTIALLY IMPLEMENTED
 
-## PHASE 04: social learning and animals
-Observer-limited demonstrations, private memory isolation, herbivore behaviour, ecological resource loops; compare isolated vs observed trajectories.
+The dedicated host and corrections merged in PR #14. [Validation at de7eb2b](TEST_PLAN.md#phase-10-validation) establishes local operation. **Hold physical deployment approval.**
 
-## PHASE 05: local multi-worker learning
-Separate inference, experience and training in workers; performance caps on phone, checkpoint storage and model registry. Prove no frame starvation.
+|Scope|Status|Evidence and remaining risk|
+|---|---|---|
+|Independent Node host and read-only viewer|Complete for local operation|Ticks, NPCs and ecology advance without clients. Pause, resume, save, stop, restart and viewer recovery passed.|
+|Persistence and restore|Complete within the [local trust boundary](HOST_AUTHORITY.md)|Exact committed state recovered from redundant copies. A missing trust binding or loss of all current copies can prevent continuation.|
+|Authority and migration|Partial|[Process tests](HOST_RECOVERY_TESTING.md) cover manual import, live handoff, election, partition and cancellation. The coordinator is a single point of failure. Remote durability is asynchronous.|
+|Seasonal ecology and census|Complete for the [bounded model](ECOSYSTEM.md)|Stock accounting and deterministic season transitions passed. Fixed actors and replenishment rules cannot demonstrate demographic stability.|
+|Cross-device readiness|Unverified|Native Windows/macOS, physical LAN, independent power loss, complete device loss and mobile performance were not tested in this review.|
 
-## PHASE 06: P2P experiment
-Two peers with manual signaling + schema validation, snapshots, unreliable connections, privacy, gates and training job scheduling. STUN/TURN requirements documented.
+### Failures and release gates
 
-## PHASE 07: scalable distributed coherence
-Authority lease, failover, partition consistency, adversarial inputs, candidate evaluation, rollback, transparent limitations of no permanent backend.
+- The [original audit](PHASE_10_REVIEW_REPORT.md) reproduced duplicate solo authority after directory copying and an HTTP 409 for direct restore. Both regression checks now pass. This does not cover cloning the vault and credentials along with the installation.
+- No failures in the current validation set. Before deployment, run the [two-PC procedure](DEDICATED_HOST_MIGRATION.md) in both directions. Compare every paused region, identity, memory and stock, verify stale writes fail, reconnect the viewer and record recovery times. Repeat partition and coordinator restart tests across independent failure domains.
+- Exercise power interruption and loss of storage on disposable installations. Define the acceptable recovery point and outage budget before promising remote durability. Measure replay, synchronous storage, transfer and frame costs on [target hardware](CROSS_DEVICE_COMPATIBILITY.md).
 
-## PHASE 08: visual fidelity and ecology expansion
-Licensed photorealistic assets and LOD, richer terrain and seasons, profiling across phone + integrated GPU, measure asset size and bandwidth.
+## Phase 11 · PLANNED
 
-For each phase, Codex must create a reviewed branch/PR, run checks, include demos and measurements, and update README/checklist. No untested massive batch generation.
+Work has **not started**. Before changing the model, preserve a reproducible Phase 10 baseline and agree on the following acceptance checks.
 
-## Phase 03 progress
-Implemented [short-horizon Q-learning and evaluation](RL_EVALUATION.md).
-The combined task still fails more than half the time. Before Phase 04,
-benchmark repeated feeding and hydration, longer memory and regression
-gates across changed visual cues. Social observation and animals are pending.
+|Area|Prerequisite and evidence required|
+|---|---|
+|Advanced ecology|Specify patch units, habitat inputs, competition and growth limits. Reconcile opening stock, production, intake and closing stock per region through a season change.|
+|Evolutionary population systems|Define stable identities, birth, death, lineage and population limits. Budget for the current eight-actor limit per face. Specify how to reject duplicate identities across migration and restart.|
+|Long-term environmental dynamics|Specify seeded climate transitions on the committed clock. Compare uninterrupted and restored runs across multiple years, including handoffs at season boundaries.|
+|Population adaptation|Distinguish inherited traits, approved model versions, personal learning and observed culture. Test each separately with isolated memories and sensory-only decisions.|
+|Ecosystem evaluation|Freeze training and unseen seed sets, controls, sample counts and uncertainty measures. Track survival, population change, depletion, safety denials, CPU, RSS and checkpoint size against the baseline.|
 
-## Phase 04 progress
-The [observational learning study](SOCIAL_EVALUATION.md), shared habitat,
-finite resources, calls, scripted wildlife and spectator are implemented.
-Communication semantics and deliberate cooperation remain open. Before
-Phase 05, benchmark on physical mobile devices, define worker message
-validation and backpressure, and test replay equivalence at a worker
-boundary. No worker pool or distributed aggregation has been started.
-
-## Phase 05 progress
-[Local workers](WORKER_ARCHITECTURE.md), adaptive budgets, model review,
-persistence and [benchmarks](PERFORMANCE_BENCHMARKS.md) are implemented.
-Before Phase 06, test physical phones, profile sustained foreground load
-and resolve the [external trust requirements](DISTRIBUTED_PREPARATION.md).
-Peer networking has not started.
-
-## Phase 06 progress
-The [single-authority peer lab](P2P_ARCHITECTURE.md) passed independent
-same-machine Chromium context tests. Before Phase 07, verify physical
-LAN and mobile behavior, authenticate invitations, establish consent
-and abuse limits across sessions, evaluate relay costs and design
-region failover. Both short candidate updates regressed. Investigate
-retention across curriculum changes before promoting new weights.
-
-## Phase 07 prototype
-
-[Meridian](DISTRIBUTED_WORLD.md) delivers a spherical six-face barrier, one transferable region, one viewer and journal recovery for trusted sessions. [Measurements](PHASE_07_BENCHMARKS.md) cover one machine. Before Phase 08 verify physical LAN and mobile use, test heterogeneous numeric replay, strengthen invitation authentication, budget larger snapshots and design coordinator restart and general multi-region scheduling. Phase 08 has not started.
-
-## Phase 08 prototype
-
-All six faces now support delegation one at a time. Optional recovery uses a trusted ledger. See [measurements](PHASE_08_BENCHMARKS.md). Before Phase 09 run the [physical device matrix](CROSS_DEVICE_COMPATIBILITY.md), verify relay behavior and secure deployment, improve high-detail frame pacing, address adversarial verification, validate concurrent leases and broaden route integration. No Phase 09 implementation is included.
-
-## Phase 09 · Experimental cognition
-[Paired comparisons](COGNITIVE_EVALUATION.md) and [local demo](PHASE_09_LOCAL_TESTING.md) are ready for review. Before Phase 10 test longer survival across varied layouts, misleading demonstrations, memory drift, physical phones and live multi-peer cognitive crossings with interrupted connections. No reproductive model or cross-generation conclusions.
-
-## Phase 10 · Dedicated host candidate
-[Local tests](HOST_RECOVERY_TESTING.md) cover unattended simulation, authority binding, corruption recovery and coordinated migration. Pending physical validation includes TLS between separate PCs, independent failure domains, storage loss and cross-platform replay. Do not treat the single coordinator as replicated consensus.
+Require a versioned snapshot migration and recovery test before expanding state. Preserve the independent plant-only, non-lethal action gate, private memories and deterministic replay. Review each change on a feature branch with [validation](TEST_PLAN.md).
