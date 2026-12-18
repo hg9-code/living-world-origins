@@ -1,6 +1,9 @@
 # Changelog
 
-## Phase 10 · Dedicated host candidate
+## Documentation review
+- Reconciled the [roadmap](docs/ROADMAP.md) and [architecture](docs/ARCHITECTURE.md) with PR #14. Recorded local validation and physical deployment gaps. Phase 11 remains planned.
+
+## Phase 10 · Dedicated host
 - Added autonomous Node operation, committed-state viewer, authenticated local controls and TLS enforcement for LAN hosts.
 - Added coordinator elections, manual and live migration, replica recovery, an external authority vault and a final shutdown receipt.
 - Refuse copied or legacy directories without their authority binding. Use an explicit new-ID fork for detached recovery.
