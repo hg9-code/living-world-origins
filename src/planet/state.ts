@@ -19,6 +19,12 @@ import {
   type View,
 } from './simulation';
 import { exact, digest, uuid } from '../peer/wire';
+import {
+  legacyModel,
+  scales,
+  validModel,
+  type WorldModel,
+} from '../biosphere/authority';
 import { choices } from '../rl/policy';
 import { pinned } from '../workers/protocol';
 
@@ -190,20 +196,34 @@ export type Migration = {
 };
 export type Planet = {
   life?: import('../biosphere/population').Life;
-  version: 1;
+  /**
+   * 1: legacy world (fixture geography, cell terrain and collision rules).
+   * 2: the world names its authoritative rules in `world` (Phase 12A.1R.2).
+   */
+  version: 1 | 2;
+  world?: WorldModel;
   session: string;
   revision: number;
   regions: Region[];
   events: Migration[];
 };
 export type Snapshot = { data: string; hash: string };
+/** The authoritative rules of a checkpoint; version 1 means legacy rules. */
+export const planetModel = (p: Planet): WorldModel =>
+  p.version === 2 && p.world ? p.world : legacyModel;
 export function validateWorld(p: Planet) {
   check(
     exact(
       p,
-      'version session revision regions events' + (p.life ? ' life' : ''),
+      'version session revision regions events' +
+        (p.life ? ' life' : '') +
+        (p.version === 2 ? ' world' : ''),
     ) &&
-      p.version === 1 &&
+      (p.version === 1 || (p.version === 2 && validModel(p.world))) &&
+      (p.version === 1 ||
+        Object.values(scales).includes(
+          p.regions?.[0]?.radius as (typeof scales)[keyof typeof scales],
+        )) &&
       uuid(p.session) &&
       nat(p.revision) &&
       Array.isArray(p.regions) &&

@@ -2,12 +2,27 @@ import '../planet/planet.css';
 import { engine } from '../host/engine';
 import { render } from '../planet/render';
 import { HabitatGlobe } from './globe';
+import { authority, models, scales } from './authority';
+import { geography, landmarks } from './geography';
+import { point } from './terrain';
+import { tangent, type V } from '../planet/geometry';
+import { loadLibrary, type Library } from './library';
 
 export async function demo(exploration = false) {
   const response = await fetch(import.meta.env.BASE_URL + 'models/q1.json');
   if (!response.ok) throw Error('Không tải được mô hình Q1');
   const sim = await engine(await response.text());
-  let snapshot = await sim.create(crypto.randomUUID(), 73, true);
+  // ?world=legacy|compatible|natural and ?radius=32|128|512 select the
+  // authoritative world model of this local demo world (default: legacy).
+  const query = new URLSearchParams(location.search);
+  const rules = (query.get('world') ?? 'legacy') as keyof typeof models;
+  const radius = Number(query.get('radius') ?? 32);
+  if (!(rules in models) || !Object.values(scales).includes(radius as 32))
+    throw Error('Unknown world or radius');
+  let snapshot = await sim.create(crypto.randomUUID(), 73, true, {
+    model: models[rules],
+    radius,
+  });
   let frame = await sim.view(snapshot);
   document.body.className = 'planet';
   document.body.innerHTML = `<article><section class="space"><canvas aria-label="Hành tinh 3D"></canvas></section>
@@ -24,14 +39,81 @@ export async function demo(exploration = false) {
   const run = document.querySelector<HTMLButtonElement>('#run')!;
   const notice = document.querySelector('#notice')!;
   const state = document.querySelector('#state')!;
+  let library: Library | undefined;
+  if (exploration) {
+    notice.textContent = 'Đang tải thư viện GLB…';
+    // Required assets: a failure is shown instead of substituting primitives.
+    library = await loadLibrary();
+  }
+  // Landmark viewpoints of this geography: the nearest clear standing spot
+  // (no trunk, rock or water within 0.9 m) in the land cell next to each
+  // feature, stepping back from the feature.
+  const globe = new HabitatGlobe(frame.radius, frame.seed, frame.world);
+  const spots = () =>
+    landmarks(geography(frame.seed, models[rules].geography)).map((l) => {
+      const A = authority(globe),
+        base = point(l.stand),
+        away = tangent(base, point(l.look)).map((x) => -x) as V;
+      let up = base;
+      for (let d = 0; d <= 3; d += 0.25) {
+        const v = globe.travel({ up: base, forward: away }, d).up;
+        if (A.standable(v, 1.5)) {
+          up = v;
+          break;
+        }
+      }
+      return { name: l.name, up, look: l.look };
+    });
   const screen = render(
     document.querySelector('canvas')!,
-    new HabitatGlobe(frame.radius, frame.seed),
+    globe,
     () => frame.regions,
     () => actor.value,
     true,
     exploration,
+    library,
   );
+  if (library) {
+    (window as unknown as { __origins: unknown }).__origins = {
+      library: { ms: library.loadMs, bytes: library.bytes, files: library.files },
+      world: { model: frame.world, radius: frame.radius, version: frame.version },
+      clearNear: (up: V, metres: number) => {
+        const A = authority(globe);
+        const f = tangent(up, [0, 1, 0]);
+        for (let k = 0; k < 16; k++) {
+          const t = (k * Math.PI) / 8;
+          const side = globe.travel({ up, forward: f }, 0).forward;
+          const heading: V = [
+            side[0] * Math.cos(t) + (up[1] * side[2] - up[2] * side[1]) * Math.sin(t),
+            side[1] * Math.cos(t) + (up[2] * side[0] - up[0] * side[2]) * Math.sin(t),
+            side[2] * Math.cos(t) + (up[0] * side[1] - up[1] * side[0]) * Math.sin(t),
+          ];
+          const v = globe.travel({ up, forward: heading }, metres).up;
+          if (A.standable(v, 1.5) && Math.abs(A.relief.sample(v).height - A.relief.sample(up).height) < 0.6)
+            return v;
+        }
+        return up;
+      },
+      landmarks: () =>
+        spots().map((l) => ({ name: l.name, stand: l.up, look: point(l.look) })),
+      terrain: () => screen.terrain(),
+      memory: () => screen.memory(),
+      orbit: (yaw: number, pitch: number, zoom: number) =>
+        screen.orbit(yaw, pitch, zoom),
+      stand: (
+        up: [number, number, number],
+        forward: [number, number, number],
+        pitch?: number,
+      ) => screen.stand(up, forward, pitch),
+      actorUp: (id: string) => screen.actorUp(id),
+      metrics: () => ({
+        fps: screen.fps(),
+        summary: screen.metrics(),
+        triangles: screen.triangles(),
+        patches: screen.detail(),
+      }),
+    };
+  }
   if (exploration)
     setInterval(() => {
       document.querySelector('#metrics')!.textContent =
@@ -40,7 +122,20 @@ export async function demo(exploration = false) {
         screen.metrics() +
         ' · ' +
         screen.fps() +
-        ' FPS · XYZ ' +
+        ' FPS · ' +
+        (() => {
+          const t = screen.terrain();
+          return t
+            ? Math.round(screen.triangles() / 1000) +
+                'k tam giác · ' +
+                t.instances +
+                ' GLB · chờ ' +
+                t.pending +
+                ' · cache ' +
+                t.cached
+            : '';
+        })() +
+        ' · XYZ ' +
         screen
           .position()
           .map((x) => x.toFixed(3))
@@ -83,7 +178,28 @@ export async function demo(exploration = false) {
   camera.onchange = () => screen.view(camera.value);
   actor.onchange = show;
   const landmark = document.querySelector<HTMLSelectElement>('#landmark');
-  if (landmark)
+  if (landmark && rules !== 'legacy') {
+    // Viewpoints found in this world's geography (no fixture coordinates).
+    const names: Record<string, string> = {
+      coast: 'Bờ biển',
+      river: 'Bờ sông',
+      bridge: 'Cầu',
+      pass: 'Đèo',
+      forest: 'Rừng',
+      ridge: 'Núi',
+    };
+
+    landmark.replaceChildren(
+      new Option('Gần NPC', ''),
+      ...spots().map((l, i) => new Option(names[l.name], String(i))),
+    );
+    landmark.onchange = () => {
+      camera.value = 'ground';
+      const l = spots()[Number(landmark.value)];
+      if (!l) return screen.landmark(undefined);
+      screen.stand(l.up, tangent(l.up, point(l.look)), 0.05);
+    };
+  } else if (landmark)
     landmark.onchange = () => {
       camera.value = 'ground';
       screen.landmark(

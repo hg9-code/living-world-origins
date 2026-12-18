@@ -1,0 +1,718 @@
+{
+  "quality": "DESKTOP_HIGH",
+  "views": {
+    "01-planet": {
+      "fps": 17,
+      "summary": "DESKTOP_HIGH \u00b7 1.40\u00d7 \u00b7 47 draws \u00b7 RAF p50/p95 333.3/1033.4 ms",
+      "triangles": 22024,
+      "patches": 6,
+      "terrain": {
+        "builds": 6,
+        "buildMs": 69.30000000074506,
+        "maxBuildMs": 18.59999999962747,
+        "cancelled": 0,
+        "evicted": 0,
+        "pending": 0,
+        "lastLatencyMs": 0,
+        "shown": 6,
+        "built": 6,
+        "cached": 0,
+        "pinned": 0,
+        "triangles": 13312,
+        "instances": 0,
+        "avgBuildMs": 11.550000000124177
+      },
+      "memory": {
+        "geometries": 20,
+        "textures": 22
+      },
+      "heapMB": 17.35687255859375
+    },
+    "02-planet-face-E": {
+      "fps": 12,
+      "summary": "DESKTOP_HIGH \u00b7 1.40\u00d7 \u00b7 47 draws \u00b7 RAF p50/p95 350.0/849.9 ms",
+      "triangles": 22024,
+      "patches": 6,
+      "terrain": {
+        "builds": 10,
+        "buildMs": 118.09999999962747,
+        "maxBuildMs": 18.59999999962747,
+        "cancelled": 0,
+        "evicted": 0,
+        "pending": 0,
+        "lastLatencyMs": 716.8999999985099,
+        "shown": 6,
+        "built": 10,
+        "cached": 4,
+        "pinned": 0,
+        "triangles": 13312,
+        "instances": 0,
+        "avgBuildMs": 11.809999999962747
+      },
+      "memory": {
+        "geometries": 28,
+        "textures": 22
+      },
+      "heapMB": 17.35687255859375
+    },
+    "03-continent": {
+      "fps": 7,
+      "summary": "DESKTOP_HIGH \u00b7 1.40\u00d7 \u00b7 68 draws \u00b7 RAF p50/p95 383.3/1033.4 ms",
+      "triangles": 51170,
+      "patches": 21,
+      "terrain": {
+        "builds": 26,
+        "buildMs": 344.09999999962747,
+        "maxBuildMs": 18.59999999962747,
+        "cancelled": 0,
+        "evicted": 0,
+        "pending": 0,
+        "lastLatencyMs": 8747.900000000373,
+        "shown": 21,
+        "built": 26,
+        "cached": 0,
+        "pinned": 5,
+        "triangles": 43088,
+        "instances": 0,
+        "avgBuildMs": 13.234615384601057
+      },
+      "memory": {
+        "geometries": 60,
+        "textures": 22
+      },
+      "heapMB": 17.35687255859375
+    },
+    "04-low-orbit-coast": {
+      "fps": 10,
+      "summary": "DESKTOP_HIGH \u00b7 1.40\u00d7 \u00b7 63 draws \u00b7 RAF p50/p95 416.6/1050.0 ms",
+      "triangles": 48932,
+      "patches": 24,
+      "terrain": {
+        "builds": 44,
+        "buildMs": 577.7000000011176,
+        "maxBuildMs": 22.09999999962747,
+        "cancelled": 4,
+        "evicted": 0,
+        "pending": 34,
+        "lastLatencyMs": 10150.799999998882,
+        "shown": 24,
+        "built": 44,
+        "cached": 0,
+        "pinned": 20,
+        "triangles": 59110,
+        "instances": 40,
+        "avgBuildMs": 13.129545454570854
+      },
+      "memory": {
+        "geometries": 78,
+        "textures": 26
+      },
+      "heapMB": 17.35687255859375
+    },
+    "05-coastline": {
+      "fps": 9,
+      "summary": "DESKTOP_HIGH \u00b7 1.40\u00d7 \u00b7 25 draws \u00b7 RAF p50/p95 416.6/1050.0 ms",
+      "triangles": 14480,
+      "patches": 21,
+      "terrain": {
+        "builds": 64,
+        "buildMs": 815.9000000022352,
+        "maxBuildMs": 22.09999999962747,
+        "cancelled": 28,
+        "evicted": 0,
+        "pending": 70,
+        "lastLatencyMs": 8505.900000000373,
+        "shown": 21,
+        "built": 64,
+        "cached": 6,
+        "pinned": 37,
+        "triangles": 43088,
+        "instances": 0,
+        "avgBuildMs": 12.748437500034925
+      },
+      "memory": {
+        "geometries": 78,
+        "textures": 26
+      },
+      "heapMB": 17.35687255859375
+    },
+    "06-mountain-pass": {
+      "fps": 12,
+      "summary": "DESKTOP_HIGH \u00b7 1.40\u00d7 \u00b7 79 draws \u00b7 RAF p50/p95 416.6/1066.6 ms",
+      "triangles": 36243,
+      "patches": 39,
+      "terrain": {
+        "builds": 84,
+        "buildMs": 1076.9000000040978,
+        "maxBuildMs": 22.09999999962747,
+        "cancelled": 44,
+        "evicted": 0,
+        "pending": 55,
+        "lastLatencyMs": 10450.300000000745,
+        "shown": 39,
+        "built": 84,
+        "cached": 8,
+        "pinned": 37,
+        "triangles": 161004,
+        "instances": 562,
+        "avgBuildMs": 12.820238095286879
+      },
+      "memory": {
+        "geometries": 125,
+        "textures": 34
+      },
+      "heapMB": 17.35687255859375
+    },
+    "07-river-bank": {
+      "fps": 11,
+      "summary": "DESKTOP_HIGH \u00b7 1.40\u00d7 \u00b7 24 draws \u00b7 RAF p50/p95 416.7/1233.3 ms",
+      "triangles": 13136,
+      "patches": 39,
+      "terrain": {
+        "builds": 103,
+        "buildMs": 1314.4000000040978,
+        "maxBuildMs": 22.09999999962747,
+        "cancelled": 45,
+        "evicted": 0,
+        "pending": 44,
+        "lastLatencyMs": 28514.199999999255,
+        "shown": 39,
+        "built": 103,
+        "cached": 19,
+        "pinned": 45,
+        "triangles": 152985,
+        "instances": 658,
+        "avgBuildMs": 12.761165048583473
+      },
+      "memory": {
+        "geometries": 136,
+        "textures": 34
+      },
+      "heapMB": 17.35687255859375
+    },
+    "08-river-bridge": {
+      "fps": 12,
+      "summary": "DESKTOP_HIGH \u00b7 1.40\u00d7 \u00b7 31 draws \u00b7 RAF p50/p95 433.4/1233.3 ms",
+      "triangles": 21110,
+      "patches": 36,
+      "terrain": {
+        "builds": 122,
+        "buildMs": 1539.7000000011176,
+        "maxBuildMs": 22.09999999962747,
+        "cancelled": 79,
+        "evicted": 0,
+        "pending": 71,
+        "lastLatencyMs": 6994.4000000003725,
+        "shown": 36,
+        "built": 122,
+        "cached": 54,
+        "pinned": 32,
+        "triangles": 137454,
+        "instances": 402,
+        "avgBuildMs": 12.62049180328785
+      },
+      "memory": {
+        "geometries": 157,
+        "textures": 43
+      },
+      "heapMB": 17.35687255859375
+    },
+    "09-forest-rocks": {
+      "fps": 13,
+      "summary": "DESKTOP_HIGH \u00b7 1.40\u00d7 \u00b7 94 draws \u00b7 RAF p50/p95 349.9/1099.9 ms",
+      "triangles": 57319,
+      "patches": 69,
+      "terrain": {
+        "builds": 137,
+        "buildMs": 1723.0999999996275,
+        "maxBuildMs": 22.09999999962747,
+        "cancelled": 141,
+        "evicted": 0,
+        "pending": 40,
+        "lastLatencyMs": 5944.299999998882,
+        "shown": 69,
+        "built": 137,
+        "cached": 53,
+        "pinned": 15,
+        "triangles": 247511,
+        "instances": 1096,
+        "avgBuildMs": 12.577372262771004
+      },
+      "memory": {
+        "geometries": 196,
+        "textures": 50
+      },
+      "heapMB": 17.35687255859375
+    },
+    "10-ridge-scree": {
+      "fps": 11,
+      "summary": "DESKTOP_HIGH \u00b7 1.40\u00d7 \u00b7 189 draws \u00b7 RAF p50/p95 283.4/1449.9 ms",
+      "triangles": 107134,
+      "patches": 69,
+      "terrain": {
+        "builds": 152,
+        "buildMs": 1927.9000000022352,
+        "maxBuildMs": 23.200000001117587,
+        "cancelled": 149,
+        "evicted": 0,
+        "pending": 26,
+        "lastLatencyMs": 59123.29999999888,
+        "shown": 69,
+        "built": 152,
+        "cached": 60,
+        "pinned": 23,
+        "triangles": 283823,
+        "instances": 1392,
+        "avgBuildMs": 12.683552631593653
+      },
+      "memory": {
+        "geometries": 228,
+        "textures": 80
+      },
+      "heapMB": 17.35687255859375
+    },
+    "11-npc-scale": {
+      "fps": 12,
+      "summary": "DESKTOP_HIGH \u00b7 1.40\u00d7 \u00b7 95 draws \u00b7 RAF p50/p95 283.3/1599.9 ms",
+      "triangles": 52329,
+      "patches": 75,
+      "terrain": {
+        "builds": 164,
+        "buildMs": 2114.800000000745,
+        "maxBuildMs": 29.300000000745058,
+        "cancelled": 149,
+        "evicted": 0,
+        "pending": 14,
+        "lastLatencyMs": 80955.40000000037,
+        "shown": 75,
+        "built": 164,
+        "cached": 60,
+        "pinned": 29,
+        "triangles": 294901,
+        "instances": 1392,
+        "avgBuildMs": 12.895121951224056
+      },
+      "memory": {
+        "geometries": 242,
+        "textures": 80
+      },
+      "heapMB": 17.35687255859375
+    },
+    "11b-npc-running": {
+      "fps": 14,
+      "summary": "DESKTOP_HIGH \u00b7 1.40\u00d7 \u00b7 99 draws \u00b7 RAF p50/p95 316.6/1566.6 ms",
+      "triangles": 56887,
+      "patches": 96,
+      "terrain": {
+        "builds": 178,
+        "buildMs": 2371.399999992922,
+        "maxBuildMs": 32.09999999962747,
+        "cancelled": 149,
+        "evicted": 0,
+        "pending": 0,
+        "lastLatencyMs": 75003.69999999925,
+        "shown": 96,
+        "built": 178,
+        "cached": 60,
+        "pinned": 22,
+        "triangles": 340247,
+        "instances": 1392,
+        "avgBuildMs": 13.322471910072595
+      },
+      "memory": {
+        "geometries": 248,
+        "textures": 80
+      },
+      "heapMB": 17.35687255859375
+    },
+    "12-descent-0": {
+      "fps": 13,
+      "summary": "DESKTOP_HIGH \u00b7 1.40\u00d7 \u00b7 48 draws \u00b7 RAF p50/p95 333.4/1599.9 ms",
+      "triangles": 22024,
+      "patches": 6,
+      "terrain": {
+        "builds": 179,
+        "buildMs": 2386.399999992922,
+        "maxBuildMs": 32.09999999962747,
+        "cancelled": 149,
+        "evicted": 109,
+        "pending": 0,
+        "lastLatencyMs": 15,
+        "shown": 6,
+        "built": 70,
+        "cached": 64,
+        "pinned": 0,
+        "triangles": 13312,
+        "instances": 0,
+        "avgBuildMs": 13.331843575379452
+      },
+      "memory": {
+        "geometries": 159,
+        "textures": 80
+      },
+      "heapMB": 17.35687255859375
+    },
+    "12-descent-1": {
+      "fps": 4,
+      "summary": "DESKTOP_HIGH \u00b7 1.40\u00d7 \u00b7 63 draws \u00b7 RAF p50/p95 349.9/1599.9 ms",
+      "triangles": 45194,
+      "patches": 18,
+      "terrain": {
+        "builds": 179,
+        "buildMs": 2386.399999992922,
+        "maxBuildMs": 32.09999999962747,
+        "cancelled": 149,
+        "evicted": 109,
+        "pending": 0,
+        "lastLatencyMs": 15,
+        "shown": 18,
+        "built": 70,
+        "cached": 48,
+        "pinned": 4,
+        "triangles": 37112,
+        "instances": 0,
+        "avgBuildMs": 13.331843575379452
+      },
+      "memory": {
+        "geometries": 159,
+        "textures": 80
+      },
+      "heapMB": 17.35687255859375
+    },
+    "12-descent-2": {
+      "fps": 13,
+      "summary": "DESKTOP_HIGH \u00b7 1.40\u00d7 \u00b7 180 draws \u00b7 RAF p50/p95 416.6/1599.9 ms",
+      "triangles": 134062,
+      "patches": 51,
+      "terrain": {
+        "builds": 191,
+        "buildMs": 2567.2999999877065,
+        "maxBuildMs": 32.09999999962747,
+        "cancelled": 149,
+        "evicted": 109,
+        "pending": 0,
+        "lastLatencyMs": 5950.39999999851,
+        "shown": 51,
+        "built": 82,
+        "cached": 16,
+        "pinned": 15,
+        "triangles": 163510,
+        "instances": 580,
+        "avgBuildMs": 13.441361256480139
+      },
+      "memory": {
+        "geometries": 225,
+        "textures": 82
+      },
+      "heapMB": 17.35687255859375
+    },
+    "12-descent-3": {
+      "fps": 16,
+      "summary": "DESKTOP_HIGH \u00b7 1.40\u00d7 \u00b7 127 draws \u00b7 RAF p50/p95 433.4/1566.6 ms",
+      "triangles": 90753,
+      "patches": 57,
+      "terrain": {
+        "builds": 205,
+        "buildMs": 2742.1999999918044,
+        "maxBuildMs": 32.09999999962747,
+        "cancelled": 150,
+        "evicted": 109,
+        "pending": 29,
+        "lastLatencyMs": 7283.10000000149,
+        "shown": 57,
+        "built": 96,
+        "cached": 12,
+        "pinned": 27,
+        "triangles": 193640,
+        "instances": 688,
+        "avgBuildMs": 13.37658536581368
+      },
+      "memory": {
+        "geometries": 229,
+        "textures": 86
+      },
+      "heapMB": 17.35687255859375
+    },
+    "12-descent-4": {
+      "fps": 14,
+      "summary": "DESKTOP_HIGH \u00b7 1.40\u00d7 \u00b7 79 draws \u00b7 RAF p50/p95 433.4/1516.6 ms",
+      "triangles": 68297,
+      "patches": 78,
+      "terrain": {
+        "builds": 217,
+        "buildMs": 2901.299999995157,
+        "maxBuildMs": 32.09999999962747,
+        "cancelled": 150,
+        "evicted": 109,
+        "pending": 25,
+        "lastLatencyMs": 8266.5,
+        "shown": 78,
+        "built": 108,
+        "cached": 0,
+        "pinned": 30,
+        "triangles": 275723,
+        "instances": 1150,
+        "avgBuildMs": 13.370046082926992
+      },
+      "memory": {
+        "geometries": 237,
+        "textures": 86
+      },
+      "heapMB": 17.35687255859375
+    },
+    "12-descent-5": {
+      "fps": 9,
+      "summary": "DESKTOP_HIGH \u00b7 1.40\u00d7 \u00b7 74 draws \u00b7 RAF p50/p95 416.7/1516.6 ms",
+      "triangles": 62227,
+      "patches": 90,
+      "terrain": {
+        "builds": 237,
+        "buildMs": 3159.799999989569,
+        "maxBuildMs": 32.09999999962747,
+        "cancelled": 150,
+        "evicted": 109,
+        "pending": 5,
+        "lastLatencyMs": 31075.5,
+        "shown": 90,
+        "built": 128,
+        "cached": 0,
+        "pinned": 38,
+        "triangles": 358059,
+        "instances": 1528,
+        "avgBuildMs": 13.332489451432782
+      },
+      "memory": {
+        "geometries": 237,
+        "textures": 86
+      },
+      "heapMB": 17.35687255859375
+    },
+    "13-ascent-0": {
+      "fps": 12,
+      "summary": "DESKTOP_HIGH \u00b7 1.40\u00d7 \u00b7 78 draws \u00b7 RAF p50/p95 533.3/1433.3 ms",
+      "triangles": 67815,
+      "patches": 102,
+      "terrain": {
+        "builds": 251,
+        "buildMs": 3347.6999999918044,
+        "maxBuildMs": 32.09999999962747,
+        "cancelled": 157,
+        "evicted": 109,
+        "pending": 0,
+        "lastLatencyMs": 37492.10000000149,
+        "shown": 102,
+        "built": 142,
+        "cached": 9,
+        "pinned": 31,
+        "triangles": 385355,
+        "instances": 1604,
+        "avgBuildMs": 13.337450199170535
+      },
+      "memory": {
+        "geometries": 246,
+        "textures": 86
+      },
+      "heapMB": 17.35687255859375
+    },
+    "13-ascent-1": {
+      "fps": 16,
+      "summary": "DESKTOP_HIGH \u00b7 1.40\u00d7 \u00b7 180 draws \u00b7 RAF p50/p95 550.0/1633.3 ms",
+      "triangles": 134062,
+      "patches": 51,
+      "terrain": {
+        "builds": 252,
+        "buildMs": 3359.799999991432,
+        "maxBuildMs": 32.09999999962747,
+        "cancelled": 157,
+        "evicted": 122,
+        "pending": 0,
+        "lastLatencyMs": 13.400000000372529,
+        "shown": 51,
+        "built": 130,
+        "cached": 64,
+        "pinned": 15,
+        "triangles": 163510,
+        "instances": 580,
+        "avgBuildMs": 13.332539682505681
+      },
+      "memory": {
+        "geometries": 262,
+        "textures": 86
+      },
+      "heapMB": 17.35687255859375
+    },
+    "13-ascent-2": {
+      "fps": 11,
+      "summary": "DESKTOP_HIGH \u00b7 1.40\u00d7 \u00b7 48 draws \u00b7 RAF p50/p95 549.9/1633.3 ms",
+      "triangles": 22024,
+      "patches": 6,
+      "terrain": {
+        "builds": 252,
+        "buildMs": 3359.799999991432,
+        "maxBuildMs": 32.09999999962747,
+        "cancelled": 157,
+        "evicted": 182,
+        "pending": 0,
+        "lastLatencyMs": 13.400000000372529,
+        "shown": 6,
+        "built": 70,
+        "cached": 64,
+        "pinned": 0,
+        "triangles": 13312,
+        "instances": 0,
+        "avgBuildMs": 13.332539682505681
+      },
+      "memory": {
+        "geometries": 211,
+        "textures": 86
+      },
+      "heapMB": 17.35687255859375
+    },
+    "13-ascent-3": {
+      "fps": 9,
+      "summary": "DESKTOP_HIGH \u00b7 1.40\u00d7 \u00b7 48 draws \u00b7 RAF p50/p95 383.4/999.9 ms",
+      "triangles": 22024,
+      "patches": 6,
+      "terrain": {
+        "builds": 252,
+        "buildMs": 3359.799999991432,
+        "maxBuildMs": 32.09999999962747,
+        "cancelled": 157,
+        "evicted": 182,
+        "pending": 0,
+        "lastLatencyMs": 13.400000000372529,
+        "shown": 6,
+        "built": 70,
+        "cached": 64,
+        "pinned": 0,
+        "triangles": 13312,
+        "instances": 0,
+        "avgBuildMs": 13.332539682505681
+      },
+      "memory": {
+        "geometries": 211,
+        "textures": 86
+      },
+      "heapMB": 17.35687255859375
+    }
+  },
+  "library": {
+    "ms": 209.89999999850988,
+    "bytes": 4411744,
+    "files": 46
+  },
+  "world": {
+    "model": {
+      "geography": "continents-1",
+      "terrain": "relief-1",
+      "collision": "trunks-1"
+    },
+    "radius": 32,
+    "version": 2
+  },
+  "landmarks": [
+    [
+      "05-coastline",
+      [
+        0.9856236902976732,
+        -0.11946953821789978,
+        0.11946953821789978
+      ],
+      [
+        0.976947256588606,
+        -0.1776267739252011,
+        0.11841784928346741
+      ],
+      0.28
+    ],
+    [
+      "06-mountain-pass",
+      [
+        0.9834879819355233,
+        0.05960533223851657,
+        0.1708759601498337
+      ],
+      [
+        0.9701687028624605,
+        0.05879810320378548,
+        0.23519241281514192
+      ],
+      0.1
+    ],
+    [
+      "07-river-bank",
+      [
+        0.996347019754628,
+        -0.06038466786391685,
+        0.06038466786391685
+      ],
+      [
+        0.990941842338037,
+        -0.12011416270764085,
+        0.06005708135382042
+      ],
+      0.28
+    ],
+    [
+      "08-river-bridge",
+      [
+        0.8048780487804879,
+        0.5853658536585366,
+        -0.0975609756097561
+      ],
+      [
+        0.8001322641986387,
+        0.5819143739626463,
+        -0.14547859349066158
+      ],
+      0.28
+    ],
+    [
+      "09-forest-rocks",
+      [
+        0.9927337820337083,
+        -0.12033136751923737,
+        0
+      ],
+      [
+        0.9838699100999075,
+        -0.17888543819998318,
+        0
+      ],
+      0.1
+    ],
+    [
+      "10-ridge-scree",
+      [
+        0.9955931330466526,
+        0.09377800078030246,
+        0
+      ],
+      [
+        0.9718501056887047,
+        0.23560002562150417,
+        0
+      ],
+      0.1
+    ]
+  ],
+  "npc_state_running": "E \u00b7 move\n10.41 m \u00b7 28.7 \u00b0C",
+  "npc_state_paused": "E \u00b7 move\n30.81 m \u00b7 28.9 \u00b0C",
+  "after_cycles": {
+    "builds": 267,
+    "buildMs": 3567.799999991432,
+    "maxBuildMs": 32.09999999962747,
+    "cancelled": 247,
+    "evicted": 197,
+    "pending": 0,
+    "lastLatencyMs": 8988.900000000373,
+    "shown": 6,
+    "built": 70,
+    "cached": 64,
+    "pinned": 0,
+    "triangles": 13312,
+    "instances": 0,
+    "avgBuildMs": 13.36254681644731
+  },
+  "errors": []
+}

@@ -53,6 +53,10 @@ Options:
   --seed <number>      Initial world seed (default 73)
   --model ecology      Opt in when creating a solo or coordinator world.
                        Omit to keep existing model or create a legacy world.
+  --world <rules>      legacy (default), compatible or natural: authoritative
+                       geography/terrain/collision rules of a NEW world.
+                       Existing worlds keep theirs; see npm run world:migrate.
+  --radius <metres>    32 (default), 128 or 512 for a NEW world.
   --coordinator <url>  Required for standby and witness, optional for start
   --id <seat>          Coordinated host identity (start A, standby B, witness W)
   --import <file>      Verify restore or supply fork or coordinated transfer
@@ -84,6 +88,8 @@ function parseCli() {
           'ms',
           'seed',
           'model',
+          'world',
+          'radius',
           'import',
           'from',
         ].map((name) => [name, { type: 'string' }]),
@@ -105,6 +111,22 @@ function parseCli() {
         ['start', 'coordinator'].includes(cmd) &&
         !values.coordinator,
       'Use --model ecology only when creating a solo or coordinator world',
+    );
+  for (const name of ['world', 'radius'])
+    if (values[name] !== undefined)
+      requireOk(
+        ['start', 'coordinator'].includes(cmd) && !values.coordinator,
+        'Use --' + name + ' only when creating a solo or coordinator world',
+      );
+  if (values.world !== undefined)
+    requireOk(
+      ['legacy', 'compatible', 'natural'].includes(values.world),
+      '--world must be legacy, compatible or natural',
+    );
+  if (values.radius !== undefined)
+    requireOk(
+      ['32', '128', '512'].includes(values.radius),
+      '--radius must be 32, 128 or 512',
     );
   return { values, cmd, target };
 }
@@ -216,6 +238,8 @@ async function launch() {
     optimizeDeps: { noDiscovery: true },
   });
   const { engine } = await vite.ssrLoadModule('/src/host/engine.ts');
+  const { models } = await vite.ssrLoadModule('/src/biosphere/authority.ts');
+  const worldModels = async () => models;
   const sim = await engine(readFileSync('public/models/q1.json', 'utf8'));
   await vite.close();
   const store =
@@ -233,6 +257,10 @@ async function launch() {
   requireOk(
     !opts.model || !current,
     'Existing world already selects its model. Restart without --model.',
+  );
+  requireOk(
+    (!opts.world && !opts.radius) || !current,
+    'Existing world keeps its world rules. Use npm run world:migrate.',
   );
   const solo = !coord && !url;
   const boot = randomUUID();
@@ -264,6 +292,12 @@ async function launch() {
               boot,
               Number(opts.seed ?? 73),
               opts.model === 'ecology',
+              opts.world || opts.radius
+                ? {
+                    model: (await worldModels())[opts.world ?? 'legacy'],
+                    radius: Number(opts.radius ?? 32),
+                  }
+                : {},
             );
     store.save({
       snapshot,

@@ -22,3 +22,11 @@ primitive deer, hares, trees, grass, rocks, berries and pools. No external
 art. src/social/demo.json contains run-zero S1 tables from local experiments.
 The spectator screenshot and comparison chart derive from the project
 build and the recorded evaluation data respectively.
+
+## Phase 12A.1R.2
+The planet exploration route instances the project-generated CC0 GLBs in
+public/assets/origins (see that folder's LICENSE.txt and catalog.json)
+without modifying them. Grass clumps omit their preview soil plate on the
+planet. Deer remain project-authored primitives because the catalog has no
+deer model. Screenshots in docs/phase-12a1r2 are captured from this
+repository's own builds.

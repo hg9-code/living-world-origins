@@ -1,0 +1,26 @@
+{
+  "source": "scratch/legacy.json",
+  "sourceHash": "a089bff851b445fd390d5c60cf6ed9fa3e94e2c5409aa2198c1a2becd14c5365",
+  "target": {
+    "version": 2,
+    "model": {
+      "geography": "continents-1",
+      "terrain": "relief-1",
+      "collision": "trunks-1"
+    },
+    "radius": 32
+  },
+  "resultHash": "4c90980f7c756ef9c2952f73522d75d5034adf4859cee9fc59eb60622b471a8e",
+  "actors": 5,
+  "unchanged": 4,
+  "relocated": [
+    "Nova 0.5 m (obstacle)"
+  ],
+  "stranded": [],
+  "patchesReanchored": 0,
+  "invalidPatches": [],
+  "deterministic": true,
+  "backup": "scratch/legacy.json.backup-1240d0394b89.json",
+  "out": "scratch/natural.json",
+  "report": "scratch/natural.json.report.json"
+}

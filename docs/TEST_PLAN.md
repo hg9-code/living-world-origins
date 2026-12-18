@@ -122,3 +122,44 @@ The [historical failures](PHASE_10_REVIEW_REPORT.md) for cloned directories and 
 ## Phase 12A.1R
 
 The embodiment suite exercises patch allocation, repeat coarsening, geometry disposal, polar ground motion and water rejection. The [Chromium script](../scripts/check-planet-exploration.py) checks free translation and the return to orbital coverage.
+
+## Phase 12A.1R.2
+
+- **Relief.** `tests/relief.test.ts` checks:
+  - determinism;
+  - that all 6,534 cell centres keep their land/water class and bed depth;
+  - continuity across face seams, by shrinking the step;
+  - walkable slopes on grass and forest;
+  - mountain and pass shape.
+- **Flora.** `tests/flora.test.ts` checks:
+  - that placement doesn't depend on patch splits;
+  - that water never holds vegetation;
+  - the rock-cell boulder and the bridge deck;
+  - trunk proxies.
+- **LOD.** `tests/terrain-lod.test.ts` checks:
+  - full face coverage at one build per frame;
+  - bounded eviction and cancellation;
+  - skirt depth against coarse/fine edge mismatch;
+  - that `physicalTerrain` is unchanged by LOD activity.
+- **Browser evidence.** `scripts/check-terrain-visual.py` records repeatable orbit, ground and NPC views, two descent/ascent cycles and per-view metrics.
+- Results at this change are recorded in [the phase report](PHASE_12A1R2_TERRAIN.md#validation): 169 tests, host, ecology host, identical `eval:terrain` routes, and restoration of a legacy checkpoint at tick 768. All browser runs used SwiftShader. No GPU or mobile device was tested.
+
+### Authority migration
+
+- **Rules and migration.** `tests/authority-migration.test.ts` checks:
+  - that legacy rules equal the fixture;
+  - `continents-1` determinism and shape;
+  - that relief agrees with the cells at every centre;
+  - relief, depth and trunk blocking, with stable obstacle ids;
+  - `authorize` under each model;
+  - version 1 and version 2 creation, and the radius presets;
+  - that migration is deterministic, preserves identity, memory and history, and reports every change;
+  - radius migration;
+  - restoration of a local legacy checkpoint;
+  - a 160-tick natural-world invariant with no NPC inside a proxy or in deep water.
+- **Collision table.** `tests/flora.test.ts` checks the collision table against `catalog.json`.
+- **Manual runs:**
+  - `npm run world:migrate` on `runs/host-8790/transfer.json`, then `sim:host fork --import` and `restore`;
+  - `sim:host start --world natural --radius 128 --model ecology`, plus the refusal cases;
+  - `scripts/check-terrain-visual.py` with `WORLD=legacy|natural` and `RADIUS=32|128`.
+- **Results:** see [authority migration](PHASE_12A1R2_AUTHORITY_MIGRATION.md#validation).

@@ -1,0 +1,58 @@
+{
+  "format": "world-migration-1",
+  "source": {
+    "hash": "a089bff851b445fd390d5c60cf6ed9fa3e94e2c5409aa2198c1a2becd14c5365",
+    "version": 1,
+    "model": {
+      "geography": "fixture-1",
+      "terrain": "cells-1",
+      "collision": "cells-1"
+    },
+    "radius": 32
+  },
+  "target": {
+    "version": 2,
+    "model": {
+      "geography": "continents-1",
+      "terrain": "relief-1",
+      "collision": "trunks-1"
+    },
+    "radius": 32
+  },
+  "tick": 768,
+  "policy": {
+    "stranded": "nearest",
+    "maxMetres": 6,
+    "radius": 32
+  },
+  "actors": 5,
+  "unchanged": [
+    "Fern-E",
+    "Deer-E",
+    "Fern-F",
+    "Deer-F"
+  ],
+  "relocated": [
+    {
+      "id": "Nova",
+      "from": [
+        -0.8090169943749471,
+        0,
+        0.5877852522924735
+      ],
+      "to": [
+        -0.8124327163845818,
+        -0.014435030315871325,
+        0.5828762400782431
+      ],
+      "metres": 0.5,
+      "reason": "obstacle"
+    }
+  ],
+  "stranded": [],
+  "patches": [],
+  "invalidPatches": [],
+  "notes": [
+    "Geography changed: journeys keep their remembered cells; NPCs re-plan when the new terrain blocks a remembered route."
+  ]
+}

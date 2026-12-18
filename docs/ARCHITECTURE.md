@@ -63,3 +63,21 @@ Replicated coordinator storage, concurrent ecology face delegation and automatic
 ## Planet exploration renderer
 
 The 12A.1R route partitions presentation meshes over the authoritative cube-sphere grid. Camera input drives display-only patches and a separate terrain-grounded observer. Read the [exploration contract](PHASE_12A1R_TESTING.md).
+
+Since 12A.1R.2 the patches are a quadtree over continuous face coordinates. They are sampled from `src/biosphere/relief.ts`, a headless deterministic elevation field anchored to the ecological cells. Vegetation and rocks come from `src/biosphere/flora.ts`, a headless seeded placement that also provides collision proxies. `src/biosphere/library.ts` loads and instances the catalog GLBs in the browser.
+
+Relief and flora are deterministic functions of the seed, the radius and the world model, so camera LOD cannot change them. See [12A.1R.2](PHASE_12A1R2_TERRAIN.md).
+
+### Versioned world model
+
+Since the 12A.1R.2 authority migration, a version 2 checkpoint names its rules in `world = { geography, terrain, collision }`:
+
+- **Geography:** `fixture-1` or `continents-1`.
+- **Terrain:** `cells-1` or `relief-1`.
+- **Collision:** `cells-1` or `trunks-1`.
+
+`src/biosphere/authority.ts` is the only lookup for these rules. It serves the simulation, navigation, body placement, the migration and the renderer.
+
+Version 1 checkpoints keep the legacy rules: fixture cells with cell-only collision.
+
+Migration is explicit and reported (`npm run world:migrate`), and a radius is chosen per world from fixed presets. See [authority migration](PHASE_12A1R2_AUTHORITY_MIGRATION.md).

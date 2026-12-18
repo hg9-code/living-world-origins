@@ -28,6 +28,7 @@
     "eval:ecology": "node scripts/ecology.mjs study",
     "eval:terrain": "node scripts/ecology.mjs routes",
     "check:world": "node scripts/ecology.mjs check",
+    "world:migrate": "node scripts/world-migrate.mjs",
     "benchmark:ecology": "node scripts/ecology.mjs bench",
     "test:ecology-host": "node scripts/check-host.mjs --ecology",
     "test:ecology-soak": "node scripts/ecology.mjs soak",
