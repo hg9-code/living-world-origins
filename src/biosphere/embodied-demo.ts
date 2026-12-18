@@ -7,6 +7,7 @@ import { geography, landmarks } from './geography';
 import { point } from './terrain';
 import { tangent, type V } from '../planet/geometry';
 import { loadLibrary, type Library } from './library';
+import { terrainProfiler } from './terrain-profiler';
 
 export async function demo(exploration = false) {
   const response = await fetch(import.meta.env.BASE_URL + 'models/q1.json');
@@ -15,6 +16,8 @@ export async function demo(exploration = false) {
   // ?world=legacy|compatible|natural and ?radius=32|128|512 select the
   // authoritative world model of this local demo world (default: legacy).
   const query = new URLSearchParams(location.search);
+  // Development-only terrain profiling: ?profile=terrain.
+  if (query.get('profile') === 'terrain') terrainProfiler.enable();
   const rules = (query.get('world') ?? 'legacy') as keyof typeof models;
   const radius = Number(query.get('radius') ?? 32);
   if (!(rules in models) || !Object.values(scales).includes(radius as 32))
@@ -44,6 +47,7 @@ export async function demo(exploration = false) {
     notice.textContent = 'Đang tải thư viện GLB…';
     // Required assets: a failure is shown instead of substituting primitives.
     library = await loadLibrary();
+    terrainProfiler.record('glb.load', library.loadMs);
   }
   // Landmark viewpoints of this geography: the nearest clear standing spot
   // (no trunk, rock or water within 0.9 m) in the land cell next to each
@@ -77,6 +81,8 @@ export async function demo(exploration = false) {
     (window as unknown as { __origins: unknown }).__origins = {
       library: { ms: library.loadMs, bytes: library.bytes, files: library.files },
       world: { model: frame.world, radius: frame.radius, version: frame.version },
+      profile: () => screen.profile(),
+      profileReset: () => screen.profileReset(),
       clearNear: (up: V, metres: number) => {
         const A = authority(globe);
         const f = tangent(up, [0, 1, 0]);
