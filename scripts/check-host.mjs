@@ -1,3 +1,4 @@
+import { createServer, connect } from 'node:net';
 import { spawn } from 'node:child_process';
 import { mkdtempSync, readFileSync, copyFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -12,6 +13,28 @@ const root = mkdtempSync(join(tmpdir(), 'origins-')),
 const port = Number(process.env.TEST_PORT ?? 18970);
 const url = (i) => 'http://127.0.0.1:' + (port + i);
 const children = new Set();
+// Route A through a cuttable TCP link. Leave the host process and its control socket alive.
+let partition = false;
+const paths = new Set();
+const proxy = createServer((client) => {
+  if (partition) {
+    client.destroy();
+    return;
+  }
+  const upstream = connect(port, '127.0.0.1');
+  paths.add(client);
+  client.on('close', () => {
+    paths.delete(client);
+    upstream.destroy();
+  });
+  upstream.on('close', () => client.destroy());
+  client.on('error', () => client.destroy());
+  upstream.on('error', () => upstream.destroy());
+  client.pipe(upstream).pipe(client);
+});
+proxy.listen(port + 5, '127.0.0.1');
+await once(proxy, 'listening');
+
 function start(i, ...args) {
   const command = ['coordinator', 'start', 'standby', 'witness', 'start'][i];
   const p = spawn(
@@ -25,7 +48,7 @@ function start(i, ...args) {
       String(port + i),
       '--ms',
       '100',
-      ...(i > 0 && i < 4 ? ['--coordinator', url(0)] : []),
+      ...(i > 0 && i < 4 ? ['--coordinator', url(i === 1 ? 5 : 0)] : []),
       ...args,
     ],
     {
@@ -201,9 +224,22 @@ try {
   await control(1, 'cancel');
   await wait(0, (x) => x.leader === 'A' && x.tick > resumed.tick);
   console.log('PASS interrupted handoff rollback');
+  b = start(2);
+  await wait(2, (x) => x.leader === 'A');
+  partition = true;
+  for (const client of paths) client.destroy();
+  const cut = await wait(1, (x) => !!x.error);
+  await wait(0, (x) => x.leader === 'B' && x.tick > cut.tick + 2);
+  assert.equal((await control(1)).tick, cut.tick);
+  partition = false;
+  await wait(1, (x) => x.leader === 'B' && x.tick > cut.tick);
+  await assert.rejects(control(1, 'pause'));
+  console.log('PASS live TCP partition and stale writer refusal');
 } catch (e) {
   for (const p of children) console.error(p.log?.slice(-500));
   throw e;
 } finally {
+  proxy.close();
+  for (const client of paths) client.destroy();
   for (const p of children) p.kill();
 }
