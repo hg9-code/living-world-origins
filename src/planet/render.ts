@@ -1,8 +1,10 @@
+import { characterBody, physicalTerrain } from '../biosphere/body';
+import { terrainTiles } from '../biosphere/mesh';
 import { HabitatGlobe } from '../biosphere/globe';
 import { locate, terrain as classify } from '../biosphere/terrain';
 import { actors as humanoids, forest, quality } from './art';
 import * as T from 'three';
-import { SphericalWorld, normal, type V } from './geometry';
+import { SphericalWorld, normal, tangent, type V } from './geometry';
 import type { View } from './simulation';
 const palette: Record<string, number> = {
   mountain: 0xd9cab3,
@@ -28,6 +30,7 @@ export function render(
   w: SphericalWorld,
   views: () => View[],
   selected: () => string,
+  embodied = false,
 ) {
   const profile = new URLSearchParams(location.search).get('quality') ?? 'AUTO';
   const q = quality(profile, matchMedia('(pointer:coarse)').matches);
@@ -68,6 +71,11 @@ export function render(
       }),
     ),
   );
+  const tiles = embodied ? terrainTiles(w) : undefined;
+  if (tiles) {
+    scene.children[0].visible = false;
+    scene.add(tiles.group);
+  }
   scene.add(new T.HemisphereLight(0xfff8e0, 0xaccfe8, 1.65));
   const sun = new T.DirectionalLight(0xffefcf, 2.1);
   sun.position.set(4, 4, 2);
@@ -124,6 +132,7 @@ export function render(
     pitch = 0.26,
     zoom = 1,
     follow = false,
+    cameraMode = 'planet',
     previous = '',
     stamp = -1,
     last = 0,
@@ -192,6 +201,13 @@ export function render(
   shadow.scale.z = 0.66;
   scene.add(shadow);
   const ray = new T.Raycaster();
+  const previousPoses = new Map<
+    string,
+    { tick: number; old: T.Vector3; now: T.Vector3; changed: number }
+  >();
+  const cameraGoal = new T.Vector3(),
+    lookGoal = new T.Vector3(),
+    look = new T.Vector3();
   let contact = '';
   function draw(time: number) {
     if (last && time > last) fps = fps * 0.9 + 100 / (time - last);
@@ -217,6 +233,8 @@ export function render(
       pitch,
       zoom,
       follow,
+      cameraMode,
+      embodied ? Math.floor(time / 16) : 0,
       selected(),
       follow ? Math.floor(time / 100) : 0,
       views()[0]?.tick,
@@ -262,6 +280,32 @@ export function render(
         const basis =
           a.id === 'Nova' || a.id.startsWith('Scout') ? a : w.ground(a);
         g.quaternion.copy(frameOf(basis.up, basis.forward));
+        if (embodied) {
+          const body = characterBody(w, a, r.tick);
+          const next = vec(body.position).divideScalar(w.radius);
+          let pose = previousPoses.get(a.id);
+          if (!pose || pose.tick !== r.tick) {
+            pose = {
+              tick: r.tick,
+              old: pose?.now ?? next,
+              now: next,
+              changed: time,
+            };
+            previousPoses.set(a.id, pose);
+          }
+          const direction = g.position
+            .copy(pose.old)
+            .lerp(pose.now, Math.min(1, (time - pose.changed) / 160))
+            .normalize()
+            .toArray();
+          const ground = physicalTerrain(w, direction, r.tick);
+          g.position.copy(vec(ground.position)).divideScalar(w.radius);
+          g.quaternion.copy(
+            frameOf(ground.normal, tangent(ground.normal, body.forward)),
+          );
+          if (!a.id.startsWith('Deer-'))
+            g.scale.setScalar(body.height / (w.radius * 0.055));
+        }
         if (a.id === name && r.tick !== stamp) {
           stamp = r.tick;
           path.push(g.position.clone().multiplyScalar(1.007));
@@ -275,10 +319,59 @@ export function render(
       if (!model.visible && id.startsWith('Deer-')) {
         scene.remove(model);
         actors.delete(id);
+        previousPoses.delete(id);
       }
     const g = actors.get(name);
     shadow.visible = false;
-    if (follow && g?.visible) {
+    if (embodied) {
+      const firstPerson = cameraMode === 'first';
+      if (g?.visible && ['region', 'follow', 'first'].includes(cameraMode)) {
+        const up = new T.Vector3(0, 1, 0).applyQuaternion(g.quaternion);
+        const back = new T.Vector3(0, 0, 1).applyQuaternion(g.quaternion);
+        camera.up.copy(up);
+        cameraGoal
+          .copy(g.position)
+          .addScaledVector(
+            up,
+            firstPerson
+              ? 0.05
+              : cameraMode === 'region'
+                ? 0.56 * zoom
+                : 0.12 * zoom,
+          )
+          .addScaledVector(
+            back,
+            firstPerson
+              ? -0.018
+              : cameraMode === 'region'
+                ? 0.24 * zoom
+                : 0.23 * zoom,
+          );
+        lookGoal
+          .copy(g.position)
+          .addScaledVector(up, firstPerson ? 0.05 : 0.03)
+          .addScaledVector(back, firstPerson ? -0.4 : 0);
+        if (firstPerson) g.visible = false;
+      } else {
+        const d =
+          cameraMode === 'free'
+            ? Math.max(1.15, 3 * zoom)
+            : Math.max(1.8, 3.2 * zoom) / Math.min(1, camera.aspect);
+        cameraGoal.set(
+          Math.cos(yaw) * Math.cos(pitch) * d,
+          Math.sin(pitch) * d,
+          Math.sin(yaw) * Math.cos(pitch) * d,
+        );
+        camera.up.set(0, 1, 0);
+        lookGoal.set(0, 0, 0);
+      }
+      if (!camera.position.lengthSq()) camera.position.copy(cameraGoal);
+      camera.position.lerp(cameraGoal, 0.14);
+      look.lerp(lookGoal, 0.14);
+      if (camera.position.length() < 1.002) camera.position.setLength(1.002);
+      camera.lookAt(look);
+      tiles?.select(camera.position, all[0]?.tick);
+    } else if (follow && g?.visible) {
       const key = name + ':' + stamp;
       if (contact !== key) {
         contact = key;
@@ -324,6 +417,9 @@ export function render(
   requestAnimationFrame(draw);
   return {
     scale,
+    view: (mode: string) => {
+      cameraMode = mode;
+    },
     follow: () => (follow = !follow),
     interval: q.interval,
     metrics: () =>

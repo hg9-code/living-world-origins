@@ -88,13 +88,21 @@ export function surface(k: Kind) {
           ? -10
           : 0;
   const elevation =
-    k === 'cliff' ? 4 : k === 'ridge' ? 2 : k === 'pass' ? 0.14 : bed;
+    k === 'rock'
+      ? 1
+      : k === 'cliff'
+        ? 4
+        : k === 'ridge'
+          ? 2
+          : k === 'pass'
+            ? 0.14
+            : bed;
   return {
     kind: k,
     elevation,
     waterLevel: 0,
     slope: k === 'cliff' ? 88 : k === 'ridge' ? 54 : k === 'pass' ? 19 : 0,
-    step: k === 'cliff' ? 4 : k === 'pass' ? 0.14 : 0,
+    step: k === 'rock' ? 1 : k === 'cliff' ? 4 : k === 'pass' ? 0.14 : 0,
     width: k === 'rock' ? 0 : k === 'pass' ? 1 : 2,
     depth: Math.max(0, -bed),
     current: k === 'ford' ? 0.4 : k === 'deep' ? 2 : 0,
