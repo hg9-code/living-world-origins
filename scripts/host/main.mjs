@@ -1,0 +1,403 @@
+import {
+  controlEndpoint,
+  equal,
+  publishControl,
+  transport,
+} from './security.mjs';
+import { parseArgs } from 'node:util';
+import { randomUUID } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { createServer as viteServer } from 'vite';
+import { HostElectionIntegration, members } from './election.mjs';
+import { StandbySimulationHost } from './member.mjs';
+import {
+  HostRecoveryManager,
+  WorldSnapshotTransfer,
+  requireOk,
+  hash,
+} from './store.mjs';
+
+const {
+  values: opts,
+  positionals: [cmd = 'start', target],
+} = parseArgs({
+  allowPositionals: true,
+  options: Object.fromEntries(
+    [
+      'port',
+      'dir',
+      'bind',
+      'id',
+      'coordinator',
+      'ms',
+      'seed',
+      'import',
+      'from',
+    ].map((k) => [k, { type: 'string' }]),
+  ),
+});
+const port = Number(opts.port ?? 8790),
+  bind = opts.bind ?? '127.0.0.1',
+  env = process.env;
+const loopback = '127.0.0.1';
+const root = opts.dir ?? 'runs/host-' + port,
+  file = join(root, 'transfer.json');
+
+requireOk(Number.isInteger(port) && port > 0 && port < 65536);
+if (
+  !['fork', 'restore', 'start', 'standby', 'witness', 'coordinator'].includes(
+    cmd,
+  )
+) {
+  const { url, token } = controlEndpoint(port);
+  requireOk(env.NODE_TLS_REJECT_UNAUTHORIZED !== '0');
+  const r = await fetch(url, {
+    redirect: 'error',
+    method: 'POST',
+    headers: { 'X-Origins-Control': token },
+    body: JSON.stringify({ cmd, target }),
+    signal: AbortSignal.timeout(5000),
+  });
+  console.log(await r.text());
+  if (!r.ok) process.exitCode = 1;
+} else await launch();
+
+async function launch() {
+  const coord = cmd === 'coordinator',
+    url = opts.coordinator;
+  const seat =
+    cmd === 'witness' ? 'W' : (opts.id ?? (cmd === 'standby' ? 'B' : 'A'));
+  const tickMs = Number(opts.ms ?? 250);
+  requireOk(
+    Number.isInteger(tickMs) &&
+      tickMs >= 25 &&
+      tickMs <= 1000 &&
+      members.includes(seat),
+  );
+  requireOk(
+    ['start', 'restore', 'fork'].includes(cmd) || coord || url,
+    'Provide --coordinator',
+  );
+  requireOk(
+    !['restore', 'fork'].includes(cmd) || !url,
+    'Restore and fork are solo only',
+  );
+  requireOk(!opts.from || cmd === 'fork', 'Only fork accepts --from');
+  requireOk(
+    cmd !== 'fork' || Boolean(opts.from) !== Boolean(opts.import),
+    'Fork requires either --import transfer.json or --from directory',
+  );
+  const { server, tls } = transport(bind, url, env);
+  let controlKey;
+
+  requireOk(!coord || !url);
+  requireOk(!opts.id || url, 'Member ID requires --coordinator');
+  requireOk(
+    [loopback, '0.0.0.0'].includes(bind),
+    'Bind to 127.0.0.1 or 0.0.0.0',
+  );
+  requireOk((seat === 'W') === (cmd === 'witness'));
+  requireOk(
+    !opts.import ||
+      cmd === 'fork' ||
+      cmd === 'restore' ||
+      (url && seat !== 'W'),
+  );
+  requireOk(!url || !opts.seed, 'Seed is managed at the coordinator');
+  const keys = (env.HOST_KEYS ?? '').split(',');
+  if (coord)
+    requireOk(
+      keys.length === 3 &&
+        new Set(keys).size === 3 &&
+        keys.every((x) => x.length >= 32),
+      'Set three independent HOST_KEYS',
+    );
+  if (url)
+    requireOk(
+      env.HOST_KEY?.length >= 32 && /^https?:\/\//.test(url),
+      'Set HOST_KEY',
+    );
+  const vite = await viteServer({
+    configFile: false,
+    server: { middlewareMode: true, ws: false, watch: null, hmr: false },
+    optimizeDeps: { noDiscovery: true },
+  });
+  const { engine } = await vite.ssrLoadModule('/src/host/engine.ts');
+  const sim = await engine(readFileSync('public/models/q1.json', 'utf8'));
+  await vite.close();
+  const store =
+    cmd === 'witness'
+      ? null
+      : new HostRecoveryManager(
+          root,
+          coord
+            ? 'coordinator:' + hash(JSON.stringify(keys))
+            : url
+              ? 'replica:' + url + ':' + seat
+              : 'solo',
+        );
+  const current = await store?.load(sim);
+  const solo = !coord && !url;
+  const boot = randomUUID();
+  if (cmd === 'restore') {
+    requireOk(current, 'No committed world in this directory');
+    if (opts.import) {
+      const s = await WorldSnapshotTransfer.read(opts.import, sim);
+      requireOk(
+        current.snapshot.hash === s.hash,
+        'Checkpoint does not match the latest committed world',
+      );
+    }
+  }
+  if (cmd === 'fork') requireOk(!current, 'Fork requires a fresh directory');
+  if (!url) {
+    const snapshot =
+      cmd === 'fork'
+        ? await sim.fork(
+            opts.from
+              ? await WorldSnapshotTransfer.legacy(opts.from, sim)
+              : await WorldSnapshotTransfer.read(opts.import, sim),
+            boot,
+          )
+        : current
+          ? solo
+            ? await sim.transfer(current.snapshot, boot)
+            : current.snapshot
+          : await sim.create(boot, Number(opts.seed ?? 73));
+    store.save({
+      snapshot,
+      paused: current?.paused ?? cmd === 'fork',
+      term: (current?.term ?? 0) + 1,
+      leader: solo ? 'solo' : null,
+      boot: solo ? boot : null,
+      pending: current?.pending ?? null,
+    });
+  }
+  const election = coord ? new HostElectionIntegration(store, sim) : null;
+  let manual, imported;
+  if (opts.import && url) {
+    requireOk(url && store, 'Manual import requires a cluster member');
+    const s = await WorldSnapshotTransfer.read(opts.import, sim);
+    manual = s.hash;
+    imported = s;
+    // The coordinator must confirm the same snapshot before granting a vote.
+  }
+  const member = url
+    ? new StandbySimulationHost({
+        id: seat,
+        url,
+        key: env.HOST_KEY,
+        store,
+        engine: sim,
+        file,
+        manual,
+        imported,
+      })
+    : null;
+  const started = performance.now(),
+    initialCPU = process.cpuUsage();
+  let error = '',
+    closing = false,
+    running = false,
+    queue = Promise.resolve(),
+    depth = 0,
+    skipped = 0,
+    lastStepMs = 0;
+  function serial(task) {
+    requireOk(depth < 64, 'Queue full');
+    depth++;
+    const result = queue.then(task).finally(() => {
+      depth--;
+    });
+    queue = result.catch(() => {});
+    return result;
+  }
+  function status() {
+    const c = store?.current,
+      s = c?.snapshot,
+      p = s && JSON.parse(s.data),
+      a = member?.remote ?? c,
+      cpu = process.cpuUsage(initialCPU);
+    return {
+      role: cmd,
+      recoveredFrom: store?.recoveredFrom,
+      skipped,
+      lastStepMs,
+      queueDepth: depth,
+      seat: url ? seat : undefined,
+      leader: member && !member.ready ? null : a?.leader,
+      term: a?.term,
+      quorum: election?.quorum ?? member?.remote?.quorum,
+      pending: a?.pending,
+      paused: a?.paused,
+      tick: p?.regions[0].tick,
+      revision: p?.revision,
+      session: p?.session,
+      hash: s?.hash,
+      bytes: s?.data.length,
+      replicatedBytes: member?.bytes,
+      bytesPerSecond: member
+        ? Math.round(
+            (1000 * member.bytes) / Math.max(1, performance.now() - started),
+          )
+        : undefined,
+      lastTransferMs: member?.transferMs,
+      handoffMs: a?.lastHandoff,
+      elapsedMs: performance.now() - started,
+      cpuMs: (cpu.user + cpu.system) / 1000,
+      rss: process.memoryUsage().rss,
+      error,
+    };
+  }
+  async function control({ cmd: action, target }) {
+    if (action === 'stop') {
+      const receipt = finalize();
+      return { ...status(), stopped: true, receipt };
+    } else if (action === 'save') {
+      requireOk(store?.current);
+      WorldSnapshotTransfer.export(file, store.current.snapshot);
+    } else if (['pause', 'resume'].includes(action)) {
+      if (member) await member.exchange({ op: action });
+      else {
+        requireOk(solo);
+        store.save({ ...store.current, paused: action === 'pause' });
+      }
+    } else if (action === 'migrate' || action === 'manual')
+      await member.migration.migrate(target, action === 'manual');
+    else if (action === 'cancel') await member.exchange({ op: 'cancel' });
+    else requireOk(action === 'status', 'Unknown command');
+    return status();
+  }
+  server.on('request', async (req, res) => {
+    try {
+      res.setHeader('Cache-Control', 'no-store');
+      res.setHeader('Content-Type', 'application/json');
+      if (req.method === 'GET' && req.url === '/state' && !url) {
+        const origin = req.headers.origin;
+        if (origin) {
+          const u = new URL(origin);
+          requireOk(
+            origin === env.HOST_UI_ORIGIN ||
+              origin === (tls ? 'https' : 'http') + '://' + req.headers.host ||
+              ['localhost', '127.0.0.1', '[::1]'].includes(u.hostname),
+            'Untrusted viewer origin',
+          );
+          res.setHeader('Access-Control-Allow-Origin', origin);
+          res.setHeader('Vary', 'Origin');
+        }
+        const frame = store.current;
+        res.end(
+          JSON.stringify({
+            ...(await sim.view(frame.snapshot)),
+            term: frame.term,
+            paused: frame.paused,
+            leader: frame.leader,
+          }),
+        );
+        return;
+      }
+      requireOk(!closing && req.method === 'POST' && !req.headers.origin);
+      let body = '';
+      req.setEncoding('utf8');
+      for await (const part of req) {
+        body += part;
+        requireOk(body.length <= 4096);
+      }
+      const data = JSON.parse(body);
+      const result = await serial(async () => {
+        requireOk(!closing);
+        if (req.url === '/control') {
+          requireOk(
+            req.socket.remoteAddress === loopback &&
+              req.headers.host === '127.0.0.1:' + port &&
+              equal(req.headers['x-origins-control'], controlKey),
+          );
+          return control(data);
+        }
+        requireOk(coord && req.url === '/member');
+        const id =
+          members[
+            keys.findIndex((k) =>
+              equal(req.headers.authorization, 'Bearer ' + k),
+            )
+          ];
+        requireOk(
+          id && id === data.seat && data.protocol === 2,
+          'Invalid membership or protocol',
+        );
+        return election.request(id, data);
+      });
+      res.end(JSON.stringify(result));
+    } catch (e) {
+      res.statusCode = 409;
+      res.end(JSON.stringify({ error: e.message }));
+    }
+  });
+  const timer = setInterval(() => {
+    if (closing) return;
+    if (running || depth >= 60) {
+      skipped++;
+      return;
+    }
+    const tickStart = performance.now();
+    running = true;
+    serial(async () => {
+      if (closing) return;
+      if (member) await member.pulse();
+      else if (coord) election.fence();
+      else if (!store.current.paused)
+        store.save({
+          ...store.current,
+          snapshot: await sim.advance(store.current.snapshot),
+        });
+      error = '';
+    })
+      .catch((e) => {
+        if (error !== e.message) console.error(e.message);
+        error = e.message;
+      })
+      .finally(() => {
+        lastStepMs = performance.now() - tickStart;
+        running = false;
+      });
+  }, tickMs);
+  function finalize() {
+    if (closing) return;
+    closing = true;
+    clearInterval(timer);
+    try {
+      if (!store?.current) return null;
+      store.save(store.current);
+      return { seq: store.head.seq, hash: store.current.snapshot.hash };
+    } catch (e) {
+      process.exitCode = 1;
+      throw e;
+    } finally {
+      store?.close();
+      setImmediate(() => server.close());
+    }
+  }
+  function shutdown() {
+    if (closing) return;
+    clearInterval(timer);
+    server.close();
+    closing = true;
+    queue
+      .then(() => {
+        closing = false;
+        const receipt = finalize();
+        console.log(JSON.stringify({ stopped: true, receipt }));
+      })
+      .catch((e) => {
+        console.error(e.message);
+        process.exitCode = 1;
+      });
+  }
+  process.on('SIGINT', shutdown);
+  process.on('SIGTERM', shutdown);
+  server.listen(port, bind, () => {
+    controlKey = publishControl(port, tls);
+    console.log(JSON.stringify({ listening: port, ...status() }));
+  });
+}

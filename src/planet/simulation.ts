@@ -155,19 +155,32 @@ function decide(
     action: choices[new RLPolicy(table, random(age + 901)).choose(key)],
   };
 }
-export function simulate(r: Region, table: Table, border: Border = []): Region {
+export function simulate(
+  r: Region,
+  table: Table,
+  border: Border = [],
+  conditions?: { temperatureOffset: number; growthTicks: number },
+): Region {
   const next = structuredClone(r),
     w = new SphericalWorld(r.radius, r.seed);
   next.tick++;
   next.ambient =
-    22 - 10 * Math.abs(axes[r.id][1]) + 3 * Math.sin((next.tick + r.seed) / 80);
+    22 -
+    10 * Math.abs(axes[r.id][1]) +
+    3 * Math.sin((next.tick + r.seed) / 80) +
+    (conditions?.temperatureOffset ?? 0);
   const config = configure({
     ambient: next.ambient,
     hungerRate: 0.002,
     thirstRate: 0.003,
   });
   for (const p of next.patches)
-    if (next.tick % 30 === 0) p.stock = Math.min(3, p.stock + 1);
+    if (
+      next.tick %
+        (p.kind === 'plant' ? (conditions?.growthTicks ?? 30) : 30) ===
+      0
+    )
+      p.stock = Math.min(3, p.stock + 1);
   for (const a of next.actors) {
     if (a.vitals.health <= 0) continue;
     a.age++;

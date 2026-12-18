@@ -65,3 +65,6 @@ All six faces now support delegation one at a time. Optional recovery uses a tru
 
 ## Phase 09 · Experimental cognition
 [Paired comparisons](COGNITIVE_EVALUATION.md) and [local demo](PHASE_09_LOCAL_TESTING.md) are ready for review. Before Phase 10 test longer survival across varied layouts, misleading demonstrations, memory drift, physical phones and live multi-peer cognitive crossings with interrupted connections. No reproductive model or cross-generation conclusions.
+
+## Phase 10 · Dedicated host candidate
+[Local tests](HOST_RECOVERY_TESTING.md) cover unattended simulation, authority binding, corruption recovery and coordinated migration. Pending physical validation includes TLS between separate PCs, independent failure domains, storage loss and cross-platform replay. Do not treat the single coordinator as replicated consensus.

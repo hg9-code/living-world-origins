@@ -93,3 +93,6 @@ Before changes 114 tests passed. Focused stages 1–7 passed with 1, 2, 3, 4, 5,
 |Live multi-hop cognitive migration with a network partition|NOT EXECUTED · separate controlled migration, worker delegation and failure tests|
 
 See [instructions](PHASE_09_LOCAL_TESTING.md). For regression, verify checksum rejection, role isolation and identical timed trajectories for an unchanged seed. Timing fields may vary.
+
+## Phase 10 · Corrective regression
+Run the [dedicated validation sequence](HOST_RECOVERY_TESTING.md). CI uses a separate Node 24 job for the process, storage and TLS tests. The browser matrix remains on Node 20.19.2 and 22.

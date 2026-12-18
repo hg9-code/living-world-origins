@@ -21,7 +21,10 @@
     "test:planet": "vitest run tests/planet.test.ts",
     "signal": "node scripts/relay.mjs",
     "benchmark:scaling": "node scripts/scaling.mjs",
-    "eval:cognition": "node scripts/cognition.mjs"
+    "eval:cognition": "node scripts/cognition.mjs",
+    "sim:host": "node scripts/host/main.mjs",
+    "test:host": "node scripts/check-host.mjs && node scripts/check-host-security.mjs",
+    "benchmark:host": "node scripts/host-soak.mjs"
   },
   "dependencies": {
     "three": "^0.181.0"

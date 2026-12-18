@@ -9,6 +9,8 @@ element('help').onclick = () => {
 };
 
 async function start() {
+  if (new URLSearchParams(location.search).has('host'))
+    return (await import('./host/view')).watchHost();
   if (
     new URLSearchParams(location.search).has('COGNITIVE_LEARNING_DEMO') ||
     new URLSearchParams(location.search).has('planet') ||

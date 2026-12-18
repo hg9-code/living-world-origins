@@ -1,5 +1,11 @@
 # Changelog
 
+## Phase 10 · Dedicated host candidate
+- Added autonomous Node operation, committed-state viewer, authenticated local controls and TLS enforcement for LAN hosts.
+- Added coordinator elections, manual and live migration, replica recovery, an external authority vault and a final shutdown receipt.
+- Refuse copied or legacy directories without their authority binding. Use an explicit new-ID fork for detached recovery.
+- Added seasonal plant renewal, climate offsets and census reporting in dedicated worlds. Tested with local processes only.
+
 ## Phase 09 · Unreleased
 - Optional private NPC memory, spherical recall, goal planning and individual bandit feedback on pinned Q1.
 - Visible imitation, local reports, adoption history, strict region replay, private file checkpoints and a browser lab.
