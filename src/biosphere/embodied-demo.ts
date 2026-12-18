@@ -2,6 +2,7 @@ import '../planet/planet.css';
 import { engine } from '../host/engine';
 import { render } from '../planet/render';
 import { HabitatGlobe } from './globe';
+import { loadLibrary, type Library } from './library';
 
 export async function demo(exploration = false) {
   const response = await fetch(import.meta.env.BASE_URL + 'models/q1.json');
@@ -24,6 +25,12 @@ export async function demo(exploration = false) {
   const run = document.querySelector<HTMLButtonElement>('#run')!;
   const notice = document.querySelector('#notice')!;
   const state = document.querySelector('#state')!;
+  let library: Library | undefined;
+  if (exploration) {
+    notice.textContent = 'Đang tải thư viện GLB…';
+    // Required assets: a failure is shown instead of substituting primitives.
+    library = await loadLibrary();
+  }
   const screen = render(
     document.querySelector('canvas')!,
     new HabitatGlobe(frame.radius, frame.seed),
@@ -31,7 +38,29 @@ export async function demo(exploration = false) {
     () => actor.value,
     true,
     exploration,
+    library,
   );
+  if (library) {
+    (window as unknown as { __origins: unknown }).__origins = {
+      library: { ms: library.loadMs, bytes: library.bytes, files: library.files },
+      terrain: () => screen.terrain(),
+      memory: () => screen.memory(),
+      orbit: (yaw: number, pitch: number, zoom: number) =>
+        screen.orbit(yaw, pitch, zoom),
+      stand: (
+        up: [number, number, number],
+        forward: [number, number, number],
+        pitch?: number,
+      ) => screen.stand(up, forward, pitch),
+      actorUp: (id: string) => screen.actorUp(id),
+      metrics: () => ({
+        fps: screen.fps(),
+        summary: screen.metrics(),
+        triangles: screen.triangles(),
+        patches: screen.detail(),
+      }),
+    };
+  }
   if (exploration)
     setInterval(() => {
       document.querySelector('#metrics')!.textContent =
@@ -40,7 +69,20 @@ export async function demo(exploration = false) {
         screen.metrics() +
         ' · ' +
         screen.fps() +
-        ' FPS · XYZ ' +
+        ' FPS · ' +
+        (() => {
+          const t = screen.terrain();
+          return t
+            ? Math.round(screen.triangles() / 1000) +
+                'k tam giác · ' +
+                t.instances +
+                ' GLB · chờ ' +
+                t.pending +
+                ' · cache ' +
+                t.cached
+            : '';
+        })() +
+        ' · XYZ ' +
         screen
           .position()
           .map((x) => x.toFixed(3))

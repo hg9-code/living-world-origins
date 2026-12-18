@@ -1,6 +1,7 @@
 import { exploreGround } from '../biosphere/explorer-camera';
 import { characterBody, physicalTerrain } from '../biosphere/body';
 import { terrainTiles } from '../biosphere/mesh';
+import type { Library } from '../biosphere/library';
 import { HabitatGlobe } from '../biosphere/globe';
 import { cell, locate, point, terrain as classify } from '../biosphere/terrain';
 import { actors as humanoids, forest, quality } from './art';
@@ -33,6 +34,7 @@ export function render(
   selected: () => string,
   embodied = false,
   exploration = false,
+  library?: Library,
 ) {
   const profile = new URLSearchParams(location.search).get('quality') ?? 'AUTO';
   const q = quality(profile, matchMedia('(pointer:coarse)').matches);
@@ -73,7 +75,21 @@ export function render(
       }),
     ),
   );
-  const tiles = embodied ? terrainTiles(w) : undefined;
+  const lowProfile = profile === 'LOW_MOBILE' || profile === 'MID_MOBILE';
+  const tiles = embodied
+    ? terrainTiles(
+        w,
+        exploration
+          ? {
+              budget: lowProfile ? 5 : 8,
+              cache: lowProfile ? 24 : 64,
+              resolution: lowProfile ? 16 : 24,
+              library,
+              sparse: lowProfile,
+            }
+          : {},
+      )
+    : undefined;
   if (tiles) {
     scene.children[0].visible = false;
     scene.add(tiles.group);
@@ -84,6 +100,9 @@ export function render(
   scene.add(sun);
   if (!exploration) scene.add(forest(w, q));
   scene.fog = new T.FogExp2(0x173345, 0.065);
+  const space = new T.Color(0x06161f),
+    skyColour = new T.Color(0x9cc3dc),
+    haze = new T.Color(0xb7cfd9);
   scene.children[0].receiveShadow = true;
   renderer.shadowMap.enabled = !!q.shadow;
   sun.castShadow = !!q.shadow;
@@ -96,6 +115,7 @@ export function render(
   });
   sun.shadow.camera.updateProjectionMatrix();
   sun.shadow.normalBias = 0.002;
+  scene.add(sun.target);
   const air = new T.Mesh(
     new T.SphereGeometry(1.045, 48, 32),
     new T.MeshBasicMaterial({
@@ -119,9 +139,11 @@ export function render(
         .toArray(),
     );
   sky.setAttribute('position', new T.Float32BufferAttribute(dots, 3));
-  scene.add(
-    new T.Points(sky, new T.PointsMaterial({ color: 0xb1dad8, size: 0.035 })),
+  const stars = new T.Points(
+    sky,
+    new T.PointsMaterial({ color: 0xb1dad8, size: 0.035, transparent: true }),
   );
+  scene.add(stars);
   scene.background = new T.Color(0x06161f);
   const actors = new Map<string, T.Group>(),
     path: T.Vector3[] = [];
@@ -178,7 +200,49 @@ export function render(
   };
   const deerShape = new T.SphereGeometry(0.5, 7, 6);
   const hide = new T.MeshStandardMaterial({ color: 0xc78151 });
+  const mixers = new Map<string, T.AnimationMixer>();
+  function skinned(id: string) {
+    const h = library!.humanoid();
+    const g = new T.Group();
+    // Catalog humanoids face +Z with feet at the origin; the render frame
+    // looks down -Z, so turn the model and scale metres to planet units.
+    h.root.rotation.y = Math.PI;
+    h.root.scale.setScalar(1.75 / h.height / w.radius);
+    g.add(h.root);
+    g.userData.glb = true;
+    mixers.set(id, h.mixer);
+    let current: T.AnimationAction | undefined,
+      currentName = '';
+    g.userData.animate = (action: string) => {
+      const name =
+        action === 'move'
+          ? 'WALK'
+          : action === 'retreat'
+            ? 'RUN'
+            : action === 'left' || action === 'right'
+              ? 'WALK'
+              : action === 'rest'
+                ? 'REST'
+                : action === 'consume' || action === 'drink'
+                  ? 'CROUCH'
+                  : action === 'interact' || action === 'look'
+                    ? 'LOOK_AROUND'
+                    : 'IDLE';
+      if (name === currentName) return;
+      const clip = h.clips.get(name) ?? h.clips.get('IDLE')!;
+      const next = h.mixer.clipAction(clip);
+      next.reset().play();
+      next.timeScale = action === 'left' || action === 'right' ? 0.6 : 1;
+      if (current) current.crossFadeTo(next, 0.25, false);
+      current = next;
+      currentName = name;
+    };
+    scene.add(g);
+    actors.set(id, g);
+    return g;
+  }
   function model(id: string) {
+    if (!id.startsWith('Deer') && library && exploration) return skinned(id);
     if (!id.startsWith('Deer')) {
       const g = human(id);
       scene.add(g);
@@ -267,7 +331,7 @@ export function render(
       views()[0]?.tick,
       views()[0]?.actors.length,
     ].join();
-    if (key === lastFrame) {
+    if (key === lastFrame && !mixers.size) {
       requestAnimationFrame(draw);
       return;
     }
@@ -327,10 +391,15 @@ export function render(
             .toArray();
           const ground = physicalTerrain(w, direction, r.tick);
           g.position.copy(vec(ground.position)).divideScalar(w.radius);
-          g.quaternion.copy(
-            frameOf(ground.normal, tangent(ground.normal, body.forward)),
-          );
-          if (!a.id.startsWith('Deer-'))
+          if (g.userData.glb) {
+            // Humanoids stand along local gravity, not the slope normal.
+            const radial = g.position.clone().normalize().toArray();
+            g.quaternion.copy(frameOf(radial, tangent(radial, body.forward)));
+          } else
+            g.quaternion.copy(
+              frameOf(ground.normal, tangent(ground.normal, body.forward)),
+            );
+          if (!a.id.startsWith('Deer-') && !g.userData.glb)
             g.scale.setScalar(body.height / (w.radius * 0.055));
         }
         if (a.id === name && r.tick !== stamp) {
@@ -504,8 +573,37 @@ export function render(
       tiles?.select(
         camera.position,
         all[0]?.tick,
-        exploration ? (profile === 'LOW_MOBILE' ? 1 : 2) : 0,
+        exploration ? (lowProfile ? 3 : 4) : 0,
       );
+      if (exploration) {
+        for (const mixer of mixers.values()) mixer.update(frameDelta);
+        // Atmospheric perspective: sky and haze near the ground, space above.
+        const altitude = (camera.position.length() - 1) * w.radius;
+        const t = T.MathUtils.smoothstep(altitude, 2, 26);
+        (scene.background as T.Color).copy(skyColour).lerp(space, t);
+        const fog = scene.fog as T.FogExp2;
+        fog.color.copy(haze).lerp(new T.Color(0x173345), t);
+        fog.density = T.MathUtils.lerp(1.6, 0.065, t);
+        (stars.material as T.PointsMaterial).opacity = t;
+        // The atmosphere shell is only meaningful from outside it.
+        air.visible = altitude > 6;
+        if (q.shadow) {
+          // Keep a tight shadow frustum around what the camera looks at.
+          const span = T.MathUtils.lerp(0.35, 1.1, t);
+          const focus = look.clone();
+          sun.target.position.copy(focus);
+          sun.position.copy(focus).add(new T.Vector3(4, 4, 2).setLength(2));
+          Object.assign(sun.shadow.camera, {
+            left: -span,
+            right: span,
+            top: span,
+            bottom: -span,
+            near: 0.01,
+            far: 5,
+          });
+          sun.shadow.camera.updateProjectionMatrix();
+        }
+      }
     } else if (follow && g?.visible) {
       const key = name + ':' + stamp;
       if (contact !== key) {
@@ -579,6 +677,28 @@ export function render(
     },
     position: () => camera.position.toArray(),
     detail: () => tiles?.group.children.length ?? 0,
+    terrain: () => tiles?.stats(),
+    /** Rendered direction of an actor (presentation, for evidence tooling). */
+    actorUp: (id: string) => actors.get(id)?.position.clone().normalize().toArray(),
+    /** Repeatable ground viewpoint for visual evidence (presentation only). */
+    stand: (up: V, forward: V, lookPitch = 0.1) => {
+      cameraMode = 'ground';
+      previousMode = 'ground';
+      landmark = undefined;
+      const u = normal(up);
+      groundPose = { up: u, forward: tangent(u, forward) };
+      oldYaw = yaw;
+      pitch = lookPitch;
+    },
+    /** Repeatable orbital viewpoint for visual evidence (presentation only). */
+    orbit: (nextYaw: number, nextPitch: number, nextZoom: number) => {
+      yaw = nextYaw;
+      pitch = nextPitch;
+      zoom = nextZoom;
+      cameraMode = 'planet';
+    },
+    triangles: () => renderer.info.render.triangles,
+    memory: () => ({ ...renderer.info.memory }),
     fps: () => Math.round(fps),
   };
 }

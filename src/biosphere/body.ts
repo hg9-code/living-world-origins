@@ -8,6 +8,7 @@ import {
   type SphericalWorld,
   type V,
 } from '../planet/geometry';
+import { relief } from './relief';
 import { evaluate, locate, segment, surface, terrain, walker } from './terrain';
 
 export function characterShape(id: string) {
@@ -23,12 +24,18 @@ export function physicalTerrain(
 ) {
   const up = normal(direction);
   const cell = locate(up);
+  // Traversal rules stay with the authoritative ecological cell profile.
   const profile = surface(terrain(cell, tick));
-  const height = Math.max(0, profile.elevation);
-  const basis = tangent(up, Math.abs(up[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0]);
-  const normalUp = normal(
-    mix(up, 1, basis, -Math.tan((Math.min(profile.slope, 80) * Math.PI) / 180)),
-  );
+  // Elevation is the continuous deterministic relief (Phase 12A.1R.2):
+  // the ground surface on land, the bed where the water is wadeable and
+  // the water surface over deeper water.
+  const ground = relief(world.seed).sample(up).height;
+  const height =
+    ground < 0 && -ground <= walker.wade ? ground : Math.max(0, ground);
+  const normalUp =
+    ground >= 0 || -ground <= walker.wade
+      ? relief(world.seed).surfaceNormal(up, world.radius)
+      : up;
   return {
     ...profile,
     height,

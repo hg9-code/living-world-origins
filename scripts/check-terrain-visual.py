@@ -1,0 +1,108 @@
+"""Phase 12A.1R.2 visual evidence: repeatable orbit, ground and NPC views.
+
+Run a production preview (npm run build && npm run preview), then:
+  PREVIEW_URL=http://localhost:4173/ SCREENSHOT_DIR=out QUALITY=DESKTOP_HIGH \
+    python scripts/check-terrain-visual.py
+Writes PNG screenshots and metrics.json. Uses world seed 73 like the demo.
+Requires Python Playwright with Chromium. The viewpoints use presentation-only
+hooks on window.__origins; they never touch the simulation.
+"""
+import json
+import math
+import os
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+base = os.getenv("PREVIEW_URL", "http://localhost:4173/").rstrip("/")
+out = Path(os.getenv("SCREENSHOT_DIR", "terrain-evidence"))
+quality = os.getenv("QUALITY", "DESKTOP_HIGH")
+settle = int(os.getenv("SETTLE_MS", "6000"))
+out.mkdir(parents=True, exist_ok=True)
+
+# E-face cell (x, y) to unit direction, matching src/biosphere/terrain.ts.
+def cell(x, y, dx=0.0, dy=0.0):
+    # E basis: up=+x, north=+y, east=up x north=+z; point() uses east*x.
+    v = (1.0, (y + dy) / 16.5, (x + dx) / 16.5)
+    n = math.sqrt(sum(c * c for c in v))
+    return [c / n for c in v]
+
+orbits = [
+    ("01-planet", 0.42, 0.26, 1.0),
+    ("02-planet-face-E", 0.0, 0.05, 1.0),
+    ("03-continent", 0.25, 0.2, 0.6),
+    ("04-low-orbit-coast", 0.55, 0.1, 0.42),
+]
+grounds = [
+    ("05-coastline", cell(9.6, 0.3), cell(14, 0.6), 0.18),
+    ("06-mountain-pass", cell(-1.6, -2.4), cell(-6, -2), 0.0),
+    ("07-river-bank", cell(1.5, 0.6), cell(4.5, 1.4), 0.28),
+    ("08-river-bridge", cell(2.5, -9.5), cell(3.1, -5.5), 0.12),
+    ("09-forest-rocks", cell(0.4, 2.4), cell(1.4, 6), 0.05),
+    ("10-ridge-scree", cell(-6.5, 3.2), cell(-4.5, 6), -0.05),
+]
+metrics = {"quality": quality, "views": {}}
+
+with sync_playwright() as runtime:
+    browser = runtime.chromium.launch(
+        executable_path=os.getenv("CHROMIUM"),
+        args=["--enable-unsafe-swiftshader", "--use-angle=swiftshader"],
+    )
+    page = browser.new_page(viewport={"width": 1200, "height": 800})
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.goto(base + "/?PHASE_12A1R_REALISTIC_PLANET_DEMO&quality=" + quality)
+    page.locator("#notice").filter(has_text="Tick 0").wait_for(timeout=180000)
+    metrics["library"] = page.evaluate("window.__origins.library")
+
+    def record(name):
+        page.wait_for_timeout(settle)
+        page.screenshot(path=str(out / (name + ".png")))
+        metrics["views"][name] = page.evaluate(
+            "({...window.__origins.metrics(), terrain: window.__origins.terrain(),"
+            " memory: window.__origins.memory(),"
+            " heapMB: performance.memory ? performance.memory.usedJSHeapSize / 1048576 : null})"
+        )
+        print(name, json.dumps(metrics["views"][name])[:240])
+
+    for name, yaw, pitch, zoom in orbits:
+        page.evaluate(f"window.__origins.orbit({yaw},{pitch},{zoom})")
+        record(name)
+    for name, up, forward, pitch in grounds:
+        page.evaluate(f"window.__origins.stand({up},{forward},{pitch})")
+        record(name)
+    # NPC-scale view: stand 3 m from Nova and face her.
+    nova = page.evaluate("window.__origins.actorUp('Nova')")
+    offset = [nova[0], nova[1] + 0.06, nova[2] + 0.06]
+    page.evaluate(f"window.__origins.stand({offset},{nova},0.12)")
+    record("11-npc-scale")
+    # Run the authoritative simulation briefly; the skinned clip follows the
+    # NPC's action while the ground view stays put.
+    page.click("#run")
+    page.wait_for_timeout(4000)
+    metrics["npc_state_running"] = page.locator("#state").inner_text()
+    record("11b-npc-running")
+    page.click("#run")
+    metrics["npc_state_paused"] = page.locator("#state").inner_text()
+    # Continuous descent and ascent on the same globe; repeated twice to
+    # exercise streaming, eviction and reload of the same patches.
+    for cycle in range(2):
+        for i, zoom in enumerate([1.0, 0.7, 0.5, 0.4, 0.34, 0.325]):
+            page.evaluate(f"window.__origins.orbit(0.0,0.35,{zoom})")
+            if cycle == 0:
+                record(f"12-descent-{i}")
+            else:
+                page.wait_for_timeout(1500)
+        page.evaluate(f"window.__origins.stand({offset},{nova},0.12)")
+        page.wait_for_timeout(3000)
+        for i, zoom in enumerate([0.34, 0.5, 1.0, 2.0]):
+            page.evaluate(f"window.__origins.orbit(0.0,0.35,{zoom})")
+            if cycle == 0:
+                record(f"13-ascent-{i}")
+            else:
+                page.wait_for_timeout(1500)
+    metrics["after_cycles"] = page.evaluate("window.__origins.terrain()")
+    metrics["errors"] = errors
+    browser.close()
+
+(out / "metrics.json").write_text(json.dumps(metrics, indent=2))
+assert not errors, errors

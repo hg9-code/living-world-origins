@@ -20,7 +20,7 @@ export function decode(n: number) {
     y: (Math.floor(n / size) % size) - half,
   };
 }
-function basis(f: Face) {
+export function basis(f: Face) {
   const up = axes[f],
     north: V = Math.abs(up[1]) ? [1, 0, 0] : [0, 1, 0];
   return { up, north, east: cross(up, north) };
