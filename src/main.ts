@@ -11,6 +11,8 @@ element('help').onclick = () => {
 
 async function start() {
   const query = new URLSearchParams(location.search);
+  if (query.has('3D_ASSET_VIEWER') || query.has('PHASE_12A_ASSET_LIBRARY_DEMO'))
+    return (await import('./assets/viewer')).viewer();
   if (
     [
       'PHASE_11_ECOSYSTEM_DEMO',
@@ -57,6 +59,12 @@ async function start() {
 }
 
 start().catch((error) => {
+  const assetStatus = document.querySelector('#asset-status');
+  if (assetStatus) {
+    assetStatus.textContent =
+      'Không thể khởi tạo khung xem GLB. Kiểm tra WebGL 2. ' + String(error);
+    return;
+  }
   if (document.body.classList.contains('planet')) {
     element('notice').textContent =
       'Startup failed. Check WebGL 2, secure context, model and IndexedDB access.';

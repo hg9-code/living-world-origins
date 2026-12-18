@@ -1,0 +1,112 @@
+body.asset-viewer {
+  margin: 0;
+  overflow: auto;
+  color: #e8eee7;
+  background: #101b1a;
+  font:
+    15px system-ui,
+    sans-serif;
+}
+.asset-viewer .asset-shell {
+  padding: clamp(16px, 3vw, 48px);
+  max-width: 1540px;
+  margin: auto;
+}
+.asset-viewer .asset-header {
+  position: static;
+  background: none;
+  padding: 0 0 22px;
+  pointer-events: auto;
+}
+.asset-header a {
+  color: #c4dcad;
+  text-decoration: none;
+}
+.asset-header h1 {
+  margin: 4px 0 0;
+  font:
+    400 clamp(32px, 5vw, 56px) Georgia,
+    serif;
+}
+.asset-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(250px, 320px);
+  gap: 18px;
+}
+.asset-stage {
+  min-width: 0;
+  position: relative;
+  border: 1px solid #40534b;
+  border-radius: 14px;
+  overflow: hidden;
+  min-height: 65vh;
+}
+.asset-stage canvas {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  display: block;
+  touch-action: none;
+}
+.asset-stage p {
+  position: absolute;
+  bottom: 11px;
+  left: 16px;
+  pointer-events: none;
+  background: #10201ee8;
+  padding: 6px 12px;
+  border-radius: 8px;
+}
+.asset-inspector {
+  background: #192826;
+  border: 1px solid #40534b;
+  border-radius: 14px;
+  padding: 16px;
+}
+.asset-inspector select {
+  display: block;
+  width: 100%;
+  border: 1px solid #566a5d;
+  border-radius: 6px;
+  background: #11201f;
+  color: #e8eee7;
+  padding: 8px;
+  margin: 4px 0 13px;
+  font: inherit;
+}
+.asset-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.asset-inspector fieldset {
+  display: grid;
+  gap: 4px;
+  border: 1px solid #40534b;
+}
+.asset-inspector dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 5px 12px;
+}
+.asset-inspector dt {
+  color: #b6c4ac;
+}
+.asset-inspector dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.asset-inspector pre {
+  overflow: auto;
+  max-height: 18rem;
+  font-size: 11px;
+}
+@media (max-width: 720px) {
+  .asset-layout {
+    grid-template-columns: 1fr;
+  }
+  .asset-stage {
+    min-height: 52vh;
+  }
+}

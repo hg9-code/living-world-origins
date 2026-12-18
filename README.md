@@ -4,6 +4,10 @@
 
 Phase 10 passed local host checks. Physical LAN deployment remains unverified.
 
+## Phase 12A.1R.2-PRE · Asset library
+
+Open `?PHASE_12A_ASSET_LIBRARY_DEMO` to inspect original GLBs, LODs and skeletal clips. [Asset pipeline and controls](docs/3D_ASSET_PIPELINE.md)
+
 ## Phase 12A.1R · Planetary exploration
 
 Run `npm run dev` and open `?PHASE_12A1R_REALISTIC_PLANET_DEMO` for hierarchical terrain, free flight and ground exploration. [Controls and known gaps](docs/PHASE_12A1R_TESTING.md)

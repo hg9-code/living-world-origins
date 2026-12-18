@@ -1,5 +1,9 @@
 # Changelog
 
+## Phase 12A.1R.2-PRE
+
+Added the standalone procedural GLB library, skinned preview character, animation clips and Three.js inspector.
+
 ## LAN development
 - Check secure contexts and Web Crypto before worker startup and hashing. Add certificate-checked Vite LAN commands, mobile trust instructions and a browser rendering test.
 
