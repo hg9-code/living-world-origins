@@ -82,6 +82,10 @@ and [commands](docs/TRAINING_PIPELINE.md).
 - Mobile/integrated graphics and offline single-user are first-class.
 - Static deployment does not itself provide P2P discovery, TURN, persistence across offline peers, or always-on training.
 
+## LAN development
+
+Use `npm run dev` for localhost. For another device, follow [trusted HTTPS setup](docs/LOCAL_NETWORK_TESTING.md) to set ORIGINS_HOST, ORIGINS_CERT and ORIGINS_KEY before running `npm run dev:lan` or `npm run preview:lan`. Plain HTTP on a LAN IP cannot initialize the SHA-256 workers.
+
 ## Quick start
 Use Node 24 for the full project. Node.js 22.12+ also supports the browser build. Run `npm ci`, then `npm run dev`. Check with `npm run typecheck`, `npm run test`, and `npm run build`. Serve the local build with `npm run preview`.
 

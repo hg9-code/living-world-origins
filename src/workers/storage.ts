@@ -1,3 +1,4 @@
+import { requireWebCrypto } from '../webcrypto';
 import { decode, type Entry } from './models';
 import type { Review } from './protocol';
 export interface ComputeNode {
@@ -36,7 +37,7 @@ type RecordV1 = {
   checksum: string;
 };
 async function digest(v: unknown) {
-  const buffer = await crypto.subtle.digest(
+  const buffer = await requireWebCrypto().digest(
     'SHA-256',
     new TextEncoder().encode(JSON.stringify(v)),
   );

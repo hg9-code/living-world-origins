@@ -1,10 +1,11 @@
+import { requireWebCrypto } from '../webcrypto';
 export const id = () => crypto.randomUUID();
 export const uuid = (v: unknown): v is string =>
   typeof v === 'string' &&
   /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(v);
 export const size = (s: string) => new TextEncoder().encode(s).length;
 export async function digest(text: string) {
-  const bytes = await crypto.subtle.digest(
+  const bytes = await requireWebCrypto().digest(
     'SHA-256',
     new TextEncoder().encode(text),
   );

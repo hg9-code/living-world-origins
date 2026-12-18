@@ -1,5 +1,7 @@
+import { requireWebCrypto } from '../webcrypto';
 import type { Factory } from './pool';
 export const browserWorker: Factory = (role, receive, fail) => {
+  requireWebCrypto();
   const worker = new Worker(new URL('./entry.ts', import.meta.url), {
     type: 'module',
     name: role,
