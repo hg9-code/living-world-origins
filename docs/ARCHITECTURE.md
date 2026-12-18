@@ -63,3 +63,7 @@ Replicated coordinator storage, concurrent ecology face delegation and automatic
 ## Planet exploration renderer
 
 The 12A.1R route partitions presentation meshes over the authoritative cube-sphere grid. Camera input drives display-only patches and a separate terrain-grounded observer. Read the [exploration contract](PHASE_12A1R_TESTING.md).
+
+Since 12A.1R.2 the patches are a quadtree over continuous face coordinates. They are sampled from `src/biosphere/relief.ts`, a headless deterministic elevation field anchored to the ecological cells. Vegetation and rocks come from `src/biosphere/flora.ts`, a headless seeded placement that also provides collision proxies. `src/biosphere/library.ts` loads and instances the catalog GLBs in the browser.
+
+The ecological cells remain the simulation's traversal authority. Relief and flora are deterministic functions of the seed, so camera LOD cannot change them; the host does not yet consume them. See [12A.1R.2](PHASE_12A1R2_TERRAIN.md).

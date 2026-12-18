@@ -4,6 +4,10 @@
 
 Phase 10 passed local host checks. Physical LAN deployment remains unverified.
 
+## Phase 12A.1R.2 · Continuous terrain (partial)
+
+Open `?PHASE_12A1R_REALISTIC_PLANET_DEMO` to see the planet rebuilt from continuous deterministic relief, with streamed LOD patches, water at the authoritative level, catalog GLB trees, rocks, logs and grass, and skinned NPCs. The phase gate is still open. [Architecture, evidence and limitations](docs/PHASE_12A1R2_TERRAIN.md)
+
 ## Phase 12A.1R.2-PRE.2 · Humanoid motion
 
 The asset viewer now offers 22 skeletal clips, a pose timeline, crossfades and environment contact markers. [Animation and anchor validation](docs/ASSET_ANIMATION_COMPLETION.md)

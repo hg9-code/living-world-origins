@@ -1,5 +1,12 @@
 # Changelog
 
+## Phase 12A.1R.2 · Partial
+- Replaced cell-polygon terrain with a continuous headless relief: cell anchors, a seam-continuous spherical kernel, domain warping, hills, ridges, and shore and bank profiles.
+- Rewrote the planet mesh as a cube-sphere quadtree. Patches stream under a per-frame time budget with skirts, hole-free fallback cover, cancellation and a bounded LRU cache.
+- Placed catalog GLB trees, rocks, cliffs, logs, shrubs and grass deterministically, with collision proxies for the ground observer. The authored rock and bridge cells get a boulder and a log deck.
+- Replaced spheres with the skinned humanoid GLB, whose clips follow the authoritative action. Added altitude-dependent sky and haze and shadows that follow the camera.
+- Added 12 tests, `scripts/check-terrain-visual.py`, before/after screenshots and SwiftShader measurements. Host behaviour and routes are unchanged. See [limitations](docs/PHASE_12A1R2_TERRAIN.md#known-limitations).
+
 ## Phase 12A.1R.2-PRE
 
 Added the standalone procedural GLB library, skinned preview character, animation clips and Three.js inspector.

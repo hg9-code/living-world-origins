@@ -47,3 +47,14 @@ Before considering Phase 12, resolve the deployment gates above, measure larger 
 ## Phase 12A.1R · Partial implementation
 
 Planetary exploration, patch LOD and browser diagnostics are available. See the [acceptance gaps](PHASE_12A1R_TESTING.md#remaining-acceptance-gaps) for terrain realism, physical interaction and scale.
+
+## Phase 12A.1R.2 · Partial implementation
+
+Continuous relief, streamed quadtree terrain, catalog GLB vegetation and rocks, and skinned NPCs are in place for the E-face vertical slice. They come with tests, before/after screenshots and software-rendering measurements. The gate remains open:
+
+- large-scale coastlines still follow the authored fixture;
+- host NPC collision does not use the trunk proxies;
+- no GPU or mobile measurements exist;
+- there is no geomorphing or worker streaming.
+
+See the [gate assessment](PHASE_12A1R2_TERRAIN.md#gate-assessment). **Phase 12A.2 has not started.**

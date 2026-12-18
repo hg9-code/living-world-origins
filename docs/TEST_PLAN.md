@@ -122,3 +122,24 @@ The [historical failures](PHASE_10_REVIEW_REPORT.md) for cloned directories and 
 ## Phase 12A.1R
 
 The embodiment suite exercises patch allocation, repeat coarsening, geometry disposal, polar ground motion and water rejection. The [Chromium script](../scripts/check-planet-exploration.py) checks free translation and the return to orbital coverage.
+
+## Phase 12A.1R.2
+
+- **Relief.** `tests/relief.test.ts` checks:
+  - determinism;
+  - that all 6,534 cell centres keep their land/water class and bed depth;
+  - continuity across face seams, by shrinking the step;
+  - walkable slopes on grass and forest;
+  - mountain and pass shape.
+- **Flora.** `tests/flora.test.ts` checks:
+  - that placement doesn't depend on patch splits;
+  - that water never holds vegetation;
+  - the rock-cell boulder and the bridge deck;
+  - trunk proxies.
+- **LOD.** `tests/terrain-lod.test.ts` checks:
+  - full face coverage at one build per frame;
+  - bounded eviction and cancellation;
+  - skirt depth against coarse/fine edge mismatch;
+  - that `physicalTerrain` is unchanged by LOD activity.
+- **Browser evidence.** `scripts/check-terrain-visual.py` records repeatable orbit, ground and NPC views, two descent/ascent cycles and per-view metrics.
+- Results at this change are recorded in [the phase report](PHASE_12A1R2_TERRAIN.md#validation): 169 tests, host, ecology host, identical `eval:terrain` routes, and restoration of a legacy checkpoint at tick 768. All browser runs used SwiftShader. No GPU or mobile device was tested.
