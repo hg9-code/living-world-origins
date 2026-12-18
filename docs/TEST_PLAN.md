@@ -118,3 +118,7 @@ The [historical failures](PHASE_10_REVIEW_REPORT.md) for cloned directories and 
 - Stage 11 passed legacy host security tests, new checkpoint validation, transfer of private state and a two-cycle [soak](PHASE_11_BENCHMARKS.md). An early ecology process run timed out at coordinator recovery during active edits. The cause was not isolated. Two subsequent runs on unchanged simulation code passed recovery, including handoffs at ticks 129 and 128 after recruitment. Keep this failure under observation.
 - Stages 12–13 passed TypeScript, 149 tests in 15 files, production build, both headless evaluations and Chromium local reload, navigation and narrow layout. A live local ecology viewer showed tick 44 and the exported checkpoint passed CLI validation at tick 54. See [commands](PHASE_11_LOCAL_TESTING.md) and [route results](PLANET_NAVIGATION_EVALUATION.md).
 - NOT EXECUTED on physical LAN, independent remote ecology workers, native Windows/macOS and mobile hardware. A narrow Chromium viewport does not establish phone compatibility.
+
+## Phase 12A.1R
+
+The embodiment suite exercises patch allocation, repeat coarsening, geometry disposal, polar ground motion and water rejection. The [Chromium script](../scripts/check-planet-exploration.py) checks free translation and the return to orbital coverage.

@@ -43,3 +43,7 @@ The dedicated host and corrections merged in PR #14. [Validation at de7eb2b](TES
 |Evaluation|[Local demo](PHASE_11_LOCAL_TESTING.md) and [benchmarks](PHASE_11_BENCHMARKS.md)|Single-world scaling above 20, physical phones and GPU profiling|
 
 Before considering Phase 12, resolve the deployment gates above, measure larger shared-world budgets and test schema evolution, seasonal replays and safety on independent devices. Phase 12 has not started.
+
+## Phase 12A.1R · Partial implementation
+
+Planetary exploration, patch LOD and browser diagnostics are available. See the [acceptance gaps](PHASE_12A1R_TESTING.md#remaining-acceptance-gaps) for terrain realism, physical interaction and scale.

@@ -3,7 +3,7 @@ import { engine } from '../host/engine';
 import { render } from '../planet/render';
 import { HabitatGlobe } from './globe';
 
-export async function demo() {
+export async function demo(exploration = false) {
   const response = await fetch(import.meta.env.BASE_URL + 'models/q1.json');
   if (!response.ok) throw Error('Không tải được mô hình Q1');
   const sim = await engine(await response.text());
@@ -14,10 +14,11 @@ export async function demo() {
   <section class="desk"><a href="./">← Origins</a><h1>Hành tinh sống</h1>
   <p id="notice" role="status">Khởi tạo WebGL 2…</p>
   <label>Góc nhìn <select id="camera"><option value="planet">Hành tinh</option><option value="region">Khu vực</option>
-  <option value="follow">Theo NPC</option><option value="first">Mắt NPC</option><option value="free">Tự do</option></select></label>
+  <option value="follow">Theo NPC</option><option value="first">Mắt NPC</option><option value="free">Tự do</option>${exploration ? '<option value="ground">Mặt đất</option>' : ''}</select></label>
   <label>NPC <select id="actor"><option>Nova</option><option>Fern-E</option><option>Fern-F</option></select></label>
+  ${exploration ? '<label>Địa điểm <select id="landmark"><option value="">Gần NPC</option><option value="0,5">Rừng</option><option value="2,2">Bờ sông</option><option value="11,0">Bờ biển</option><option value="-3,-2">Đèo</option></select></label>' : ''}
   <button id="run">Chạy</button><button id="step">+1 tick</button>
-  <p>Kéo để xoay hành tinh. Cuộn để thu phóng.</p><pre id="state"></pre></section></article>`;
+  <p>Kéo để xoay hành tinh. Cuộn để thu phóng. ${exploration ? 'WASD để di chuyển, Q/E để hạ hoặc nâng độ cao khi bay.' : ''}</p>${exploration ? '<details><summary>Chẩn đoán địa hình</summary><output id="metrics"></output></details>' : ''}<pre id="state"></pre></section></article>`;
   const camera = document.querySelector<HTMLSelectElement>('#camera')!;
   const actor = document.querySelector<HTMLSelectElement>('#actor')!;
   const run = document.querySelector<HTMLButtonElement>('#run')!;
@@ -29,7 +30,22 @@ export async function demo() {
     () => frame.regions,
     () => actor.value,
     true,
+    exploration,
   );
+  if (exploration)
+    setInterval(() => {
+      document.querySelector('#metrics')!.textContent =
+        screen.detail() +
+        ' mảnh · ' +
+        screen.metrics() +
+        ' · ' +
+        screen.fps() +
+        ' FPS · XYZ ' +
+        screen
+          .position()
+          .map((x) => x.toFixed(3))
+          .join(' ');
+    }, 500);
   let playing = false,
     pending = false;
   function show() {
@@ -66,6 +82,16 @@ export async function demo() {
   }
   camera.onchange = () => screen.view(camera.value);
   actor.onchange = show;
+  const landmark = document.querySelector<HTMLSelectElement>('#landmark');
+  if (landmark)
+    landmark.onchange = () => {
+      camera.value = 'ground';
+      screen.landmark(
+        landmark.value
+          ? (landmark.value.split(',').map(Number) as [number, number])
+          : undefined,
+      );
+    };
   run.onclick = () => {
     playing = !playing;
     run.textContent = playing ? 'Tạm dừng' : 'Chạy';
