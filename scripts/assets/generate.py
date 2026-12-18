@@ -6,7 +6,11 @@ from pathlib import Path
 import random
 import sys
 import bpy
-from mathutils import Vector
+from mathutils import Euler, Vector
+sys.dont_write_bytecode = True
+sys.path.insert(0,str(Path(__file__).parent))
+from motion import CLIPS as NEW_MOTION, FRAMES, pose_channels
+from anchors import candidates
 
 MATERIALS = {
     'Bark': ((.17, .087, .035), .91, .26),
@@ -28,7 +32,6 @@ LEVELS = {'high': (12, 34), 'medium': (8, 20), 'low': (5, 9)}
 CLIPS = ('IDLE WALK RUN SPRINT CROUCH CRAWL STEP_OVER JUMP_PREPARE JUMP_TAKEOFF '
          'JUMP_AIRBORNE JUMP_LANDING RUNNING_JUMP_APPROACH CLIMB_TREE CLIMB_ROCK '
          'CLIMB_CLIFF HANG PULL_UP DESCEND LOOK_AROUND OBSERVE REST RECOVER').split()
-AUTHORED = 'IDLE WALK RUN SPRINT CROUCH LOOK_AROUND OBSERVE REST RECOVER'.split()
 
 
 def materials():
@@ -320,13 +323,16 @@ def skin(obj, mesh, bones):
     mod=obj.modifiers.new('Skin','ARMATURE')
     mod.object=rig
 
-    for clip in AUTHORED:
+    for clip in CLIPS:
         action=bpy.data.actions.new(clip)
         rig.animation_data_create()
         rig.animation_data.action=action
-        frames= {'IDLE':72,'WALK':36,'RUN':25,'SPRINT':20,'CROUCH':40,
+        frames= {**FRAMES,'IDLE':72,'WALK':36,'RUN':25,'SPRINT':20,'CROUCH':40,
                  'LOOK_AROUND':64,'OBSERVE':66,'REST':80,'RECOVER':52}[clip]
-        for frame in sorted(set([0,frames//4,frames//2,frames*3//4,frames])):
+        keys = len(NEW_MOTION[clip]) if clip in NEW_MOTION else 5
+        for key in range(keys):
+            frame = round(frames*key/(keys-1))
+            height, channels = pose_channels(clip,key) if clip in NEW_MOTION else (0,{})
             phase=math.tau*frame/frames
             wave=math.sin(phase)
             profile=1-math.cos(phase)
@@ -337,7 +343,13 @@ def skin(obj, mesh, bones):
                 pose.rotation_euler=(0,0,0)
                 pose.location=(0,0,0)
                 side=1 if name.endswith('.L') else -1
-                if stride:
+                if clip in NEW_MOTION:
+                    rest = pose.bone.matrix_local.to_quaternion()
+                    rotation = Euler(channels.get(name,(0,0,0))).to_quaternion()
+                    pose.rotation_euler = (rest.inverted() @ rotation @ rest).to_euler()
+                    if name=='pelvis':
+                        pose.location = rest.inverted() @ Vector((0,0,height))
+                elif stride:
                     if name.startswith('thigh'): pose.rotation_euler.x=side*wave*stride
                     if name.startswith('shin'): pose.rotation_euler.x=max(0,-side*wave)*stride*1.32
                     if name.startswith('upper_arm'): pose.rotation_euler.x=-side*wave*stride*.74
@@ -353,7 +365,13 @@ def skin(obj, mesh, bones):
                     if name=='spine': pose.rotation_euler.x=flex*.55
                 else:
                     if name=='spine': pose.rotation_euler.x=.024*wave
-                    if name=='head': pose.rotation_euler.y=wave*(.57 if clip=='LOOK_AROUND' else .19)
+                    if name=='head':
+                        if clip in ('LOOK_AROUND','OBSERVE'):
+                            rest = pose.bone.matrix_local.to_quaternion()
+                            rotation = Euler((.25*math.sin(phase*2+.35),0,wave*.57)).to_quaternion()
+                            pose.rotation_euler = (rest.inverted() @ rotation @ rest).to_euler()
+                        else:
+                            pose.rotation_euler.y=wave*.19
                     if clip=='OBSERVE' and name=='forearm.R': pose.rotation_euler.x=-profile*.38
                 pose.keyframe_insert('rotation_euler',frame=frame,group=name)
                 pose.keyframe_insert('location',frame=frame,group=name)
@@ -378,6 +396,7 @@ def main():
     bpy.context.scene.render.fps=30
     mats=materials()
     entries=[]
+    reach_rig = humanoid(Mesh(),random.Random(0),5)
     catalog=[
         ('pine-01','tree','pine',1),('pine-02','tree','pine',2),('oak-01','tree','oak',1),('oak-02','tree','oak',2),
         ('stone-01','rock','stone',1),('boulder-01','rock','boulder',1),('talus-01','rock','talus',1),('cliff-01','rock','cliff',1),
@@ -385,10 +404,8 @@ def main():
         ('broadleaf-01','vegetation','broadleaf',1),('berry-01','vegetation','berry',1),('log-01','wood','log',1),
         ('branch-01','wood','branch',1),('humanoid-01','character','humanoid',1)]
     for index,(asset,category,kind,variant) in enumerate(catalog):
-        entry={'id':asset,'category':category,'version':1,'lod':{},'animations': AUTHORED if kind=='humanoid' else [],
+        entry={'id':asset,'category':category,'version':1,'lod':{},'animations': CLIPS if kind=='humanoid' else [],
                'source':'scripts/assets/generate.py','license':'CC0-1.0','seed':options.seed+index*67}
-        if kind=='humanoid':
-            entry['unsupportedAnimations']=[clip for clip in CLIPS if clip not in AUTHORED]
         for level,(sides,detail) in LEVELS.items():
             bpy.ops.object.select_all(action='SELECT')
             bpy.ops.object.delete(use_global=False)
@@ -416,6 +433,7 @@ def main():
             entry['lod'][level]={'file':path,'triangles':len(mesh_data.loop_triangles),'bytes':(out/path).stat().st_size,
                                  'dimensions':[round(n,5) for n in dims]}
             if level=='high':
+                interaction=candidates(asset,obj.data,interaction,reach_rig)
                 entry.update(dimensions=entry['lod'][level]['dimensions'],materials=names,collision=collision,interaction=interaction)
         entries.append(entry)
     (out/'catalog.json').write_text(json.dumps({'version':1,'units':'m','up':'Y','assets':entries},indent=2)+'\n')

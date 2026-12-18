@@ -1,3 +1,4 @@
+import { Triangle, Vector3 } from 'three';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -118,6 +119,11 @@ for (const item of catalog.assets) {
       const binary = (id) => accessor(json, bin, id);
       const min = [Infinity, Infinity, Infinity],
         max = [-Infinity, -Infinity, -Infinity];
+      const anchors = item.interaction.surfaceCandidates ?? [];
+      const clearance = anchors.map(() => Infinity);
+      const triangle = new Triangle(),
+        candidate = new Vector3(),
+        closest = new Vector3();
       let triangles = 0;
       for (const mesh of json.meshes)
         for (const primitive of mesh.primitives) {
@@ -151,6 +157,21 @@ for (const item of catalog.assets) {
                 Number.isSafeInteger(index) && index >= 0 && index < p.a.count,
             ),
           );
+          if (name === 'high' && anchors.length)
+            for (let i = 0; i < indexes.values.length; i += 3) {
+              triangle.a.fromArray(p.values[indexes.values[i][0]]);
+              triangle.b.fromArray(p.values[indexes.values[i + 1][0]]);
+              triangle.c.fromArray(p.values[indexes.values[i + 2][0]]);
+              if (triangle.getArea() < 1e-10) continue;
+              anchors.forEach((anchor, j) => {
+                candidate.fromArray(anchor.position);
+                triangle.closestPointToPoint(candidate, closest);
+                clearance[j] = Math.min(
+                  clearance[j],
+                  candidate.distanceTo(closest),
+                );
+              });
+            }
           triangles += indexes.a.count / 3;
           if (character) {
             const joints = binary(attr.JOINTS_0),
@@ -171,6 +192,39 @@ for (const item of catalog.assets) {
             );
           }
         }
+      if (name === 'high')
+        anchors.forEach((anchor, i) => {
+          assert.ok(
+            [
+              'handhold',
+              'foot-support',
+              'observation',
+              'branch-support',
+              'ledge',
+              'step-over',
+              'vault',
+            ].includes(anchor.kind),
+          );
+          assert.ok(
+            floats(anchor.position, 3) &&
+              floats(anchor.normal, 3) &&
+              floats(anchor.limbOrigin, 3),
+          );
+          assert.ok(Math.abs(Math.hypot(...anchor.normal) - 1) < 0.001);
+          assert.ok(
+            clearance[i] < 0.025,
+            anchor.kind + ' must be within 25 mm of exported geometry',
+          );
+          const delta = new Vector3(...anchor.limbOrigin).sub(
+            new Vector3(...anchor.position),
+          );
+          assert.ok(
+            anchor.maxReach > 0.45 &&
+              anchor.maxReach < 1 &&
+              delta.length() <= anchor.maxReach,
+          );
+          assert.ok(delta.dot(new Vector3(...anchor.normal)) > 0);
+        });
       assert.equal(triangles, lod.triangles);
       assert.ok(triangles < previousTriangles && triangles <= 12000);
       assert.ok(
@@ -208,6 +262,7 @@ for (const item of catalog.assets) {
           new Set(json.animations.map((a) => a.name)),
           new Set(item.animations),
         );
+        assert.equal(json.animations.length, 22);
         for (const a of json.animations) {
           assert.ok(
             a.channels.length &&
@@ -217,23 +272,48 @@ for (const item of catalog.assets) {
                   ['rotation', 'translation', 'scale'].includes(c.target.path),
               ),
           );
-          assert.ok(
-            a.samplers.some((s) => {
-              const first = binary(s.input),
-                output = binary(s.output);
+          let moves = false,
+            duration = 0;
+          for (const channel of a.channels) {
+            const sampler = a.samplers[channel.sampler];
+            const first = binary(sampler.input),
+              output = binary(sampler.output);
+            assert.equal(first.a.count, output.a.count);
+            assert.ok(
+              first.values.every(
+                ([v], i) =>
+                  Number.isFinite(v) && (!i || v > first.values[i - 1][0]),
+              ),
+            );
+            assert.ok(output.values.every((v) => v.every(Number.isFinite)));
+            if (channel.target.path === 'rotation')
               assert.ok(
-                first.a.count >= 1 &&
-                  first.values.every(
-                    ([v], i) =>
-                      Number.isFinite(v) && (!i || v > first.values[i - 1][0]),
-                  ),
+                output.values.every(
+                  (v) => Math.abs(Math.hypot(...v) - 1) < 0.002,
+                ),
               );
-              assert.ok(output.values.every((v) => v.every(Number.isFinite)));
-              return output.values.some((v) =>
-                v.some((x, i) => Math.abs(x - output.values[0][i]) > 0.0001),
+            if (channel.target.path === 'scale') {
+              assert.ok(
+                output.values.every((v) =>
+                  v.every((value) => Math.abs(value - 1) < 0.001),
+                ),
               );
-            }),
-          );
+            }
+            if (channel.target.path === 'translation') {
+              const node = json.nodes[channel.target.node];
+              const rest = new Vector3(...(node.translation ?? [0, 0, 0]));
+              assert.ok(
+                output.values.every(
+                  (v) => rest.distanceTo(new Vector3(...v)) < 0.8,
+                ),
+              );
+            }
+            moves ||= output.values.some((v) =>
+              v.some((x, i) => Math.abs(x - output.values[0][i]) > 0.0001),
+            );
+            duration = Math.max(duration, first.values.at(-1)[0]);
+          }
+          assert.ok(duration >= 0.2 && duration <= 4 && moves);
         }
       } else assert.ok(!json.skins && !json.animations);
       previousTriangles = triangles;

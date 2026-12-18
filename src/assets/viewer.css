@@ -110,3 +110,12 @@ body.asset-viewer {
     min-height: 52vh;
   }
 }
+.asset-inspector #clip-time {
+  width: 100%;
+}
+.asset-inspector #clip-pause {
+  align-self: center;
+}
+.asset-inspector #clip-elapsed {
+  font-variant-numeric: tabular-nums;
+}

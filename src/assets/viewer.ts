@@ -27,7 +27,7 @@ function dispose(object: T.Object3D) {
   const materials = new Set<T.Material>(),
     textures = new Set<T.Texture>();
   object.traverse((node) => {
-    if (node instanceof T.Mesh || node instanceof T.LineSegments) {
+    if (node instanceof T.Mesh || node instanceof T.Line) {
       node.geometry.dispose();
       for (const material of Array.isArray(node.material)
         ? node.material
@@ -65,10 +65,15 @@ export async function viewer() {
   <label>Mức chi tiết <select id="lod"><option value="high">Cao</option><option value="medium">Vừa</option><option value="low">Thấp</option></select></label>
   <label>Ánh sáng <select id="light"><option value="studio">Studio</option><option value="sun">Ánh nắng</option><option value="evening">Chạng vạng</option></select></label></div>
   <label>Chuyển động <select id="clip"></select></label>
+  <div class="asset-row"><button type="button" id="clip-pause">Tạm dừng</button>
+  <label>Tốc độ <select id="clip-speed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option selected value="1">1×</option><option value="1.5">1.5×</option></select></label></div>
+  <label>Vị trí clip <input id="clip-time" type="range" min="0" max="1" step=".001" value="0"> <output id="clip-elapsed"></output></label>
+  <label><input id="observe-overlay" type="checkbox"> Quan sát khi bám</label>
   <fieldset><legend>Lớp kiểm tra</legend>
   <label><input id="wire" type="checkbox"> Lưới tam giác</label>
   <label><input id="rig" type="checkbox"> Bộ xương</label>
   <label><input id="collision" type="checkbox"> Va chạm</label>
+  <label><input id="anchors" type="checkbox"> Điểm tiếp xúc đề xuất</label>
   </fieldset><dl id="asset-details"></dl><details><summary>JSON metadata</summary><pre id="metadata"></pre></details>
   </section></div></main>`;
   const select = (id: string) =>
@@ -103,14 +108,47 @@ export async function viewer() {
   const loader = new GLTFLoader();
   let model: T.Object3D | undefined,
     skeleton: T.SkeletonHelper | undefined,
-    proxy: T.Object3D | undefined;
+    proxy: T.Object3D | undefined,
+    anchors: T.Group | undefined;
   let mixer: T.AnimationMixer | undefined,
     clips: T.AnimationClip[] = [],
     serial = 0;
-  let action: T.AnimationAction | undefined;
+  let action: T.AnimationAction | undefined,
+    observation: T.AnimationAction | undefined;
+  let paused = false;
+  const speed = select('clip-speed');
+  const pause = document.querySelector<HTMLButtonElement>('#clip-pause')!;
+  const timeline = checkbox('clip-time');
+  const elapsed = document.querySelector('#clip-elapsed')!;
+  const layers = new Map<string, T.AnimationClip>();
+  const mountable = /^(CLIMB_|HANG$|DESCEND$)/;
+  function setPaused(value: boolean) {
+    paused = value;
+    pause.textContent = paused ? 'Phát' : 'Tạm dừng';
+  }
+  function showTime() {
+    const duration = action?.getClip().duration ?? 0;
+    timeline.disabled = duration === 0;
+    timeline.value = String(duration ? action!.time / duration : 0);
+    elapsed.textContent = duration
+      ? action!.time.toFixed(2) + ' / ' + duration.toFixed(2) + ' s'
+      : '';
+  }
+  timeline.oninput = () => {
+    if (!action || !mixer) return;
+    setPaused(true);
+    action.time =
+      Number(timeline.value) * Math.max(0, action.getClip().duration - 0.00001);
+    if (observation)
+      observation.time = action.time % observation.getClip().duration;
+    mixer.update(0);
+    showTime();
+  };
+  pause.onclick = () => setPaused(!paused);
   function overlays() {
     if (skeleton) skeleton.visible = checkbox('rig').checked;
     if (proxy) proxy.visible = checkbox('collision').checked;
+    if (anchors) anchors.visible = checkbox('anchors').checked;
     model?.traverse((node) => {
       if (node instanceof T.Mesh)
         for (const mat of Array.isArray(node.material)
@@ -121,10 +159,82 @@ export async function viewer() {
     });
   }
   function previewClip() {
-    action?.stop();
-    action = undefined;
-    const next = clips.find((candidate) => candidate.name === clip.value);
-    if (next && mixer) action = mixer.clipAction(next).reset().play();
+    const previous = action;
+    observation?.stop();
+    observation = undefined;
+    const base = clips.find((candidate) => candidate.name === clip.value);
+    const overlay = checkbox('observe-overlay');
+    overlay.disabled = !base || !mountable.test(base.name);
+    pause.disabled = !base;
+    speed.disabled = !base;
+    if (!base || !mixer) {
+      mixer?.stopAllAction();
+      action = undefined;
+      showTime();
+      return;
+    }
+    let next = base;
+    if (overlay.checked && !overlay.disabled) {
+      const look = clips.find((entry) => entry.name === 'OBSERVE');
+      if (look && !layers.size)
+        layers.set(
+          'head',
+          new T.AnimationClip(
+            'Head scan',
+            look.duration,
+            look.tracks.filter((track) => track.name.startsWith('head.')),
+          ),
+        );
+      const head = layers.get('head');
+      if (head?.tracks.length) {
+        if (!layers.has(base.name))
+          layers.set(
+            base.name,
+            new T.AnimationClip(
+              base.name + ' body',
+              base.duration,
+              base.tracks.filter((track) => !track.name.startsWith('head.')),
+            ),
+          );
+        next = layers.get(base.name)!;
+        observation = mixer.clipAction(head).reset().play();
+      }
+    }
+    action = mixer.clipAction(next);
+    if (paused || previous === action) {
+      for (const entry of [...clips, ...layers.values()])
+        if (entry !== next && entry !== observation?.getClip())
+          mixer.existingAction(entry)?.stop();
+    }
+    action.reset().setEffectiveWeight(1).play();
+    if (previous && previous !== action && !paused)
+      action.crossFadeFrom(previous, 0.22, false);
+    mixer.update(0);
+    showTime();
+  }
+  function anchorShape(asset: Asset) {
+    const group = new T.Group();
+    for (const entry of asset.interaction.surfaceCandidates ?? []) {
+      const color =
+        entry.kind === 'handhold'
+          ? 0x64e2fa
+          : entry.kind === 'foot-support'
+            ? 0xe7d679
+            : 0xff956b;
+      const pin = new T.ArrowHelper(
+        new T.Vector3(...entry.normal),
+        new T.Vector3(...entry.position),
+        0.16,
+        color,
+        0.055,
+        0.04,
+      );
+      // The visible marker uses unique geometry and material so disposing it is local.
+      pin.line.geometry = pin.line.geometry.clone();
+      pin.cone.geometry = pin.cone.geometry.clone();
+      group.add(pin);
+    }
+    return group;
   }
   function collisionShape(asset: Asset, bounds: T.Box3) {
     const shape = asset.collision;
@@ -198,13 +308,16 @@ export async function viewer() {
         scene.remove(model);
         dispose(model);
       }
-      for (const helper of [skeleton, proxy])
+      for (const helper of [skeleton, proxy, anchors])
         if (helper) {
           scene.remove(helper);
           dispose(helper);
         }
       const previousClip = reset ? '' : clip.value;
       action = undefined;
+      observation = undefined;
+      layers.clear();
+      if (reset) setPaused(false);
       model = next.scene;
       scene.add(model);
       const bounds = new T.Box3().setFromObject(model);
@@ -214,7 +327,11 @@ export async function viewer() {
         orbit.target.copy(center);
         camera.position
           .copy(center)
-          .add(new T.Vector3(0.84, 0.46, 1.18).multiplyScalar(size));
+          .add(
+            new T.Vector3(0.84, 0.46, 1.18).multiplyScalar(
+              size * (next.animations.length ? 1.18 : 1),
+            ),
+          );
         camera.near = Math.max(0.001, size / 250);
         camera.far = Math.max(60, size * 30);
         camera.updateProjectionMatrix();
@@ -226,7 +343,10 @@ export async function viewer() {
         ? new T.SkeletonHelper(model)
         : undefined;
       proxy = collisionShape(asset, bounds);
-      for (const helper of [skeleton, proxy]) if (helper) scene.add(helper);
+      anchors = anchorShape(asset);
+      checkbox('anchors').disabled = !anchors.children.length;
+      for (const helper of [skeleton, proxy, anchors])
+        if (helper) scene.add(helper);
       clips = next.animations;
       mixer = new T.AnimationMixer(model);
       clip.replaceChildren(new Option('Tư thế gốc', ''));
@@ -262,11 +382,16 @@ export async function viewer() {
   assetSelect.onchange = () => void load(true);
   lod.onchange = () => void load(false);
   clip.onchange = previewClip;
-  for (const name of ['rig', 'collision', 'wire'])
+  checkbox('observe-overlay').onchange = previewClip;
+  for (const name of ['rig', 'collision', 'wire', 'anchors'])
     checkbox(name).onchange = overlays;
   let last = 0;
   renderer.setAnimationLoop((time) => {
-    mixer?.update(Math.min(0.05, (time - (last || time)) / 1000));
+    if (!paused)
+      mixer?.update(
+        Math.min(0.1, (time - (last || time)) / 1000) * Number(speed.value),
+      );
+    if (action && !paused) showTime();
     last = time;
     orbit.update();
     renderer.render(scene, camera);
