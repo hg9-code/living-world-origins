@@ -40,6 +40,13 @@ Run `npm run sim:host -- --help` for available commands, options and defaults. T
 
 Bare `npm run sim:host` starts the solo host on 127.0.0.1:8790 and opens `runs/host-8790`. A fresh directory creates a legacy world by default. To create a Phase 11 ecology world, use `npm run sim:host -- start --model ecology --dir runs/eco11`. A new coordinator can also select ecology. Replicas receive the committed model from the coordinator. Restart or restore an existing world without the flag so its checkpoint selects the model.
 
+World rules (Phase 12A.1R.2) are selected when a solo or coordinator world is created:
+
+- `--world legacy|compatible|natural` picks the geography and the terrain and collision rules;
+- `--radius 32|128|512` picks the planet radius.
+
+Without either flag the host creates the legacy version 1 world as before. An existing world refuses both flags. To change its rules, export its checkpoint, then run `npm run world:migrate -- --import <transfer.json> --out <new.json> --model natural`. Start the result in a new directory with `fork --import`. See [authority migration](PHASE_12A1R2_AUTHORITY_MIGRATION.md).
+
 If you see `ERR_PARSE_ARGS_UNKNOWN_OPTION` for `--model`, check the checkout that supplied `scripts/host/main.mjs`. Its Phase 10 version predates the ecology flag. Update to the Phase 11 revision to create an ecology world. Check the command echoed by npm to see whether a launcher or arguments after `--` supplied the flag.
 
 For regression coverage on Node 24, run `npm run test:host-cli` with local port 8790 free. It starts isolated default and ecology worlds, checks tick progression and issues authenticated stop commands. The host computes steps in its Node process. Browser workers are outside this startup path.

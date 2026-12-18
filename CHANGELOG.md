@@ -1,5 +1,14 @@
 # Changelog
 
+## Phase 12A.1R.2 · Authority migration
+- Added versioned world rules. `Planet.version` 2 records `world = { geography, terrain, collision }`. Version 1 checkpoints keep the legacy rules unchanged.
+- Added authoritative continuous relief (`relief-1`): slope, step and water depth limits. Added tree, rock and log collision (`trunks-1`) from catalog collision metadata, with stable obstacle ids and deterministic avoidance.
+- Added procedural geography `continents-1`. It has natural continents, islands, ridges with passes, routed meandering rivers with fords and bridges, and ocean basins, shared by the host and renderer. The authored `fixture-1` layout remains available.
+- Made the radius configurable (32, 128 or 512 m) for new worlds and explicit migrations. The default stays 32 m.
+- Added `npm run world:migrate`, a deterministic, reported migration with a verified backup and no overwrite. Added `sim:host --world` and `--radius` for new worlds.
+- Added procedural biome-aware PBR terrain layers (no tiling) and water that shows shallow, ford, flooded, deep and fast water from authoritative data.
+- See [the migration report](docs/PHASE_12A1R2_AUTHORITY_MIGRATION.md).
+
 ## Phase 12A.1R.2 · Partial
 - Replaced cell-polygon terrain with a continuous headless relief: cell anchors, a seam-continuous spherical kernel, domain warping, hills, ridges, and shore and bank profiles.
 - Rewrote the planet mesh as a cube-sphere quadtree. Patches stream under a per-frame time budget with skirts, hole-free fallback cover, cancellation and a bounded LRU cache.

@@ -57,4 +57,8 @@ Continuous relief, streamed quadtree terrain, catalog GLB vegetation and rocks, 
 - no GPU or mobile measurements exist;
 - there is no geomorphing or worker streaming.
 
-See the [gate assessment](PHASE_12A1R2_TERRAIN.md#gate-assessment). **Phase 12A.2 has not started.**
+See the [gate assessment](PHASE_12A1R2_TERRAIN.md#gate-assessment).
+
+The authority migration adds versioned world rules. New `natural` worlds use authoritative relief and trunk collision, procedural continents and a configurable radius. Old checkpoints migrate explicitly with a report. See [authority migration](PHASE_12A1R2_AUTHORITY_MIGRATION.md).
+
+The gate remains open: there are no GPU or mobile measurements, no worker streaming, no geomorphing and no texture maps. **Phase 12A.2 has not started.**

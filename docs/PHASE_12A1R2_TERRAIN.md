@@ -172,6 +172,8 @@ Other measurements from the evidence runs:
 
 ## Gate assessment
 
+> **Update (authority migration):** large-scale coastlines and host collision are now handled by versioned world rules. They apply to new `natural` worlds and to explicitly migrated checkpoints. See [authority migration](PHASE_12A1R2_AUTHORITY_MIGRATION.md#gate-assessment). The table below records the state before that change.
+
 | Gate | Status |
 |---|---|
 | Continuous elevation, riverbanks and coastlines replace cells, blocks and flat bands | **Partial.** Local geometry is continuous. Large-scale coastlines still follow the authored fixture: straight bands such as E x ≥ 12 and W abs(x) > 8. The relief can only bend them within about half a cell. Natural continents need a versioned authoritative world model and a checkpoint migration. |

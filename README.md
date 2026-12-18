@@ -8,6 +8,14 @@ Phase 10 passed local host checks. Physical LAN deployment remains unverified.
 
 Open `?PHASE_12A1R_REALISTIC_PLANET_DEMO` to see the planet rebuilt from continuous deterministic relief, with streamed LOD patches, water at the authoritative level, catalog GLB trees, rocks, logs and grass, and skinned NPCs. The phase gate is still open. [Architecture, evidence and limitations](docs/PHASE_12A1R2_TERRAIN.md)
 
+### Authority migration
+
+- **Natural world.** Open `?PHASE_12A1R_REALISTIC_PLANET_DEMO&world=natural` for the versioned procedural continents. Add `&radius=128` for a larger planet.
+- **Host worlds.** Create one with `npm run sim:host -- start --world natural --model ecology --dir runs/natural`.
+- **Old checkpoints.** Migrate a legacy checkpoint with `npm run world:migrate -- --import <transfer.json> --out <new.json> --model natural`.
+
+[Versions, migration policy and evidence](docs/PHASE_12A1R2_AUTHORITY_MIGRATION.md)
+
 ## Phase 12A.1R.2-PRE.2 · Humanoid motion
 
 The asset viewer now offers 22 skeletal clips, a pose timeline, crossfades and environment contact markers. [Animation and anchor validation](docs/ASSET_ANIMATION_COMPLETION.md)
