@@ -1,0 +1,9 @@
+Living World: Origins procedural models and generated textures
+
+The original generated GLB assets and their embedded procedural textures in
+this directory are dedicated under CC0 1.0 Universal.
+
+https://creativecommons.org/publicdomain/zero/1.0/legalcode
+
+Source: scripts/assets/generate.py
+No third-party model or texture files are included.

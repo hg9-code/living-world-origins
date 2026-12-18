@@ -33,7 +33,9 @@
     "test:ecology-soak": "node scripts/ecology.mjs soak",
     "dev:lan": "vite --mode lan --strictPort",
     "preview:lan": "vite preview --mode lan --strictPort",
-    "test:host-cli": "node scripts/check-host-cli.mjs"
+    "test:host-cli": "node scripts/check-host-cli.mjs",
+    "assets:generate": "blender -b -t 2 -noaudio --python-exit-code 1 --python scripts/assets/generate.py",
+    "assets:validate": "node scripts/assets/validate.mjs"
   },
   "dependencies": {
     "three": "^0.181.0"

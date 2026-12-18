@@ -1,0 +1,1103 @@
+{
+  "version": 1,
+  "units": "m",
+  "up": "Y",
+  "assets": [
+    {
+      "id": "pine-01",
+      "category": "tree",
+      "version": 1,
+      "lod": {
+        "high": {
+          "file": "pine-01.high.glb",
+          "triangles": 7162,
+          "bytes": 465528,
+          "dimensions": [
+            4.57077,
+            6.27469,
+            3.96899
+          ]
+        },
+        "medium": {
+          "file": "pine-01.medium.glb",
+          "triangles": 4158,
+          "bytes": 280176,
+          "dimensions": [
+            4.4667,
+            6.28748,
+            3.96899
+          ]
+        },
+        "low": {
+          "file": "pine-01.low.glb",
+          "triangles": 2412,
+          "bytes": 165728,
+          "dimensions": [
+            4.39379,
+            6.28379,
+            3.69433
+          ]
+        }
+      },
+      "animations": [],
+      "source": "scripts/assets/generate.py",
+      "license": "CC0-1.0",
+      "seed": 73021,
+      "dimensions": [
+        4.57077,
+        6.27469,
+        3.96899
+      ],
+      "materials": [
+        "Bark",
+        "Leaves"
+      ],
+      "collision": {
+        "shape": "capsule",
+        "from": [
+          0,
+          0,
+          0
+        ],
+        "to": [
+          0.1,
+          4.4639999999999995,
+          -0.09
+        ],
+        "radius": 0.24
+      },
+      "interaction": {
+        "candidate": true,
+        "climbable": true,
+        "anchors": [
+          [
+            0.09,
+            2.3560000000000003,
+            0
+          ],
+          [
+            0.12,
+            3.534,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "pine-02",
+      "category": "tree",
+      "version": 1,
+      "lod": {
+        "high": {
+          "file": "pine-02.high.glb",
+          "triangles": 7162,
+          "bytes": 465532,
+          "dimensions": [
+            4.54025,
+            7.33643,
+            3.98909
+          ]
+        },
+        "medium": {
+          "file": "pine-02.medium.glb",
+          "triangles": 4158,
+          "bytes": 280176,
+          "dimensions": [
+            4.32219,
+            7.33257,
+            3.84423
+          ]
+        },
+        "low": {
+          "file": "pine-02.low.glb",
+          "triangles": 2412,
+          "bytes": 165732,
+          "dimensions": [
+            4.23218,
+            7.33432,
+            3.74178
+          ]
+        }
+      },
+      "animations": [],
+      "source": "scripts/assets/generate.py",
+      "license": "CC0-1.0",
+      "seed": 73088,
+      "dimensions": [
+        4.54025,
+        7.33643,
+        3.98909
+      ],
+      "materials": [
+        "Bark",
+        "Leaves"
+      ],
+      "collision": {
+        "shape": "capsule",
+        "from": [
+          0,
+          0,
+          0
+        ],
+        "to": [
+          0.1,
+          5.222879999999999,
+          -0.09
+        ],
+        "radius": 0.24
+      },
+      "interaction": {
+        "candidate": true,
+        "climbable": true,
+        "anchors": [
+          [
+            0.09,
+            2.75652,
+            0
+          ],
+          [
+            0.12,
+            4.134779999999999,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "oak-01",
+      "category": "tree",
+      "version": 1,
+      "lod": {
+        "high": {
+          "file": "oak-01.high.glb",
+          "triangles": 4994,
+          "bytes": 325800,
+          "dimensions": [
+            4.36921,
+            6.32139,
+            3.9893
+          ]
+        },
+        "medium": {
+          "file": "oak-01.medium.glb",
+          "triangles": 2902,
+          "bytes": 196984,
+          "dimensions": [
+            4.32708,
+            6.31147,
+            3.96984
+          ]
+        },
+        "low": {
+          "file": "oak-01.low.glb",
+          "triangles": 1684,
+          "bytes": 117388,
+          "dimensions": [
+            4.00707,
+            6.16545,
+            3.88195
+          ]
+        }
+      },
+      "animations": [],
+      "source": "scripts/assets/generate.py",
+      "license": "CC0-1.0",
+      "seed": 73155,
+      "dimensions": [
+        4.36921,
+        6.32139,
+        3.9893
+      ],
+      "materials": [
+        "Bark",
+        "Leaves"
+      ],
+      "collision": {
+        "shape": "capsule",
+        "from": [
+          0,
+          0,
+          0
+        ],
+        "to": [
+          0.1,
+          3.888,
+          -0.09
+        ],
+        "radius": 0.24
+      },
+      "interaction": {
+        "candidate": true,
+        "climbable": true,
+        "anchors": [
+          [
+            0.09,
+            2.052,
+            0
+          ],
+          [
+            0.12,
+            3.078,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "oak-02",
+      "category": "tree",
+      "version": 1,
+      "lod": {
+        "high": {
+          "file": "oak-02.high.glb",
+          "triangles": 4994,
+          "bytes": 325800,
+          "dimensions": [
+            4.20282,
+            7.11537,
+            4.11254
+          ]
+        },
+        "medium": {
+          "file": "oak-02.medium.glb",
+          "triangles": 2902,
+          "bytes": 196984,
+          "dimensions": [
+            4.17214,
+            7.11057,
+            3.93121
+          ]
+        },
+        "low": {
+          "file": "oak-02.low.glb",
+          "triangles": 1684,
+          "bytes": 117384,
+          "dimensions": [
+            4.16302,
+            6.95839,
+            3.93121
+          ]
+        }
+      },
+      "animations": [],
+      "source": "scripts/assets/generate.py",
+      "license": "CC0-1.0",
+      "seed": 73222,
+      "dimensions": [
+        4.20282,
+        7.11537,
+        4.11254
+      ],
+      "materials": [
+        "Bark",
+        "Leaves"
+      ],
+      "collision": {
+        "shape": "capsule",
+        "from": [
+          0,
+          0,
+          0
+        ],
+        "to": [
+          0.1,
+          4.548959999999999,
+          -0.09
+        ],
+        "radius": 0.24
+      },
+      "interaction": {
+        "candidate": true,
+        "climbable": true,
+        "anchors": [
+          [
+            0.09,
+            2.40084,
+            0
+          ],
+          [
+            0.12,
+            3.6012599999999995,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "stone-01",
+      "category": "rock",
+      "version": 1,
+      "lod": {
+        "high": {
+          "file": "stone-01.high.glb",
+          "triangles": 140,
+          "bytes": 13444,
+          "dimensions": [
+            0.42087,
+            0.26159,
+            0.29795
+          ]
+        },
+        "medium": {
+          "file": "stone-01.medium.glb",
+          "triangles": 60,
+          "bytes": 9936,
+          "dimensions": [
+            0.43978,
+            0.25608,
+            0.27382
+          ]
+        },
+        "low": {
+          "file": "stone-01.low.glb",
+          "triangles": 36,
+          "bytes": 8680,
+          "dimensions": [
+            0.44687,
+            0.25848,
+            0.24089
+          ]
+        }
+      },
+      "animations": [],
+      "source": "scripts/assets/generate.py",
+      "license": "CC0-1.0",
+      "seed": 73289,
+      "dimensions": [
+        0.42087,
+        0.26159,
+        0.29795
+      ],
+      "materials": [
+        "Sand",
+        "Stone"
+      ],
+      "collision": null,
+      "interaction": {
+        "candidate": false,
+        "anchors": []
+      }
+    },
+    {
+      "id": "boulder-01",
+      "category": "rock",
+      "version": 1,
+      "lod": {
+        "high": {
+          "file": "boulder-01.high.glb",
+          "triangles": 140,
+          "bytes": 14444,
+          "dimensions": [
+            2.06666,
+            1.39122,
+            1.50546
+          ]
+        },
+        "medium": {
+          "file": "boulder-01.medium.glb",
+          "triangles": 60,
+          "bytes": 10572,
+          "dimensions": [
+            1.97578,
+            1.40609,
+            1.4625
+          ]
+        },
+        "low": {
+          "file": "boulder-01.low.glb",
+          "triangles": 36,
+          "bytes": 9012,
+          "dimensions": [
+            1.94873,
+            1.38154,
+            1.23855
+          ]
+        }
+      },
+      "animations": [],
+      "source": "scripts/assets/generate.py",
+      "license": "CC0-1.0",
+      "seed": 73356,
+      "dimensions": [
+        2.06666,
+        1.39122,
+        1.50546
+      ],
+      "materials": [
+        "Rock",
+        "Stone"
+      ],
+      "collision": {
+        "shape": "bounds",
+        "padding": 0.04
+      },
+      "interaction": {
+        "candidate": true,
+        "climbable": true,
+        "anchors": [
+          [
+            0,
+            0.4788,
+            0
+          ],
+          [
+            0,
+            0.8778000000000001,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "talus-01",
+      "category": "rock",
+      "version": 1,
+      "lod": {
+        "high": {
+          "file": "talus-01.high.glb",
+          "triangles": 840,
+          "bytes": 53108,
+          "dimensions": [
+            2.60062,
+            1.07724,
+            1.65981
+          ]
+        },
+        "medium": {
+          "file": "talus-01.medium.glb",
+          "triangles": 360,
+          "bytes": 28816,
+          "dimensions": [
+            2.03468,
+            1.07409,
+            1.62969
+          ]
+        },
+        "low": {
+          "file": "talus-01.low.glb",
+          "triangles": 216,
+          "bytes": 20452,
+          "dimensions": [
+            2.38902,
+            1.07199,
+            1.56775
+          ]
+        }
+      },
+      "animations": [],
+      "source": "scripts/assets/generate.py",
+      "license": "CC0-1.0",
+      "seed": 73423,
+      "dimensions": [
+        2.60062,
+        1.07724,
+        1.65981
+      ],
+      "materials": [
+        "Rock",
+        "Stone"
+      ],
+      "collision": {
+        "shape": "bounds",
+        "padding": 0.04
+      },
+      "interaction": {
+        "candidate": false,
+        "anchors": []
+      }
+    },
+    {
+      "id": "cliff-01",
+      "category": "rock",
+      "version": 1,
+      "lod": {
+        "high": {
+          "file": "cliff-01.high.glb",
+          "triangles": 560,
+          "bytes": 38896,
+          "dimensions": [
+            3.4303,
+            4.22495,
+            2.04055
+          ]
+        },
+        "medium": {
+          "file": "cliff-01.medium.glb",
+          "triangles": 240,
+          "bytes": 21944,
+          "dimensions": [
+            3.34055,
+            4.19125,
+            1.987
+          ]
+        },
+        "low": {
+          "file": "cliff-01.low.glb",
+          "triangles": 144,
+          "bytes": 15888,
+          "dimensions": [
+            3.13334,
+            4.21935,
+            1.94898
+          ]
+        }
+      },
+      "animations": [],
+      "source": "scripts/assets/generate.py",
+      "license": "CC0-1.0",
+      "seed": 73490,
+      "dimensions": [
+        3.4303,
+        4.22495,
+        2.04055
+      ],
+      "materials": [
+        "Rock",
+        "Stone"
+      ],
+      "collision": {
+        "shape": "bounds",
+        "padding": 0.04
+      },
+      "interaction": {
+        "candidate": true,
+        "climbable": true,
+        "anchors": [
+          [
+            0,
+            1.44,
+            0
+          ],
+          [
+            0,
+            2.64,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "grass-01",
+      "category": "vegetation",
+      "version": 1,
+      "lod": {
+        "high": {
+          "file": "grass-01.high.glb",
+          "triangles": 228,
+          "bytes": 23544,
+          "dimensions": [
+            0.93039,
+            0.44269,
+            0.71109
+          ]
+        },
+        "medium": {
+          "file": "grass-01.medium.glb",
+          "triangles": 140,
+          "bytes": 18500,
+          "dimensions": [
+            0.93367,
+            0.44269,
+            0.73493
+          ]
+        },
+        "low": {
+          "file": "grass-01.low.glb",
+          "triangles": 72,
+          "bytes": 13896,
+          "dimensions": [
+            0.9241,
+            0.43402,
+            0.57087
+          ]
+        }
+      },
+      "animations": [],
+      "source": "scripts/assets/generate.py",
+      "license": "CC0-1.0",
+      "seed": 73557,
+      "dimensions": [
+        0.93039,
+        0.44269,
+        0.71109
+      ],
+      "materials": [
+        "Grass",
+        "Soil",
+        "Stone"
+      ],
+      "collision": null,
+      "interaction": {
+        "candidate": false,
+        "edibleCandidate": false,
+        "anchors": []
+      }
+    },
+    {
+      "id": "grass-02",
+      "category": "vegetation",
+      "version": 1,
+      "lod": {
+        "high": {
+          "file": "grass-02.high.glb",
+          "triangles": 228,
+          "bytes": 24076,
+          "dimensions": [
+            0.96799,
+            0.48512,
+            0.68783
+          ]
+        },
+        "medium": {
+          "file": "grass-02.medium.glb",
+          "triangles": 140,
+          "bytes": 18452,
+          "dimensions": [
+            0.89565,
+            0.45523,
+            0.71365
+          ]
+        },
+        "low": {
+          "file": "grass-02.low.glb",
+          "triangles": 72,
+          "bytes": 13604,
+          "dimensions": [
+            0.89999,
+            0.4397,
+            0.63349
+          ]
+        }
+      },
+      "animations": [],
+      "source": "scripts/assets/generate.py",
+      "license": "CC0-1.0",
+      "seed": 73624,
+      "dimensions": [
+        0.96799,
+        0.48512,
+        0.68783
+      ],
+      "materials": [
+        "Grass",
+        "Soil",
+        "Stone"
+      ],
+      "collision": null,
+      "interaction": {
+        "candidate": false,
+        "edibleCandidate": false,
+        "anchors": []
+      }
+    },
+    {
+      "id": "shrub-01",
+      "category": "vegetation",
+      "version": 1,
+      "lod": {
+        "high": {
+          "file": "shrub-01.high.glb",
+          "triangles": 328,
+          "bytes": 29096,
+          "dimensions": [
+            1.70233,
+            0.90281,
+            1.70233
+          ]
+        },
+        "medium": {
+          "file": "shrub-01.medium.glb",
+          "triangles": 192,
+          "bytes": 19636,
+          "dimensions": [
+            1.70233,
+            0.78772,
+            1.70233
+          ]
+        },
+        "low": {
+          "file": "shrub-01.low.glb",
+          "triangles": 84,
+          "bytes": 12104,
+          "dimensions": [
+            1.70233,
+            0.7544,
+            1.70233
+          ]
+        }
+      },
+      "animations": [],
+      "source": "scripts/assets/generate.py",
+      "license": "CC0-1.0",
+      "seed": 73691,
+      "dimensions": [
+        1.70233,
+        0.90281,
+        1.70233
+      ],
+      "materials": [
+        "Wood",
+        "Leaves"
+      ],
+      "collision": null,
+      "interaction": {
+        "candidate": false,
+        "edibleCandidate": false,
+        "anchors": []
+      }
+    },
+    {
+      "id": "broadleaf-01",
+      "category": "vegetation",
+      "version": 1,
+      "lod": {
+        "high": {
+          "file": "broadleaf-01.high.glb",
+          "triangles": 328,
+          "bytes": 29108,
+          "dimensions": [
+            1.70233,
+            0.50853,
+            1.70233
+          ]
+        },
+        "medium": {
+          "file": "broadleaf-01.medium.glb",
+          "triangles": 192,
+          "bytes": 19644,
+          "dimensions": [
+            1.70233,
+            0.50853,
+            1.70233
+          ]
+        },
+        "low": {
+          "file": "broadleaf-01.low.glb",
+          "triangles": 84,
+          "bytes": 12112,
+          "dimensions": [
+            1.70233,
+            0.47238,
+            1.70233
+          ]
+        }
+      },
+      "animations": [],
+      "source": "scripts/assets/generate.py",
+      "license": "CC0-1.0",
+      "seed": 73758,
+      "dimensions": [
+        1.70233,
+        0.50853,
+        1.70233
+      ],
+      "materials": [
+        "Wood",
+        "Leaves"
+      ],
+      "collision": null,
+      "interaction": {
+        "candidate": false,
+        "edibleCandidate": false,
+        "anchors": []
+      }
+    },
+    {
+      "id": "berry-01",
+      "category": "vegetation",
+      "version": 1,
+      "lod": {
+        "high": {
+          "file": "berry-01.high.glb",
+          "triangles": 592,
+          "bytes": 52020,
+          "dimensions": [
+            1.70233,
+            0.49935,
+            1.70233
+          ]
+        },
+        "medium": {
+          "file": "berry-01.medium.glb",
+          "triangles": 368,
+          "bytes": 36744,
+          "dimensions": [
+            1.70233,
+            0.47488,
+            1.70233
+          ]
+        },
+        "low": {
+          "file": "berry-01.low.glb",
+          "triangles": 172,
+          "bytes": 23680,
+          "dimensions": [
+            1.70233,
+            0.43714,
+            1.70233
+          ]
+        }
+      },
+      "animations": [],
+      "source": "scripts/assets/generate.py",
+      "license": "CC0-1.0",
+      "seed": 73825,
+      "dimensions": [
+        1.70233,
+        0.49935,
+        1.70233
+      ],
+      "materials": [
+        "Wood",
+        "Leaves",
+        "Fruit",
+        "Stone"
+      ],
+      "collision": null,
+      "interaction": {
+        "candidate": true,
+        "edibleCandidate": true,
+        "anchors": [
+          [
+            0,
+            0.27,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "log-01",
+      "category": "wood",
+      "version": 1,
+      "lod": {
+        "high": {
+          "file": "log-01.high.glb",
+          "triangles": 316,
+          "bytes": 23008,
+          "dimensions": [
+            2.85158,
+            0.58765,
+            0.65444
+          ]
+        },
+        "medium": {
+          "file": "log-01.medium.glb",
+          "triangles": 204,
+          "bytes": 17724,
+          "dimensions": [
+            2.84791,
+            0.61863,
+            0.61881
+          ]
+        },
+        "low": {
+          "file": "log-01.low.glb",
+          "triangles": 120,
+          "bytes": 13752,
+          "dimensions": [
+            2.8445,
+            0.57623,
+            0.67525
+          ]
+        }
+      },
+      "animations": [],
+      "source": "scripts/assets/generate.py",
+      "license": "CC0-1.0",
+      "seed": 73892,
+      "dimensions": [
+        2.85158,
+        0.58765,
+        0.65444
+      ],
+      "materials": [
+        "Bark",
+        "Wood"
+      ],
+      "collision": {
+        "shape": "capsule",
+        "from": [
+          -1.4,
+          0.27,
+          0
+        ],
+        "to": [
+          1.4,
+          0.21870000000000003,
+          -0.01
+        ],
+        "radius": 0.27
+      },
+      "interaction": {
+        "candidate": true,
+        "graspable": true,
+        "anchors": [
+          [
+            0,
+            0.405,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "branch-01",
+      "category": "wood",
+      "version": 1,
+      "lod": {
+        "high": {
+          "file": "branch-01.high.glb",
+          "triangles": 316,
+          "bytes": 23016,
+          "dimensions": [
+            1.18596,
+            0.16565,
+            0.45026
+          ]
+        },
+        "medium": {
+          "file": "branch-01.medium.glb",
+          "triangles": 204,
+          "bytes": 17736,
+          "dimensions": [
+            1.18439,
+            0.16899,
+            0.44948
+          ]
+        },
+        "low": {
+          "file": "branch-01.low.glb",
+          "triangles": 120,
+          "bytes": 13764,
+          "dimensions": [
+            1.18195,
+            0.15309,
+            0.44942
+          ]
+        }
+      },
+      "animations": [],
+      "source": "scripts/assets/generate.py",
+      "license": "CC0-1.0",
+      "seed": 73959,
+      "dimensions": [
+        1.18596,
+        0.16565,
+        0.45026
+      ],
+      "materials": [
+        "Bark",
+        "Wood"
+      ],
+      "collision": null,
+      "interaction": {
+        "candidate": true,
+        "graspable": true,
+        "anchors": [
+          [
+            0,
+            0.126,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "humanoid-01",
+      "category": "character",
+      "version": 1,
+      "lod": {
+        "high": {
+          "file": "humanoid-01.high.glb",
+          "triangles": 1492,
+          "bytes": 273924,
+          "dimensions": [
+            0.70765,
+            1.79796,
+            0.35153
+          ]
+        },
+        "medium": {
+          "file": "humanoid-01.medium.glb",
+          "triangles": 972,
+          "bytes": 243516,
+          "dimensions": [
+            0.70781,
+            1.79617,
+            0.36026
+          ]
+        },
+        "low": {
+          "file": "humanoid-01.low.glb",
+          "triangles": 582,
+          "bytes": 220816,
+          "dimensions": [
+            0.70503,
+            1.78636,
+            0.33575
+          ]
+        }
+      },
+      "animations": [
+        "IDLE",
+        "WALK",
+        "RUN",
+        "SPRINT",
+        "CROUCH",
+        "LOOK_AROUND",
+        "OBSERVE",
+        "REST",
+        "RECOVER"
+      ],
+      "source": "scripts/assets/generate.py",
+      "license": "CC0-1.0",
+      "seed": 74026,
+      "unsupportedAnimations": [
+        "CRAWL",
+        "STEP_OVER",
+        "JUMP_PREPARE",
+        "JUMP_TAKEOFF",
+        "JUMP_AIRBORNE",
+        "JUMP_LANDING",
+        "RUNNING_JUMP_APPROACH",
+        "CLIMB_TREE",
+        "CLIMB_ROCK",
+        "CLIMB_CLIFF",
+        "HANG",
+        "PULL_UP",
+        "DESCEND"
+      ],
+      "dimensions": [
+        0.70765,
+        1.79796,
+        0.35153
+      ],
+      "materials": [
+        "Linen",
+        "Skin",
+        "Hair",
+        "Leather",
+        "Eye"
+      ],
+      "collision": {
+        "shape": "capsule",
+        "from": [
+          0,
+          0.275,
+          0
+        ],
+        "to": [
+          0,
+          1.51,
+          0
+        ],
+        "radius": 0.275
+      },
+      "interaction": {
+        "candidate": false,
+        "anchors": []
+      }
+    }
+  ]
+}
