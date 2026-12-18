@@ -9,6 +9,8 @@ element('help').onclick = () => {
 };
 
 async function start() {
+  if (new URLSearchParams(location.search).has('PHASE_11_ECOSYSTEM_DEMO'))
+    return (await import('./biosphere/demo')).demo();
   if (new URLSearchParams(location.search).has('host'))
     return (await import('./host/view')).watchHost();
   if (

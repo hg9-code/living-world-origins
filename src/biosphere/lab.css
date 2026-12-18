@@ -1,0 +1,98 @@
+body.eco {
+  background: #0d2222;
+  color: #edf3de;
+  overflow: auto;
+}
+.eco main {
+  max-width: 1180px;
+  margin: auto;
+  padding: 3vw;
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(330px, 1fr);
+  gap: 4vw;
+}
+.eco canvas {
+  width: 100%;
+  height: auto;
+  cursor: crosshair;
+  touch-action: pan-y;
+  border-radius: 12px;
+}
+.eco .mast,
+.eco .controls,
+.eco .key {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 15px 0;
+}
+.eco section {
+  background: #173331;
+  border: 1px solid #33534b;
+  border-radius: 20px;
+  padding: 24px;
+  align-self: start;
+}
+.eco h2 {
+  font:
+    normal 28px Georgia,
+    serif;
+  margin: 26px 0 12px;
+}
+.eco p,
+.eco .key {
+  color: #bfd1c7;
+  line-height: 1.55;
+  font-size: 14px;
+}
+.eco a,
+.eco b {
+  color: #ffdc85;
+}
+.eco i {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 6px;
+  border-radius: 3px;
+}
+.eco pre {
+  white-space: pre-wrap;
+  line-height: 1.85;
+  background: #0e2726;
+  padding: 14px;
+  border-radius: 10px;
+  font-size: 13px;
+}
+.eco button,
+.eco select {
+  border-radius: 8px;
+  padding: 10px;
+  border: 1px solid #53766a;
+  cursor: pointer;
+  background: #21483f;
+  color: #fff;
+  flex: 1;
+}
+.eco select {
+  width: 100%;
+  font-size: 16px;
+}
+.eco #run,
+.eco button:hover {
+  background: #fbd489;
+  color: #123633;
+}
+@media (max-width: 800px) {
+  .eco main {
+    display: block;
+  }
+  .eco h1 {
+    font-size: 30px;
+  }
+  .eco section {
+    padding: 16px;
+  }
+}

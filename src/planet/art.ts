@@ -140,11 +140,22 @@ export function actors(q: Quality) {
     }
     const arms = [limb(-0.009, 0.041, true), limb(0.009, 0.041, true)];
     const legs = [limb(-0.004, 0.024, false), limb(0.004, 0.024, false)];
-    g.userData.animate = (a: Choice, d: number, t: number, fast: boolean) => {
+    g.userData.animate = (
+      a: Choice,
+      d: number,
+      t: number,
+      fast: boolean,
+      footing?: string,
+    ) => {
       const state = activity(a, fast);
       const wave =
         state === 'walk' || state === 'run'
-          ? Math.sin(d * 105) * (fast ? 0.84 : 0.56)
+          ? Math.sin(d * (footing ? 4 : 105)) *
+            (fast
+              ? 0.84
+              : footing === 'ford' || footing === 'pass'
+                ? 0.76
+                : 0.56)
           : 0;
       body.position.y =
         state === 'rest' ? -0.018 : 0.022 * (Math.cos(wave) - 1);

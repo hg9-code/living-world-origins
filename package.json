@@ -24,7 +24,12 @@
     "eval:cognition": "node scripts/cognition.mjs",
     "sim:host": "node scripts/host/main.mjs",
     "test:host": "node scripts/check-host.mjs && node scripts/check-host-security.mjs",
-    "benchmark:host": "node scripts/host-soak.mjs"
+    "benchmark:host": "node scripts/host-soak.mjs",
+    "eval:ecology": "node scripts/ecology.mjs study",
+    "eval:terrain": "node scripts/ecology.mjs routes",
+    "check:world": "node scripts/ecology.mjs check",
+    "benchmark:ecology": "node scripts/ecology.mjs bench",
+    "test:ecology-host": "node scripts/check-host.mjs --ecology"
   },
   "dependencies": {
     "three": "^0.181.0"

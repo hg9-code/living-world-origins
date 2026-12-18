@@ -1,3 +1,4 @@
+import { validLife } from '../biosphere/check';
 import { validateMind } from '../cognition/checkpoint';
 import { createMind } from '../cognition/memory';
 import {
@@ -34,7 +35,7 @@ const vector = (v: V) =>
 function pose(a: View['actors'][number]) {
   check(
     typeof a.id === 'string' &&
-      /^(Nova|Scout[1-3]|Fern-[EF]|Deer-[EF])$/.test(a.id) &&
+      /^(Nova|Scout[1-3]|Fern-[EF]|Deer-([EF]|[1-9]\d{0,9}))$/.test(a.id) &&
       vector(a.up) &&
       vector(a.forward) &&
       Math.abs(dot(a.up, a.forward)) < 1e-8 &&
@@ -42,7 +43,7 @@ function pose(a: View['actors'][number]) {
       a.distance >= 0,
   );
 }
-export function validateView(v: View) {
+export function validateView(v: View, ecology = false) {
   check(
     exact(v, 'id tick epoch owner ambient stock actors') &&
       faces.includes(v.id) &&
@@ -55,7 +56,7 @@ export function validateView(v: View) {
       v.stock.length === 2 &&
       v.stock.every((x) => nat(x) && x <= 3) &&
       Array.isArray(v.actors) &&
-      v.actors.length <= 8,
+      v.actors.length <= (ecology ? 20 : 8),
   );
   const ids = new Set<string>();
   for (const a of v.actors) {
@@ -78,7 +79,7 @@ export function validatePatch(p: Patch) {
       p.stock <= 3,
   );
 }
-export function validateRegion(r: Region, departures = false) {
+export function validateRegion(r: Region, departures = false, ecology = false) {
   check(
     exact(r, 'id seed radius tick epoch owner ambient patches actors') &&
       faces.includes(r.id) &&
@@ -88,7 +89,7 @@ export function validateRegion(r: Region, departures = false) {
       uuid(r.owner) &&
       Number.isFinite(r.ambient) &&
       Array.isArray(r.actors) &&
-      r.actors.length <= 8 &&
+      r.actors.length <= (ecology ? 20 : 8) &&
       Array.isArray(r.patches) &&
       r.patches.length === 2,
   );
@@ -104,6 +105,7 @@ export function validateRegion(r: Region, departures = false) {
   const ids = new Set<string>();
   for (const a of r.actors) {
     pose(a);
+    if (!ecology) check(!/^Deer-\d/.test(a.id));
     check(
       exact(
         a,
@@ -187,6 +189,7 @@ export type Migration = {
   tick: number;
 };
 export type Planet = {
+  life?: import('../biosphere/population').Life;
   version: 1;
   session: string;
   revision: number;
@@ -196,7 +199,10 @@ export type Planet = {
 export type Snapshot = { data: string; hash: string };
 export function validateWorld(p: Planet) {
   check(
-    exact(p, 'version session revision regions events') &&
+    exact(
+      p,
+      'version session revision regions events' + (p.life ? ' life' : ''),
+    ) &&
       p.version === 1 &&
       uuid(p.session) &&
       nat(p.revision) &&
@@ -208,7 +214,7 @@ export function validateWorld(p: Planet) {
   const ids = new Set<string>(),
     first = p.regions[0];
   p.regions.forEach((r, i) => {
-    validateRegion(r);
+    validateRegion(r, false, !!p.life);
     check(
       r.id === faces[i] &&
         r.tick === first.tick &&
@@ -220,12 +226,20 @@ export function validateWorld(p: Planet) {
       ids.add(a.id);
     }
   });
-  for (const id of ['Nova', 'Fern-E', 'Fern-F', 'Deer-E', 'Deer-F'])
+  if (p.life) check(validLife(p.life, ids, first.tick));
+
+  for (const id of [
+    'Nova',
+    'Fern-E',
+    'Fern-F',
+    ...(p.life ? [] : ['Deer-E', 'Deer-F']),
+  ])
     check(ids.has(id));
   for (const m of p.events)
     check(
       exact(m, 'event from to entity tick') &&
-        ids.has(m.entity) &&
+        (ids.has(m.entity) ||
+          (p.life && /^Deer-([EF]|[1-9]\d*)$/.test(m.entity))) &&
         faces.includes(m.from) &&
         neighbours(m.from).includes(m.to) &&
         nat(m.tick) &&
@@ -362,7 +376,7 @@ export function migrate(next: Planet) {
     events: Migration[] = [];
   const incoming: { a: Actor; dest: Region }[] = [];
   for (const r of next.regions) {
-    validateRegion(r, true);
+    validateRegion(r, true, !!next.life);
     r.actors = r.actors.filter((a) => {
       const to = region(a.up);
       if (to === r.id) return true;

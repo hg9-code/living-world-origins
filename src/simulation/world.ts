@@ -103,7 +103,7 @@ export const unit = (n: number) => Math.max(0, Math.min(1, n));
 export const distance = (a: Point, b: Point) =>
   Math.hypot(a.x - b.x, a.y - b.y);
 export const angle = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
-function evolve(p: Physiology, c: Config, action: Action): Physiology {
+export function evolve(p: Physiology, c: Config, action: Action): Physiology {
   const effort =
     action === 'rest'
       ? -c.recovery

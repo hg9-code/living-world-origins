@@ -1,3 +1,5 @@
+import { initialize, report, turnover } from '../biosphere/population';
+import { journey, cell } from '../biosphere/terrain';
 import { seasonAt, census } from './ecology';
 import { id } from '../peer/fields';
 import { decode } from '../workers/models';
@@ -6,6 +8,7 @@ import { faces, SphericalWorld } from '../planet/geometry';
 import { initial, borders, simulate, publicView } from '../planet/simulation';
 import {
   migrate,
+  RegionAuthorityManager,
   upgradeMinds,
   check,
   RegionSnapshotManager,
@@ -18,7 +21,7 @@ export async function engine(checkpoint: string) {
   const model = await decode(checkpoint);
   check(model.id === pinned);
   return {
-    async create(owner: string, seed = 73) {
+    async create(owner: string, seed = 73, ecology = false) {
       const w = new SphericalWorld(32, seed);
       const p: Planet = {
         session: id(),
@@ -28,6 +31,15 @@ export async function engine(checkpoint: string) {
         regions: faces.map((f) => initial(w, f, owner)),
       };
       upgradeMinds(p);
+      if (ecology) {
+        p.life = initialize(p.regions);
+        for (const r of p.regions)
+          if (r.id === 'S' || r.id === 'W') r.patches[0].stock = 1;
+        p.life.trips.Nova = journey(cell(6, 0));
+        for (const r of p.regions)
+          for (const a of r.actors)
+            if (a.policy === 'grazer') a.vitals = { ...a.vitals, hunger: 0.7 };
+      }
       for (const r of p.regions)
         for (const a of r.actors)
           if (a.brain) a.vitals = { ...a.vitals, hunger: 0.85 };
@@ -45,16 +57,24 @@ export async function engine(checkpoint: string) {
     },
     async advance(s: Snapshot) {
       const p = await snapshots.restore(s);
+      const prior = p.regions;
       p.regions = p.regions.map((r) =>
         simulate(
           r,
           model.model.table,
           borders(p.regions, r),
           seasonAt(r.tick + 1, r.seed, r.id),
+          p.life,
         ),
       );
       p.revision++;
-      migrate(p);
+      if (p.life)
+        p.regions.forEach((r, i) =>
+          RegionAuthorityManager.fence(prior[i], r, r.owner),
+        );
+      if (p.life) turnover(p);
+      const events = migrate(p);
+      if (p.life) p.life.migrations += events.length;
       return snapshots.seal(p);
     },
     async transfer(s: Snapshot, owner: string) {
@@ -75,6 +95,7 @@ export async function engine(checkpoint: string) {
         radius: p.regions[0].radius,
         regions: p.regions.map(publicView),
         census: census(p),
+        ...(p.life ? { ecology: report(p) } : {}),
         seasons: p.regions.map((r) => seasonAt(r.tick, r.seed, r.id).season),
       };
     },

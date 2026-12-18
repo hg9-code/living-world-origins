@@ -1,3 +1,4 @@
+import { HabitatGlobe } from '../biosphere/globe';
 import '../planet/planet.css';
 import { render } from '../planet/render';
 import { SphericalWorld } from '../planet/geometry';
@@ -25,12 +26,15 @@ export async function watchHost() {
       if (!r.ok) throw Error();
       client.accept(await r.json());
       const f = client.current!;
+      for (const opt of [...select.options])
+        if (!f.regions.some((r) => r.actors.some((a) => a.id === opt.value)))
+          opt.remove();
       for (const a of f.regions.flatMap((x) => x.actors))
         if (![...select.options].some((o) => o.value === a.id))
           select.add(new Option(a.id));
       screen ??= render(
         document.querySelector('canvas')!,
-        new SphericalWorld(f.radius, f.seed),
+        new (f.ecology ? HabitatGlobe : SphericalWorld)(f.radius, f.seed),
         () => client.current!.regions,
         () => select.value,
       );
@@ -49,6 +53,14 @@ export async function watchHost() {
         f.census.plants +
         ' · Water ' +
         f.census.water +
+        (f.ecology
+          ? '\nGeneration ' +
+            f.ecology.generation +
+            ' · Births ' +
+            f.ecology.births +
+            ' · Deaths ' +
+            f.ecology.deaths
+          : '') +
         '\n\n' +
         f.regions
           .map(

@@ -1,3 +1,5 @@
+import { authorize, guide } from '../biosphere/navigation';
+import { forage, type Life } from '../biosphere/population';
 import { think } from '../cognition/brain';
 import { learn } from '../cognition/learning';
 import { integrate, type Mind } from '../cognition/memory';
@@ -22,6 +24,7 @@ import {
 } from './geometry';
 import {
   advance,
+  evolve,
   configure,
   generate,
   type World,
@@ -160,6 +163,7 @@ export function simulate(
   table: Table,
   border: Border = [],
   conditions?: { temperatureOffset: number; growthTicks: number },
+  life?: Life,
 ): Region {
   const next = structuredClone(r),
     w = new SphericalWorld(r.radius, r.seed);
@@ -181,11 +185,25 @@ export function simulate(
       0
     )
       p.stock = Math.min(3, p.stock + 1);
+  if (life && next.actors.length) next.actors.push(...next.actors.splice(0, 1));
   for (const a of next.actors) {
     if (a.vitals.health <= 0) continue;
     a.age++;
     let distance = 0;
-    if (a.policy === 'survey' && a.trail) {
+    const trip = life?.trips[a.id];
+    const directed =
+      life &&
+      trip &&
+      (a.policy === 'orbit' ||
+        trip.route.length ||
+        trip.status === 'REPLAN_REQUIRED' ||
+        trip.status === 'PARTIAL_PATH');
+    const before = a.forward;
+    if (life && directed) {
+      distance = guide(a, w, life, next.tick);
+      a.action = distance ? 'move' : 'rest';
+      a.vitals = evolve(a.vitals, config, a.action);
+    } else if (a.policy === 'survey' && a.trail) {
       const step = Math.min(1.6, w.radius * 0.05);
       const scans = [0, 0.55, -0.55, 1.1, -1.1, 1.65, -1.65].map((angle) => {
         const forward = mix(
@@ -247,13 +265,21 @@ export function simulate(
       }
       a.action =
         a.policy === 'grazer'
-          ? target?.kind === 'plant'
-            ? 'consume'
-            : a.age % 24 === 0
-              ? 'right'
-              : 'move'
+          ? life
+            ? forage(a, next, w)
+            : target?.kind === 'plant'
+              ? 'consume'
+              : a.age % 24 === 0
+                ? 'right'
+                : 'move'
           : d.action;
       a.previous = o.vision[0]?.bearing ?? null;
+      if (
+        life &&
+        ((a.action === 'consume' && a.vitals.hunger < 0.25) ||
+          (a.action === 'drink' && a.vitals.thirst < 0.25))
+      )
+        a.action = 'rest';
       const facts = target
         ? {
             material: target.kind,
@@ -279,6 +305,16 @@ export function simulate(
         a.action === 'consume' || a.action === 'drink' ? 'interact' : a.action;
       // Each legacy step runs in a fresh tangent chart centred on this actor.
       advance(local, motor, config);
+      if (life) {
+        const proposed = local.body.direction * 0.1;
+        a.vitals = local.physiology;
+        const accepted = authorize(a, w, life, next.tick, proposed);
+        if (proposed !== 0 && accepted === 0) {
+          local.body = { ...local.body, direction: 0, speed: 0 };
+          local.contacts = ['blocked'];
+        }
+        local.physiology = a.vitals;
+      }
       if (a.brain) {
         learn(
           a.brain,
@@ -306,7 +342,20 @@ export function simulate(
       distance = local.body.direction * 0.1;
       a.memory.push(d.key + ' ' + a.action);
     }
-    if (a.memory.length > 8) a.memory.shift();
+    if (life && (directed || a.policy === 'survey' || a.policy === 'orbit')) {
+      distance = authorize(a, w, life, next.tick, distance);
+      if (a.brain)
+        integrate(
+          a.brain,
+          r.radius,
+          Math.atan2(
+            dot(cross(a.up, before), a.forward),
+            dot(before, a.forward),
+          ),
+          distance,
+        );
+    }
+    if (a.memory.length > 8) a.memory.splice(0, a.memory.length - 8);
     Object.assign(a, w.travel(a, distance));
     a.distance += Math.abs(distance);
   }
