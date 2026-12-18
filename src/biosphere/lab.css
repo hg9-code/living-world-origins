@@ -74,7 +74,8 @@ body.eco {
   cursor: pointer;
   background: #21483f;
   color: #fff;
-  flex: 1;
+  flex: 1 1 auto;
+  white-space: nowrap;
 }
 .eco select {
   width: 100%;

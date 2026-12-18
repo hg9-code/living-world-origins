@@ -15,6 +15,9 @@ const { engine } = await load('host/engine'),
   { journey, point, cell, locate } = await load('biosphere/terrain'),
   { RegionSnapshotManager } = await load('planet/state'),
   { actor } = await load('planet/simulation');
+const { seasonAt } = await load('host/ecology');
+const { observeTrip, plan } = await load('biosphere/navigation');
+const { evaluate, surface, terrain } = await load('biosphere/terrain');
 await loader.close();
 const sim = await engine(readFileSync('public/models/q1.json', 'utf8')),
   manager = new RegionSnapshotManager();
@@ -185,6 +188,98 @@ if (mode === 'check') {
       }
     }
   }
+} else if (mode === 'soak') {
+  const seed = 73;
+  let snapshot = await sim.create(owner, seed, true);
+  const probe = await sim.restore(snapshot);
+  const average = (runs, fn) => {
+    const start = performance.now();
+    for (let i = 0; i < runs; i++) fn(i);
+    return ((performance.now() - start) * 1000) / runs;
+  };
+  const j = journey(cell(4, 1)),
+    source = cell(2, 1);
+  observeTrip(j, source, 0);
+  console.log({
+    censusUs: average(2000, () => report(probe)),
+    knownPlanUs: average(500, () => plan(j, source)),
+    routeBytes: Buffer.byteLength(JSON.stringify(j)),
+    terrainUs: average(10000, (i) => evaluate(surface(terrain(i % 1089, i)))),
+  });
+  let high = 0,
+    updates = 0,
+    consumed = 0,
+    replans = 0;
+  const start = performance.now();
+  for (let tick = 1; tick <= 4800; tick++) {
+    const before = await sim.restore(snapshot);
+    const replenished = before.regions.reduce(
+      (sum, r) =>
+        sum +
+        r.patches.reduce(
+          (a, b) =>
+            a +
+            Math.min(
+              3,
+              b.stock +
+                Number(
+                  tick %
+                    (b.kind === 'plant'
+                      ? seasonAt(tick, seed, r.id).growthTicks
+                      : 30) ===
+                    0,
+                ),
+            ),
+          0,
+        ),
+      0,
+    );
+    const old = snapshot;
+    snapshot = await sim.advance(old);
+    const after = await sim.restore(snapshot);
+    if (tick % 600 === 0) {
+      assert.equal(
+        (await sim.advance(JSON.parse(JSON.stringify(old)))).hash,
+        snapshot.hash,
+      );
+      console.log({
+        tick,
+        alive: report(after).alive,
+        births: after.life.births,
+        deaths: after.life.deaths,
+      });
+    }
+    const closing = after.regions.reduce(
+      (sum, r) => sum + r.patches.reduce((a, b) => a + b.stock, 0),
+      0,
+    );
+    const intakes =
+      replenished - closing - (after.life.births - before.life.births);
+    const actors = after.regions.flatMap((r) => r.actors);
+    const prior = before.regions.flatMap((r) => r.actors);
+    const delta = actors.reduce(
+      (a, b) => a + b.meals - (prior.find((x) => x.id === b.id)?.meals ?? 0),
+      0,
+    );
+    // A grazer can take one last portion and retire in the same barrier.
+    assert(
+      intakes >= delta &&
+        intakes <= delta + after.life.deaths - before.life.deaths,
+    );
+    consumed += intakes;
+    for (const [id, t] of Object.entries(after.life.trips))
+      replans += t.attempts - (before.life.trips[id]?.attempts ?? 0);
+    high = Math.max(high, Buffer.byteLength(snapshot.data));
+    updates += prior.length;
+  }
+  console.log({
+    seed,
+    high,
+    updates,
+    consumed,
+    replans,
+    elapsedMs: performance.now() - start,
+  });
 } else if (mode === 'bench') {
   const count = Number(path ?? 20);
   if (!Number.isInteger(count) || count < 1 || count > 500)
@@ -212,4 +307,4 @@ if (mode === 'check') {
     restoreMs: (performance.now() - before) / worlds.length,
     maxBytes: Math.max(...worlds.map((s) => Buffer.byteLength(s.data))),
   });
-} else throw Error('Expected study, routes, check or bench');
+} else throw Error('Expected study, routes, check, soak or bench');

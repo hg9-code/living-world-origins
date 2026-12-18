@@ -62,7 +62,7 @@ export async function demo() {
  <div class="key">${kinds.map((k, i) => '<div><i style="background:' + colors[k] + '"></i>' + label[i] + '</div>').join('')}</div></div>
  <section><a href="./">← Living World</a><h2>Điều hướng</h2>
  <select aria-label="Cá thể"></select>
- <p>Chọn điểm trên bản đồ để giao đích. Đường trắng là lộ trình dự kiến, dấu × là địa hình bị loại.</p>
+ <p>Chọn điểm trên bản đồ để giao đích. Đường trắng là lộ trình dự kiến, dấu × là địa hình bị loại. Ô số xanh lá và xanh lam chỉ lượng cây và nước.</p>
  <div class="controls"><button id="run">Chạy</button><button id="step">+1 tick</button><button id="trial">Thử 60 tick</button></div>
  <pre id="details"></pre><h2>Quần thể</h2><pre id="stats"></pre>
  <div class="controls"><button id="save">Lưu</button><button id="restore">Khôi phục</button><button id="reset">Tạo lại</button></div><p id="message" role="status">Seed 73 · Chạy cục bộ</p></section></main>`;
@@ -116,6 +116,14 @@ export async function demo() {
           );
         }
       }
+    for (const patch of p.regions.find((r) => r.id === f)!.patches) {
+      const [x, y] = xy(locate(patch.up));
+      c.fillStyle = patch.kind === 'plant' ? '#123f2b' : '#124669';
+      c.fillRect(x - 9, y - 9, 18, 18);
+      c.font = 'bold 14px sans-serif';
+      c.fillStyle = '#fffae5';
+      c.fillText(String(patch.stock), x - 4, y + 5);
+    }
     if (j) {
       c.strokeStyle = 'white';
       c.lineWidth = 4;

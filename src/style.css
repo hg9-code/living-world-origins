@@ -192,7 +192,7 @@ select,
   font-size: clamp(11px, 3vw, 15px);
   padding: 10px 14px;
 }
-#step {
+.watching #step {
   font-weight: bold;
   color: #ffda87;
 }

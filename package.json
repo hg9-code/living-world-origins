@@ -29,7 +29,8 @@
     "eval:terrain": "node scripts/ecology.mjs routes",
     "check:world": "node scripts/ecology.mjs check",
     "benchmark:ecology": "node scripts/ecology.mjs bench",
-    "test:ecology-host": "node scripts/check-host.mjs --ecology"
+    "test:ecology-host": "node scripts/check-host.mjs --ecology",
+    "test:ecology-soak": "node scripts/ecology.mjs soak"
   },
   "dependencies": {
     "three": "^0.181.0"
