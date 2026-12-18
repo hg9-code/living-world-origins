@@ -1,3 +1,4 @@
+import { characterShape, hitsSolid } from './body';
 import {
   adjacent,
   decode,
@@ -197,6 +198,15 @@ export function authorize(
     }
     risk = Math.max(risk, e.risk);
     energy = Math.max(energy, e.energy);
+  }
+  if (d && hitsSolid(w, a, d, characterShape(a.id).radius, tick)) {
+    if (j) {
+      j.status = 'REPLAN_REQUIRED';
+      j.route = [];
+    }
+    a.action = 'stop';
+    a.contacts = ['blocked'];
+    return 0;
   }
   if (a.vitals.energy < energy) {
     a.action = 'rest';

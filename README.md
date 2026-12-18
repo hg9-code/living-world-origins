@@ -4,6 +4,10 @@
 
 Phase 10 passed local host checks. Physical LAN deployment remains unverified.
 
+## Phase 12A.1 · Embodied planet demo
+
+Run `npm run dev` and open `?PHASE_12A1_PLANET_DEMO` for the 3D ecology world. [Controls, physics and scope](docs/PHASE_12A1.md)
+
 ## Phase 11 · Experimental ecology
 
 Use Node 24, run `npm ci` and `npm run dev`, then open `?PHASE_11_ECOSYSTEM_DEMO`. Assign a destination on the map or let Nova search for the ford. Run `npm run eval:ecology` and `npm run eval:terrain` for controlled trials. Dedicated ecology requires a fresh world created with `--model ecology`. Existing worlds retain their rules.
