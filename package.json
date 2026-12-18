@@ -32,7 +32,8 @@
     "test:ecology-host": "node scripts/check-host.mjs --ecology",
     "test:ecology-soak": "node scripts/ecology.mjs soak",
     "dev:lan": "vite --mode lan --strictPort",
-    "preview:lan": "vite preview --mode lan --strictPort"
+    "preview:lan": "vite preview --mode lan --strictPort",
+    "test:host-cli": "node scripts/check-host-cli.mjs"
   },
   "dependencies": {
     "three": "^0.181.0"
