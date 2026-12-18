@@ -84,7 +84,7 @@ try {
     [['--model'], /argument|value/i],
     [['--model', 'other'], /Use --model ecology/],
     [['--model='], /Use --model ecology/],
-    [['status', '--model', 'ecology'], /Control commands/],
+    [['status', '--model', 'ecology'], /Use --model ecology/],
     [['migrate'], /requires target/],
     [['--port', '0'], /Port must be/],
     [['unknown'], /Unknown command/],

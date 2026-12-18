@@ -42,7 +42,7 @@ const help = `Usage: npm run sim:host -- [command] [options]
 Default command: start
 Launch: ${launchCommands.join(', ')}
 Control: ${controlCommands.join(', ')}
-manual and migrate require target A or B. Control commands accept --port only.
+manual and migrate require target A or B. Control commands use --port to locate the running host.
 
 Options:
   -h, --help           Show this help
@@ -98,11 +98,6 @@ function parseCli() {
     transfer
       ? cmd + ' requires target A or B'
       : 'Unexpected positional argument',
-  );
-  requireOk(
-    !control ||
-      Object.keys(values).every((key) => ['port', 'help'].includes(key)),
-    'Control commands accept --port only',
   );
   if (values.model !== undefined)
     requireOk(
