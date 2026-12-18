@@ -15,6 +15,7 @@ async function start() {
     [
       'PHASE_11_ECOSYSTEM_DEMO',
       'PHASE_12A1_PLANET_DEMO',
+      'PHASE_12A1R_REALISTIC_PLANET_DEMO',
       'COGNITIVE_LEARNING_DEMO',
       'planet',
       'SPHERICAL_PLANET_DEMO',
@@ -24,6 +25,8 @@ async function start() {
     ].some((key) => query.has(key))
   )
     requireWebCrypto();
+  if (query.has('PHASE_12A1R_REALISTIC_PLANET_DEMO'))
+    return (await import('./biosphere/embodied-demo')).demo(true);
   if (query.has('PHASE_12A1_PLANET_DEMO'))
     return (await import('./biosphere/embodied-demo')).demo();
   if (query.has('PHASE_11_ECOSYSTEM_DEMO'))

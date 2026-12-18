@@ -55,3 +55,40 @@ test('terrain detail is bounded to one tile and stable while the camera remains 
     (near[0] as import('three').Mesh).geometry.attributes.position.count,
   ).toBeLessThan(geometry[0].attributes.position.count);
 });
+
+test('hierarchical detail releases its geometry when leaving the surface', () => {
+  const tiles = terrainTiles(world);
+  const close = new Vector3(1.025, 0, 0);
+  for (let pass = 0; pass < 3; pass++) {
+    tiles.select(close, 0, 2);
+    expect(tiles.group.children.length).toBeGreaterThan(6);
+    expect(tiles.group.children.length).toBeLessThanOrEqual(96);
+    const near = [...tiles.group.children];
+    let disposed = 0;
+    for (const child of near)
+      (child as import('three').Mesh).geometry.addEventListener(
+        'dispose',
+        () => disposed++,
+      );
+    tiles.select(new Vector3(4, 0, 0), 0, 2);
+    expect(tiles.group.children).toHaveLength(6);
+    expect(disposed).toBeGreaterThan(0);
+  }
+});
+
+test('ground camera follows the local tangent and refuses a deep channel', async () => {
+  const { exploreGround } = await import('../src/biosphere/explorer-camera');
+  const up = point(cell(2, 0), 0.48);
+  const pose = { up, forward: tangent(up, point(cell(3, 0))) };
+  expect(exploreGround(world, pose, 0.1, 0, 0)).toEqual(pose);
+  const pole = point(cell(0, 0, 'N'));
+  const next = exploreGround(
+    world,
+    { up: pole, forward: [1, 0, 0] },
+    0.1,
+    0,
+    0,
+  );
+  expect(world.distance(next.up, pole)).toBeCloseTo(0.1);
+  expect(dot(next.up, next.forward)).toBeCloseTo(0);
+});

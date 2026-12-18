@@ -4,6 +4,10 @@
 
 Phase 10 passed local host checks. Physical LAN deployment remains unverified.
 
+## Phase 12A.1R · Planetary exploration
+
+Run `npm run dev` and open `?PHASE_12A1R_REALISTIC_PLANET_DEMO` for hierarchical terrain, free flight and ground exploration. [Controls and known gaps](docs/PHASE_12A1R_TESTING.md)
+
 ## Phase 12A.1 · Embodied planet demo
 
 Run `npm run dev` and open `?PHASE_12A1_PLANET_DEMO` for the 3D ecology world. [Controls, physics and scope](docs/PHASE_12A1.md)

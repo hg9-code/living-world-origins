@@ -79,3 +79,7 @@ Allow ten minutes after offer generation and display the remaining time on A. Pr
 - Added optional HTTP invitation exchange, configurable ICE, private survey routes, animated bodies, instanced trees and quality controls.
 - Added service restart, network partition, six-face, browser profile and benchmark checks. The browser checkpoint regression now checks the actual predecessor when autosave rotates a version.
 - Documented trusted infrastructure, single-slot limits, unverified devices and high-detail rendering stalls.
+
+## Phase 12A.1R
+
+Added hierarchical terrain mesh allocation and disposal, instanced local vegetation and stone, and tangent ground and free-flight cameras.

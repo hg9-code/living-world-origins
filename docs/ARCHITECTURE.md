@@ -59,3 +59,7 @@ The [local chart](../src/biosphere/demo.ts), headless trials and dedicated ecolo
 ## PLANNED ARCHITECTURE
 
 Replicated coordinator storage, concurrent ecology face delegation and automatic endpoint discovery remain open designs. See [remaining gates](ROADMAP.md).
+
+## Planet exploration renderer
+
+The 12A.1R route partitions presentation meshes over the authoritative cube-sphere grid. Camera input drives display-only patches and a separate terrain-grounded observer. Read the [exploration contract](PHASE_12A1R_TESTING.md).

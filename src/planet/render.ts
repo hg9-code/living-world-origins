@@ -1,7 +1,8 @@
+import { exploreGround } from '../biosphere/explorer-camera';
 import { characterBody, physicalTerrain } from '../biosphere/body';
 import { terrainTiles } from '../biosphere/mesh';
 import { HabitatGlobe } from '../biosphere/globe';
-import { locate, terrain as classify } from '../biosphere/terrain';
+import { cell, locate, point, terrain as classify } from '../biosphere/terrain';
 import { actors as humanoids, forest, quality } from './art';
 import * as T from 'three';
 import { SphericalWorld, normal, tangent, type V } from './geometry';
@@ -31,6 +32,7 @@ export function render(
   views: () => View[],
   selected: () => string,
   embodied = false,
+  exploration = false,
 ) {
   const profile = new URLSearchParams(location.search).get('quality') ?? 'AUTO';
   const q = quality(profile, matchMedia('(pointer:coarse)').matches);
@@ -40,7 +42,7 @@ export function render(
   const renderer = new T.WebGLRenderer({ canvas, antialias: true });
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera(42, 1, 0.005, 60);
-  const globe = new T.IcosahedronGeometry(1, q.detail),
+  const globe = new T.IcosahedronGeometry(1, exploration ? 0 : q.detail),
     positions = globe.getAttribute('position'),
     colors: number[] = [];
   const terrain = (n: V) => vec(w.surface(n)).divideScalar(w.radius);
@@ -79,7 +81,8 @@ export function render(
   scene.add(new T.HemisphereLight(0xfff8e0, 0xaccfe8, 1.65));
   const sun = new T.DirectionalLight(0xffefcf, 2.1);
   sun.position.set(4, 4, 2);
-  scene.add(sun, forest(w, q));
+  scene.add(sun);
+  if (!exploration) scene.add(forest(w, q));
   scene.fog = new T.FogExp2(0x173345, 0.065);
   scene.children[0].receiveShadow = true;
   renderer.shadowMap.enabled = !!q.shadow;
@@ -144,8 +147,31 @@ export function render(
       pitch = T.MathUtils.clamp(pitch + e.movementY * 0.01, -1.45, 1.45);
     }
   };
+  const keys = new Set<string>();
+  const explorationKeys = ['KeyW', 'KeyS', 'KeyA', 'KeyD', 'KeyE', 'KeyQ'];
+  if (exploration) {
+    window.addEventListener('keydown', (event) => {
+      if (
+        explorationKeys.includes(event.code) &&
+        !['SELECT', 'INPUT', 'BUTTON'].includes(
+          (event.target as HTMLElement)?.tagName,
+        )
+      ) {
+        event.preventDefault();
+        keys.add(event.code);
+      }
+    });
+    window.addEventListener('keyup', (event) => keys.delete(event.code));
+    window.addEventListener('blur', () => keys.clear());
+  }
+  let flight = new T.Vector3(),
+    groundPose: import('./geometry').Pose | undefined;
+  let landmark: [number, number] | undefined;
+  let previousMode = '',
+    oldYaw = yaw;
+  let frameDelta = 0;
   const scale = (factor: number) =>
-    (zoom = T.MathUtils.clamp(zoom * factor, 0.41, 2));
+    (zoom = T.MathUtils.clamp(zoom * factor, exploration ? 0.325 : 0.41, 2));
   canvas.onwheel = (e) => {
     e.preventDefault();
     scale(Math.exp(e.deltaY * 0.001));
@@ -223,6 +249,7 @@ export function render(
       pixels = 0.65;
       renderer.setPixelRatio(pixels);
     }
+    frameDelta = Math.min(0.1, (time - (last || time)) / 1000);
     last = time;
     const width = canvas.clientWidth,
       height = canvas.clientHeight;
@@ -325,7 +352,88 @@ export function render(
     shadow.visible = false;
     if (embodied) {
       const firstPerson = cameraMode === 'first';
-      if (g?.visible && ['region', 'follow', 'first'].includes(cameraMode)) {
+      if (exploration && ['free', 'ground'].includes(cameraMode)) {
+        const tick = all[0]?.tick ?? 0;
+        const axis = (plus: string, minus: string) =>
+          Number(keys.has(plus)) - Number(keys.has(minus));
+        if (previousMode !== cameraMode) {
+          flight.copy(camera.position);
+          const origin =
+            landmark && cameraMode === 'ground'
+              ? vec(point(cell(...landmark), 0.39, -0.36))
+              : (g?.position ?? camera.position);
+          const up = origin.lengthSq()
+            ? origin.clone().normalize().toArray()
+            : ([1, 0, 0] as V);
+          groundPose = {
+            up,
+            forward: tangent(
+              up,
+              landmark
+                ? point(cell(...landmark), landmark[0] < 0 ? -1 : 1, -0.36)
+                : Math.abs(up[1]) > 0.9
+                  ? [1, 0, 0]
+                  : [0, 1, 0],
+            ),
+          };
+          oldYaw = yaw;
+        }
+        if (cameraMode === 'ground' && groundPose) {
+          const radial = vec(groundPose.up);
+          groundPose.forward = vec(groundPose.forward)
+            .applyAxisAngle(radial, yaw - oldYaw)
+            .toArray();
+          oldYaw = yaw;
+          groundPose = exploreGround(
+            w,
+            groundPose,
+            axis('KeyW', 'KeyS') * frameDelta * 2,
+            axis('KeyA', 'KeyD') * frameDelta * 2,
+            tick,
+          );
+          const ground = physicalTerrain(w, groundPose.up, tick);
+          camera.up.copy(vec(groundPose.up));
+          cameraGoal
+            .copy(vec(ground.position))
+            .divideScalar(w.radius)
+            .addScaledVector(camera.up, 1.65 / w.radius);
+          lookGoal
+            .copy(cameraGoal)
+            .addScaledVector(vec(groundPose.forward), 0.12)
+            .addScaledVector(camera.up, -pitch * 0.12);
+        } else {
+          const up = flight.clone().normalize();
+          const forward = new T.Vector3(
+            -Math.cos(yaw) * Math.cos(pitch),
+            -Math.sin(pitch),
+            -Math.sin(yaw) * Math.cos(pitch),
+          );
+          const right = forward.clone().cross(up).normalize();
+          const speed =
+            (0.06 + Math.max(0, flight.length() - 1) * 0.6) * frameDelta;
+          flight
+            .addScaledVector(forward, axis('KeyW', 'KeyS') * speed)
+            .addScaledVector(right, axis('KeyD', 'KeyA') * speed)
+            .addScaledVector(up, axis('KeyE', 'KeyQ') * speed);
+          const floor = physicalTerrain(
+            w,
+            flight.clone().normalize().toArray(),
+            tick,
+          ).height;
+          flight.setLength(
+            Math.max(
+              1 + (floor + 0.35) / w.radius,
+              Math.min(14, flight.length()),
+            ),
+          );
+          camera.up.copy(up);
+          cameraGoal.copy(flight);
+          lookGoal.copy(flight).add(forward);
+        }
+      } else if (
+        g?.visible &&
+        ['region', 'follow', 'first'].includes(cameraMode)
+      ) {
         const up = new T.Vector3(0, 1, 0).applyQuaternion(g.quaternion);
         const back = new T.Vector3(0, 0, 1).applyQuaternion(g.quaternion);
         camera.up.copy(up);
@@ -356,7 +464,9 @@ export function render(
         const d =
           cameraMode === 'free'
             ? Math.max(1.15, 3 * zoom)
-            : Math.max(1.8, 3.2 * zoom) / Math.min(1, camera.aspect);
+            : exploration
+              ? Math.max(1.06, 3.2 * zoom)
+              : Math.max(1.8, 3.2 * zoom) / Math.min(1, camera.aspect);
         cameraGoal.set(
           Math.cos(yaw) * Math.cos(pitch) * d,
           Math.sin(pitch) * d,
@@ -366,11 +476,36 @@ export function render(
         lookGoal.set(0, 0, 0);
       }
       if (!camera.position.lengthSq()) camera.position.copy(cameraGoal);
-      camera.position.lerp(cameraGoal, 0.14);
-      look.lerp(lookGoal, 0.14);
-      if (camera.position.length() < 1.002) camera.position.setLength(1.002);
+      const ease = exploration ? 1 - Math.exp(-frameDelta * 5) : 0.14;
+      camera.position.lerp(cameraGoal, ease);
+      look.lerp(lookGoal, ease);
+      const clearance =
+        exploration && camera.position.lengthSq()
+          ? 1 +
+            (physicalTerrain(
+              w,
+              camera.position.clone().normalize().toArray(),
+              all[0]?.tick ?? 0,
+            ).height +
+              0.25) /
+              w.radius
+          : 1.002;
+      if (camera.position.length() < clearance)
+        camera.position.setLength(clearance);
       camera.lookAt(look);
-      tiles?.select(camera.position, all[0]?.tick);
+      previousMode = cameraMode;
+      if (exploration) {
+        const near = camera.position.length() < 1.25 ? 0.0008 : 0.005;
+        if (camera.near !== near) {
+          camera.near = near;
+          camera.updateProjectionMatrix();
+        }
+      }
+      tiles?.select(
+        camera.position,
+        all[0]?.tick,
+        exploration ? (profile === 'LOW_MOBILE' ? 1 : 2) : 0,
+      );
     } else if (follow && g?.visible) {
       const key = name + ':' + stamp;
       if (contact !== key) {
@@ -437,6 +572,13 @@ export function render(
         )
         .join('/') +
       ' ms',
+    landmark: (target: [number, number] | undefined) => {
+      landmark = target;
+      previousMode = '';
+      cameraMode = 'ground';
+    },
+    position: () => camera.position.toArray(),
+    detail: () => tiles?.group.children.length ?? 0,
     fps: () => Math.round(fps),
   };
 }
