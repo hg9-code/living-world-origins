@@ -1,5 +1,8 @@
 # Changelog
 
+## LAN development
+- Check secure contexts and Web Crypto before worker startup and hashing. Add certificate-checked Vite LAN commands, mobile trust instructions and a browser rendering test.
+
 ## Phase 11 · Experimental
 - Added opt-in ecological cohorts, heritable variation, resource-limited recruitment and terrain-constrained journeys on six faces.
 - Added a local Vietnamese map, host projection, snapshot validation, controlled studies and migration regressions. [Scope and limitations](docs/ADVANCED_ECOLOGY.md).

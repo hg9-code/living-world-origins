@@ -1,3 +1,4 @@
+import { requireWebCrypto } from '../webcrypto';
 import { choices, type Table } from './policy';
 import type { Settings, RLTrainer } from './trainer';
 
@@ -29,7 +30,7 @@ export function checkpoint(
   };
 }
 async function hash(data: string) {
-  const bytes = await crypto.subtle.digest(
+  const bytes = await requireWebCrypto().digest(
     'SHA-256',
     new TextEncoder().encode(data),
   );

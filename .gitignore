@@ -7,3 +7,13 @@ coverage/
 !.env.example
 *.log
 /runs/
+# Local TLS certificates, CA material and key bundles
+.certs/
+certs/
+*.pem
+*.key
+*.crt
+*.cer
+*.der
+*.p12
+*.pfx
