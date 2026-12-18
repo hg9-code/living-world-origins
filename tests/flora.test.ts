@@ -51,3 +51,22 @@ function cellOf(v: [number, number, number]) {
     c.face,
   );
 }
+
+test('collision proxies follow the catalog collision metadata', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { footprint } = await import('../src/biosphere/flora');
+  const catalog = JSON.parse(readFileSync('public/assets/origins/catalog.json', 'utf8'));
+  const list = Array.isArray(catalog) ? catalog : catalog.assets;
+  for (const a of list) {
+    if (a.id === 'humanoid-01') continue;
+    const c = a.collision;
+    const expected = !c
+      ? undefined
+      : c.shape === 'capsule'
+        ? c.radius
+        : Math.max(a.dimensions[0], a.dimensions[2]) / 2 + c.padding;
+    const actual = footprint[a.id as keyof typeof footprint];
+    if (expected === undefined) expect(actual).toBeUndefined();
+    else expect(actual).toBeCloseTo(expected, 5);
+  }
+});

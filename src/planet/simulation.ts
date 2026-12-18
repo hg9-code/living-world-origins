@@ -1,3 +1,4 @@
+import { worldOf, type WorldModel } from '../biosphere/authority';
 import { authorize, guide } from '../biosphere/navigation';
 import { forage, type Life } from '../biosphere/population';
 import { think } from '../cognition/brain';
@@ -164,9 +165,10 @@ export function simulate(
   border: Border = [],
   conditions?: { temperatureOffset: number; growthTicks: number },
   life?: Life,
+  model?: WorldModel,
 ): Region {
   const next = structuredClone(r),
-    w = new SphericalWorld(r.radius, r.seed);
+    w = worldOf(r.radius, r.seed, model);
   next.tick++;
   next.ambient =
     22 -

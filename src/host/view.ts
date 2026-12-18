@@ -34,7 +34,9 @@ export async function watchHost() {
           select.add(new Option(a.id));
       screen ??= render(
         document.querySelector('canvas')!,
-        new (f.ecology ? HabitatGlobe : SphericalWorld)(f.radius, f.seed),
+        f.ecology
+          ? new HabitatGlobe(f.radius, f.seed, f.world)
+          : new SphericalWorld(f.radius, f.seed),
         () => client.current!.regions,
         () => select.value,
       );

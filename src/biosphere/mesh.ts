@@ -12,6 +12,8 @@
 // the simulation and the headless relief/flora modules.
 import * as T from 'three';
 import { faces, type SphericalWorld, type V } from '../planet/geometry';
+import { modelOf } from './authority';
+import { flooded } from './geography';
 import { sharedFlora, fromFace, type Placement } from './flora';
 import type { Library } from './library';
 import { size } from './terrain';
@@ -76,38 +78,178 @@ function hash3(x: number, y: number, z: number) {
   return s - Math.floor(s);
 }
 
-/** Terrain material: vertex colours plus a fine world-space albedo grain. */
-function terrainMaterial() {
+// Shared noise for the terrain and water shaders: value noise on world-space
+// metres (non-periodic, so no visible texture tiling at any scale).
+const glslNoise = `
+float lwHash(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float lwNoise(vec3 x){ vec3 i = floor(x); vec3 f = fract(x); f = f*f*(3.0-2.0*f);
+  return mix(mix(mix(lwHash(i), lwHash(i+vec3(1,0,0)), f.x), mix(lwHash(i+vec3(0,1,0)), lwHash(i+vec3(1,1,0)), f.x), f.y),
+             mix(mix(lwHash(i+vec3(0,0,1)), lwHash(i+vec3(1,0,1)), f.x), mix(lwHash(i+vec3(0,1,1)), lwHash(i+vec3(1,1,1)), f.x), f.y), f.z); }
+// Rotated octaves hide the axis-aligned lattice of value noise.
+const mat3 lwRot = mat3(0.00, 0.80, 0.60, -0.80, 0.36, -0.48, -0.60, -0.48, 0.64);
+float lwSmooth(vec3 x){ return 0.6 * lwNoise(x) + 0.4 * lwNoise(lwRot * x + 5.3); }
+float lwFbm(vec3 x){ float s = 0.0, a = 0.5; for (int i = 0; i < 4; i++) { s += a * lwNoise(x); x = lwRot * x * 2.03 + 1.7; a *= 0.5; } return s / 0.9375; }
+`;
+
+/**
+ * Biome-aware procedural PBR terrain. Per-vertex splat weights (grass, soil,
+ * rock, sand; snow, wet) come from the headless relief fields; the fragment
+ * shader builds each layer's albedo, roughness and bump from non-periodic
+ * world-space noise at several metre scales, blends layers by height (rock
+ * shows through thin soil), and fades detail with distance to avoid shimmer.
+ * The vertex colour remains the regional tint.
+ */
+function terrainMaterial(radius: number) {
   const m = new T.MeshStandardMaterial({
     vertexColors: true,
-    roughness: 0.96,
+    roughness: 0.92,
     metalness: 0,
   });
   m.onBeforeCompile = (shader) => {
+    shader.uniforms.uRadius = { value: radius };
     shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vSurface;')
+      .replace(
+        '#include <common>',
+        '#include <common>\nattribute vec4 splatA;\nattribute vec2 splatB;\nvarying vec4 vSplatA;\nvarying vec2 vSplatB;\nvarying vec3 vSurface;',
+      )
       .replace(
         '#include <begin_vertex>',
-        '#include <begin_vertex>\nvSurface = position;',
+        '#include <begin_vertex>\nvSurface = position;\nvSplatA = splatA;\nvSplatB = splatB;',
       );
     shader.fragmentShader = shader.fragmentShader
       .replace(
         '#include <common>',
         `#include <common>
+uniform float uRadius;
 varying vec3 vSurface;
-float lwHash(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
-float lwNoise(vec3 x){ vec3 i = floor(x); vec3 f = fract(x); f = f*f*(3.0-2.0*f);
-  return mix(mix(mix(lwHash(i), lwHash(i+vec3(1,0,0)), f.x), mix(lwHash(i+vec3(0,1,0)), lwHash(i+vec3(1,1,0)), f.x), f.y),
-             mix(mix(lwHash(i+vec3(0,0,1)), lwHash(i+vec3(1,0,1)), f.x), mix(lwHash(i+vec3(0,1,1)), lwHash(i+vec3(1,1,1)), f.x), f.y), f.z); }`,
+varying vec4 vSplatA;
+varying vec2 vSplatB;
+${glslNoise}
+float lwBump; float lwRough;`,
       )
       .replace(
         '#include <color_fragment>',
         `#include <color_fragment>
-float grain = lwNoise(vSurface * 90.0) * 0.55 + lwNoise(vSurface * 420.0) * 0.3 + lwNoise(vSurface * 1600.0) * 0.15;
-diffuseColor.rgb *= 0.8 + 0.4 * grain;`,
+vec3 P = vSurface * uRadius;            // metres
+float dist = length(vViewPosition) * uRadius;   // view units are planet radii
+float nearFade = 1.0 - smoothstep(6.0, 60.0, dist);
+float midFade = 1.0 - smoothstep(40.0, 400.0, dist);
+float macro = lwFbm(P * 0.07);          // ~15 m variation breaks large repetition
+float mid = lwFbm(P * 0.6);             // ~1.6 m clumps
+float fine = mix(0.5, lwSmooth(P * 7.0), nearFade);   // ~15 cm detail
+float blade = mix(0.5, lwSmooth(lwRot * P * 26.0), nearFade);
+// Layer albedo (linear) with per-layer patterning.
+vec3 grassC = mix(vec3(0.16, 0.24, 0.07), vec3(0.30, 0.36, 0.12), macro);
+grassC *= 0.78 + 0.3 * mid + 0.25 * (blade - 0.5);
+vec3 soilC = mix(vec3(0.20, 0.14, 0.08), vec3(0.30, 0.22, 0.13), mid) * (0.85 + 0.3 * fine);
+vec3 up = normalize(vSurface);
+float strata = 0.5 + 0.5 * sin(dot(P, up) * 3.1 + 3.0 * lwFbm(P * 0.35));
+vec3 rockC = mix(vec3(0.19, 0.19, 0.19), vec3(0.29, 0.28, 0.27), 0.6 * macro + 0.25 * strata + 0.15 * mid) * (0.92 + 0.16 * fine);
+vec3 sandC = mix(vec3(0.55, 0.47, 0.31), vec3(0.66, 0.58, 0.40), mid) * (0.9 + 0.2 * fine);
+vec3 snowC = vec3(0.82, 0.86, 0.9) * (0.93 + 0.07 * mid);
+// Soft height-aware blend: noise only modulates the splat weights, so layer
+// contacts are irregular without hard-edged spots.
+vec4 wA = vSplatA * vec4(0.85 + 0.3 * blade, 0.85 + 0.3 * macro, 0.85 + 0.3 * macro, 0.9 + 0.2 * mid);
+float wN = vSplatB.x * (0.85 + 0.3 * macro);
+float wSum = wA.x + wA.y + wA.z + wA.w + wN + 1e-4;
+wA /= wSum; wN /= wSum;
+vec3 albedo = grassC * wA.x + soilC * wA.y + rockC * wA.z + sandC * wA.w + snowC * wN;
+// Wet ground near water darkens.
+albedo *= 1.0 - 0.35 * vSplatB.y;
+// Regional tint from the vertex colour keeps biome hues continuous.
+vec3 tint = diffuseColor.rgb / max(0.001, dot(diffuseColor.rgb, vec3(0.333)));
+diffuseColor.rgb = mix(albedo * 1.95 * mix(vec3(1.0), tint, 0.35), diffuseColor.rgb, 1.0 - midFade);
+lwRough = clamp(0.92 * wA.x + 0.96 * wA.y + (0.62 + 0.25 * fine) * wA.z + 0.88 * wA.w + 0.45 * wN - 0.4 * vSplatB.y, 0.3, 1.0);
+lwBump = (blade * wA.x * 0.5 + fine * wA.y * 0.6 + fine * wA.z * 0.9 + fine * wA.w * 0.3) * nearFade;`,
+      )
+      .replace(
+        '#include <roughnessmap_fragment>',
+        `#include <roughnessmap_fragment>
+roughnessFactor = mix(roughnessFactor, lwRough, midFade);`,
+      )
+      .replace(
+        '#include <normal_fragment_maps>',
+        `#include <normal_fragment_maps>
+{
+  vec3 dpdx = dFdx(-vViewPosition), dpdy = dFdy(-vViewPosition);
+  float bx = dFdx(lwBump), by = dFdy(lwBump);
+  vec3 r1 = cross(dpdy, normal), r2 = cross(normal, dpdx);
+  float det = dot(dpdx, r1);
+  vec3 grad = sign(det) * (bx * r1 + by * r2);
+  normal = normalize(abs(det) * normal - grad * 0.025);
+}`,
       );
   };
   return m;
+}
+
+/**
+ * Water: the authoritative depth and hazard class per vertex decide the look.
+ * Shallow wadeable water is clear over a visible bed; fords are lighter with
+ * ripples and turn dark and fast when the authoritative flood clock floods
+ * them; deep water is dark and opaque; dangerous currents show foam streaks.
+ * Presentation only: navigation reads depth and kind from the relief.
+ */
+function waterMaterial() {
+  const uniforms = { uTime: { value: 0 }, uFlood: { value: 0 } };
+  const m = new T.MeshStandardMaterial({
+    vertexColors: true,
+    transparent: true,
+    roughness: 0.08,
+    metalness: 0.02,
+    depthWrite: false,
+    // Land within centimetres of sea level wins the depth test from orbit.
+    polygonOffset: true,
+    polygonOffsetFactor: 1,
+    polygonOffsetUnits: 4,
+  });
+  m.onBeforeCompile = (shader) => {
+    Object.assign(shader.uniforms, uniforms);
+    shader.vertexShader = shader.vertexShader
+      .replace(
+        '#include <common>',
+        '#include <common>\nattribute vec3 info;\nvarying vec3 vInfo;\nvarying vec3 vSurface;',
+      )
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvInfo = info;\nvSurface = position;');
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+uniform float uTime; uniform float uFlood;
+varying vec3 vInfo; varying vec3 vSurface;
+${glslNoise}`,
+      )
+      .replace(
+        '#include <color_fragment>',
+        `#include <color_fragment>
+float depth = vInfo.x;                 // metres below the water level
+float fordW = vInfo.y;                 // 1 on an authoritative ford
+float currentW = vInfo.z;              // 1 on a deep river (strong current)
+float flooded = fordW * uFlood;
+float danger = max(currentW, flooded);
+vec3 P = vSurface * 400.0;
+float ripple = lwNoise(P * 0.8 + vec3(uTime * 0.6, 0.0, uTime * 0.4));
+float streak = lwNoise(vec3(P.x * 0.6, P.y * 3.0 + uTime * 2.5, P.z * 0.6));
+vec3 shallow = vec3(0.24, 0.52, 0.50);
+vec3 fordC = vec3(0.36, 0.62, 0.58);
+vec3 deep = vec3(0.04, 0.16, 0.28);
+vec3 fast = vec3(0.10, 0.20, 0.24);
+vec3 col = mix(shallow, deep, smoothstep(0.3, 2.5, depth));
+col = mix(col, fordC, fordW * (1.0 - uFlood));
+// Water deeper than wading depth (0.5 m) darkens: visibly not walkable.
+col *= 1.0 - 0.25 * smoothstep(0.4, 0.6, depth) * (1.0 - fordW);
+col = mix(col, fast, danger);
+col += vec3(0.75) * danger * smoothstep(0.62, 0.9, streak);           // foam streaks
+col += vec3(0.5) * (1.0 - smoothstep(0.0, 0.06, depth)) * ripple;      // shore foam
+col *= 0.9 + 0.2 * ripple;
+diffuseColor.rgb = col;
+// Fade to clear at the waterline so a coarse grid never shows a stepped
+// edge; opaque with depth and in dangerous currents.
+diffuseColor.a = smoothstep(0.0, 0.3, depth) * mix(0.45, 0.94, smoothstep(0.3, 1.8, depth));
+diffuseColor.a = max(diffuseColor.a, 0.9 * danger * smoothstep(0.0, 0.2, depth));`,
+      );
+  };
+  return { material: m, uniforms };
 }
 
 /** Skirt depth in metres for a patch whose edge spans `edge` planet units. */
@@ -120,18 +262,11 @@ export function terrainTiles(world: SphericalWorld, options: TileOptions = {}) {
   const resolution = options.resolution ?? 24;
   let library = options.library;
   const R = world.radius;
-  const flora = sharedFlora(world.seed, R);
+  const flora = sharedFlora(world.seed, R, modelOf(world).geography);
   const ground = flora.relief;
   const group = new T.Group();
-  const material = terrainMaterial();
-  const waterMaterial = new T.MeshStandardMaterial({
-    vertexColors: true,
-    transparent: true,
-    opacity: 0.8,
-    roughness: 0.1,
-    metalness: 0.05,
-    depthWrite: false,
-  });
+  const material = terrainMaterial(R);
+  const water = waterMaterial();
   let clock = 0;
   const stats = {
     builds: 0,
@@ -182,6 +317,8 @@ export function terrainTiles(world: SphericalWorld, options: TileOptions = {}) {
     const count = row * row;
     const positions = new Float32Array((count + res * 4 * 2) * 3);
     const colors = new Float32Array(positions.length);
+    const splatA = new Float32Array((positions.length / 3) * 4);
+    const splatB = new Float32Array((positions.length / 3) * 2);
     const heights = new Float32Array(count);
     const samples: ReturnType<typeof ground.sample>[] = [];
     for (let j = 0; j <= res; j++)
@@ -272,8 +409,22 @@ export function terrainTiles(world: SphericalWorld, options: TileOptions = {}) {
       }
       c.multiplyScalar(0.92 + 0.16 * g);
       c.toArray(colors, k * 3);
+      // Splat weights: grass, soil, rock, sand | snow, wet.
+      const beach = s.height >= 0 ? (1 - smooth(0.12, 0.45, s.land)) * (1 - smooth(0.15, 0.6, s.mountain)) : 1;
+      const rock = Math.max(smooth(24, 40, slope), smooth(0.35, 0.8, s.mountain) * smooth(1.0, 2.2, s.height));
+      const snow = smooth(0.25, 0.7, s.cold);
+      const soil = (1 - rock) * Math.max(smooth(0.5, 0.9, s.forest) * 0.8, (1 - smooth(0.0, 0.35, s.moisture)) * 0.35, smooth(16, 28, slope) * 0.6);
+      const grass = Math.max(0, 1 - beach - rock - snow * 0.8) * (1 - soil * 0.5);
+      splatA.set([grass, soil, rock, s.height < 0 ? 0.6 : beach], k * 4);
+      splatB.set([snow, s.height < 0.12 ? 1 - smooth(-0.2, 0.12, s.height) : 0], k * 2);
     }
-    for (const [top, low] of skirtOf) colors.copyWithin(low * 3, top * 3, top * 3 + 3);
+    for (const [top, low] of skirtOf) {
+      colors.copyWithin(low * 3, top * 3, top * 3 + 3);
+      splatA.copyWithin(low * 4, top * 4, top * 4 + 4);
+      splatB.copyWithin(low * 2, top * 2, top * 2 + 2);
+    }
+    geometry.setAttribute('splatA', new T.BufferAttribute(splatA.subarray(0, next * 4), 4));
+    geometry.setAttribute('splatB', new T.BufferAttribute(splatB.subarray(0, next * 2), 2));
     geometry.setAttribute('color', new T.BufferAttribute(colors.subarray(0, next * 3), 3));
     geometry.computeBoundingSphere();
     n.mesh.geometry.dispose();
@@ -294,20 +445,30 @@ export function terrainTiles(world: SphericalWorld, options: TileOptions = {}) {
       }
     if (waterIndex.length) {
       const wp = new Float32Array(count * 3),
-        wc = new Float32Array(count * 3);
+        wc = new Float32Array(count * 3),
+        info = new Float32Array(count * 3);
       for (let k = 0; k < count; k++) {
         const p = new T.Vector3().fromArray(positions, k * 3).normalize();
         p.toArray(wp, k * 3);
         c.copy(C.waterShallow)
           .lerp(C.waterDeep, smooth(0.05, 2.5, -heights[k]))
           .toArray(wc, k * 3);
+        // Hazard class from the authoritative cell kind and depth.
+        const kind = samples[k].kind,
+          depth = Math.max(0, -heights[k]);
+        // One-hot weights interpolate cleanly across a triangle; a class
+        // index would pass through the 'ford' value between 0 and 2.
+        const ford = kind === 'ford' ? 1 : 0;
+        const current = kind === 'deep' ? 1 : 0;
+        info.set([depth, ford, current], k * 3);
       }
       const wg = new T.BufferGeometry();
       wg.setAttribute('position', new T.BufferAttribute(wp, 3));
       wg.setAttribute('color', new T.BufferAttribute(wc, 3));
+      wg.setAttribute('info', new T.BufferAttribute(info, 3));
       wg.setIndex(waterIndex);
       wg.computeVertexNormals();
-      n.water = new T.Mesh(wg, waterMaterial);
+      n.water = new T.Mesh(wg, water.material);
       n.water.renderOrder = 1;
       n.mesh.add(n.water);
       n.triangles += waterIndex.length / 3;
@@ -494,7 +655,10 @@ export function terrainTiles(world: SphericalWorld, options: TileOptions = {}) {
       n.children = undefined;
   }
 
-  function select(camera: T.Vector3, _tick = 0, hierarchy = 0) {
+  function select(camera: T.Vector3, tick = 0, hierarchy = 0) {
+    // Presentation follows the authoritative flood clock of fords.
+    water.uniforms.uFlood.value = flooded(tick) ? 1 : 0;
+    water.uniforms.uTime.value = performance.now() / 1000;
     clock++;
     if (!hierarchy) {
       // Legacy single-level mode: the nearest root gets a denser grid.
@@ -626,7 +790,7 @@ export function terrainTiles(world: SphericalWorld, options: TileOptions = {}) {
     dispose() {
       for (const n of nodes()) release(n);
       material.dispose();
-      waterMaterial.dispose();
+      water.material.dispose();
     },
   };
 }

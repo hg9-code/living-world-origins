@@ -1,10 +1,12 @@
 import { SphericalWorld, type V } from '../planet/geometry';
-import { locate, surface, terrain } from './terrain';
+import { authority, ModelWorld } from './authority';
+import { locate, surface } from './terrain';
 
 // Host render projection only. Water vertices represent the surface, not the bed.
-export class HabitatGlobe extends SphericalWorld {
+// Geography follows the world's authoritative model (legacy by default).
+export class HabitatGlobe extends ModelWorld {
   override terrain(v: V): ReturnType<SphericalWorld['terrain']> {
-    const k = terrain(locate(v), 0),
+    const k = authority(this).kind(locate(v), 0),
       t = surface(k);
     const biome =
       k === 'ocean'

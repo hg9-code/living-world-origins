@@ -4,6 +4,9 @@ Run a production preview (npm run build && npm run preview), then:
   PREVIEW_URL=http://localhost:4173/ SCREENSHOT_DIR=out QUALITY=DESKTOP_HIGH \
     python scripts/check-terrain-visual.py
 Writes PNG screenshots and metrics.json. Uses world seed 73 like the demo.
+WORLD=legacy|compatible|natural and RADIUS=32|128|512 select the world model;
+non-legacy geographies take their ground viewpoints from the page's
+landmark finder (nearest coast, pass, river, bridge, forest, ridge).
 Requires Python Playwright with Chromium. The viewpoints use presentation-only
 hooks on window.__origins; they never touch the simulation.
 """
@@ -17,6 +20,8 @@ base = os.getenv("PREVIEW_URL", "http://localhost:4173/").rstrip("/")
 out = Path(os.getenv("SCREENSHOT_DIR", "terrain-evidence"))
 quality = os.getenv("QUALITY", "DESKTOP_HIGH")
 settle = int(os.getenv("SETTLE_MS", "6000"))
+world = os.getenv("WORLD", "legacy")
+radius = os.getenv("RADIUS", "32")
 out.mkdir(parents=True, exist_ok=True)
 
 # E-face cell (x, y) to unit direction, matching src/biosphere/terrain.ts.
@@ -50,9 +55,23 @@ with sync_playwright() as runtime:
     page = browser.new_page(viewport={"width": 1200, "height": 800})
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
-    page.goto(base + "/?PHASE_12A1R_REALISTIC_PLANET_DEMO&quality=" + quality)
+    page.goto(base + "/?PHASE_12A1R_REALISTIC_PLANET_DEMO&quality=" + quality
+              + "&world=" + world + "&radius=" + radius)
     page.locator("#notice").filter(has_text="Tick 0").wait_for(timeout=180000)
     metrics["library"] = page.evaluate("window.__origins.library")
+    metrics["world"] = page.evaluate("window.__origins.world")
+    if world != "legacy":
+        names = {"coast": "05-coastline", "pass": "06-mountain-pass",
+                 "river": "07-river-bank", "bridge": "08-river-bridge",
+                 "forest": "09-forest-rocks", "ridge": "10-ridge-scree"}
+        grounds = []
+        for l in page.evaluate("window.__origins.landmarks()"):
+            # Stand on the land cell next to the feature, facing it.
+            # Positive pitch looks down towards the water.
+            pitch = 0.28 if l["name"] in ("coast", "river", "bridge") else 0.1
+            grounds.append((names[l["name"]], l["stand"], l["look"], pitch))
+        grounds.sort()
+        metrics["landmarks"] = grounds
 
     def record(name):
         page.wait_for_timeout(settle)
@@ -73,6 +92,9 @@ with sync_playwright() as runtime:
     # NPC-scale view: stand 3 m from Nova and face her.
     nova = page.evaluate("window.__origins.actorUp('Nova')")
     offset = [nova[0], nova[1] + 0.06, nova[2] + 0.06]
+    if world != "legacy":
+        # A clear spot about 3 m from Nova (no trunk, rock or deep water).
+        offset = page.evaluate(f"window.__origins.clearNear({nova}, 3)")
     page.evaluate(f"window.__origins.stand({offset},{nova},0.12)")
     record("11-npc-scale")
     # Run the authoritative simulation briefly; the skinned clip follows the

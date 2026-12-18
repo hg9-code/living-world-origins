@@ -8,12 +8,13 @@ import {
   type V,
 } from '../planet/geometry';
 import { hitsSolid, physicalTerrain } from './body';
+import { modelOf } from './authority';
 import { sharedFlora } from './flora';
 import { walker } from './terrain';
 
 /** Trunks, logs and large rocks the ground observer would touch at `up`. */
 export function blockedByProps(world: SphericalWorld, up: V, radius = 0.275) {
-  return sharedFlora(world.seed, world.radius)
+  return sharedFlora(world.seed, world.radius, modelOf(world).geography)
     .obstacles(up, radius + 1.5)
     .some((o) => world.distance(o.up, up) < o.radius + radius);
 }

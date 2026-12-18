@@ -272,6 +272,9 @@ export function render(
       for (const z of [-1, 1])
         part(x * 0.005, 0.012, z * 0.011, 0.004, 0.025, 0.005);
     }
+    // Parts are authored in planet units of the 32 m legacy world: keep the
+    // deer's size in metres on any radius.
+    g.scale.setScalar(32 / w.radius);
     scene.add(g);
     actors.set(id, g);
     return g;

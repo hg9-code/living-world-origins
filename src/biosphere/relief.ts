@@ -15,8 +15,8 @@
 //   class and, for water cells, the authoritative bed depth (tested).
 //
 // Elevations are metres relative to the water surface (sea level 0).
-import { dot, faces, normal, type V } from '../planet/geometry';
-import { cell, decode, half, locate, point, size, terrain, type Kind } from './terrain';
+import { dot, faces, normal, type V } from "../planet/geometry";
+import { cell, decode, half, locate, point, size, type Kind } from "./terrain";
 
 const count = faces.length * size * size;
 
@@ -39,7 +39,7 @@ const waterBed: Partial<Record<Kind, number>> = {
   bridge: -2,
   ocean: -10,
 };
-const mountainous = new Set<Kind>(['cliff', 'ridge', 'pass', 'scree']);
+const mountainous = new Set<Kind>(["cliff", "ridge", "pass", "scree"]);
 
 export type ReliefSample = {
   /** Elevation in metres relative to the water surface. */
@@ -56,101 +56,32 @@ export type ReliefSample = {
   heat: number;
 };
 
-// ---------------------------------------------------------------- noise ----
-function permutation(seed: number) {
-  const p = new Uint8Array(512);
-  const base = Array.from({ length: 256 }, (_, i) => i);
-  let s = (seed >>> 0) ^ 0x9e3779b9;
-  const random = () => {
-    s = (s + 0x6d2b79f5) >>> 0;
-    let t = s;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-  for (let i = 255; i > 0; i--) {
-    const j = Math.floor(random() * (i + 1));
-    [base[i], base[j]] = [base[j], base[i]];
-  }
-  for (let i = 0; i < 512; i++) p[i] = base[i & 255];
-  return p;
-}
-const fade = (t: number) => t * t * t * (t * (t * 6 - 15) + 10);
-function grad(h: number, x: number, y: number, z: number) {
-  const u = h < 8 ? x : y,
-    v = h < 4 ? y : h === 12 || h === 14 ? x : z;
-  return ((h & 1) === 0 ? u : -u) + ((h & 2) === 0 ? v : -v);
-}
-export function gradientNoise(seed: number) {
-  const p = permutation(seed);
-  return function noise(x: number, y: number, z: number) {
-    const X = Math.floor(x),
-      Y = Math.floor(y),
-      Z = Math.floor(z);
-    x -= X;
-    y -= Y;
-    z -= Z;
-    const xi = X & 255,
-      yi = Y & 255,
-      zi = Z & 255;
-    const u = fade(x),
-      v = fade(y),
-      w = fade(z);
-    const A = p[xi] + yi,
-      AA = p[A] + zi,
-      AB = p[A + 1] + zi,
-      B = p[xi + 1] + yi,
-      BA = p[B] + zi,
-      BB = p[B + 1] + zi;
-    const lerp = (t: number, a: number, b: number) => a + t * (b - a);
-    return lerp(
-      w,
-      lerp(
-        v,
-        lerp(u, grad(p[AA] & 15, x, y, z), grad(p[BA] & 15, x - 1, y, z)),
-        lerp(
-          u,
-          grad(p[AB] & 15, x, y - 1, z),
-          grad(p[BB] & 15, x - 1, y - 1, z),
-        ),
-      ),
-      lerp(
-        v,
-        lerp(
-          u,
-          grad(p[AA + 1] & 15, x, y, z - 1),
-          grad(p[BA + 1] & 15, x - 1, y, z - 1),
-        ),
-        lerp(
-          u,
-          grad(p[AB + 1] & 15, x, y - 1, z - 1),
-          grad(p[BB + 1] & 15, x - 1, y - 1, z - 1),
-        ),
-      ),
-    );
-  };
-}
+import { gradientNoise } from "./relief-noise";
+import { geography, type GeographyId } from "./geography";
+export { gradientNoise };
 
 // --------------------------------------------------------------- relief ----
 export type Relief = ReturnType<typeof buildRelief>;
-const cache = new Map<number, Relief>();
-/** Shared deterministic relief for a world seed. */
-export function relief(seed: number): Relief {
-  let r = cache.get(seed);
+const cache = new Map<string, Relief>();
+/** Shared deterministic relief for a world seed and geography version. */
+export function relief(seed: number, geo: GeographyId = "fixture-1"): Relief {
+  const key = geo + ":" + seed;
+  let r = cache.get(key);
   if (!r) {
-    r = buildRelief(seed);
-    cache.set(seed, r);
+    r = buildRelief(seed, geo);
+    cache.set(key, r);
   }
   return r;
 }
 
-function buildRelief(seed: number) {
+function buildRelief(seed: number, geo: GeographyId) {
+  const g = geography(seed, geo);
   const centres = new Float64Array(count * 3);
   const kinds: Kind[] = [];
   for (let n = 0; n < count; n++) {
     const c = point(n);
     centres.set(c, n * 3);
-    kinds.push(terrain(n, 0));
+    kinds.push(g.kind(n, 0));
   }
   // 3×3 (blur) and 5×5 (sampling) neighbourhoods, continued across edges.
   const window: number[][] = [],
@@ -171,7 +102,12 @@ function buildRelief(seed: number) {
     // nearest adjacent centre, so the sum is continuous on every face seam.
     const c = point(n);
     let sum = 0;
-    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]])
+    for (const [dx, dy] of [
+      [1, 0],
+      [-1, 0],
+      [0, 1],
+      [0, -1],
+    ])
       sum += Math.acos(Math.min(1, dot(c, point(n, dx, dy))));
     footprint[n] = (sum / 4) * 1.04;
   }
@@ -197,26 +133,36 @@ function buildRelief(seed: number) {
     coldRaw = new Float64Array(count),
     heatRaw = new Float64Array(count),
     oceanRaw = new Float64Array(count);
+  // With a continuous coastline field the sea is not taken from the cells:
+  // cells only carry rivers and lakes, the field draws the coast.
+  const coastField = g.coast;
   for (let n = 0; n < count; n++) {
     const k = kinds[n];
-    const water = waterBed[k];
+    // Routed rivers are drawn by their channels, not by their cells.
+    const routed =
+      g.channels?.has(n) && (k === "deep" || k === "ford" || k === "bridge");
+    const water =
+      (coastField && k === "ocean") || routed ? undefined : waterBed[k];
     sign[n] = water === undefined ? 1 : -1;
-    land[n] = landHeight[k] ?? 0.3;
+    land[n] = (landHeight[k] ?? 0.3) + g.lift(n);
     bed[n] = water ?? 0;
     mountainRaw[n] = mountainous.has(k) ? 1 : 0;
-    forestRaw[n] = k === 'forest' ? 1 : 0;
+    forestRaw[n] = k === "forest" ? 1 : 0;
     waterRaw[n] = water === undefined ? 0 : 1;
-    coldRaw[n] = k === 'ice' ? 1 : k === 'cold' ? 0.8 : 0;
-    heatRaw[n] = k === 'heat' ? 1 : 0;
-    oceanRaw[n] = k === 'ocean' ? 1 : 0;
+    coldRaw[n] = k === "ice" ? 1 : k === "cold" ? 0.8 : 0;
+    heatRaw[n] = k === "heat" ? 1 : 0;
+    oceanRaw[n] = k === "ocean" ? 1 : 0;
   }
   // Continental shelf: the ocean fixture stores -10 m for every ocean cell.
   // Depth grows with distance from the coast instead of dropping 10 m at the
   // shoreline. Ocean traversal is decided by the cell class, not by depth.
   const open = blur(oceanRaw, 3);
   for (let n = 0; n < count; n++)
-    if (kinds[n] === 'ocean')
-      bed[n] = -(1.4 + 8.6 * Math.min(1, Math.max(0, (open[n] - 0.45) / 0.55)) ** 2);
+    if (kinds[n] === "ocean")
+      bed[n] = -(
+        1.4 +
+        8.6 * Math.min(1, Math.max(0, (open[n] - 0.45) / 0.55)) ** 2
+      );
   const mountain = blur(mountainRaw, 2),
     crag = blur(mountainRaw, 1),
     forest = blur(forestRaw, 1),
@@ -250,7 +196,7 @@ function buildRelief(seed: number) {
       amp = 0.55,
       freq = 1,
       weight = 1;
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < 3; i++) {
       let r = 1 - Math.abs(n4(x * freq, y * freq, z * freq));
       r *= r * weight;
       weight = Math.min(1, r * 1.6);
@@ -271,6 +217,8 @@ function buildRelief(seed: number) {
 
   function sample(v: V): ReliefSample {
     const u = normal(v);
+    // Continuous elevation, mountain weight and coastline in one evaluation.
+    const shape = g.elevation?.(u);
     const x = u[0] * scale,
       y = u[1] * scale,
       z = u[2] * scale;
@@ -318,23 +266,104 @@ function buildRelief(seed: number) {
     }
     const fallback = sign[centre] > 0;
     const inv = ws ? 1 / ws : 0;
-    const mountainField = ws ? sM * inv : mountain[centre];
+    const mountainField = shape
+      ? shape.mountain
+      : ws
+        ? sM * inv
+        : mountain[centre];
     // Fine coastline roughness; never enough to flip a cell centre.
-    let L = (ws ? sL * inv : fallback ? 1 : -1) + 0.16 * fbm(n2, x / 1.4, y / 1.4, z / 1.4, 2);
+    let L =
+      (ws ? sL * inv : fallback ? 1 : -1) +
+      0.16 * fbm(n2, x / 1.4, y / 1.4, z / 1.4, 2);
     L = Math.max(-1, Math.min(1, L));
+    // Continuous coastline (procedural geographies): the sea wins where the
+    // field is below sea level; the shelf deepens with distance offshore.
+    // River channels: distance to the nearest reach curve, with a meander
+    // offset of about a quarter cell so banks are never straight.
+    let river = Infinity,
+      riverBed = 0;
+    if (g.channels) {
+      const list = g.channels.get(centre);
+      if (list) {
+        const cellAngle = footprint[centre] / 1.04;
+        const meander = 0.12 * fbm(n3, x * 1.3, y * 1.3, z * 1.3, 2);
+        for (const ch of list) {
+          let best = Infinity;
+          let prev = ch.a;
+          for (let i = 1; i <= 8; i++) {
+            const t = i / 8,
+              p = 1 - t;
+            const q: V = [
+              p * p * ch.a[0] + 2 * p * t * ch.via[0] + t * t * ch.b[0],
+              p * p * ch.a[1] + 2 * p * t * ch.via[1] + t * t * ch.b[1],
+              p * p * ch.a[2] + 2 * p * t * ch.via[2] + t * t * ch.b[2],
+            ];
+            const ab: V = [q[0] - prev[0], q[1] - prev[1], q[2] - prev[2]];
+            const len = ab[0] ** 2 + ab[1] ** 2 + ab[2] ** 2 || 1;
+            const s0 = Math.max(
+              0,
+              Math.min(
+                1,
+                ((w[0] - prev[0]) * ab[0] +
+                  (w[1] - prev[1]) * ab[1] +
+                  (w[2] - prev[2]) * ab[2]) /
+                  len,
+              ),
+            );
+            best = Math.min(
+              best,
+              Math.hypot(
+                w[0] - prev[0] - ab[0] * s0,
+                w[1] - prev[1] - ab[1] * s0,
+                w[2] - prev[2] - ab[2] * s0,
+              ),
+            );
+            prev = q;
+          }
+          const d = best / cellAngle + meander;
+          const L = Math.max(-1, Math.min(1, (d - ch.half) / 0.32));
+          if (L < river) {
+            river = L;
+            riverBed = waterBed[ch.bed] ?? -2;
+          }
+        }
+      }
+    }
+    let sea = Infinity,
+      c = 0;
+    if (coastField) {
+      c = shape ? shape.coast : coastField(u);
+      // Exactly sea level counts as sea, as in the cell classification.
+      sea = Math.max(-1, Math.min(1, (c > 0 ? c : Math.min(c, -1e-6)) / 0.05));
+      if (sea < L) L = sea;
+    }
+    if (river < L) L = river;
     const hills =
       0.34 * (fbm(n1, x / 6.5, y / 6.5, z / 6.5, 4) + 0.45) +
       0.1 * fbm(n3, x / 1.6, y / 1.6, z / 1.6, 2);
     const rock = ridged(x / 2.6, y / 2.6, z / 2.6);
-    const landBase = wLand ? sLand / wLand : land[centre];
+    const landBase = shape
+      ? shape.height
+      : wLand
+        ? sLand / wLand
+        : land[centre];
     const landH = Math.max(
       0.14,
       landBase +
         hills * (1 - 0.6 * mountainField) +
         0.55 * mountainField +
-        (ws ? sR * inv : crag[centre]) * 1.2 * rock,
+        (shape ? shape.mountain * 0.75 : ws ? sR * inv : crag[centre]) *
+          1.2 *
+          rock,
     );
-    const bedH = wBed ? sBed / wBed : bed[centre];
+    const bedH =
+      river === L
+        ? riverBed
+        : sea === L && coastField
+          ? -(1.4 + 8.6 * Math.min(1, Math.max(0, (-c - 0.02) / 0.25)) ** 2)
+          : wBed
+            ? sBed / wBed
+            : bed[centre];
     let height: number;
     if (L >= 0) {
       const s = smooth(0, 0.55 + 0.3 * mountainField, L);
@@ -381,7 +410,15 @@ function buildRelief(seed: number) {
     const nrm = normal(crossV(dx, dy));
     return dot(nrm, u) < 0 ? [-nrm[0], -nrm[1], -nrm[2]] : nrm;
   }
-  return { seed, sample, surfaceNormal, kinds, centres, cells: count };
+  return {
+    seed,
+    geography: geo,
+    sample,
+    surfaceNormal,
+    kinds,
+    centres,
+    cells: count,
+  };
 }
 const crossV = (a: V, b: V): V => [
   a[1] * b[2] - a[2] * b[1],

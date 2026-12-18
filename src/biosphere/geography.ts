@@ -1,0 +1,404 @@
+// Versioned authoritative geography (Phase 12A.1R.2 authority migration).
+//
+// `fixture-1` is the original authored layout (terrain.ts `terrain()`), kept
+// unchanged for legacy worlds and compatibility mode. `continents-1` is a
+// deterministic procedural geography on the same 33×33 cells per face:
+// irregular continents and islands from warped fBm, ridged mountain ranges
+// with passes, rivers routed downhill over the cell graph to the sea, fords
+// and bridges on rivers, forests by moisture and cold caps by latitude.
+// A version string is part of the world model; changing the algorithm
+// requires a new id (continents-2, …), never an edit of continents-1.
+import { dot, faces, normal, type V } from "../planet/geometry";
+import { gradientNoise } from "./relief-noise";
+import { adjacent, cell, point, size, terrain, type Kind } from "./terrain";
+
+export const geographies = ["fixture-1", "continents-1"] as const;
+export type GeographyId = (typeof geographies)[number];
+export type Geography = {
+  id: GeographyId;
+  seed: number;
+  /** Authoritative class of a cell at a tick (fords flood on a clock). */
+  kind(n: number, tick: number): Kind;
+  /** Extra land elevation in metres from the continental field. */
+  lift(n: number): number;
+  /**
+   * Continuous signed coastline field at any direction (> 0 land), if the
+   * geography has one. Its sign agrees with the cell class at cell centres.
+   */
+  coast?(v: V): number;
+  /**
+   * River channels as centre-to-centre segments (cell → downstream cell)
+   * with a half width in cell units, if the geography routes its rivers.
+   * Indexed by cell: the segments that start or end in that cell.
+   */
+  channels?: Map<number, Channel[]>;
+  /**
+   * Continuous land elevation (m) and mountain weight (0–1) at a direction,
+   * if the geography defines its relief continuously. Cell classes are the
+   * thresholded values of the same fields at cell centres.
+   */
+  elevation?(v: V): { height: number; mountain: number; coast: number };
+};
+/** A river reach: a curve from the middle of the upstream link, through
+ * the cell centre `via`, to the middle of the downstream link. */
+export type Channel = { a: V; via: V; b: V; half: number; bed: Kind };
+
+const count = faces.length * size * size;
+/** Fords flood on the same clock as the fixture (terrain.ts). */
+export const flooded = (tick: number) => tick % 120 >= 75;
+
+const fixture: Geography = {
+  id: "fixture-1",
+  seed: 0,
+  kind: terrain,
+  lift: () => 0,
+};
+
+const cache = new Map<string, Geography>();
+export function geography(seed: number, id: GeographyId): Geography {
+  if (id === "fixture-1") return fixture;
+  const key = id + ":" + seed;
+  let g = cache.get(key);
+  if (!g) cache.set(key, (g = continents(seed)));
+  return g;
+}
+
+/**
+ * Cells that host the founding actors (E, F) and every region's canonical
+ * resource patches (each face centre). The checkpoint schema fixes patch
+ * positions, so the continental field is lifted around them; E and F more.
+ */
+export const homes = faces.map((f) => cell(0, 0, f));
+const homeLift = (n: number) =>
+  n === cell(0, 0, "E") || n === cell(0, 0, "F") ? 0.42 : 0.3;
+
+function hash(...values: number[]) {
+  let h = 0x9e3779b9;
+  for (const v of values) {
+    h ^= v | 0;
+    h = Math.imul(h, 0x85ebca6b);
+    h ^= h >>> 13;
+    h = Math.imul(h, 0xc2b2ae35);
+    h ^= h >>> 16;
+  }
+  return (h >>> 0) / 4294967296;
+}
+
+const lat = (u: V) => Math.max(0, Math.abs(u[1]) - 0.8);
+function continents(seed: number): Geography {
+  const n1 = gradientNoise(seed * 7 + 1),
+    n2 = gradientNoise(seed * 7 + 2),
+    n3 = gradientNoise(seed * 7 + 3),
+    n4 = gradientNoise(seed * 7 + 4);
+  const fbm = (
+    f: ReturnType<typeof gradientNoise>,
+    v: V,
+    scale: number,
+    octaves: number,
+  ) => {
+    let s = 0,
+      a = 0.5,
+      q = scale;
+    for (let i = 0; i < octaves; i++) {
+      s += a * f(v[0] * q + 11.3, v[1] * q - 7.1, v[2] * q + 3.7);
+      q *= 2.05;
+      a *= 0.5;
+    }
+    return s;
+  };
+  const centres: V[] = [];
+  for (let n = 0; n < count; n++) centres.push(point(n));
+  const homeAxes = homes.map((h) => [centres[h], homeLift(h)] as const);
+  // Founders' valleys: mountain belts fade within about five cells of the E
+  // and F homes so the founding NPCs start on open, walkable ground.
+  const calm = (v: V) => {
+    let c = 1;
+    for (const [h, lift] of homeAxes)
+      if (lift > 0.4) {
+        const d = Math.acos(Math.min(1, dot(v, h)));
+        c *= 1 - Math.exp(-((d / 0.2) ** 2));
+      }
+    return c;
+  };
+  // Continental field: warped fBm plus gentle uplift around the two homes.
+  const field = new Float64Array(count),
+    ridge = new Float64Array(count);
+  const warp = (v: V) =>
+    normal([
+      v[0] + 0.35 * fbm(n2, v, 1.3, 3),
+      v[1] + 0.35 * fbm(n3, v, 1.3, 3),
+      v[2] + 0.35 * fbm(n4, v, 1.3, 3),
+    ]);
+  const fieldAt = (v: V, w = warp(v)) => {
+    let c = fbm(n1, w, 1.6, 5);
+    for (const [h, lift] of homeAxes) {
+      const d = Math.acos(Math.min(1, dot(v, h)));
+      c += lift * Math.exp(-((d / (lift > 0.4 ? 0.36 : 0.2)) ** 2));
+    }
+    return c;
+  };
+  for (let n = 0; n < count; n++) {
+    const v = centres[n];
+    const w = warp(v);
+    field[n] = fieldAt(v, w);
+    // Ridged mountain belts.
+    const r = 1 - Math.abs(fbm(n3, w, 2.4, 3) * 2);
+    ridge[n] = r * r * calm(v);
+  }
+  // Sea level: about 52 % of the planet is ocean.
+  const sorted = Float64Array.from(field).sort();
+  const sea = sorted[Math.floor(count * 0.52)];
+  // Smooth land floor around every home so the patch cells are land in
+  // both the cell classes and the continuous coastline.
+  const ring = (2.8 * Math.PI) / 2 / size;
+  const floor = (v: V) => {
+    let f = -Infinity;
+    for (const [h] of homeAxes) {
+      const d = Math.acos(Math.min(1, dot(v, h))) / ring;
+      if (d < 1) f = Math.max(f, 0.08 * (1 - d * d));
+    }
+    return f;
+  };
+  const coastAt = (v: V, w?: V) => Math.max(fieldAt(v, w) - sea, floor(v));
+  const kinds: Kind[] = new Array(count);
+  const height = new Float64Array(count);
+  const isHome = new Set<number>();
+  for (const h of homes) {
+    isHome.add(h);
+    for (const m of adjacent(h)) {
+      isHome.add(m);
+      for (const k of adjacent(m)) isHome.add(k);
+    }
+  }
+  for (let n = 0; n < count; n++) {
+    const land = Math.max(field[n] - sea, floor(centres[n]));
+    const inland = Math.min(1, Math.max(0, land / 0.25));
+    height[n] = land + 0.55 * ridge[n] * inland;
+    if (land <= 0) {
+      kinds[n] = "ocean";
+      continue;
+    }
+    const lat = Math.abs(centres[n][1]);
+    const m = ridge[n] * inland;
+    if (m > 0.62) kinds[n] = m > 0.8 ? "cliff" : "ridge";
+    else if (m > 0.52) kinds[n] = "scree";
+    else kinds[n] = "grass";
+    if (lat > 0.86) kinds[n] = lat > 0.93 ? "ice" : "cold";
+  }
+  // Passes: lowest-noise ridge cells across each range stay walkable.
+  for (let n = 0; n < count; n++)
+    if (
+      (kinds[n] === "ridge" || kinds[n] === "cliff") &&
+      fbm(n2, centres[n], 5.5, 2) < -0.16
+    )
+      kinds[n] = "pass";
+  // Rivers: priority-flood from the sea (fills pits so every land cell
+  // drains), then accumulate flow from the highest cell downstream.
+  const down = new Int32Array(count).fill(-1);
+  const visited = new Uint8Array(count);
+  const heap: [number, number][] = [];
+  const push = (h: number, n: number) => {
+    heap.push([h, n]);
+    let i = heap.length - 1;
+    while (i > 0) {
+      const j = (i - 1) >> 1;
+      if (
+        heap[j][0] < heap[i][0] ||
+        (heap[j][0] === heap[i][0] && heap[j][1] <= heap[i][1])
+      )
+        break;
+      [heap[i], heap[j]] = [heap[j], heap[i]];
+      i = j;
+    }
+  };
+  const pop = () => {
+    const top = heap[0],
+      last = heap.pop()!;
+    if (heap.length) {
+      heap[0] = last;
+      let i = 0;
+      for (;;) {
+        const l = 2 * i + 1,
+          r = l + 1;
+        let m = i;
+        const less = (x: number, y: number) =>
+          heap[x][0] < heap[y][0] ||
+          (heap[x][0] === heap[y][0] && heap[x][1] < heap[y][1]);
+        if (l < heap.length && less(l, m)) m = l;
+        if (r < heap.length && less(r, m)) m = r;
+        if (m === i) break;
+        [heap[i], heap[m]] = [heap[m], heap[i]];
+        i = m;
+      }
+    }
+    return top;
+  };
+  for (let n = 0; n < count; n++)
+    if (kinds[n] === "ocean" && adjacent(n).some((m) => kinds[m] !== "ocean")) {
+      visited[n] = 1;
+      push(height[n], n);
+    }
+  const order: number[] = [];
+  while (heap.length) {
+    const [h, n] = pop();
+    for (const m of adjacent(n)) {
+      if (visited[m] || kinds[m] === "ocean") continue;
+      visited[m] = 1;
+      down[m] = n;
+      order.push(m);
+      push(Math.max(h + 1e-4, height[m]), m);
+    }
+  }
+  const flow = new Float64Array(count).fill(1);
+  for (let i = order.length - 1; i >= 0; i--) {
+    const n = order[i];
+    if (down[n] >= 0) flow[down[n]] += flow[n] * (0.9 + 0.2 * hash(seed, n));
+  }
+  const rivers: number[] = [];
+  for (const n of order) {
+    const k = kinds[n];
+    // Homes stay dry: the founders' patches and spawn cells are land.
+    if (k === "cliff" || k === "ice" || isHome.has(n)) continue;
+    if (flow[n] >= 14) {
+      const r = hash(seed, n, 17);
+      kinds[n] = r < 0.12 ? "ford" : r < 0.16 ? "bridge" : "deep";
+      rivers.push(n);
+    }
+  }
+  // Moisture: forests near rivers and in wetter noise cells.
+  for (let n = 0; n < count; n++) {
+    if (kinds[n] !== "grass") continue;
+    const wet = adjacent(n).some((m) =>
+      ["deep", "ford", "bridge"].includes(kinds[m]),
+    );
+    const f = fbm(n4, centres[n], 3.2, 3) + (wet ? 0.18 : 0);
+    if (f > 0.08) kinds[n] = "forest";
+    else if (hash(seed, n, 29) < 0.012) kinds[n] = "rock";
+  }
+  // Homes: founding actors and patches stand on open land (never ocean).
+  for (const n of isHome)
+    if (kinds[n] !== "grass" && kinds[n] !== "forest") kinds[n] = "grass";
+  for (const h of homes) kinds[h] = "grass";
+  // River reaches: smooth curves through cell centres, joined at the middle
+  // of each link, so channels meander instead of following the cell grid.
+  const channels = new Map<number, Channel[]>();
+  // Link midpoints shift sideways by up to ±0.35 cell (deterministic per
+  // link), so consecutive reaches bend; each curve still passes its centre.
+  const cellAngle = Math.PI / 2 / size;
+  const mid = (a: V, b: V, from: number, to: number) => {
+    const m = normal([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2]);
+    const d: V = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+    const side = normal([
+      d[1] * m[2] - d[2] * m[1],
+      d[2] * m[0] - d[0] * m[2],
+      d[0] * m[1] - d[1] * m[0],
+    ]);
+    const k =
+      (hash(seed, Math.min(from, to), Math.max(from, to), 41) - 0.5) *
+      0.7 *
+      cellAngle;
+    return normal([m[0] + side[0] * k, m[1] + side[1] * k, m[2] + side[2] * k]);
+  };
+  const upstream = new Map<number, number[]>();
+  for (const n of rivers) {
+    const list = upstream.get(down[n]);
+    if (list) list.push(n);
+    else upstream.set(down[n], [n]);
+  }
+  for (const n of rivers) {
+    const c = centres[n];
+    const half = Math.min(0.45, 0.26 + 0.05 * Math.sqrt(flow[n] / 14));
+    const b = mid(c, centres[down[n]], n, down[n]);
+    const ups = upstream.get(n) ?? [];
+    const starts = ups.length ? ups.map((u) => mid(centres[u], c, u, n)) : [c];
+    for (const a of starts) {
+      const reach: Channel = { a, via: c, b, half, bed: kinds[n] };
+      for (const m of [n, down[n], ...adjacent(n)]) {
+        const list = channels.get(m);
+        if (list) list.push(reach);
+        else channels.set(m, [reach]);
+      }
+    }
+  }
+  const lift = new Float64Array(count);
+  for (let n = 0; n < count; n++)
+    lift[n] =
+      kinds[n] === "ocean"
+        ? 0
+        : Math.min(2.2, Math.max(0, (field[n] - sea) * 5));
+  return {
+    id: "continents-1",
+    seed,
+    kind: (n, tick) =>
+      kinds[n] === "ford" && flooded(tick) ? "deep" : kinds[n],
+    lift: (n) => lift[n],
+    coast: (v) => coastAt(normal(v)),
+    channels,
+    elevation: (v) => {
+      const u = normal(v);
+      const w = warp(u);
+      const c = coastAt(u, w);
+      const inland = Math.min(1, Math.max(0, c / 0.25));
+      const r = 1 - Math.abs(fbm(n3, w, 2.4, 3) * 2);
+      const m = r * r * inland * calm(u);
+      const mountain = Math.min(1, Math.max(0, (m - 0.4) / 0.45));
+      // Passes: the same low-noise bands that make 'pass' cells walkable.
+      const pass = Math.min(1, Math.max(0, (-0.1 - fbm(n2, u, 5.5, 2)) / 0.1));
+      const peak = mountain * mountain * (3 - 2 * mountain);
+      return {
+        height:
+          0.3 +
+          Math.min(1.2, Math.max(0, c * 4)) +
+          peak * (2.4 - 1.6 * pass) +
+          0.4 * lat(u),
+        mountain: peak * (1 - 0.5 * pass),
+        coast: c,
+      };
+    },
+  };
+}
+
+export type Landmark = {
+  name: "coast" | "river" | "bridge" | "pass" | "forest" | "ridge";
+  /** Land cell to stand on, and the feature cell to look at. */
+  stand: number;
+  look: number;
+};
+/**
+ * Nearest viewpoint of each feature to a start cell, by breadth-first search
+ * over the cell graph (deterministic). Used by the demo and visual checks so
+ * the same views exist in every geography version.
+ */
+export function landmarks(g: Geography, start = cell(0, 0, "E")): Landmark[] {
+  const want: Record<Landmark["name"], (k: Kind) => boolean> = {
+    coast: (k) => k === "ocean",
+    river: (k) => k === "deep" || k === "ford",
+    bridge: (k) => k === "bridge",
+    pass: (k) => k === "pass",
+    forest: (k) => k === "forest",
+    ridge: (k) => k === "ridge" || k === "cliff",
+  };
+  const land = (k: Kind) =>
+    ["grass", "forest", "scree", "pass", "cold"].includes(k);
+  const found = new Map<Landmark["name"], Landmark>();
+  const seen = new Set([start]);
+  let layer = [start];
+  while (layer.length && found.size < 6) {
+    const next: number[] = [];
+    for (const n of layer) {
+      const k = g.kind(n, 0);
+      if (land(k))
+        for (const m of adjacent(n))
+          for (const name of Object.keys(want) as Landmark["name"][])
+            if (!found.has(name) && want[name](g.kind(m, 0)) && m !== n)
+              found.set(name, { name, stand: n, look: m });
+      for (const m of adjacent(n))
+        if (!seen.has(m)) {
+          seen.add(m);
+          next.push(m);
+        }
+    }
+    layer = next;
+  }
+  return [...found.values()];
+}

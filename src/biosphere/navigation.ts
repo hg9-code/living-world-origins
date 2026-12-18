@@ -1,3 +1,4 @@
+import { authority } from './authority';
 import { characterShape, hitsSolid } from './body';
 import {
   adjacent,
@@ -14,8 +15,11 @@ import {
   type Kind,
 } from './terrain';
 import {
+  cross,
   dot,
+  mix,
   neighbours,
+  normal,
   tangent,
   type SphericalWorld,
 } from '../planet/geometry';
@@ -24,14 +28,19 @@ import type { Life } from './population';
 import { validateAction } from '../safety';
 
 // The sensor stores compact private landmarks. A ridge stops this local scan.
-export function observeTrip(j: Journey, start: number, tick: number) {
+export function observeTrip(
+  j: Journey,
+  start: number,
+  tick: number,
+  classify: (n: number, tick: number) => Kind = terrain,
+) {
   const memory = new Map(j.seen.map((x) => [Math.floor(x / 16), x % 16]));
   const scanned = new Set([start]);
   let layer = [start];
   for (let depth = 0; depth <= 4; depth++) {
     const next: number[] = [];
     for (const n of layer) {
-      const k = terrain(n, tick);
+      const k = classify(n, tick);
       memory.delete(n);
       memory.set(n, kinds.indexOf(k));
       if (k === 'cliff' || k === 'ridge' || k === 'rock') continue;
@@ -121,7 +130,8 @@ export function capabilities(l: Life, a: Actor) {
 }
 export function guide(a: Actor, w: SphericalWorld, l: Life, tick: number) {
   const j = l.trips[a.id],
-    start = locate(a.up);
+    start = locate(a.up),
+    A = authority(w);
   if (!j || a.vitals.energy < 0.02) return 0;
   if (!j.route.length && start === j.goal && j.status === 'PATH_FOUND')
     return 0;
@@ -136,7 +146,7 @@ export function guide(a: Actor, w: SphericalWorld, l: Life, tick: number) {
   if (
     j.route.length &&
     adjacent(start).includes(j.route[0]) &&
-    !evaluate(surface(terrain(j.route[0], tick)), cap).traversable
+    !evaluate(surface(A.kind(j.route[0], tick)), cap).traversable
   ) {
     j.rejected = [j.route[0]];
     j.route = [];
@@ -146,15 +156,32 @@ export function guide(a: Actor, w: SphericalWorld, l: Life, tick: number) {
   if (!j.route.length) {
     if (['NO_SAFE_ROUTE', 'DESTINATION_UNREACHABLE'].includes(j.status))
       return 0;
-    observeTrip(j, start, tick);
+    observeTrip(j, start, tick, A.kind);
     j.attempts++;
     plan(j, start, cap);
     if (!j.route.length) return 0;
   }
   const dest = point(j.route[0]);
   a.forward = tangent(a.up, dest);
-  const edge = evaluate(surface(terrain(start, tick)), cap);
-  return Math.min(w.distance(a.up, dest), 0.5 / edge.time);
+  const edge = evaluate(surface(A.kind(start, tick)), cap);
+  const step = Math.min(w.distance(a.up, dest), 0.5 / edge.time);
+  if (A.flora && step > 0) {
+    // Obstacle avoidance: deterministic fan of headings around the route
+    // direction; the first clear one is taken. Validation stays in authorize.
+    const radius = characterShape(a.id).radius;
+    const side = cross(a.up, a.forward);
+    for (const turn of [0, 0.45, -0.45, 0.9, -0.9, 1.35, -1.35]) {
+      const heading = normal(
+        mix(a.forward, Math.cos(turn), side, Math.sin(turn)),
+      );
+      const end = w.travel({ up: a.up, forward: heading }, step).up;
+      if (!A.blocked(a.up, end, radius, cap, tick)) {
+        a.forward = tangent(a.up, heading);
+        return step;
+      }
+    }
+  }
+  return step;
 }
 export function expose(a: Actor, risk: number, energy: number) {
   const v = { ...a.vitals };
@@ -178,11 +205,13 @@ export function authorize(
     !validateAction({ kind: 'move' }).allowed
   )
     return 0;
-  const cells = segment(a.up, w.travel(a, d).up);
+  const A = authority(w);
+  const end = w.travel(a, d).up;
+  const cells = segment(a.up, end);
   let risk = 0,
     energy = 0;
   for (const n of cells) {
-    const k: Kind = terrain(n, tick);
+    const k: Kind = A.kind(n, tick);
     const e = evaluate(surface(k), cap, Math.abs(d));
     if (!e.traversable) {
       if (k === 'deep' && n === cells[0]) expose(a, 1, 0);
@@ -206,6 +235,19 @@ export function authorize(
     }
     a.action = 'stop';
     a.contacts = ['blocked'];
+    return 0;
+  }
+  // Continuous relief and obstacle rules of versioned worlds.
+  const hit = d ? A.blocked(a.up, end, characterShape(a.id).radius, cap, tick) : undefined;
+  if (hit) {
+    if (hit.reason === 'depth') expose(a, 1, 0);
+    if (j) {
+      j.status = 'REPLAN_REQUIRED';
+      j.route = [];
+    }
+    a.action = 'stop';
+    a.contacts = ['blocked'];
+    a.memory.push('blocked ' + hit.reason);
     return 0;
   }
   if (a.vitals.energy < energy) {
