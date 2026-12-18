@@ -32,6 +32,7 @@ const {
       'coordinator',
       'ms',
       'seed',
+      'model',
       'import',
       'from',
     ].map((k) => [k, { type: 'string' }]),
@@ -138,6 +139,15 @@ async function launch() {
               : 'solo',
         );
   const current = await store?.load(sim);
+  if (opts.model)
+    requireOk(
+      opts.model === 'ecology' &&
+        !url &&
+        !current &&
+        cmd !== 'fork' &&
+        cmd !== 'restore',
+      'Use --model ecology only when creating a solo or coordinator world',
+    );
   const solo = !coord && !url;
   const boot = randomUUID();
   if (cmd === 'restore') {
@@ -164,7 +174,11 @@ async function launch() {
           ? solo
             ? await sim.transfer(current.snapshot, boot)
             : current.snapshot
-          : await sim.create(boot, Number(opts.seed ?? 73));
+          : await sim.create(
+              boot,
+              Number(opts.seed ?? 73),
+              opts.model === 'ecology',
+            );
     store.save({
       snapshot,
       paused: current?.paused ?? cmd === 'fork',

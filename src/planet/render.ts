@@ -1,3 +1,5 @@
+import { HabitatGlobe } from '../biosphere/globe';
+import { locate, terrain as classify } from '../biosphere/terrain';
 import { actors as humanoids, forest, quality } from './art';
 import * as T from 'three';
 import { SphericalWorld, normal, type V } from './geometry';
@@ -250,7 +252,11 @@ export function render(
           a.action,
           a.distance,
           time,
-          a.id === 'Nova' || a.id.startsWith('Scout'),
+          !(w instanceof HabitatGlobe) &&
+            (a.id === 'Nova' || a.id.startsWith('Scout')),
+          w instanceof HabitatGlobe
+            ? classify(locate(a.up), r.tick)
+            : undefined,
         );
         g.position.copy(terrain(a.up));
         const basis =
@@ -264,6 +270,11 @@ export function render(
           trail.geometry = new T.BufferGeometry().setFromPoints(path);
           trail.visible = path.length > 1;
         }
+      }
+    for (const [id, model] of actors)
+      if (!model.visible && id.startsWith('Deer-')) {
+        scene.remove(model);
+        actors.delete(id);
       }
     const g = actors.get(name);
     shadow.visible = false;

@@ -9,3 +9,7 @@ Each tick A sends B the relevant neighbour observations for simulation. B comput
 - [Replication](REGION_REPLICATION.md), [failure handling](REGION_RECOVERY.md), [measurements](PHASE_08_BENCHMARKS.md)
 
 The earlier glade, learning scenarios and peer trainer remain isolated experiments. The planet prototype reuses sensors, physiology, Q1 and the independent action validator. It does not import historical saves or run online training, full social simulation or a general distributed game server.
+
+## Phase 11 · Ecology authority
+
+The dedicated ecology leader computes all faces, checks epoch and tick with RegionAuthorityManager and commits one global life extension. The coordinator replays proposals. Browser WebRTC delegation remains confined to legacy worlds. Use [the dedicated setup](PHASE_11_LOCAL_TESTING.md) for experiments.

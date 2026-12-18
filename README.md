@@ -2,7 +2,13 @@
 
 [Roadmap](docs/ROADMAP.md) · [Runtime architecture](docs/ARCHITECTURE.md) · [Validation results](docs/TEST_PLAN.md#phase-10-validation)
 
-Phase 10 passed local host checks. Physical LAN deployment remains unverified. Phase 11 is **PLANNED**.
+Phase 10 passed local host checks. Physical LAN deployment remains unverified.
+
+## Phase 11 · Experimental ecology
+
+Use Node 24, run `npm ci` and `npm run dev`, then open `?PHASE_11_ECOSYSTEM_DEMO`. Assign a destination on the map or let Nova search for the ford. Run `npm run eval:ecology` and `npm run eval:terrain` for controlled trials. Dedicated ecology requires a fresh world created with `--model ecology`. Existing worlds retain their rules.
+
+[Run locally](docs/PHASE_11_LOCAL_TESTING.md) · [Model](docs/ADVANCED_ECOLOGY.md) · [Results](docs/PHASE_11_BENCHMARKS.md)
 
 ## Phase 10 · Dedicated planet host
 
@@ -75,6 +81,10 @@ and [commands](docs/TRAINING_PIPELINE.md).
 - Shared policy weights may be learnt across devices; individual memories are not silently copied.
 - Mobile/integrated graphics and offline single-user are first-class.
 - Static deployment does not itself provide P2P discovery, TURN, persistence across offline peers, or always-on training.
+
+## LAN development
+
+Use `npm run dev` for localhost. For another device, follow [trusted HTTPS setup](docs/LOCAL_NETWORK_TESTING.md) to set ORIGINS_HOST, ORIGINS_CERT and ORIGINS_KEY before running `npm run dev:lan` or `npm run preview:lan`. Plain HTTP on a LAN IP cannot initialize the SHA-256 workers.
 
 ## Quick start
 Use Node 24 for the full project. Node.js 22.12+ also supports the browser build. Run `npm ci`, then `npm run dev`. Check with `npm run typecheck`, `npm run test`, and `npm run build`. Serve the local build with `npm run preview`.

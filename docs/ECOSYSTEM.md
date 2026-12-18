@@ -25,3 +25,7 @@ Atmospheric variation is limited to seed-specific ambient temperature.
 ## Phase 10 · Dedicated-world season model
 
 The seed selects the starting phase of a four-season, 2,400-tick cycle. S is offset by two phases. Spring, summer, autumn and winter add 0, +4, 0 and −4 °C. Plants regenerate one unit on ticks divisible by 20, 30, 40 and 60 respectively, always capped at three. Water keeps its 30-tick interval. The cycle follows the committed clock, with no background catch-up. The viewer reports living actors and stocks. Demographic turnover, soil and plant life stages are still absent. Offline browser runs retain their existing resource rules.
+
+## Phase 11 · Ecology extension
+
+[Phase 11](ADVANCED_ECOLOGY.md) adds grazer turnover, a finite recruitment budget, climate-weighted parent selection and physically validated dispersal in new ecology worlds. Soil and plant life stages remain outside this model.

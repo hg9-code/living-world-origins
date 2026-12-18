@@ -192,11 +192,17 @@ try {
     'duplicate, mirror, pause and restart',
     paused,
   );
-  let c = start(0);
+  let c = process.argv.includes('--ecology')
+    ? start(0, '--model', 'ecology')
+    : start(0);
   await wait(0, () => true);
   let a = start(1),
     w = start(3);
   await wait(0, (x) => x.leader === 'A' && x.tick >= 18);
+  if (process.argv.includes('--ecology')) {
+    for (const tick of [60, 120])
+      await wait(0, (x) => x.leader === 'A' && x.tick >= tick);
+  }
   let b = start(2);
   await wait(2, (x) => x.tick > 0);
   await control(1, 'pause');
@@ -208,6 +214,12 @@ try {
   assert.equal(takeover.tick, checkpoint.tick);
   await control(2, 'save');
   assert.deepEqual(minds(read(2)), minds(old));
+  if (process.argv.includes('--ecology')) {
+    assert.ok(old.life?.trips.Nova);
+    assert.ok(old.life.births > 0);
+    assert.deepEqual(read(2).life, old.life);
+    console.log('PASS ecology handoff', old.regions[0].tick);
+  }
   assert.ok(
     read(2).regions.every((r, i) => r.epoch === old.regions[i].epoch + 1),
   );

@@ -1,3 +1,4 @@
+import { requireWebCrypto } from './webcrypto';
 import './style.css';
 
 const canvas = document.querySelector('canvas')!;
@@ -9,26 +10,39 @@ element('help').onclick = () => {
 };
 
 async function start() {
-  if (new URLSearchParams(location.search).has('host'))
-    return (await import('./host/view')).watchHost();
+  const query = new URLSearchParams(location.search);
   if (
-    new URLSearchParams(location.search).has('COGNITIVE_LEARNING_DEMO') ||
-    new URLSearchParams(location.search).has('planet') ||
-    new URLSearchParams(location.search).has('SPHERICAL_PLANET_DEMO')
+    [
+      'PHASE_11_ECOSYSTEM_DEMO',
+      'COGNITIVE_LEARNING_DEMO',
+      'planet',
+      'SPHERICAL_PLANET_DEMO',
+      'peers',
+      'ecosystem',
+      'npc',
+    ].some((key) => query.has(key))
+  )
+    requireWebCrypto();
+  if (query.has('PHASE_11_ECOSYSTEM_DEMO'))
+    return (await import('./biosphere/demo')).demo();
+  if (query.has('host')) return (await import('./host/view')).watchHost();
+  if (
+    query.has('COGNITIVE_LEARNING_DEMO') ||
+    query.has('planet') ||
+    query.has('SPHERICAL_PLANET_DEMO')
   )
     return (await import('./planet/page')).planet();
-  if (new URLSearchParams(location.search).has('peers'))
-    return (await import('./peer/page')).openLab();
+  if (query.has('peers')) return (await import('./peer/page')).openLab();
   const context = canvas.getContext('webgl2', {
     antialias: true,
     powerPreference: 'low-power',
   });
   if (!context) throw new Error('WebGL 2 unavailable');
-  if (new URLSearchParams(location.search).has('ecosystem')) {
+  if (query.has('ecosystem')) {
     const { ecosystem } = await import('./ecosystem');
     return ecosystem(canvas, context);
   }
-  if (new URLSearchParams(location.search).has('npc')) {
+  if (query.has('npc')) {
     const { watch } = await import('./watch');
     return watch(canvas, context);
   }
@@ -48,6 +62,16 @@ start().catch((error) => {
     return;
   }
   console.warn(error);
+  if (error instanceof Error && error.message.includes('Web Crypto:'))
+    element('error').textContent = error.message;
+  else if (
+    new URLSearchParams(location.search).has('ecosystem') &&
+    error instanceof Error &&
+    error.message !== 'WebGL 2 unavailable'
+  )
+    element('error').textContent =
+      'Khởi tạo mô phỏng thất bại. Kiểm tra worker và tệp mô hình Q1. ' +
+      error.message;
   document.body.classList.add('unavailable');
   element('error').hidden = false;
 });

@@ -32,16 +32,14 @@ The dedicated host and corrections merged in PR #14. [Validation at de7eb2b](TES
 - No failures in the current validation set. Before deployment, run the [two-PC procedure](DEDICATED_HOST_MIGRATION.md) in both directions. Compare every paused region, identity, memory and stock, verify stale writes fail, reconnect the viewer and record recovery times. Repeat partition and coordinator restart tests across independent failure domains.
 - Exercise power interruption and loss of storage on disposable installations. Define the acceptable recovery point and outage budget before promising remote durability. Measure replay, synchronous storage, transfer and frame costs on [target hardware](CROSS_DEVICE_COMPATIBILITY.md).
 
-## Phase 11 · PLANNED
+## Phase 11 · Experimental implementation
 
-Work has **not started**. Before changing the model, preserve a reproducible Phase 10 baseline and agree on the following acceptance checks.
+|Area|Delivered|Open work|
+|---|---|---|
+|Ecology|[Stock and recruitment](POPULATION_DYNAMICS.md), seasonal capacity, two-cycle replay|Larger founder sets, calibrated demand and prolonged scarcity|
+|Evolution|[Selection](NATURAL_SELECTION.md), [drift](GENETIC_DRIFT.md), bounded lineage and diversity|Repeated environments and confidence estimates beyond the toy cohorts|
+|Movement|[Segment validation](TERRAIN_TRAVERSABILITY.md), crossings, exposure, private route memory|More layouts, occlusion fidelity, long-range routing and movement calibration|
+|Host|[Local recovery and transfer](TEST_PLAN.md#phase-11-validation), backward loading of old worlds|Remote delegated ecology faces, independent LAN and heterogeneous replay|
+|Evaluation|[Local demo](PHASE_11_LOCAL_TESTING.md) and [benchmarks](PHASE_11_BENCHMARKS.md)|Single-world scaling above 20, physical phones and GPU profiling|
 
-|Area|Prerequisite and evidence required|
-|---|---|
-|Advanced ecology|Specify patch units, habitat inputs, competition and growth limits. Reconcile opening stock, production, intake and closing stock per region through a season change.|
-|Evolutionary population systems|Define stable identities, birth, death, lineage and population limits. Budget for the current eight-actor limit per face. Specify how to reject duplicate identities across migration and restart.|
-|Long-term environmental dynamics|Specify seeded climate transitions on the committed clock. Compare uninterrupted and restored runs across multiple years, including handoffs at season boundaries.|
-|Population adaptation|Distinguish inherited traits, approved model versions, personal learning and observed culture. Test each separately with isolated memories and sensory-only decisions.|
-|Ecosystem evaluation|Freeze training and unseen seed sets, controls, sample counts and uncertainty measures. Track survival, population change, depletion, safety denials, CPU, RSS and checkpoint size against the baseline.|
-
-Require a versioned snapshot migration and recovery test before expanding state. Preserve the independent plant-only, non-lethal action gate, private memories and deterministic replay. Review each change on a feature branch with [validation](TEST_PLAN.md).
+Before considering Phase 12, resolve the deployment gates above, measure larger shared-world budgets and test schema evolution, seasonal replays and safety on independent devices. Phase 12 has not started.

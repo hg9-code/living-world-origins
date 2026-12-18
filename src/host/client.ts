@@ -3,6 +3,7 @@ import { faces, SphericalWorld } from '../planet/geometry';
 import type { View } from '../planet/simulation';
 import { uuid } from '../peer/fields';
 export type Frame = {
+  ecology?: ReturnType<typeof import('../biosphere/population').report>;
   census: ReturnType<typeof import('./ecology').census>;
   seasons: string[];
   session: string;
@@ -30,7 +31,7 @@ export class ClientReconnectionManager {
     new SphericalWorld(f.radius, f.seed);
     const actors = new Set<string>();
     f.regions.forEach((v, i) => {
-      validateView(v);
+      validateView(v, !!f.ecology);
       check(v.id === faces[i] && v.tick === f.regions[0].tick);
       for (const a of v.actors) {
         check(!actors.has(a.id));

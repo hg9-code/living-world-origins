@@ -1,3 +1,4 @@
+import { requireWebCrypto } from '../webcrypto';
 import { MultiAgentEnvironment } from '../social/environment';
 import { ObservationalLearner } from '../social/learner';
 import { controller } from '../rl/evaluator';
@@ -186,7 +187,10 @@ export function runtime(role: Role) {
   const handlers: {
     [K in keyof Jobs]: (input: Jobs[K][0]) => Jobs[K][1] | Promise<Jobs[K][1]>;
   } = {
-    ping: () => true,
+    ping: () => {
+      requireWebCrypto();
+      return true;
+    },
     probe: (v) => v,
     simulate: (v) => simulate(v.seed, v.rounds),
     open: (v) => sim!.open(v),
