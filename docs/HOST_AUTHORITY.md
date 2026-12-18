@@ -33,3 +33,13 @@ npm run sim:host -- fork --from runs/old-world --dir runs/recovered --port 8796
 ```
 
 The second command reads a stopped legacy journal in read-only mode. Both create a paused world with a new session and owners, preserving the validated tick, actors and memories. Pre-correction journals cannot automatically claim their old identities. Transfer files contain private data and are checksummed, not signed. Accept files only from trusted sources.
+
+## CLI help and model selection
+
+Run `npm run sim:host -- --help` for available commands, options and defaults. The npm script invokes `node scripts/host/main.mjs` directly. Put host arguments after npm's `--` separator.
+
+Bare `npm run sim:host` starts the solo host on 127.0.0.1:8790 and opens `runs/host-8790`. A fresh directory creates a legacy world by default. To create a Phase 11 ecology world, use `npm run sim:host -- start --model ecology --dir runs/eco11`. A new coordinator can also select ecology. Replicas receive the committed model from the coordinator. Restart or restore an existing world without the flag so its checkpoint selects the model.
+
+If you see `ERR_PARSE_ARGS_UNKNOWN_OPTION` for `--model`, check the checkout that supplied `scripts/host/main.mjs`. Its Phase 10 version predates the ecology flag. Update to the Phase 11 revision to create an ecology world. Check the command echoed by npm to see whether a launcher or arguments after `--` supplied the flag.
+
+For regression coverage on Node 24, run `npm run test:host-cli` with local port 8790 free. It starts isolated default and ecology worlds, checks tick progression and issues authenticated stop commands. The host computes steps in its Node process. Browser workers are outside this startup path.

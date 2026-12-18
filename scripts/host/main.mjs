@@ -18,26 +18,116 @@ import {
   hash,
 } from './store.mjs';
 
-const {
-  values: opts,
-  positionals: [cmd = 'start', target],
-} = parseArgs({
-  allowPositionals: true,
-  options: Object.fromEntries(
-    [
-      'port',
-      'dir',
-      'bind',
-      'id',
-      'coordinator',
-      'ms',
-      'seed',
-      'model',
-      'import',
-      'from',
-    ].map((k) => [k, { type: 'string' }]),
-  ),
-});
+const launchCommands = [
+  'start',
+  'restore',
+  'fork',
+  'coordinator',
+  'standby',
+  'witness',
+];
+const controlCommands = [
+  'status',
+  'save',
+  'pause',
+  'resume',
+  'stop',
+  'manual',
+  'migrate',
+  'cancel',
+];
+
+const help = `Usage: npm run sim:host -- [command] [options]
+
+Default command: start
+Launch: ${launchCommands.join(', ')}
+Control: ${controlCommands.join(', ')}
+manual and migrate require target A or B. Control commands accept --port only.
+
+Options:
+  -h, --help           Show this help
+  --port <number>      TCP port (default 8790)
+  --dir <path>         World directory (default runs/host-<port>)
+  --bind <address>     127.0.0.1 (default) or 0.0.0.0 with TLS
+  --ms <number>        Tick interval 25–1000 ms (default 250)
+  --seed <number>      Initial world seed (default 73)
+  --model ecology      Opt in when creating a solo or coordinator world.
+                       Omit to keep existing model or create a legacy world.
+  --coordinator <url>  Required for standby and witness, optional for start
+  --id <seat>          Coordinated host identity (start A, standby B, witness W)
+  --import <file>      Verify restore or supply fork or coordinated transfer
+  --from <directory>   Fork a stopped world (alternative to --import)
+
+Examples:
+  npm run sim:host
+  npm run sim:host -- start --model ecology --dir runs/eco11
+  npm run sim:host -- status --port 8790
+
+See docs/HOST_AUTHORITY.md and docs/DEDICATED_HOST_MIGRATION.md.`;
+
+function parseCli() {
+  const {
+    values,
+    positionals: [cmd = 'start', target, ...extra],
+  } = parseArgs({
+    strict: true,
+    allowPositionals: true,
+    options: {
+      help: { type: 'boolean', short: 'h' },
+      ...Object.fromEntries(
+        [
+          'port',
+          'dir',
+          'bind',
+          'id',
+          'coordinator',
+          'ms',
+          'seed',
+          'model',
+          'import',
+          'from',
+        ].map((name) => [name, { type: 'string' }]),
+      ),
+    },
+  });
+  const control = controlCommands.includes(cmd);
+  const transfer = cmd === 'manual' || cmd === 'migrate';
+  requireOk(control || launchCommands.includes(cmd), 'Unknown command: ' + cmd);
+  requireOk(
+    !extra.length && (transfer ? ['A', 'B'].includes(target) : !target),
+    transfer
+      ? cmd + ' requires target A or B'
+      : 'Unexpected positional argument',
+  );
+  requireOk(
+    !control ||
+      Object.keys(values).every((key) => ['port', 'help'].includes(key)),
+    'Control commands accept --port only',
+  );
+  if (values.model !== undefined)
+    requireOk(
+      values.model === 'ecology' &&
+        ['start', 'coordinator'].includes(cmd) &&
+        !values.coordinator,
+      'Use --model ecology only when creating a solo or coordinator world',
+    );
+  return { values, cmd, target };
+}
+
+let cli;
+try {
+  cli = parseCli();
+} catch (error) {
+  console.error(
+    'Dedicated Host: ' + error.message + '\nSee npm run sim:host -- --help',
+  );
+  process.exit(1);
+}
+const { values: opts, cmd, target } = cli;
+if (opts.help) {
+  console.log(help);
+  process.exit(0);
+}
 const port = Number(opts.port ?? 8790),
   bind = opts.bind ?? '127.0.0.1',
   env = process.env;
@@ -45,24 +135,30 @@ const loopback = '127.0.0.1';
 const root = opts.dir ?? 'runs/host-' + port,
   file = join(root, 'transfer.json');
 
-requireOk(Number.isInteger(port) && port > 0 && port < 65536);
-if (
-  !['fork', 'restore', 'start', 'standby', 'witness', 'coordinator'].includes(
-    cmd,
-  )
-) {
-  const { url, token } = controlEndpoint(port);
-  requireOk(env.NODE_TLS_REJECT_UNAUTHORIZED !== '0');
-  const r = await fetch(url, {
-    redirect: 'error',
-    method: 'POST',
-    headers: { 'X-Origins-Control': token },
-    body: JSON.stringify({ cmd, target }),
-    signal: AbortSignal.timeout(5000),
-  });
-  console.log(await r.text());
-  if (!r.ok) process.exitCode = 1;
-} else await launch();
+try {
+  requireOk(
+    Number.isInteger(port) && port > 0 && port < 65536,
+    'Port must be an integer from 1 to 65535',
+  );
+  if (controlCommands.includes(cmd)) {
+    const { url, token } = controlEndpoint(port);
+    requireOk(env.NODE_TLS_REJECT_UNAUTHORIZED !== '0');
+    const r = await fetch(url, {
+      redirect: 'error',
+      method: 'POST',
+      headers: { 'X-Origins-Control': token },
+      body: JSON.stringify({ cmd, target }),
+      signal: AbortSignal.timeout(5000),
+    });
+    console.log(await r.text());
+    if (!r.ok) process.exitCode = 1;
+  } else await launch();
+} catch (error) {
+  console.error(
+    'Dedicated Host: ' + error.message + '\nSee npm run sim:host -- --help',
+  );
+  process.exitCode = 1;
+}
 
 async function launch() {
   const coord = cmd === 'coordinator',
@@ -139,15 +235,10 @@ async function launch() {
               : 'solo',
         );
   const current = await store?.load(sim);
-  if (opts.model)
-    requireOk(
-      opts.model === 'ecology' &&
-        !url &&
-        !current &&
-        cmd !== 'fork' &&
-        cmd !== 'restore',
-      'Use --model ecology only when creating a solo or coordinator world',
-    );
+  requireOk(
+    !opts.model || !current,
+    'Existing world already selects its model. Restart without --model.',
+  );
   const solo = !coord && !url;
   const boot = randomUUID();
   if (cmd === 'restore') {

@@ -35,3 +35,5 @@ After exit run `npm run sim:host -- restore --dir runs/eco11 --port 8790` and in
 - For browser automation use Python with Playwright and its Chromium runtime. Start `npm run preview`, then run `python scripts/check-ecology.py`. PREVIEW_URL overrides the default http://localhost:4173/ and needs a trailing slash.
 
 The browser map is a debug projection. Private routes and rejected cells stay out of public host frames. See [measurements and gaps](PHASE_11_BENCHMARKS.md).
+
+For the available host flags and troubleshooting an old checkout that rejects `--model`, see [CLI help and model selection](HOST_AUTHORITY.md#cli-help-and-model-selection).
