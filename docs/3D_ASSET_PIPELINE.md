@@ -10,3 +10,5 @@ The checked-in library lives in `public/assets/origins`. Production Vite serves 
 - [Metadata](ASSET_METADATA.md) and [validation](ASSET_VALIDATION.md)
 
 The forms are stylized procedural assets. Branch and foliage structures, layered irregular stone, plant stems and leaves, and the skinned humanoid are actual geometry. Photorealistic scanned detail, cloth deformation, terrain placement and collision integration are outside this library.
+
+See the [expanded animation and anchor validation](ASSET_ANIMATION_COMPLETION.md) for the current 22-clip library.

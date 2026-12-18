@@ -15,7 +15,17 @@ export interface Asset {
   >;
   materials: string[];
   collision: Collision | null;
-  interaction: { candidate: boolean; anchors: Vec[] };
+  interaction: {
+    candidate: boolean;
+    anchors: Vec[];
+    surfaceCandidates?: {
+      kind: string;
+      position: Vec;
+      normal: Vec;
+      limbOrigin: Vec;
+      maxReach: number;
+    }[];
+  };
   animations: string[];
   unsupportedAnimations?: string[];
   source: string;

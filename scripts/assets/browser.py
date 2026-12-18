@@ -29,7 +29,7 @@ with sync_playwright() as runtime:
         if out and name in ("pine-01", "oak-01", "boulder-01", "cliff-01", "log-01"):
             out.mkdir(parents=True, exist_ok=True)
             page.screenshot(path=str(out / (name + ".png")))
-    assert page.locator("#clip option").count() == 10
+    assert page.locator("#clip option").count() == 23
     page.select_option("#clip", "RUN")
     page.check("#rig")
     page.check("#collision")

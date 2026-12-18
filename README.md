@@ -4,6 +4,10 @@
 
 Phase 10 passed local host checks. Physical LAN deployment remains unverified.
 
+## Phase 12A.1R.2-PRE.2 · Humanoid motion
+
+The asset viewer now offers 22 skeletal clips, a pose timeline, crossfades and environment contact markers. [Animation and anchor validation](docs/ASSET_ANIMATION_COMPLETION.md)
+
 ## Phase 12A.1R.2-PRE · Asset library
 
 Open `?PHASE_12A_ASSET_LIBRARY_DEMO` to inspect original GLBs, LODs and skeletal clips. [Asset pipeline and controls](docs/3D_ASSET_PIPELINE.md)
