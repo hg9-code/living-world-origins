@@ -13,6 +13,13 @@
 //     [--worlds legacy,natural] [--radii 32,128,512]
 //     [--lods low,medium,high] [--views orbital,regional,ground]
 //     [--cycles 6] [--seed 73] [--out file.json]
+//     [--workers 0] [--frame-ms 0]
+//
+// OPT.2: --workers N generates patches in N Node worker threads through the
+// real scheduler and terrain worker runtime (0 = main-thread path, as in
+// OPT.1). --frame-ms F waits F ms between select() calls, simulating a
+// render loop at 1000/F fps, to show whether convergence depends on the
+// frame rate.
 import { createServer } from "vite";
 import { spawnSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
@@ -29,6 +36,8 @@ const flags = new Map([
   ["--seed", "73"],
   ["--out", ""],
   ["--one", ""],
+  ["--workers", "0"],
+  ["--frame-ms", "0"],
 ]);
 const argv = process.argv.slice(2);
 for (let i = 0; i < argv.length; i += 2) {
@@ -81,6 +90,14 @@ async function one(spec) {
     "biosphere/authority",
   );
   const T = await import("three");
+  const { terrainNodePort } = await import("./terrain-port.mjs");
+  const tileOptions = (lod) => ({
+    ...lod,
+    ...(spec.workers
+      ? { workers: { count: spec.workers, factory: terrainNodePort } }
+      : {}),
+  });
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const model = spec.world === "natural" ? naturalModel : legacyModel;
   const world = worldOf(spec.radius, spec.seed, model);
   const lod = lods[spec.lod];
@@ -94,7 +111,9 @@ async function one(spec) {
 
   // Converge one view: call select() like the render loop until no mesh
   // job remains. Each call is one "frame" of main-thread terrain work.
-  function converge(tiles, camera, label) {
+  // With workers, generation continues between calls; a simulated frame
+  // interval (--frame-ms) separates frame-rate effects from CPU cost.
+  async function converge(tiles, camera, label) {
     const frames = [];
     const t0 = performance.now();
     let guard = 0;
@@ -103,7 +122,9 @@ async function one(spec) {
       tiles.select(camera, 0, lod.depth);
       frames.push(performance.now() - t);
       if (tiles.stats().pending === 0 && frames.length > 1) break;
-      if (++guard > 5000) throw new Error("did not converge: " + label);
+      if (++guard > 20000) throw new Error("did not converge: " + label);
+      if (spec.frameMs) await sleep(spec.frameMs);
+      else if (spec.workers) await sleep(0);
     }
     return { wallMs: performance.now() - t0, frames };
   }
@@ -114,16 +135,27 @@ async function one(spec) {
   };
 
   const initStart = performance.now();
-  const tiles = terrainTiles(world, { ...lod });
+  const tiles = terrainTiles(world, tileOptions(lod));
   const initMs = performance.now() - initStart;
+  const out0 = {};
+  // Worker threads load their own module graph and relief; wait until they
+  // are ready so worker start-up is reported apart from streaming time.
+  if (spec.workers) {
+    for (let i = 0; i < 4000; i++) {
+      if (tiles.stats().streaming.workersReady === spec.workers) break;
+      await sleep(5);
+    }
+    out0.workerInitMs = performance.now() - initStart;
+  }
   gc();
   const heapInit = process.memoryUsage();
-  const out = { spec, initMs, views: {} };
+  const out = { spec, initMs, ...out0, views: {} };
   for (const view of spec.views) {
     P.reset();
-    const r = converge(tiles, cameraFor(tiles, view), view);
+    const r = await converge(tiles, cameraFor(tiles, view), view);
     const s = tiles.stats();
     out.views[view] = {
+      streaming: s.streaming,
       wallMs: r.wallMs,
       frames: r.frames.length,
       frameMs: stats(r.frames),
@@ -138,9 +170,9 @@ async function one(spec) {
   // relief/geography/flora caches but rebuilds every patch.
   P.reset();
   const warmStart = performance.now();
-  const warm = terrainTiles(world, { ...lod });
+  const warm = terrainTiles(world, tileOptions(lod));
   const warmInit = performance.now() - warmStart;
-  const wr = converge(warm, cameraFor(warm, "ground"), "warm");
+  const wr = await converge(warm, cameraFor(warm, "ground"), "warm");
   out.warm = {
     initMs: warmInit,
     groundWallMs: wr.wallMs,
@@ -161,7 +193,7 @@ async function one(spec) {
       ["ground", other],
       ["orbital", other],
     ])
-      converge(tiles, cameraFor(tiles, view, d), "cycle");
+      await converge(tiles, cameraFor(tiles, view, d), "cycle");
     gc();
     const m = process.memoryUsage();
     const s = tiles.stats();
@@ -181,7 +213,7 @@ async function one(spec) {
   out.cycleProfile = P.summary();
   // Revisit after the cycles: cached (warm) patches vs evicted ones.
   P.reset();
-  const revisit = converge(tiles, cameraFor(tiles, "ground"), "revisit");
+  const revisit = await converge(tiles, cameraFor(tiles, "ground"), "revisit");
   out.revisit = {
     wallMs: revisit.wallMs,
     frames: revisit.frames.length,
@@ -228,6 +260,8 @@ for (const world of list("--worlds"))
           seed: Number(flags.get("--seed")),
           views: list("--views"),
           cycles: Number(flags.get("--cycles")),
+          workers: Number(flags.get("--workers")),
+          frameMs: Number(flags.get("--frame-ms")),
         };
         const p = spawnSync(
           process.execPath,
@@ -245,7 +279,7 @@ for (const world of list("--worlds"))
         results.push(r);
         const g = r.views.ground ?? Object.values(r.views)[0];
         console.log(
-          [world, "R=" + radius, lod, "run " + run].join(" "),
+          [world, "R=" + radius, lod, "w" + spec.workers, "f" + spec.frameMs, "run " + run].join(" "),
           "| init",
           r.initMs.toFixed(0),
           "ms | ground",

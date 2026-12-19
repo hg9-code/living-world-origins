@@ -1,0 +1,70 @@
+// Terrain worker runtime (Phase 12A.1R.2-OPT.2).
+//
+// Handles the 'terrain' role of the worker protocol: answers ping and
+// builds patches with the pure builder. Headless and Three-free, so it runs
+// in a browser module worker, a Node worker thread and plain tests alike.
+// It needs no Web Crypto: terrain must keep working on insecure LAN origins.
+// Presentation only: nothing here is read by authority or collision.
+import { buildPatch } from "./patch-build";
+import { geographies, type GeographyId } from "./geography";
+import { relief } from "./relief";
+import {
+  validate,
+  type Envelope,
+  type PatchReply,
+  type PatchRequest,
+} from "../workers/protocol";
+
+/** Builds the reply envelope for one request envelope. */
+export function terrainRuntime() {
+  return (request: unknown): Envelope => {
+    validate(request, "terrain", true);
+    const start = performance.now();
+    try {
+      let payload: true | PatchReply = true;
+      if (request.kind === "patch") {
+        const q = request.payload as PatchRequest;
+        if (!geographies.includes(q.geography as GeographyId))
+          throw Error("Unknown geography " + q.geography);
+        const p = buildPatch(relief(q.seed, q.geography as GeographyId), {
+          face: q.face as Parameters<typeof buildPatch>[1]["face"],
+          a0: q.a0,
+          a1: q.a1,
+          b0: q.b0,
+          b1: q.b1,
+          res: q.res,
+          radius: q.radius,
+        });
+        payload = {
+          key: q.key,
+          epoch: q.epoch,
+          res: q.res,
+          position: p.position,
+          normal: p.normal,
+          color: p.color,
+          splatA: p.splatA,
+          splatB: p.splatB,
+          index: p.index,
+          water: p.water ?? null,
+          triangles: p.triangles,
+          samples: p.samples,
+        };
+      }
+      const reply: Envelope = {
+        ...request,
+        type: "result",
+        payload,
+        ms: performance.now() - start,
+      };
+      validate(reply, "terrain", false);
+      return reply;
+    } catch (error) {
+      return {
+        ...request,
+        type: "error",
+        payload: String(error).slice(0, 240),
+        ms: performance.now() - start,
+      };
+    }
+  };
+}

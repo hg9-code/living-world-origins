@@ -7,6 +7,10 @@ Writes PNG screenshots and metrics.json. Uses world seed 73 like the demo.
 WORLD=legacy|compatible|natural and RADIUS=32|128|512 select the world model;
 non-legacy geographies take their ground viewpoints from the page's
 landmark finder (nearest coast, pass, river, bridge, forest, ridge).
+EXTRA_QUERY is appended to the page URL (e.g. "&terrainWorkers=0" for the
+OPT.2 main-thread fallback). CONVERGE=1 waits, before each screenshot, until
+no terrain patch has been pending for 1 s (at most CONVERGE_S seconds) and
+records how long that took.
 Requires Python Playwright with Chromium. The viewpoints use presentation-only
 hooks on window.__origins; they never touch the simulation.
 """
@@ -22,6 +26,9 @@ quality = os.getenv("QUALITY", "DESKTOP_HIGH")
 settle = int(os.getenv("SETTLE_MS", "6000"))
 world = os.getenv("WORLD", "legacy")
 radius = os.getenv("RADIUS", "32")
+extra = os.getenv("EXTRA_QUERY", "")
+wait_converged = os.getenv("CONVERGE") == "1"
+converge_s = float(os.getenv("CONVERGE_S", "120"))
 out.mkdir(parents=True, exist_ok=True)
 
 # E-face cell (x, y) to unit direction, matching src/biosphere/terrain.ts.
@@ -56,7 +63,7 @@ with sync_playwright() as runtime:
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.goto(base + "/?PHASE_12A1R_REALISTIC_PLANET_DEMO&quality=" + quality
-              + "&world=" + world + "&radius=" + radius)
+              + "&world=" + world + "&radius=" + radius + extra)
     page.locator("#notice").filter(has_text="Tick 0").wait_for(timeout=180000)
     metrics["library"] = page.evaluate("window.__origins.library")
     metrics["world"] = page.evaluate("window.__origins.world")
@@ -73,7 +80,23 @@ with sync_playwright() as runtime:
         grounds.sort()
         metrics["landmarks"] = grounds
 
+    def converged():
+        start, quiet = page.evaluate("performance.now()"), None
+        while True:
+            now = page.evaluate("performance.now()")
+            pending = page.evaluate("window.__origins.terrain().pending")
+            if pending == 0:
+                quiet = quiet or now
+                if now - quiet > 1000:
+                    return (quiet - start) / 1000
+            else:
+                quiet = None
+            if now - start > converge_s * 1000:
+                return None
+            page.wait_for_timeout(200)
+
     def record(name):
+        waited = converged() if wait_converged else None
         page.wait_for_timeout(settle)
         page.screenshot(path=str(out / (name + ".png")))
         metrics["views"][name] = page.evaluate(
@@ -81,7 +104,8 @@ with sync_playwright() as runtime:
             " memory: window.__origins.memory(),"
             " heapMB: performance.memory ? performance.memory.usedJSHeapSize / 1048576 : null})"
         )
-        print(name, json.dumps(metrics["views"][name])[:240])
+        metrics["views"][name]["convergedS"] = waited
+        print(name, "converged", waited, json.dumps(metrics["views"][name])[:200])
 
     for name, yaw, pitch, zoom in orbits:
         page.evaluate(f"window.__origins.orbit({yaw},{pitch},{zoom})")

@@ -2,6 +2,7 @@ import { terrainProfiler } from '../biosphere/terrain-profiler';
 import { exploreGround } from '../biosphere/explorer-camera';
 import { characterBody, physicalTerrain } from '../biosphere/body';
 import { terrainTiles } from '../biosphere/mesh';
+import { terrainWorker } from '../workers/browser';
 import type { Library } from '../biosphere/library';
 import { HabitatGlobe } from '../biosphere/globe';
 import { cell, locate, point, terrain as classify } from '../biosphere/terrain';
@@ -77,6 +78,17 @@ export function render(
     ),
   );
   const lowProfile = profile === 'LOW_MOBILE' || profile === 'MID_MOBILE';
+  // Terrain patch workers (OPT.2): conservative by default (1 on mobile
+  // profiles, else up to 2, leaving cores for rendering); ?terrainWorkers=N
+  // overrides (0 = main-thread fallback). Without Worker support the
+  // scheduler falls back to the main thread and reports why.
+  const workerParam = new URLSearchParams(location.search).get('terrainWorkers');
+  const terrainWorkers =
+    workerParam !== null && /^[0-8]$/.test(workerParam)
+      ? Number(workerParam)
+      : lowProfile
+        ? 1
+        : Math.min(2, Math.max(1, (navigator.hardwareConcurrency || 2) - 1));
   const tiles = embodied
     ? terrainTiles(
         w,
@@ -87,6 +99,7 @@ export function render(
               resolution: lowProfile ? 16 : 24,
               library,
               sparse: lowProfile,
+              workers: { count: terrainWorkers, factory: terrainWorker },
             }
           : {},
       )

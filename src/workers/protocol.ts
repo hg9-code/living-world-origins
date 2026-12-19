@@ -52,9 +52,45 @@ export type Jobs = {
   restore: [string, Progress];
   evaluate: [{ candidate: string; incumbent: string }, Review];
   simulate: [{ seed: number; rounds: number }, string];
+  patch: [PatchRequest, PatchReply];
+};
+/** Terrain patch generation request (Phase 12A.1R.2-OPT.2, presentation only). */
+export type PatchRequest = {
+  key: string;
+  epoch: number;
+  seed: number;
+  geography: string;
+  face: string;
+  a0: number;
+  a1: number;
+  b0: number;
+  b1: number;
+  res: number;
+  radius: number;
+};
+export type PatchWater = {
+  position: Float32Array;
+  normal: Float32Array;
+  color: Float32Array;
+  info: Float32Array;
+  index: Uint16Array;
+};
+export type PatchReply = {
+  key: string;
+  epoch: number;
+  res: number;
+  position: Float32Array;
+  normal: Float32Array;
+  color: Float32Array;
+  splatA: Float32Array;
+  splatB: Float32Array;
+  index: Uint16Array;
+  water: PatchWater | null;
+  triangles: number;
+  samples: number;
 };
 export type Kind = keyof Jobs;
-export type Role = 'simulation' | 'inference' | 'training';
+export type Role = 'simulation' | 'inference' | 'training' | 'terrain';
 export const roles: Record<Role, Kind[]> = {
   simulation: ['open', 'step', 'snapshot', 'batch', 'simulate'],
   inference: ['load', 'infer'],
@@ -68,6 +104,7 @@ export const roles: Record<Role, Kind[]> = {
     'restore',
     'evaluate',
   ],
+  terrain: ['patch'],
 };
 export type Envelope = {
   protocol: 1;
@@ -201,6 +238,8 @@ function accepts(k: Kind, v: unknown) {
         text(v.candidate) &&
         text(v.incumbent)
       );
+    case 'patch':
+      return patchRequest(v);
     case 'simulate':
       return (
         exact(v, 'seed rounds') &&
@@ -208,6 +247,94 @@ function accepts(k: Kind, v: unknown) {
         integer(v.rounds, 1, 200)
       );
   }
+}
+const faceIds = ['E', 'W', 'N', 'S', 'F', 'B'];
+const unit = (v: unknown): v is number =>
+  typeof v === 'number' && Number.isFinite(v) && v >= -1 && v <= 1;
+function patchRequest(v: unknown) {
+  return (
+    exact(v, 'key epoch seed geography face a0 a1 b0 b1 res radius') &&
+    typeof v.key === 'string' &&
+    v.key.length > 0 &&
+    v.key.length <= 200 &&
+    integer(v.epoch, 0) &&
+    integer(v.seed, 0, 0xffffffff) &&
+    typeof v.geography === 'string' &&
+    /^[a-z0-9-]{1,32}$/.test(v.geography) &&
+    faceIds.includes(v.face as string) &&
+    unit(v.a0) &&
+    unit(v.a1) &&
+    unit(v.b0) &&
+    unit(v.b1) &&
+    v.a0 < v.a1 &&
+    v.b0 < v.b1 &&
+    integer(v.res, 1, 128) &&
+    typeof v.radius === 'number' &&
+    Number.isFinite(v.radius) &&
+    v.radius > 0 &&
+    v.radius <= 1e7
+  );
+}
+/** An exactly sized, finite Float32Array that owns its whole buffer. */
+function floats(v: unknown, length: number): v is Float32Array {
+  if (
+    !(v instanceof Float32Array) ||
+    v.length !== length ||
+    v.byteOffset !== 0 ||
+    v.buffer.byteLength !== v.byteLength
+  )
+    return false;
+  for (let i = 0; i < v.length; i++) if (!Number.isFinite(v[i])) return false;
+  return true;
+}
+function indices(v: unknown, vertices: number, length?: number) {
+  if (
+    !(v instanceof Uint16Array) ||
+    (length !== undefined ? v.length !== length : v.length % 6 !== 0) ||
+    v.byteOffset !== 0 ||
+    v.buffer.byteLength !== v.byteLength
+  )
+    return false;
+  for (let i = 0; i < v.length; i++) if (v[i] >= vertices) return false;
+  return true;
+}
+/** Array sizes and values of a terrain patch reply, checked before use. */
+function patchReply(v: unknown) {
+  if (
+    !exact(
+      v,
+      'key epoch res position normal color splatA splatB index water triangles samples',
+    ) ||
+    typeof v.key !== 'string' ||
+    !integer(v.epoch, 0) ||
+    !integer(v.res, 1, 128)
+  )
+    return false;
+  const res = v.res,
+    grid = (res + 1) ** 2,
+    n = grid + 4 * res;
+  if (
+    !floats(v.position, n * 3) ||
+    !floats(v.normal, n * 3) ||
+    !floats(v.color, n * 3) ||
+    !floats(v.splatA, n * 4) ||
+    !floats(v.splatB, n * 2) ||
+    !indices(v.index, n, res * res * 6 + res * 24) ||
+    v.samples !== grid ||
+    !integer(v.triangles, 0)
+  )
+    return false;
+  const w = v.water;
+  if (w === null) return v.triangles === (res * res * 6 + res * 24) / 3;
+  return (
+    exact(w, 'position normal color info index') &&
+    floats(w.position, grid * 3) &&
+    floats(w.normal, grid * 3) &&
+    floats(w.color, grid * 3) &&
+    floats(w.info, grid * 3) &&
+    indices(w.index, grid) &&
+    v.triangles === (res * res * 6 + res * 24 + (w.index as Uint16Array).length) / 3
+  );
 }
 function score(v: unknown) {
   return (
@@ -299,6 +426,8 @@ function result(k: Kind, v: unknown) {
       return text(v);
     case 'load':
       return hash(v);
+    case 'patch':
+      return patchReply(v);
     case 'infer':
       return (
         Array.isArray(v) && v.length > 0 && v.length <= 4 && v.every(choice)
@@ -354,6 +483,19 @@ export function validate(
     throw Error('Payload ' + k);
 }
 export function transfers(p: unknown): ArrayBuffer[] {
+  if (p && typeof p === 'object' && 'position' in p && 'splatA' in p) {
+    const r = p as PatchReply;
+    const list = [r.position, r.normal, r.color, r.splatA, r.splatB, r.index];
+    if (r.water)
+      list.push(
+        r.water.position,
+        r.water.normal,
+        r.water.color,
+        r.water.info,
+        r.water.index,
+      );
+    return list.map((a) => a.buffer as ArrayBuffer);
+  }
   const v =
     p instanceof Float64Array
       ? p

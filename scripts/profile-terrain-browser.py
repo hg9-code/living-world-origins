@@ -1,4 +1,4 @@
-"""Phase 12A.1R.2-OPT.1 browser terrain profiling (development only).
+"""Phase 12A.1R.2-OPT.1/OPT.2 browser terrain profiling (development only).
 
 Serve a build (npm run build && npm run preview), then:
   PREVIEW_URL=http://localhost:4173/ OUT=perf-out RUNS=3 \
@@ -18,6 +18,10 @@ dev server for that (unminified names).
 
 Scenarios: SCENARIOS="world:radius:quality,..." (default: the
 representative set documented in docs/performance/TERRAIN_BENCHMARKS.md).
+WORKERS="default,0,1,2" (OPT.2) repeats every scenario per terrain worker
+setting: "default" leaves the URL alone (the build's own default), a number
+adds ?terrainWorkers=N (0 = main-thread fallback). Builds without OPT.2
+ignore the parameter, so the same command measures a pre-OPT.2 build.
 Uses SwiftShader unless CHROMIUM_ARGS overrides it. Presentation hooks only;
 the simulation stays paused and is never touched.
 """
@@ -44,6 +48,7 @@ scenarios = [
 args = os.getenv(
     "CHROMIUM_ARGS", "--enable-unsafe-swiftshader --use-angle=swiftshader"
 ).split()
+workers = os.getenv("WORKERS", "default").split(",")
 out.mkdir(parents=True, exist_ok=True)
 
 # Installed before any page script: long tasks, event-loop lag and Event
@@ -91,6 +96,7 @@ def converge(page, label):
     start = time.time()
     quiet = None
     polls = []
+    converged_at = None
     while time.time() - start < timeout_s:
         # Synthetic pointer moves exercise input handling during streaming.
         page.mouse.move(600 + len(polls) % 7, 400)
@@ -98,13 +104,21 @@ def converge(page, label):
         polls.append([round(time.time() - start, 2), t["pending"], t["builds"]])
         if t["pending"] == 0:
             quiet = quiet or time.time()
+            converged_at = quiet - start
             if time.time() - quiet > 1.5:
                 break
         else:
             quiet = None
         page.wait_for_timeout(250)
     wall = time.time() - start
-    return {"label": label, "wallS": wall, "converged": wall < timeout_s, "polls": polls}
+    return {
+        "label": label,
+        "wallS": wall,
+        "converged": wall < timeout_s,
+        # First poll (250 ms period) at which nothing was pending any more.
+        "convergedAtS": converged_at if wall < timeout_s else None,
+        "polls": polls,
+    }
 
 
 def view(page, name, action, cdp=None):
@@ -168,7 +182,9 @@ results = []
 with sync_playwright() as runtime:
     browser = runtime.chromium.launch(executable_path=os.getenv("CHROMIUM"), args=args)
     env = {"browser": browser.version, "args": args}
-    for world, radius, quality in scenarios:
+    for (world, radius, quality), workers_param in [
+        (s, w) for s in scenarios for w in workers
+    ]:
         for run in range(runs):
             ctx = browser.new_context(viewport={"width": 1200, "height": 800})
             ctx.add_init_script(probe)
@@ -179,6 +195,7 @@ with sync_playwright() as runtime:
             page.goto(
                 f"{base}/?PHASE_12A1R_REALISTIC_PLANET_DEMO&profile=terrain"
                 f"&quality={quality}&world={world}&radius={radius}"
+                + ("" if workers_param == "default" else f"&terrainWorkers={workers_param}")
             )
             page.locator("#notice").filter(has_text="Tick 0").wait_for(timeout=180000)
             ready_s = time.time() - t0
@@ -187,7 +204,7 @@ with sync_playwright() as runtime:
                 " nav: performance.getEntriesByType('navigation').map(e => e.toJSON()),"
                 " paint: performance.getEntriesByType('paint').map(e => [e.name, e.startTime]) })"
             )
-            print(world, radius, quality, "run", run, "ready", round(ready_s, 1), "s", flush=True)
+            print(world, radius, quality, "workers", workers_param, "run", run, "ready", round(ready_s, 1), "s", flush=True)
             nova = page.evaluate("window.__origins.actorUp('Nova')")
             spot = page.evaluate(f"window.__origins.clearNear({nova}, 3)")
             ground = f"window.__origins.stand({spot},{nova},0.12)"
@@ -205,6 +222,7 @@ with sync_playwright() as runtime:
                 "world": world,
                 "radius": int(radius),
                 "quality": quality,
+                "workers": workers_param,
                 "run": run,
                 "readyS": ready_s,
                 "startup": startup,
@@ -215,15 +233,18 @@ with sync_playwright() as runtime:
             results.append(r)
             for k, v in views.items():
                 st = v["profile"]["stages"]
+                b = st.get("worker.build") or st.get("build.total") or {}
                 print(
                     "  ",
                     k,
-                    "converge",
-                    round(v["wallS"], 1),
+                    "converged at",
+                    v["convergedAtS"] and round(v["convergedAtS"], 1),
                     "s builds",
-                    st.get("build.total", {}).get("count"),
+                    b.get("count"),
                     "median",
-                    round(st.get("build.total", {}).get("median") or 0, 1),
+                    round(b.get("median") or 0, 1),
+                    "ms frame p50",
+                    round(st.get("frame.interval", {}).get("median") or 0),
                     "ms longtasks",
                     v["longtasks"]["n"],
                     "max",

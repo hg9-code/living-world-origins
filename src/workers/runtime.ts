@@ -207,6 +207,10 @@ export function runtime(role: Role) {
     checkpoint: () => session!.save(),
     restore: (v) => session!.restore(v),
     evaluate: (v) => evaluate(v.candidate, v.incumbent),
+    // Terrain patches run in src/biosphere/terrain-worker.ts, never here.
+    patch: () => {
+      throw Error('Terrain jobs need the terrain worker');
+    },
   };
   return async (request: Envelope): Promise<Envelope> => {
     validate(request, role, true);
