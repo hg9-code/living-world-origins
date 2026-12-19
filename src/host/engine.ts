@@ -20,6 +20,7 @@ import {
   RegionAuthorityManager,
   upgradeMinds,
   check,
+  expectedContinents,
   planetModel,
   RegionSnapshotManager,
   type Planet,
@@ -77,6 +78,8 @@ export async function engine(checkpoint: string) {
         events: [],
         regions: faces.map((f) => initial(w, f, owner, world.model ?? models.legacy)),
       };
+      const continents = expectedContinents(p);
+      if (continents) p.continents = continents;
       upgradeMinds(p);
       if (ecology) {
         p.life = initialize(p.regions);

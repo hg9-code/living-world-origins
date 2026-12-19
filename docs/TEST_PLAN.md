@@ -271,3 +271,52 @@ The embodiment suite exercises patch allocation, repeat coarsening, geometry dis
   - `OPT4=1 python scripts/check-terrain-visual.py`: face-edge, seam close-up and revisit views.
 
   See [the OPT.4 report](performance/PHASE_12A_OPT4_REPORT.md#reproduction).
+
+### Three continents and ecosystems (OPT.4R)
+
+- **`tests/continents3.test.ts`** (seeds 73 and 1–9 unless noted):
+  - Exactly three major landmasses (≥ 5 % of land), one per continent id, with land shares within 2 % of 40/35/25 %. Minor islands stay under 2 % of land, and no landmass mixes two continents.
+  - Area-weighted planet shares: ocean (including lakes), mountains/hills and plains each within 0.5 % of 60/20/20 %. Every continent has both mountains and plains.
+  - Separation:
+    - no land of two continents within two cells;
+    - on the continuous field, every great circle between two continent centres passes through ocean before the continent changes.
+  - Continent ids are deterministic. They agree between cells and the continuous field. The geography, relief and atlas digest agrees across processes.
+  - Rivers:
+    - downstream chains stay on one continent and end in its sea or lake;
+    - each continent has at least 3 basins, main rivers, headwaters and mouths;
+    - over 80 % of river sources are in or next to mountains/hills;
+    - rapids and waterfalls are deep river reaches.
+  - Continental ecosystems differ through their configuration, measured on every seed:
+    - mountain share C > B and A > B;
+    - forest A, C > B;
+    - grassland B > A, C;
+    - rapids and waterfalls per area C > B;
+    - rockfall hazard C > B.
+  - Species-1:
+    - unique ids and valid continents;
+    - only plant food;
+    - humanoids on every continent;
+    - referenced GLBs exist, and the missing animal models (deer, ibex, hare) are reported;
+    - every present species/continent pair has suitable cells;
+    - `speciesAt` never lists a species outside its continents.
+  - Each continent has a suitable spawn region on its main landmass, without hazard, with a standable point at R 32/128/512.
+  - Cross-face continuity:
+    - elevation, coastline and continent agree across cube-face edges;
+    - every continent spans at least two faces;
+    - coastlines are not concentrated on face edges;
+    - region shares sum to 1, and some regions hold two continents.
+  - natural3 worlds start valid at R 32/128/512 and record their continents. NPC memories equal those of a natural2 world and never name a continent.
+  - natural3 NPCs never end a tick in deep water or inside a trunk proxy.
+  - Restore rejects checkpoints whose continent record is relabelled, moved or missing, a natural2 world carrying continents, and continents-3 rules without ecosystem and species rules.
+  - legacy → natural3 and natural2 → natural3 migrations:
+    - deterministic; the source is untouched;
+    - identity and memory are kept, and every actor is accounted for;
+    - a position changes only if the report lists the actor;
+    - the record is added, and the result advances.
+  - natural3 → natural2 removes the record, with a report note.
+- **`node scripts/check-world-migration.mjs natural3`**: the end-to-end CLI checks of OPT.4 (backup, refusals, rollback, interrupted runs, host adoption) with natural3 as the target.
+- **`node scripts/check-host.mjs --world natural3 --radius 128`** (also with `--ecology`): the coordinator/replica sequence, asserting identical rules, radius and continent records on every replica.
+- **Byte gates.** natural3 has its own fixtures (`terrain-reference-natural3.json.gz`, `props-reference-natural3.json.gz`, `--worlds natural3`). The legacy and natural2 fixtures are unchanged.
+- **Manual.**
+  - `node scripts/continents-report.mjs`: statistics per seed.
+  - `python scripts/check-continents-visual.py`: orbit, overlay and per-continent ground views.

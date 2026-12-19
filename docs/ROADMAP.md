@@ -72,6 +72,13 @@ Since then, the performance and LOD work has added:
   - the `natural2` world (`continents-2`, `relief-2`, `trunks-2`), with natural oceans and ocean-centred faces;
   - versioned migration with rollback and interruption recovery.
 
+- OPT.4R ([report](performance/PHASE_12A_OPT4R_REPORT.md)):
+  - the `natural3` world: exactly three continents (`continents-3`) on a 60/20/20 ocean, mountains and plains split;
+  - continent-specific terrain, hydrology and ecosystems (`ecosystems-1`);
+  - a species table (`species-1`);
+  - spawn regions prepared for future independent populations, without new RL;
+  - continent records verified in checkpoints, migration and distributed hosts.
+
 R = 128 is the primary candidate scale for new worlds and R = 512 stays experimental. Existing worlds change only through an explicit migration.
 
 The gate remains open: there are no physical GPU or mobile measurements and no texture maps, and R = 512 performance is unproven on real hardware. **OPT.5 and Phase 12A.2 have not started.**

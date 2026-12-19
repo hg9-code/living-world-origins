@@ -30,7 +30,7 @@ import { characterShape } from "../biosphere/body";
 import { capabilities } from "../biosphere/navigation";
 import { locate as locateOf, walker } from "../biosphere/terrain";
 import { initial, siteFrame } from "./simulation";
-import { planetModel, validateWorld, type Planet } from "./state";
+import { expectedContinents, planetModel, validateWorld, type Planet } from "./state";
 
 export type MigrationPolicy = {
   stranded?: "hold" | "nearest" | "anchor";
@@ -85,6 +85,11 @@ export function migrateWorld(
   const p: Planet = structuredClone(source);
   p.version = 2;
   p.world = { ...model };
+  // continents-3 worlds record their continents (verified on restore);
+  // migrating to any other geography drops the record.
+  delete p.continents;
+  const continents = expectedContinents(p);
+  if (continents) p.continents = continents;
   const seed = p.regions[0].seed;
   const w = worldOf(P.radius, seed, model);
   const A = authority(w);
@@ -188,6 +193,12 @@ export function migrateWorld(
     report.notes.push(
       `Terrain rule ${from.terrain} → ${model.terrain}: heights and depths change; actors are re-validated above.`,
     );
+  if (p.continents)
+    report.notes.push(
+      `Continents recorded (${p.continents.map((c) => `${c.id} ${c.land}‰`).join(", ")}); ecosystem ${model.ecosystem}, species ${model.species}. Actors keep their positions unless the policy above moved them; no actor is assigned to a continent.`,
+    );
+  else if (source.continents)
+    report.notes.push("Continent record removed: the target geography has no continents-3 atlas.");
   if (!["hold", "nearest", "anchor"].includes(P.stranded))
     throw Error("Invalid stranded policy " + P.stranded);
   validateWorld(p);

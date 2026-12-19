@@ -27,13 +27,32 @@ const expectedRules = {
   compatible: { geography: 'fixture-1', terrain: 'relief-1', collision: 'trunks-1' },
   natural: { geography: 'continents-1', terrain: 'relief-1', collision: 'trunks-1' },
   natural2: { geography: 'continents-2', terrain: 'relief-2', collision: 'trunks-2' },
+  natural3: {
+    geography: 'continents-3',
+    terrain: 'relief-2',
+    collision: 'trunks-2',
+    ecosystem: 'ecosystems-1',
+    species: 'species-1',
+  },
 }[worldName];
+/** Continent records seen on the first host (continents-3 worlds). */
+let continentsSeen;
 /** The checkpoint carries the requested rules and radius everywhere. */
 function sameWorld(p, label) {
   if (expectedRules) assert.deepEqual(p.world, expectedRules, label);
   else assert.equal(p.world, undefined, label);
   for (const r of p.regions)
     assert.equal(r.radius, Number(worldRadius ?? 32), label + ' radius');
+  // continents-3: every host and replica carries the same three continents.
+  if (expectedRules?.geography === 'continents-3') {
+    assert.deepEqual(
+      p.continents.map((c) => c.id),
+      ['CONTINENT_A', 'CONTINENT_B', 'CONTINENT_C'],
+      label + ' continents',
+    );
+    continentsSeen ??= p.continents;
+    assert.deepEqual(p.continents, continentsSeen, label + ' continents agree');
+  } else assert.equal(p.continents, undefined, label + ' continents');
 }
 const url = (i) => 'http://127.0.0.1:' + (port + i);
 const children = new Set();

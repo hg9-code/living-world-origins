@@ -1,0 +1,2932 @@
+{
+ "format": "continents-report-1",
+ "geography": "continents-3",
+ "seeds": [
+  {
+   "seed": 73,
+   "generationMs": 493.6,
+   "ecosystemMs": 393,
+   "attempt": 0,
+   "valid": true,
+   "ocean": 0.6002,
+   "lakes": 0.0005,
+   "mountains": 0.1998,
+   "plains": 0.2,
+   "coastOnFaceEdges": 0.01,
+   "linksOnFaceEdges": 0.0303,
+   "continents": [
+    {
+     "id": "CONTINENT_A",
+     "landShare": 0.4004,
+     "majorShare": 0.9832,
+     "faces": [
+      "E",
+      "W",
+      "N",
+      "F"
+     ],
+     "islands": 4,
+     "mountains": 0.567,
+     "plains": 0.433,
+     "forest": 0.459,
+     "grassland": 0.114,
+     "rivers": {
+      "basins": 18,
+      "cells": 177,
+      "main": 83,
+      "headwaters": 26,
+      "junctions": 7,
+      "mouths": 18,
+      "estuaries": 7,
+      "rapids": 20,
+      "waterfalls": 3,
+      "floodplain": 63,
+      "lakes": 1
+     },
+     "isolatedValleys": 1,
+     "rainfall": 0.674,
+     "temperatureC": 13,
+     "plantAbundance": 0.469,
+     "biomes": {
+      "coast": 0.111,
+      "forest": 0.358,
+      "grassland": 0.057,
+      "highland": 0.097,
+      "floodplain": 0.053,
+      "river": 0.163,
+      "alpine": 0.144,
+      "tundra": 0.016
+     },
+     "hazards": {
+      "flood": 0.078,
+      "waterfall": 0.011,
+      "rockfall": 0.29,
+      "rapids": 0.084,
+      "cold": 0.176
+     },
+     "species": [
+      "pine",
+      "oak",
+      "broadleaf",
+      "berry",
+      "grass",
+      "humanoid",
+      "deer"
+     ],
+     "spawn": {
+      "cell": 4933,
+      "score": 0.725,
+      "cells": 19
+     }
+    },
+    {
+     "id": "CONTINENT_B",
+     "landShare": 0.3496,
+     "majorShare": 0.9974,
+     "faces": [
+      "E",
+      "W",
+      "N",
+      "B"
+     ],
+     "islands": 2,
+     "mountains": 0.219,
+     "plains": 0.781,
+     "forest": 0.058,
+     "grassland": 0.485,
+     "rivers": {
+      "basins": 17,
+      "cells": 152,
+      "main": 69,
+      "headwaters": 23,
+      "junctions": 6,
+      "mouths": 16,
+      "estuaries": 5,
+      "rapids": 11,
+      "waterfalls": 1,
+      "floodplain": 91,
+      "lakes": 0
+     },
+     "isolatedValleys": 0,
+     "rainfall": 0.515,
+     "temperatureC": 12.7,
+     "plantAbundance": 0.393,
+     "biomes": {
+      "coast": 0.091,
+      "grassland": 0.342,
+      "river": 0.154,
+      "highland": 0.19,
+      "floodplain": 0.091,
+      "forest": 0.029,
+      "tundra": 0.103
+     },
+     "hazards": {
+      "flood": 0.123,
+      "rapids": 0.065,
+      "cold": 0.228,
+      "waterfall": 0.003
+     },
+     "species": [
+      "oak",
+      "berry",
+      "grass",
+      "shrub",
+      "humanoid",
+      "deer",
+      "hare"
+     ],
+     "spawn": {
+      "cell": 6366,
+      "score": 0.825,
+      "cells": 23
+     }
+    },
+    {
+     "id": "CONTINENT_C",
+     "landShare": 0.25,
+     "majorShare": 0.9979,
+     "faces": [
+      "E",
+      "S",
+      "F",
+      "B"
+     ],
+     "islands": 2,
+     "mountains": 0.784,
+     "plains": 0.216,
+     "forest": 0.396,
+     "grassland": 0,
+     "rivers": {
+      "basins": 7,
+      "cells": 70,
+      "main": 30,
+      "headwaters": 10,
+      "junctions": 3,
+      "mouths": 7,
+      "estuaries": 3,
+      "rapids": 13,
+      "waterfalls": 6,
+      "floodplain": 10,
+      "lakes": 0
+     },
+     "isolatedValleys": 2,
+     "rainfall": 0.834,
+     "temperatureC": 7.8,
+     "plantAbundance": 0.287,
+     "biomes": {
+      "alpine": 0.487,
+      "river": 0.105,
+      "forest": 0.249,
+      "coast": 0.135,
+      "floodplain": 0.012,
+      "tundra": 0.012
+     },
+     "hazards": {
+      "rockfall": 0.621,
+      "cold": 0.369,
+      "rapids": 0.079,
+      "flood": 0.018,
+      "waterfall": 0.055
+     },
+     "species": [
+      "pine",
+      "broadleaf",
+      "berry",
+      "grass",
+      "shrub",
+      "humanoid",
+      "ibex"
+     ],
+     "spawn": {
+      "cell": 492,
+      "score": 1,
+      "cells": 11
+     }
+    }
+   ],
+   "species": [
+    {
+     "id": "pine",
+     "simulation": "active",
+     "cells": {
+      "CONTINENT_A": 498,
+      "CONTINENT_B": null,
+      "CONTINENT_C": 182
+     }
+    },
+    {
+     "id": "oak",
+     "simulation": "active",
+     "cells": {
+      "CONTINENT_A": 433,
+      "CONTINENT_B": 114,
+      "CONTINENT_C": null
+     }
+    },
+    {
+     "id": "broadleaf",
+     "simulation": "active",
+     "cells": {
+      "CONTINENT_A": 550,
+      "CONTINENT_B": null,
+      "CONTINENT_C": 168
+     }
+    },
+    {
+     "id": "berry",
+     "simulation": "active",
+     "cells": {
+      "CONTINENT_A": 521,
+      "CONTINENT_B": 479,
+      "CONTINENT_C": 160
+     }
+    },
+    {
+     "id": "grass",
+     "simulation": "active",
+     "cells": {
+      "CONTINENT_A": 378,
+      "CONTINENT_B": 755,
+      "CONTINENT_C": 101
+     }
+    },
+    {
+     "id": "shrub",
+     "simulation": "active",
+     "cells": {
+      "CONTINENT_A": null,
+      "CONTINENT_B": 670,
+      "CONTINENT_C": 367
+     }
+    },
+    {
+     "id": "humanoid",
+     "simulation": "active",
+     "cells": {
+      "CONTINENT_A": 650,
+      "CONTINENT_B": 675,
+      "CONTINENT_C": 191
+     }
+    },
+    {
+     "id": "deer",
+     "simulation": "active",
+     "cells": {
+      "CONTINENT_A": 638,
+      "CONTINENT_B": 692,
+      "CONTINENT_C": null
+     }
+    },
+    {
+     "id": "ibex",
+     "simulation": "prepared",
+     "cells": {
+      "CONTINENT_A": null,
+      "CONTINENT_B": null,
+      "CONTINENT_C": 276
+     }
+    },
+    {
+     "id": "hare",
+     "simulation": "prepared",
+     "cells": {
+      "CONTINENT_A": null,
+      "CONTINENT_B": 533,
+      "CONTINENT_C": null
+     }
+    }
+   ]
+  },
+  {
+   "seed": 1,
+   "generationMs": 436,
+   "ecosystemMs": 308.7,
+   "attempt": 0,
+   "valid": true,
+   "ocean": 0.6008,
+   "lakes": 0.0003,
+   "mountains": 0.1996,
+   "plains": 0.1996,
+   "coastOnFaceEdges": 0.0179,
+   "linksOnFaceEdges": 0.0303,
+   "continents": [
+    {
+     "id": "CONTINENT_A",
+     "landShare": 0.401,
+     "majorShare": 0.9962,
+     "faces": [
+      "W",
+      "N",
+      "F",
+      "B"
+     ],
+     "islands": 2,
+     "mountains": 0.622,
+     "plains": 0.378,
+     "forest": 0.391,
+     "grassland": 0.095,
+     "rivers": {
+      "basins": 14,
+      "cells": 181,
+      "main": 84,
+      "headwaters": 27,
+      "junctions": 12,
+      "mouths": 14,
+      "estuaries": 5,
+      "rapids": 17,
+      "waterfalls": 6,
+      "floodplain": 52,
+      "lakes": 1
+     },
+     "isolatedValleys": 5,
+     "rainfall": 0.67,
+     "temperatureC": 9.2,
+     "plantAbundance": 0.387,
+     "biomes": {
+      "coast": 0.107,
+      "river": 0.161,
+      "floodplain": 0.048,
+      "forest": 0.299,
+      "highland": 0.105,
+      "alpine": 0.142,
+      "grassland": 0.039,
+      "tundra": 0.099
+     },
+     "hazards": {
+      "rapids": 0.079,
+      "waterfall": 0.027,
+      "flood": 0.058,
+      "rockfall": 0.243,
+      "cold": 0.383
+     },
+     "species": [
+      "pine",
+      "oak",
+      "broadleaf",
+      "berry",
+      "grass",
+      "humanoid",
+      "deer"
+     ],
+     "spawn": {
+      "cell": 6310,
+      "score": 0.825,
+      "cells": 19
+     }
+    },
+    {
+     "id": "CONTINENT_B",
+     "landShare": 0.3496,
+     "majorShare": 1,
+     "faces": [
+      "W",
+      "S",
+      "F",
+      "B"
+     ],
+     "islands": 0,
+     "mountains": 0.186,
+     "plains": 0.814,
+     "forest": 0.02,
+     "grassland": 0.495,
+     "rivers": {
+      "basins": 13,
+      "cells": 149,
+      "main": 46,
+      "headwaters": 23,
+      "junctions": 8,
+      "mouths": 14,
+      "estuaries": 3,
+      "rapids": 9,
+      "waterfalls": 0,
+      "floodplain": 68,
+      "lakes": 0
+     },
+     "isolatedValleys": 0,
+     "rainfall": 0.497,
+     "temperatureC": 9,
+     "plantAbundance": 0.34,
+     "biomes": {
+      "grassland": 0.338,
+      "river": 0.129,
+      "forest": 0.014,
+      "highland": 0.14,
+      "floodplain": 0.048,
+      "coast": 0.136,
+      "tundra": 0.194
+     },
+     "hazards": {
+      "rapids": 0.034,
+      "flood": 0.079,
+      "cold": 0.412
+     },
+     "species": [
+      "oak",
+      "berry",
+      "grass",
+      "shrub",
+      "humanoid",
+      "deer",
+      "hare"
+     ],
+     "spawn": {
+      "cell": 5784,
+      "score": 0.825,
+      "cells": 22
+     }
+    },
+    {
+     "id": "CONTINENT_C",
+     "landShare": 0.2495,
+     "majorShare": 0.9798,
+     "faces": [
+      "E",
+      "S",
+      "F"
+     ],
+     "islands": 4,
+     "mountains": 0.743,
+     "plains": 0.257,
+     "forest": 0.453,
+     "grassland": 0,
+     "rivers": {
+      "basins": 6,
+      "cells": 56,
+      "main": 20,
+      "headwaters": 8,
+      "junctions": 2,
+      "mouths": 6,
+      "estuaries": 1,
+      "rapids": 5,
+      "waterfalls": 6,
+      "floodplain": 5,
+      "lakes": 0
+     },
+     "isolatedValleys": 0,
+     "rainfall": 0.825,
+     "temperatureC": 11.8,
+     "plantAbundance": 0.293,
+     "biomes": {
+      "coast": 0.187,
+      "forest": 0.259,
+      "alpine": 0.458,
+      "river": 0.089,
+      "floodplain": 0.008
+     },
+     "hazards": {
+      "rockfall": 0.593,
+      "rapids": 0.03,
+      "waterfall": 0.038,
+      "cold": 0.058,
+      "flood": 0.021
+     },
+     "species": [
+      "pine",
+      "broadleaf",
+      "berry",
+      "grass",
+      "shrub",
+      "humanoid",
+      "ibex"
+     ],
+     "spawn": {
+      "cell": 375,
+      "score": 1,
+      "cells": 13
+     }
+    }
+   ],
+   "species": [
+    {
+     "id": "pine",
+     "simulation": "active",
+     "cells": {
+      "CONTINENT_A": 480,
+      "CONTINENT_B": null,
+      "CONTINENT_C": 154
+     }
+    },
+    {
+     "id": "oak",
+     "simulation": "active",
+     "cells": {
+      "CONTINENT_A": 393,
+      "CONTINENT_B": 73,
+      "CONTINENT_C": null
+     }
+    },
+    {
+     "id": "broadleaf",
+     "simulation": "active",
+     "cells": {
+      "CONTINENT_A": 477,
+      "CONTINENT_B": null,
+      "CONTINENT_C": 208
+     }
+    },
+    {
+     "id": "berry",
+     "simulation": "active",
+     "cells": {
+      "CONTINENT_A": 450,
+      "CONTINENT_B": 452,
+      "CONTINENT_C": 159
+     }
+    },
+    {
+     "id": "grass",
+     "simulation": "active",
+     "cells": {
+      "CONTINENT_A": 317,
+      "CONTINENT_B": 732,
+      "CONTINENT_C": 116
+     }
+    },
+    {
+     "id": "shrub",
+     "simulation": "active",
+     "cells": {
+      "CONTINENT_A": null,
+      "CONTINENT_B": 674,
+      "CONTINENT_C": 386
+     }
+    },
+    {
+     "id": "humanoid",
+     "simulation": "active",
+     "cells": {
+      "CONTINENT_A": 555,
+      "CONTINENT_B": 634,
+      "CONTINENT_C": 253
+     }
+    },
+    {
+     "id": "deer",
+     "simulation": "active",
+     "cells": {
+      "CONTINENT_A": 575,
+      "CONTINENT_B": 612,
+      "CONTINENT_C": null
+     }
+    },
+    {
+     "id": "ibex",
+     "simulation": "prepared",
+     "cells": {
+      "CONTINENT_A": null,
+      "CONTINENT_B": null,
+      "CONTINENT_C": 275
+     }
+    },
+    {
+     "id": "hare",
+     "simulation": "prepared",
+     "cells": {
+      "CONTINENT_A": null,
+      "CONTINENT_B": 559,
+      "CONTINENT_C": null
+     }
+    }
+   ]
+  },
+  {
+   "seed": 2,
+   "generationMs": 763.1,
+   "ecosystemMs": 305.9,
+   "attempt": 0,
+   "valid": true,
+   "ocean": 0.6011,
+   "lakes": 0.0013,
+   "mountains": 0.1993,
+   "plains": 0.1995,
+   "coastOnFaceEdges": 0.0148,
+   "linksOnFaceEdges": 0.0303,
+   "continents": [
+    {
+     "id": "CONTINENT_A",
+     "landShare": 0.4005,
+     "majorShare": 0.9968,
+     "faces": [
+      "E",
+      "N",
+      "S",
+      "F"
+     ],
+     "islands": 2,
+     "mountains": 0.621,
+     "plains": 0.379,
+     "forest": 0.366,
+     "grassland": 0.115,
+     "rivers": {
+      "basins": 15,
+      "cells": 179,
+      "main": 81,
+      "headwaters": 30,
+      "junctions": 15,
+      "mouths": 14,
+      "estuaries": 5,
+      "rapids": 15,
+      "waterfalls": 3,
+      "floodplain": 69,
+      "lakes": 0
+     },
+     "isolatedValleys": 0,
+     "rainfall": 0.672,
+     "temperatureC": 12.1,
+     "plantAbundance": 0.391,
+     "biomes": {
+      "coast": 0.095,
+      "highland": 0.098,
+      "alpine": 0.211,
+      "forest": 0.281,
+      "river": 0.158,
+      "floodplain": 0.058,
+      "grassland": 0.053,
+      "tundra": 0.047
+     },
+     "hazards": {
+      "cold": 0.218,
+      "rockfall": 0.327,
+      "rapids": 0.062,
+      "waterfall": 0.019,
+      "flood": 0.066
+     },
+     "species": [
+      "pine",
+      "oak",
+      "broadleaf",
+      "berry",
+      "grass",
+      "humanoid",
+      "deer"
+     ],
+     "spawn": {
+      "cell": 5150,
+      "score": 0.665,
+      "cells": 18
+     }
+    },
+    {
+     "id": "CONTINENT_B",
+     "landShare": 0.3486,
+     "majorShare": 0.9944,
+     "faces": [
+      "W",
+      "N",
+      "F"
+     ],
+     "islands": 4,
+     "mountains": 0.257,
+     "plains": 0.743,
+     "forest": 0.026,
+     "grassland": 0.404,
+     "rivers": {
+      "basins": 11,
+      "cells": 117,
+      "main": 58,
+      "headwaters": 17,
+      "junctions": 6,
+      "mouths": 11,
+      "estuaries": 4,
+      "rapids": 10,
+      "waterfalls": 0,
+      "floodplain": 75,
+      "lakes": 0
+     },
+     "isolatedValleys": 1,
+     "rainfall": 0.502,
+     "temperatureC": 9.5,
+     "plantAbundance": 0.291,
+     "biomes": {
+      "coast": 0.098,
+      "floodplain": 0.05,
+      "river": 0.119,
+      "grassland": 0.274,
+      "highland": 0.164,
+      "forest": 0.018,
+      "tundra": 0.278
+     },
+     "hazards": {
+      "flood": 0.102,
+      "rapids": 0.056,
+      "cold": 0.428
+     },
+     "species": [
+      "oak",
+      "berry",
+      "grass",
+      "shrub",
+      "humanoid",
+      "deer",
+      "hare"
+     ],
+     "spawn": {
+      "cell": 5140,
+      "score": 0.545,
+      "cells": 23
+     }
+    },
+    {
+     "id": "CONTINENT_C",
+     "landShare": 0.251,
+     "majorShare": 0.9956,
+     "faces": [
+      "W",
+      "S",
+      "F",
+      "B"
+     ],
+     "islands": 2,
+     "mountains": 0.643,
+     "plains": 0.357,
+     "forest": 0.397,
+     "grassland": 0,
+     "rivers": {
+      "basins": 10,
+      "cells": 60,
+      "main": 17,
+      "headwaters": 11,
+      "junctions": 0,
+      "mouths": 11,
+      "estuaries": 1,
+      "rapids": 12,
+      "waterfalls": 5,
+      "floodplain": 8,
+      "lakes": 3
+     },
+     "isolatedValleys": 0,
+     "rainfall": 0.809,
+     "temperatureC": 0,
+     "plantAbundance": 0.303,
+     "biomes": {
+      "alpine": 0.27,
+      "river": 0.072,
+      "forest": 0.266,
+      "floodplain": 0.01,
+      "coast": 0.122,
+      "tundra": 0.26
+     },
+     "hazards": {
+      "rockfall": 0.361,
+      "cold": 0.784,
+      "rapids": 0.055,
+      "waterfall": 0.03,
+      "flood": 0.013
+     },
+     "species": [
+      "pine",
+      "broadleaf",
+      "berry",
+      "grass",
+      "shrub",
+      "humanoid",
+      "ibex"
+     ],
+     "spawn": {
+      "cell": 1322,
+      "score": 0.825,
+      "cells": 14
+     }
+    }
+   ],
+   "species": [
+    {
+     "id": "pine",
+     "simulation": "active",
+     "cells": {
+      "CONTINENT_A": 444,
+      "CONTINENT_B": null,
+      "CONTINENT_C": 241
+     }
+    },
+    {
+     "id": "oak",
+     "simulation": "active",
+     "cells": {
+      "CONTINENT_A": 368,
+      "CONTINENT_B": 71,
+      "CONTINENT_C": null
+     }
+    },
+    {
+     "id": "broadleaf",
+     "simulation": "active",
+     "cells": {
+      "CONTINENT_A": 482,
+      "CONTINENT_B": null,
+      "CONTINENT_C": 156
+     }
+    },
+    {
+     "id": "berry",
+     "simulation": "active",
+     "cells": {
+      "CONTINENT_A": 444,
+      "CONTINENT_B": 352,
+      "CONTINENT_C": 222
+     }
+    },
+    {
+     "id": "grass",
+     "simulation": "active",
+     "cells": {
+      "CONTINENT_A": 358,
+      "CONTINENT_B": 581,
+      "CONTINENT_C": 108
+     }
+    },
+    {
+     "id": "shrub",
+     "simulation": "active",
+     "cells": {
+      "CONTINENT_A": null,
+      "CONTINENT_B": 531,
+      "CONTINENT_C": 301
+     }
+    },
+    {
+     "id": "humanoid",
+     "simulation": "active",
+     "cells": {
+      "CONTINENT_A": 597,
+      "CONTINENT_B": 489,
+      "CONTINENT_C": 223
+     }
+    },
+    {
+     "id": "deer",
+     "simulation": "active",
+     "cells": {
+      "CONTINENT_A": 571,
+      "CONTINENT_B": 521,
+      "CONTINENT_C": null
+     }
+    },
+    {
+     "id": "ibex",
+     "simulation": "prepared",
+     "cells": {
+      "CONTINENT_A": null,
+      "CONTINENT_B": null,
+      "CONTINENT_C": 238
+     }
+    },
+    {
+     "id": "hare",
+     "simulation": "prepared",
+     "cells": {
+      "CONTINENT_A": null,
+      "CONTINENT_B": 404,
+      "CONTINENT_C": null
+     }
+    }
+   ]
+  },
+  {
+   "seed": 3,
+   "generationMs": 370,
+   "ecosystemMs": 294.1,
+   "attempt": 0,
+   "valid": true,
+   "ocean": 0.6009,
+   "lakes": 0.0011,
+   "mountains": 0.1994,
+   "plains": 0.1997,
+   "coastOnFaceEdges": 0.0176,
+   "linksOnFaceEdges": 0.0303,
+   "continents": [
+    {
+     "id": "CONTINENT_A",
+     "landShare": 0.3998,
+     "majorShare": 1,
+     "faces": [
+      "W",
+      "N",
+      "S",
+      "F"
+     ],
+     "islands": 0,
+     "mountains": 0.559,
+     "plains": 0.441,
+     "forest": 0.432,
+     "grassland": 0.127,
+     "rivers": {
+      "basins": 15,
+      "cells": 181,
+      "main": 80,
+      "headwaters": 27,
+      "junctions": 11,
+      "mouths": 16,
+      "estuaries": 7,
+      "rapids": 16,
+      "waterfalls": 1,
+      "floodplain": 72,
+      "lakes": 1
+     },
+     "isolatedValleys": 1,
+     "rainfall": 0.673,
+     "temperatureC": 13.8,
+     "plantAbundance": 0.469,
+     "biomes": {
+      "coast": 0.099,
+      "grassland": 0.068,
+      "forest": 0.334,
+      "alpine": 0.159,
+      "river": 0.177,
+      "highland": 0.096,
+      "floodplain": 0.067
+     },
+     "hazards": {
+      "rockfall": 0.301,
+      "flood": 0.091,
+      "rapids": 0.059,
+      "cold": 0.103,
+      "waterfall": 0.006
+     },
+     "species": [
+      "pine",
+      "oak",
+      "broadleaf",
+      "berry",
+      "grass",
+      "humanoid",
+      "deer"
+     ],
+     "spawn": {
+      "cell": 4647,
+      "score": 0.9,
+      "cells": 16
+     }
+    },
+    {
+     "id": "CONTINENT_B",
+     "landShare": 0.3508,
+     "majorShare": 0.9857,
+     "faces": [
+      "E",
+      "N",
+      "F",
+      "B"
+     ],
+     "islands": 4,
+     "mountains": 0.253,
+     "plains": 0.747,
+     "forest": 0.052,
+     "grassland": 0.331,
+     "rivers": {
+      "basins": 19,
+      "cells": 112,
+      "main": 36,
+      "headwaters": 25,
+      "junctions": 6,
+      "mouths": 18,
+      "estuaries": 2,
+      "rapids": 11,
+      "waterfalls": 0,
+      "floodplain": 50,
+      "lakes": 2
+     },
+     "isolatedValleys": 1,
+     "rainfall": 0.496,
+     "temperatureC": 5.7,
+     "plantAbundance": 0.259,
+     "biomes": {
+      "coast": 0.081,
+      "grassland": 0.23,
+      "floodplain": 0.043,
+      "river": 0.105,
+      "forest": 0.031,
+      "highland": 0.159,
+      "tundra": 0.35
+     },
+     "hazards": {
+      "flood": 0.054,
+      "rapids": 0.049,
+      "cold": 0.567
+     },
+     "species": [
+      "oak",
+      "berry",
+      "grass",
+      "shrub",
+      "humanoid",
+      "deer",
+      "hare"
+     ],
+     "spawn": {
+      "cell": 883,
+      "score": 0.825,
+      "cells": 24
+     }
+    },
+    {
+     "id": "CONTINENT_C",
+     "landShare": 0.2494,
+     "majorShare": 0.9863,
+     "faces": [
+      "E",
+      "S",
+      "B"
+     ],
+     "islands": 2,
+     "mountains": 0.75,
+     "plains": 0.25,
+     "forest": 0.327,
+     "grassland": 0,
+     "rivers": {
+      "basins": 5,
+      "cells": 89,
+      "main": 29,
+      "headwaters": 12,
+      "junctions": 6,
+      "mouths": 5,
+      "estuaries": 1,
+      "rapids": 19,
+      "waterfalls": 4,
+      "floodplain": 7,
+      "lakes": 0
+     },
+     "isolatedValleys": 0,
+     "rainfall": 0.825,
+     "temperatureC": 2,
+     "plantAbundance": 0.227,
+     "biomes": {
+      "forest": 0.196,
+      "river": 0.112,
+      "alpine": 0.403,
+      "coast": 0.12,
+      "tundra": 0.159,
+      "floodplain": 0.01
+     },
+     "hazards": {
+      "cold": 0.734,
+      "flood": 0.021,
+      "rockfall": 0.48,
+      "waterfall": 0.024,
+      "rapids": 0.095
+     },
+     "species": [
+      "pine",
+      "broadleaf",
+      "berry",
+      "grass",
+      "shrub",
+      "humanoid",
+      "ibex"
+     ],
+     "spawn": {
+      "cell": 5765,
+      "score": 0.825,
+      "cells": 16
+     }
+    }
+   ],
+   "species": [
+    {
+     "id": "pine",
+     "simulation": "active",
+     "cells": {
+      "CONTINENT_A": 463,
+      "CONTINENT_B": null,
+      "CONTINENT_C": 157
+     }
+    },
+    {
+     "id": "oak",
+     "simulation": "active",
+     "cells": {
+      "CONTINENT_A": 434,
+      "CONTINENT_B": 82,
+      "CONTINENT_C": null
+     }
+    },
+    {
+     "id": "broadleaf",
+     "simulation": "active",
+     "cells": {
+      "CONTINENT_A": 589,
+      "CONTINENT_B": null,
+      "CONTINENT_C": 95
+     }
+    },
+    {
+     "id": "berry",
+     "simulation": "active",
+     "cells": {
+      "CONTINENT_A": 516,
+      "CONTINENT_B": 361,
+      "CONTINENT_C": 137
+     }
+    },
+    {
+     "id": "grass",
+     "simulation": "active",
+     "cells": {
+      "CONTINENT_A": 375,
+      "CONTINENT_B": 603,
+      "CONTINENT_C": 80
+     }
+    },
+    {
+     "id": "shrub",
+     "simulation": "active",
+     "cells": {
+      "CONTINENT_A": null,
+      "CONTINENT_B": 556,
+      "CONTINENT_C": 350
+     }
+    },
+    {
+     "id": "humanoid",
+     "simulation": "active",
+     "cells": {
+      "CONTINENT_A": 698,
+      "CONTINENT_B": 495,
+      "CONTINENT_C": 144
+     }
+    },
+    {
+     "id": "deer",
+     "simulation": "active",
+     "cells": {
+      "CONTINENT_A": 616,
+      "CONTINENT_B": 533,
+      "CONTINENT_C": null
+     }
+    },
+    {
+     "id": "ibex",
+     "simulation": "prepared",
+     "cells": {
+      "CONTINENT_A": null,
+      "CONTINENT_B": null,
+      "CONTINENT_C": 309
+     }
+    },
+    {
+     "id": "hare",
+     "simulation": "prepared",
+     "cells": {
+      "CONTINENT_A": null,
+      "CONTINENT_B": 419,
+      "CONTINENT_C": null
+     }
+    }
+   ]
+  },
+  {
+   "seed": 4,
+   "generationMs": 729.8,
+   "ecosystemMs": 316.4,
+   "attempt": 0,
+   "valid": true,
+   "ocean": 0.6003,
+   "lakes": 0.0016,
+   "mountains": 0.1998,
+   "plains": 0.2,
+   "coastOnFaceEdges": 0.0282,
+   "linksOnFaceEdges": 0.0303,
+   "continents": [
+    {
+     "id": "CONTINENT_A",
+     "landShare": 0.4003,
+     "majorShare": 0.9872,
+     "faces": [
+      "W",
+      "S",
+      "F"
+     ],
+     "islands": 3,
+     "mountains": 0.424,
+     "plains": 0.576,
+     "forest": 0.437,
+     "grassland": 0.198,
+     "rivers": {
+      "basins": 14,
+      "cells": 134,
+      "main": 49,
+      "headwaters": 24,
+      "junctions": 10,
+      "mouths": 14,
+      "estuaries": 4,
+      "rapids": 6,
+      "waterfalls": 2,
+      "floodplain": 60,
+      "lakes": 0
+     },
+     "isolatedValleys": 0,
+     "rainfall": 0.657,
+     "temperatureC": 16.2,
+     "plantAbundance": 0.513,
+     "biomes": {
+      "coast": 0.135,
+      "highland": 0.11,
+      "grassland": 0.121,
+      "alpine": 0.104,
+      "forest": 0.33,
+      "river": 0.138,
+      "floodplain": 0.062
+     },
+     "hazards": {
+      "rockfall": 0.258,
+      "rapids": 0.026,
+      "flood": 0.085,
+      "waterfall": 0.011,
+      "cold": 0.011
+     },
+     "species": [
+      "pine",
+      "oak",
+      "broadleaf",
+      "berry",
+      "grass",
+      "humanoid",
+      "deer"
+     ],
+     "spawn": {
+      "cell": 4468,
+      "score": 0.75,
+      "cells": 20
+     }
+    },
+    {
+     "id": "CONTINENT_B",
+     "landShare": 0.3496,
+     "majorShare": 0.9953,
+     "faces": [
+      "E",
+      "W",
+      "N",
+      "B"
+     ],
+     "islands": 1,
+     "mountains": 0.373,
+     "plains": 0.627,
+     "forest": 0.014,
+     "grassland": 0.36,
+     "rivers": {
+      "basins": 10,
+      "cells": 107,
+      "main": 48,
+      "headwaters": 16,
+      "junctions": 4,
+      "mouths": 11,
+      "estuaries": 4,
+      "rapids": 8,
+      "waterfalls": 0,
+      "floodplain": 70,
+      "lakes": 2
+     },
+     "isolatedValleys": 0,
+     "rainfall": 0.486,
+     "temperatureC": 5.4,
+     "plantAbundance": 0.226,
+     "biomes": {
+      "coast": 0.112,
+      "grassland": 0.21,
+      "river": 0.103,
+      "highland": 0.184,
+      "floodplain": 0.05,
+      "tundra": 0.334,
+      "forest": 0.007
+     },
+     "hazards": {
+      "flood": 0.078,
+      "rapids": 0.04,
+      "cold": 0.553
+     },
+     "species": [
+      "oak",
+      "berry",
+      "grass",
+      "shrub",
+      "humanoid",
+      "deer",
+      "hare"
+     ],
+     "spawn": {
+      "cell": 2203,
+      "score": 0.825,
+      "cells": 24
+     }
+    },
+    {
+     "id": "CONTINENT_C",
+     "landShare": 0.2501,
+     "majorShare": 1,
+     "faces": [
+      "W",
+      "S",
+      "B"
+     ],
+     "islands": 0,
+     "mountains": 0.798,
+     "plains": 0.202,
+     "forest": 0.289,
+     "grassland": 0.001,
+     "rivers": {
+      "basins": 7,
+      "cells": 79,
+      "main": 34,
+      "headwaters": 12,
+      "junctions": 5,
+      "mouths": 7,
+      "estuaries": 4,
+      "rapids": 13,
+      "waterfalls": 9,
+      "floodplain": 11,
+      "lakes": 0
+     },
+     "isolatedValleys": 2,
+     "rainfall": 0.847,
+     "temperatureC": 1.6,
+     "plantAbundance": 0.218,
+     "biomes": {
+      "coast": 0.093,
+      "forest": 0.184,
+      "alpine": 0.435,
+      "floodplain": 0.014,
+      "river": 0.12,
+      "tundra": 0.155
+     },
+     "hazards": {
+      "cold": 0.725,
+      "rockfall": 0.555,
+      "flood": 0.025,
+      "waterfall": 0.067,
+      "rapids": 0.105
+     },
+     "species": [
+      "pine",
+      "broadleaf",
+      "berry",
+      "grass",
+      "shrub",
+      "humanoid",
+      "ibex"
+     ],
+     "spawn": {
+      "cell": 5717,
+      "score": 1,
+      "cells": 6
+     }
+    }
+   ],
+   "species": [
+    {
+     "id": "pine",
+     "simulation": "active",
+     "cells": {
+      "CONTINENT_A": 440,
+      "CONTINENT_B": null,
+      "CONTINENT_C": 135
+     }
+    },
+    {
+     "id": "oak",
+     "simulation": "active",
+     "cells": {
+      "CONTINENT_A": 392,
+      "CONTINENT_B": 63,
+      "CONTINENT_C": null
+     }
+    },
+    {
+     "id": "broadleaf",
+     "simulation": "active",
+     "cells": {
+      "CONTINENT_A": 493,
+      "CONTINENT_B": null,
+      "CONTINENT_C": 87
+     }
+    },
+    {
+     "id": "berry",
+     "simulation": "active",
+     "cells": {
+      "CONTINENT_A": 503,
+      "CONTINENT_B": 317,
+      "CONTINENT_C": 117
+     }
+    },
+    {
+     "id": "grass",
+     "simulation": "active",
+     "cells": {
+      "CONTINENT_A": 407,
+      "CONTINENT_B": 647,
+      "CONTINENT_C": 75
+     }
+    },
+    {
+     "id": "shrub",
+     "simulation": "active",
+     "cells": {
+      "CONTINENT_A": null,
+      "CONTINENT_B": 591,
+      "CONTINENT_C": 340
+     }
+    },
+    {
+     "id": "humanoid",
+     "simulation": "active",
+     "cells": {
+      "CONTINENT_A": 689,
+      "CONTINENT_B": 537,
+      "CONTINENT_C": 116
+     }
+    },
+    {
+     "id": "deer",
+     "simulation": "active",
+     "cells": {
+      "CONTINENT_A": 606,
+      "CONTINENT_B": 517,
+      "CONTINENT_C": null
+     }
+    },
+    {
+     "id": "ibex",
+     "simulation": "prepared",
+     "cells": {
+      "CONTINENT_A": null,
+      "CONTINENT_B": null,
+      "CONTINENT_C": 302
+     }
+    },
+    {
+     "id": "hare",
+     "simulation": "prepared",
+     "cells": {
+      "CONTINENT_A": null,
+      "CONTINENT_B": 437,
+      "CONTINENT_C": null
+     }
+    }
+   ]
+  },
+  {
+   "seed": 5,
+   "generationMs": 555.6,
+   "ecosystemMs": 279.7,
+   "attempt": 0,
+   "valid": true,
+   "ocean": 0.5999,
+   "lakes": 0.0007,
+   "mountains": 0.2,
+   "plains": 0.2001,
+   "coastOnFaceEdges": 0.0245,
+   "linksOnFaceEdges": 0.0303,
+   "continents": [
+    {
+     "id": "CONTINENT_A",
+     "landShare": 0.4005,
+     "majorShare": 0.9994,
+     "faces": [
+      "E",
+      "N",
+      "F"
+     ],
+     "islands": 1,
+     "mountains": 0.607,
+     "plains": 0.393,
+     "forest": 0.276,
+     "grassland": 0.089,
+     "rivers": {
+      "basins": 14,
+      "cells": 150,
+      "main": 67,
+      "headwaters": 24,
+      "junctions": 9,
+      "mouths": 15,
+      "estuaries": 8,
+      "rapids": 16,
+      "waterfalls": 1,
+      "floodplain": 57,
+      "lakes": 0
+     },
+     "isolatedValleys": 5,
+     "rainfall": 0.655,
+     "temperatureC": 5.3,
+     "plantAbundance": 0.297,
+     "biomes": {
+      "coast": 0.074,
+      "floodplain": 0.039,
+      "forest": 0.214,
+      "river": 0.142,
+      "grassland": 0.045,
+      "highland": 0.091,
+      "alpine": 0.059,
+      "tundra": 0.337
+     },
+     "hazards": {
+      "flood": 0.064,
+      "rockfall": 0.149,
+      "rapids": 0.065,
+      "cold": 0.589,
+      "waterfall": 0.004
+     },
+     "species": [
+      "pine",
+      "oak",
+      "broadleaf",
+      "berry",
+      "grass",
+      "humanoid",
+      "deer"
+     ],
+     "spawn": {
+      "cell": 5326,
+      "score": 0.59,
+      "cells": 16
+     }
+    },
+    {
+     "id": "CONTINENT_B",
+     "landShare": 0.3496,
+     "majorShare": 0.9972,
+     "faces": [
+      "E",
+      "W",
+      "S",
+      "F"
+     ],
+     "islands": 2,
+     "mountains": 0.179,
+     "plains": 0.821,
+     "forest": 0.028,
+     "grassland": 0.462,
+     "rivers": {
+      "basins": 14,
+      "cells": 127,
+      "main": 61,
+      "headwaters": 23,
+      "junctions": 9,
+      "mouths": 12,
+      "estuaries": 3,
+      "rapids": 8,
+      "waterfalls": 1,
+      "floodplain": 89,
+      "lakes": 0
+     },
+     "isolatedValleys": 0,
+     "rainfall": 0.494,
+     "temperatureC": 7.7,
+     "plantAbundance": 0.35,
+     "biomes": {
+      "coast": 0.084,
+      "grassland": 0.327,
+      "river": 0.118,
+      "highland": 0.138,
+      "floodplain": 0.074,
+      "tundra": 0.248,
+      "forest": 0.012
+     },
+     "hazards": {
+      "flood": 0.09,
+      "rapids": 0.029,
+      "cold": 0.447,
+      "waterfall": 0.007
+     },
+     "species": [
+      "oak",
+      "berry",
+      "grass",
+      "shrub",
+      "humanoid",
+      "deer",
+      "hare"
+     ],
+     "spawn": {
+      "cell": 4473,
+      "score": 0.825,
+      "cells": 24
+     }
+    },
+    {
+     "id": "CONTINENT_C",
+     "landShare": 0.25,
+     "majorShare": 0.9862,
+     "faces": [
+      "E",
+      "N",
+      "S",
+      "B"
+     ],
+     "islands": 6,
+     "mountains": 0.776,
+     "plains": 0.224,
+     "forest": 0.353,
+     "grassland": 0.003,
+     "rivers": {
+      "basins": 9,
+      "cells": 89,
+      "main": 34,
+      "headwaters": 10,
+      "junctions": 0,
+      "mouths": 10,
+      "estuaries": 3,
+      "rapids": 27,
+      "waterfalls": 8,
+      "floodplain": 12,
+      "lakes": 1
+     },
+     "isolatedValleys": 1,
+     "rainfall": 0.833,
+     "temperatureC": 10.4,
+     "plantAbundance": 0.224,
+     "biomes": {
+      "forest": 0.185,
+      "coast": 0.152,
+      "alpine": 0.51,
+      "floodplain": 0.018,
+      "river": 0.134
+     },
+     "hazards": {
+      "rockfall": 0.594,
+      "cold": 0.212,
+      "rapids": 0.155,
+      "flood": 0.031,
+      "waterfall": 0.051
+     },
+     "species": [
+      "pine",
+      "broadleaf",
+      "berry",
+      "grass",
+      "shrub",
+      "humanoid",
+      "ibex"
+     ],
+     "spawn": {
+      "cell": 499,
+      "score": 1,
+      "cells": 2
+     }
+    }
+   ],
+   "species": [
+    {
+     "id": "pine",
+     "simulation": "active",
+     "cells": {
+      "CONTINENT_A": 357,
+      "CONTINENT_B": null,
+      "CONTINENT_C": 131
+     }
+    },
+    {
+     "id": "oak",
+     "simulation": "active",
+     "cells": {
+      "CONTINENT_A": 245,
+      "CONTINENT_B": 93,
+      "CONTINENT_C": null
+     }
+    },
+    {
+     "id": "broadleaf",
+     "simulation": "active",
+     "cells": {
+      "CONTINENT_A": 284,
+      "CONTINENT_B": null,
+      "CONTINENT_C": 224
+     }
+    },
+    {
+     "id": "berry",
+     "simulation": "active",
+     "cells": {
+      "CONTINENT_A": 339,
+      "CONTINENT_B": 461,
+      "CONTINENT_C": 143
+     }
+    },
+    {
+     "id": "grass",
+     "simulation": "active",
+     "cells": {
+      "CONTINENT_A": 286,
+      "CONTINENT_B": 689,
+      "CONTINENT_C": 107
+     }
+    },
+    {
+     "id": "shrub",
+     "simulation": "active",
+     "cells": {
+      "CONTINENT_A": null,
+      "CONTINENT_B": 607,
+      "CONTINENT_C": 475
+     }
+    },
+    {
+     "id": "humanoid",
+     "simulation": "active",
+     "cells": {
+      "CONTINENT_A": 387,
+      "CONTINENT_B": 577,
+      "CONTINENT_C": 228
+     }
+    },
+    {
+     "id": "deer",
+     "simulation": "active",
+     "cells": {
+      "CONTINENT_A": 457,
+      "CONTINENT_B": 612,
+      "CONTINENT_C": null
+     }
+    },
+    {
+     "id": "ibex",
+     "simulation": "prepared",
+     "cells": {
+      "CONTINENT_A": null,
+      "CONTINENT_B": null,
+      "CONTINENT_C": 380
+     }
+    },
+    {
+     "id": "hare",
+     "simulation": "prepared",
+     "cells": {
+      "CONTINENT_A": null,
+      "CONTINENT_B": 532,
+      "CONTINENT_C": null
+     }
+    }
+   ]
+  },
+  {
+   "seed": 6,
+   "generationMs": 507.8,
+   "ecosystemMs": 343.4,
+   "attempt": 0,
+   "valid": true,
+   "ocean": 0.5992,
+   "lakes": 0.0011,
+   "mountains": 0.2004,
+   "plains": 0.2005,
+   "coastOnFaceEdges": 0.0223,
+   "linksOnFaceEdges": 0.0303,
+   "continents": [
+    {
+     "id": "CONTINENT_A",
+     "landShare": 0.4,
+     "majorShare": 0.9968,
+     "faces": [
+      "W",
+      "N",
+      "S",
+      "F"
+     ],
+     "islands": 2,
+     "mountains": 0.607,
+     "plains": 0.393,
+     "forest": 0.397,
+     "grassland": 0.099,
+     "rivers": {
+      "basins": 15,
+      "cells": 176,
+      "main": 85,
+      "headwaters": 27,
+      "junctions": 11,
+      "mouths": 15,
+      "estuaries": 7,
+      "rapids": 19,
+      "waterfalls": 2,
+      "floodplain": 58,
+      "lakes": 0
+     },
+     "isolatedValleys": 4,
+     "rainfall": 0.673,
+     "temperatureC": 10.3,
+     "plantAbundance": 0.42,
+     "biomes": {
+      "grassland": 0.062,
+      "forest": 0.316,
+      "river": 0.143,
+      "floodplain": 0.041,
+      "coast": 0.084,
+      "alpine": 0.147,
+      "highland": 0.071,
+      "tundra": 0.135
+     },
+     "hazards": {
+      "flood": 0.07,
+      "rapids": 0.07,
+      "rockfall": 0.306,
+      "waterfall": 0.008,
+      "cold": 0.285
+     },
+     "species": [
+      "pine",
+      "oak",
+      "broadleaf",
+      "berry",
+      "grass",
+      "humanoid",
+      "deer"
+     ],
+     "spawn": {
+      "cell": 1192,
+      "score": 0.825,
+      "cells": 20
+     }
+    },
+    {
+     "id": "CONTINENT_B",
+     "landShare": 0.3505,
+     "majorShare": 0.9973,
+     "faces": [
+      "E",
+      "N",
+      "B"
+     ],
+     "islands": 2,
+     "mountains": 0.207,
+     "plains": 0.793,
+     "forest": 0.08,
+     "grassland": 0.543,
+     "rivers": {
+      "basins": 17,
+      "cells": 153,
+      "main": 59,
+      "headwaters": 28,
+      "junctions": 10,
+      "mouths": 18,
+      "estuaries": 4,
+      "rapids": 11,
+      "waterfalls": 0,
+      "floodplain": 72,
+      "lakes": 3
+     },
+     "isolatedValleys": 1,
+     "rainfall": 0.511,
+     "temperatureC": 15.7,
+     "plantAbundance": 0.451,
+     "biomes": {
+      "river": 0.156,
+      "floodplain": 0.074,
+      "coast": 0.102,
+      "highland": 0.197,
+      "grassland": 0.412,
+      "forest": 0.044,
+      "tundra": 0.014
+     },
+     "hazards": {
+      "flood": 0.092,
+      "rapids": 0.058,
+      "cold": 0.062
+     },
+     "species": [
+      "oak",
+      "berry",
+      "grass",
+      "shrub",
+      "humanoid",
+      "deer",
+      "hare"
+     ],
+     "spawn": {
+      "cell": 5981,
+      "score": 0.825,
+      "cells": 22
+     }
+    },
+    {
+     "id": "CONTINENT_C",
+     "landShare": 0.2495,
+     "majorShare": 1,
+     "faces": [
+      "E",
+      "N",
+      "F"
+     ],
+     "islands": 0,
+     "mountains": 0.74,
+     "plains": 0.26,
+     "forest": 0.438,
+     "grassland": 0,
+     "rivers": {
+      "basins": 7,
+      "cells": 49,
+      "main": 22,
+      "headwaters": 10,
+      "junctions": 3,
+      "mouths": 7,
+      "estuaries": 1,
+      "rapids": 7,
+      "waterfalls": 1,
+      "floodplain": 1,
+      "lakes": 0
+     },
+     "isolatedValleys": 1,
+     "rainfall": 0.799,
+     "temperatureC": 12,
+     "plantAbundance": 0.312,
+     "biomes": {
+      "coast": 0.155,
+      "forest": 0.281,
+      "alpine": 0.485,
+      "river": 0.076,
+      "floodplain": 0.002
+     },
+     "hazards": {
+      "rockfall": 0.598,
+      "cold": 0.091,
+      "waterfall": 0.012,
+      "rapids": 0.057,
+      "flood": 0.009
+     },
+     "species": [
+      "pine",
+      "broadleaf",
+      "berry",
+      "grass",
+      "shrub",
+      "humanoid",
+      "ibex"
+     ],
+     "spawn": {
+      "cell": 987,
+      "score": 0.75,
+      "cells": 15
+     }
+    }
+   ],
+   "species": [
+    {
+     "id": "pine",
+     "simulation": "active",
+     "cells": {
+      "CONTINENT_A": 451,
+      "CONTINENT_B": null,
+      "CONTINENT_C": 183
+     }
+    },
+    {
+     "id": "oak",
+     "simulation": "active",
+     "cells": {
+      "CONTINENT_A": 400,
+      "CONTINENT_B": 115,
+      "CONTINENT_C": null
+     }
+    },
+    {
+     "id": "broadleaf",
+     "simulation": "active",
+     "cells": {
+      "CONTINENT_A": 513,
+      "CONTINENT_B": null,
+      "CONTINENT_C": 207
+     }
+    },
+    {
+     "id": "berry",
+     "simulation": "active",
+     "cells": {
+      "CONTINENT_A": 501,
+      "CONTINENT_B": 503,
+      "CONTINENT_C": 184
+     }
+    },
+    {
+     "id": "grass",
+     "simulation": "active",
+     "cells": {
+      "CONTINENT_A": 304,
+      "CONTINENT_B": 748,
+      "CONTINENT_C": 91
+     }
+    },
+    {
+     "id": "shrub",
+     "simulation": "active",
+     "cells": {
+      "CONTINENT_A": null,
+      "CONTINENT_B": 676,
+      "CONTINENT_C": 369
+     }
+    },
+    {
+     "id": "humanoid",
+     "simulation": "active",
+     "cells": {
+      "CONTINENT_A": 584,
+      "CONTINENT_B": 709,
+      "CONTINENT_C": 246
+     }
+    },
+    {
+     "id": "deer",
+     "simulation": "active",
+     "cells": {
+      "CONTINENT_A": 584,
+      "CONTINENT_B": 695,
+      "CONTINENT_C": null
+     }
+    },
+    {
+     "id": "ibex",
+     "simulation": "prepared",
+     "cells": {
+      "CONTINENT_A": null,
+      "CONTINENT_B": null,
+      "CONTINENT_C": 273
+     }
+    },
+    {
+     "id": "hare",
+     "simulation": "prepared",
+     "cells": {
+      "CONTINENT_A": null,
+      "CONTINENT_B": 548,
+      "CONTINENT_C": null
+     }
+    }
+   ]
+  },
+  {
+   "seed": 7,
+   "generationMs": 498.4,
+   "ecosystemMs": 230.7,
+   "attempt": 1,
+   "valid": true,
+   "ocean": 0.6003,
+   "lakes": 0.0018,
+   "mountains": 0.1998,
+   "plains": 0.1999,
+   "coastOnFaceEdges": 0.0255,
+   "linksOnFaceEdges": 0.0303,
+   "continents": [
+    {
+     "id": "CONTINENT_A",
+     "landShare": 0.3998,
+     "majorShare": 0.9564,
+     "faces": [
+      "E",
+      "W",
+      "N",
+      "B"
+     ],
+     "islands": 6,
+     "mountains": 0.595,
+     "plains": 0.405,
+     "forest": 0.43,
+     "grassland": 0.109,
+     "rivers": {
+      "basins": 13,
+      "cells": 180,
+      "main": 91,
+      "headwaters": 25,
+      "junctions": 9,
+      "mouths": 15,
+      "estuaries": 6,
+      "rapids": 14,
+      "waterfalls": 6,
+      "floodplain": 41,
+      "lakes": 0
+     },
+     "isolatedValleys": 2,
+     "rainfall": 0.676,
+     "temperatureC": 12.9,
+     "plantAbundance": 0.4,
+     "biomes": {
+      "coast": 0.142,
+      "grassland": 0.048,
+      "forest": 0.308,
+      "alpine": 0.164,
+      "river": 0.163,
+      "highland": 0.098,
+      "floodplain": 0.044,
+      "tundra": 0.032
+     },
+     "hazards": {
+      "rockfall": 0.309,
+      "rapids": 0.058,
+      "flood": 0.06,
+      "waterfall": 0.027,
+      "cold": 0.207
+     },
+     "species": [
+      "pine",
+      "oak",
+      "broadleaf",
+      "berry",
+      "grass",
+      "humanoid",
+      "deer"
+     ],
+     "spawn": {
+      "cell": 1964,
+      "score": 0.665,
+      "cells": 17
+     }
+    },
+    {
+     "id": "CONTINENT_B",
+     "landShare": 0.3502,
+     "majorShare": 0.9788,
+     "faces": [
+      "E",
+      "N",
+      "F"
+     ],
+     "islands": 2,
+     "mountains": 0.225,
+     "plains": 0.775,
+     "forest": 0.042,
+     "grassland": 0.548,
+     "rivers": {
+      "basins": 15,
+      "cells": 126,
+      "main": 46,
+      "headwaters": 25,
+      "junctions": 10,
+      "mouths": 15,
+      "estuaries": 4,
+      "rapids": 9,
+      "waterfalls": 0,
+      "floodplain": 49,
+      "lakes": 0
+     },
+     "isolatedValleys": 0,
+     "rainfall": 0.507,
+     "temperatureC": 15.7,
+     "plantAbundance": 0.413,
+     "biomes": {
+      "coast": 0.111,
+      "river": 0.148,
+      "grassland": 0.392,
+      "highland": 0.197,
+      "forest": 0.031,
+      "floodplain": 0.063,
+      "tundra": 0.057
+     },
+     "hazards": {
+      "rapids": 0.045,
+      "flood": 0.084,
+      "cold": 0.118
+     },
+     "species": [
+      "oak",
+      "berry",
+      "grass",
+      "shrub",
+      "humanoid",
+      "deer",
+      "hare"
+     ],
+     "spawn": {
+      "cell": 222,
+      "score": 0.825,
+      "cells": 23
+     }
+    },
+    {
+     "id": "CONTINENT_C",
+     "landShare": 0.2499,
+     "majorShare": 0.9883,
+     "faces": [
+      "E",
+      "S",
+      "B"
+     ],
+     "islands": 7,
+     "mountains": 0.734,
+     "plains": 0.266,
+     "forest": 0.22,
+     "grassland": 0.001,
+     "rivers": {
+      "basins": 9,
+      "cells": 30,
+      "main": 13,
+      "headwaters": 9,
+      "junctions": 0,
+      "mouths": 9,
+      "estuaries": 1,
+      "rapids": 5,
+      "waterfalls": 3,
+      "floodplain": 6,
+      "lakes": 3
+     },
+     "isolatedValleys": 1,
+     "rainfall": 0.812,
+     "temperatureC": -5.6,
+     "plantAbundance": 0.156,
+     "biomes": {
+      "coast": 0.079,
+      "alpine": 0.137,
+      "forest": 0.135,
+      "river": 0.05,
+      "tundra": 0.592,
+      "floodplain": 0.006,
+      "grassland": 0.001
+     },
+     "hazards": {
+      "cold": 0.961,
+      "rockfall": 0.215,
+      "waterfall": 0.023,
+      "flood": 0.02,
+      "rapids": 0.035
+     },
+     "species": [
+      "pine",
+      "broadleaf",
+      "berry",
+      "grass",
+      "shrub",
+      "humanoid",
+      "ibex"
+     ],
+     "spawn": {
+      "cell": 73,
+      "score": 0.925,
+      "cells": 3
+     }
+    }
+   ],
+   "species": [
+    {
+     "id": "pine",
+     "simulation": "active",
+     "cells": {
+      "CONTINENT_A": 437,
+      "CONTINENT_B": null,
+      "CONTINENT_C": 107
+     }
+    },
+    {
+     "id": "oak",
+     "simulation": "active",
+     "cells": {
+      "CONTINENT_A": 345,
+      "CONTINENT_B": 71,
+      "CONTINENT_C": null
+     }
+    },
+    {
+     "id": "broadleaf",
+     "simulation": "active",
+     "cells": {
+      "CONTINENT_A": 467,
+      "CONTINENT_B": null,
+      "CONTINENT_C": 36
+     }
+    },
+    {
+     "id": "berry",
+     "simulation": "active",
+     "cells": {
+      "CONTINENT_A": 417,
+      "CONTINENT_B": 448,
+      "CONTINENT_C": 94
+     }
+    },
+    {
+     "id": "grass",
+     "simulation": "active",
+     "cells": {
+      "CONTINENT_A": 315,
+      "CONTINENT_B": 715,
+      "CONTINENT_C": 70
+     }
+    },
+    {
+     "id": "shrub",
+     "simulation": "active",
+     "cells": {
+      "CONTINENT_A": null,
+      "CONTINENT_B": 666,
+      "CONTINENT_C": 131
+     }
+    },
+    {
+     "id": "humanoid",
+     "simulation": "active",
+     "cells": {
+      "CONTINENT_A": 553,
+      "CONTINENT_B": 632,
+      "CONTINENT_C": 70
+     }
+    },
+    {
+     "id": "deer",
+     "simulation": "active",
+     "cells": {
+      "CONTINENT_A": 523,
+      "CONTINENT_B": 599,
+      "CONTINENT_C": null
+     }
+    },
+    {
+     "id": "ibex",
+     "simulation": "prepared",
+     "cells": {
+      "CONTINENT_A": null,
+      "CONTINENT_B": null,
+      "CONTINENT_C": 99
+     }
+    },
+    {
+     "id": "hare",
+     "simulation": "prepared",
+     "cells": {
+      "CONTINENT_A": null,
+      "CONTINENT_B": 536,
+      "CONTINENT_C": null
+     }
+    }
+   ]
+  },
+  {
+   "seed": 8,
+   "generationMs": 436.8,
+   "ecosystemMs": 376.1,
+   "attempt": 0,
+   "valid": true,
+   "ocean": 0.6,
+   "lakes": 0.0003,
+   "mountains": 0.2,
+   "plains": 0.2001,
+   "coastOnFaceEdges": 0.0197,
+   "linksOnFaceEdges": 0.0303,
+   "continents": [
+    {
+     "id": "CONTINENT_A",
+     "landShare": 0.3998,
+     "majorShare": 0.9983,
+     "faces": [
+      "W",
+      "N",
+      "F",
+      "B"
+     ],
+     "islands": 2,
+     "mountains": 0.542,
+     "plains": 0.458,
+     "forest": 0.455,
+     "grassland": 0.119,
+     "rivers": {
+      "basins": 19,
+      "cells": 185,
+      "main": 73,
+      "headwaters": 36,
+      "junctions": 15,
+      "mouths": 19,
+      "estuaries": 3,
+      "rapids": 21,
+      "waterfalls": 3,
+      "floodplain": 60,
+      "lakes": 0
+     },
+     "isolatedValleys": 2,
+     "rainfall": 0.664,
+     "temperatureC": 13.1,
+     "plantAbundance": 0.493,
+     "biomes": {
+      "coast": 0.086,
+      "grassland": 0.069,
+      "forest": 0.369,
+      "highland": 0.12,
+      "alpine": 0.103,
+      "river": 0.177,
+      "floodplain": 0.054,
+      "tundra": 0.021
+     },
+     "hazards": {
+      "rockfall": 0.272,
+      "waterfall": 0.011,
+      "flood": 0.084,
+      "rapids": 0.086,
+      "cold": 0.185
+     },
+     "species": [
+      "pine",
+      "oak",
+      "broadleaf",
+      "berry",
+      "grass",
+      "humanoid",
+      "deer"
+     ],
+     "spawn": {
+      "cell": 1395,
+      "score": 0.725,
+      "cells": 21
+     }
+    },
+    {
+     "id": "CONTINENT_B",
+     "landShare": 0.3495,
+     "majorShare": 0.9978,
+     "faces": [
+      "E",
+      "S",
+      "F"
+     ],
+     "islands": 2,
+     "mountains": 0.214,
+     "plains": 0.786,
+     "forest": 0.061,
+     "grassland": 0.484,
+     "rivers": {
+      "basins": 10,
+      "cells": 135,
+      "main": 59,
+      "headwaters": 23,
+      "junctions": 11,
+      "mouths": 10,
+      "estuaries": 2,
+      "rapids": 5,
+      "waterfalls": 1,
+      "floodplain": 84,
+      "lakes": 1
+     },
+     "isolatedValleys": 0,
+     "rainfall": 0.508,
+     "temperatureC": 12.4,
+     "plantAbundance": 0.386,
+     "biomes": {
+      "coast": 0.103,
+      "highland": 0.177,
+      "grassland": 0.355,
+      "river": 0.134,
+      "forest": 0.023,
+      "floodplain": 0.076,
+      "tundra": 0.132
+     },
+     "hazards": {
+      "rapids": 0.024,
+      "flood": 0.093,
+      "cold": 0.277,
+      "waterfall": 0.008
+     },
+     "species": [
+      "oak",
+      "berry",
+      "grass",
+      "shrub",
+      "humanoid",
+      "deer",
+      "hare"
+     ],
+     "spawn": {
+      "cell": 4858,
+      "score": 0.825,
+      "cells": 23
+     }
+    },
+    {
+     "id": "CONTINENT_C",
+     "landShare": 0.2507,
+     "majorShare": 0.998,
+     "faces": [
+      "E",
+      "N",
+      "F",
+      "B"
+     ],
+     "islands": 1,
+     "mountains": 0.831,
+     "plains": 0.169,
+     "forest": 0.255,
+     "grassland": 0,
+     "rivers": {
+      "basins": 10,
+      "cells": 71,
+      "main": 23,
+      "headwaters": 11,
+      "junctions": 1,
+      "mouths": 10,
+      "estuaries": 2,
+      "rapids": 24,
+      "waterfalls": 8,
+      "floodplain": 4,
+      "lakes": 0
+     },
+     "isolatedValleys": 0,
+     "rainfall": 0.836,
+     "temperatureC": -2.2,
+     "plantAbundance": 0.181,
+     "biomes": {
+      "coast": 0.09,
+      "river": 0.101,
+      "alpine": 0.362,
+      "forest": 0.161,
+      "tundra": 0.282,
+      "floodplain": 0.004
+     },
+     "hazards": {
+      "rockfall": 0.416,
+      "waterfall": 0.05,
+      "rapids": 0.125,
+      "cold": 0.842,
+      "flood": 0.011
+     },
+     "species": [
+      "pine",
+      "broadleaf",
+      "berry",
+      "grass",
+      "shrub",
+      "humanoid",
+      "ibex"
+     ],
+     "spawn": {
+      "cell": 3266,
+      "score": 0.925,
+      "cells": 5
+     }
+    }
+   ],
+   "species": [
+    {
+     "id": "pine",
+     "simulation": "active",
+     "cells": {
+      "CONTINENT_A": 524,
+      "CONTINENT_B": null,
+      "CONTINENT_C": 133
+     }
+    },
+    {
+     "id": "oak",
+     "simulation": "active",
+     "cells": {
+      "CONTINENT_A": 435,
+      "CONTINENT_B": 102,
+      "CONTINENT_C": null
+     }
+    },
+    {
+     "id": "broadleaf",
+     "simulation": "active",
+     "cells": {
+      "CONTINENT_A": 551,
+      "CONTINENT_B": null,
+      "CONTINENT_C": 94
+     }
+    },
+    {
+     "id": "berry",
+     "simulation": "active",
+     "cells": {
+      "CONTINENT_A": 542,
+      "CONTINENT_B": 441,
+      "CONTINENT_C": 102
+     }
+    },
+    {
+     "id": "grass",
+     "simulation": "active",
+     "cells": {
+      "CONTINENT_A": 372,
+      "CONTINENT_B": 700,
+      "CONTINENT_C": 80
+     }
+    },
+    {
+     "id": "shrub",
+     "simulation": "active",
+     "cells": {
+      "CONTINENT_A": null,
+      "CONTINENT_B": 620,
+      "CONTINENT_C": 341
+     }
+    },
+    {
+     "id": "humanoid",
+     "simulation": "active",
+     "cells": {
+      "CONTINENT_A": 648,
+      "CONTINENT_B": 587,
+      "CONTINENT_C": 137
+     }
+    },
+    {
+     "id": "deer",
+     "simulation": "active",
+     "cells": {
+      "CONTINENT_A": 661,
+      "CONTINENT_B": 625,
+      "CONTINENT_C": null
+     }
+    },
+    {
+     "id": "ibex",
+     "simulation": "prepared",
+     "cells": {
+      "CONTINENT_A": null,
+      "CONTINENT_B": null,
+      "CONTINENT_C": 304
+     }
+    },
+    {
+     "id": "hare",
+     "simulation": "prepared",
+     "cells": {
+      "CONTINENT_A": null,
+      "CONTINENT_B": 499,
+      "CONTINENT_C": null
+     }
+    }
+   ]
+  },
+  {
+   "seed": 9,
+   "generationMs": 448.2,
+   "ecosystemMs": 420.2,
+   "attempt": 0,
+   "valid": true,
+   "ocean": 0.5998,
+   "lakes": 0.0008,
+   "mountains": 0.2,
+   "plains": 0.2001,
+   "coastOnFaceEdges": 0.0239,
+   "linksOnFaceEdges": 0.0303,
+   "continents": [
+    {
+     "id": "CONTINENT_A",
+     "landShare": 0.3992,
+     "majorShare": 1,
+     "faces": [
+      "E",
+      "S",
+      "F"
+     ],
+     "islands": 0,
+     "mountains": 0.688,
+     "plains": 0.312,
+     "forest": 0.44,
+     "grassland": 0.098,
+     "rivers": {
+      "basins": 13,
+      "cells": 155,
+      "main": 89,
+      "headwaters": 21,
+      "junctions": 8,
+      "mouths": 12,
+      "estuaries": 5,
+      "rapids": 13,
+      "waterfalls": 5,
+      "floodplain": 38,
+      "lakes": 0
+     },
+     "isolatedValleys": 4,
+     "rainfall": 0.689,
+     "temperatureC": 10.7,
+     "plantAbundance": 0.445,
+     "biomes": {
+      "coast": 0.095,
+      "forest": 0.367,
+      "alpine": 0.167,
+      "river": 0.143,
+      "highland": 0.089,
+      "floodplain": 0.037,
+      "tundra": 0.061,
+      "grassland": 0.042
+     },
+     "hazards": {
+      "cold": 0.302,
+      "rockfall": 0.335,
+      "rapids": 0.057,
+      "flood": 0.054,
+      "waterfall": 0.031
+     },
+     "species": [
+      "pine",
+      "oak",
+      "broadleaf",
+      "berry",
+      "grass",
+      "humanoid",
+      "deer"
+     ],
+     "spawn": {
+      "cell": 4742,
+      "score": 1,
+      "cells": 18
+     }
+    },
+    {
+     "id": "CONTINENT_B",
+     "landShare": 0.3504,
+     "majorShare": 0.9993,
+     "faces": [
+      "W",
+      "N",
+      "S",
+      "F",
+      "B"
+     ],
+     "islands": 1,
+     "mountains": 0.127,
+     "plains": 0.873,
+     "forest": 0.053,
+     "grassland": 0.695,
+     "rivers": {
+      "basins": 18,
+      "cells": 108,
+      "main": 27,
+      "headwaters": 25,
+      "junctions": 3,
+      "mouths": 22,
+      "estuaries": 4,
+      "rapids": 8,
+      "waterfalls": 1,
+      "floodplain": 34,
+      "lakes": 4
+     },
+     "isolatedValleys": 0,
+     "rainfall": 0.496,
+     "temperatureC": 17.4,
+     "plantAbundance": 0.537,
+     "biomes": {
+      "coast": 0.124,
+      "grassland": 0.548,
+      "highland": 0.12,
+      "forest": 0.048,
+      "river": 0.125,
+      "floodplain": 0.036
+     },
+     "hazards": {
+      "rapids": 0.042,
+      "flood": 0.051,
+      "waterfall": 0.008,
+      "cold": 0.022
+     },
+     "species": [
+      "oak",
+      "berry",
+      "grass",
+      "shrub",
+      "humanoid",
+      "deer",
+      "hare"
+     ],
+     "spawn": {
+      "cell": 1911,
+      "score": 0.825,
+      "cells": 23
+     }
+    },
+    {
+     "id": "CONTINENT_C",
+     "landShare": 0.2504,
+     "majorShare": 0.9819,
+     "faces": [
+      "E",
+      "S",
+      "B"
+     ],
+     "islands": 3,
+     "mountains": 0.723,
+     "plains": 0.277,
+     "forest": 0.476,
+     "grassland": 0.001,
+     "rivers": {
+      "basins": 10,
+      "cells": 62,
+      "main": 11,
+      "headwaters": 10,
+      "junctions": 0,
+      "mouths": 10,
+      "estuaries": 1,
+      "rapids": 12,
+      "waterfalls": 3,
+      "floodplain": 8,
+      "lakes": 0
+     },
+     "isolatedValleys": 1,
+     "rainfall": 0.816,
+     "temperatureC": 10.7,
+     "plantAbundance": 0.344,
+     "biomes": {
+      "forest": 0.3,
+      "coast": 0.164,
+      "alpine": 0.436,
+      "river": 0.087,
+      "floodplain": 0.013
+     },
+     "hazards": {
+      "rockfall": 0.569,
+      "cold": 0.218,
+      "flood": 0.02,
+      "rapids": 0.08,
+      "waterfall": 0.031
+     },
+     "species": [
+      "pine",
+      "broadleaf",
+      "berry",
+      "grass",
+      "shrub",
+      "humanoid",
+      "ibex"
+     ],
+     "spawn": {
+      "cell": 5830,
+      "score": 0.725,
+      "cells": 8
+     }
+    }
+   ],
+   "species": [
+    {
+     "id": "pine",
+     "simulation": "active",
+     "cells": {
+      "CONTINENT_A": 490,
+      "CONTINENT_B": null,
+      "CONTINENT_C": 182
+     }
+    },
+    {
+     "id": "oak",
+     "simulation": "active",
+     "cells": {
+      "CONTINENT_A": 393,
+      "CONTINENT_B": 73,
+      "CONTINENT_C": null
+     }
+    },
+    {
+     "id": "broadleaf",
+     "simulation": "active",
+     "cells": {
+      "CONTINENT_A": 471,
+      "CONTINENT_B": null,
+      "CONTINENT_C": 232
+     }
+    },
+    {
+     "id": "berry",
+     "simulation": "active",
+     "cells": {
+      "CONTINENT_A": 461,
+      "CONTINENT_B": 547,
+      "CONTINENT_C": 190
+     }
+    },
+    {
+     "id": "grass",
+     "simulation": "active",
+     "cells": {
+      "CONTINENT_A": 253,
+      "CONTINENT_B": 730,
+      "CONTINENT_C": 115
+     }
+    },
+    {
+     "id": "shrub",
+     "simulation": "active",
+     "cells": {
+      "CONTINENT_A": null,
+      "CONTINENT_B": 696,
+      "CONTINENT_C": 365
+     }
+    },
+    {
+     "id": "humanoid",
+     "simulation": "active",
+     "cells": {
+      "CONTINENT_A": 547,
+      "CONTINENT_B": 703,
+      "CONTINENT_C": 269
+     }
+    },
+    {
+     "id": "deer",
+     "simulation": "active",
+     "cells": {
+      "CONTINENT_A": 565,
+      "CONTINENT_B": 629,
+      "CONTINENT_C": null
+     }
+    },
+    {
+     "id": "ibex",
+     "simulation": "prepared",
+     "cells": {
+      "CONTINENT_A": null,
+      "CONTINENT_B": null,
+      "CONTINENT_C": 258
+     }
+    },
+    {
+     "id": "hare",
+     "simulation": "prepared",
+     "cells": {
+      "CONTINENT_A": null,
+      "CONTINENT_B": 639,
+      "CONTINENT_C": null
+     }
+    }
+   ]
+  }
+ ]
+}

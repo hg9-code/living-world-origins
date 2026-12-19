@@ -225,7 +225,7 @@ test("checkpoints whose resources disagree with their geography are rejected", a
   await expect(sim.restore(await seal(swapped))).rejects.toThrow();
   // Unknown or future rule ids.
   const future = structuredClone(p);
-  future.world = { ...models.natural2, geography: "continents-3" } as unknown as WorldModel;
+  future.world = { ...models.natural2, geography: "continents-99" } as unknown as WorldModel;
   await expect(sim.restore(await seal(future))).rejects.toThrow();
   // The untouched checkpoint still restores.
   expect((await sim.restore(s)).world).toEqual(models.natural2);

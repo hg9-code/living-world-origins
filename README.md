@@ -14,6 +14,7 @@ Open `?PHASE_12A1R_REALISTIC_PLANET_DEMO` to see the planet rebuilt from continu
 - **Host worlds.** Create one with `npm run sim:host -- start --world natural --model ecology --dir runs/natural`.
 - **Old checkpoints.** Migrate a legacy checkpoint with `npm run world:migrate -- --import <transfer.json> --out <new.json> --model natural`.
 - **Natural geography (OPT.4).** `natural2` worlds (`&world=natural2&radius=128` in the demo, `--world natural2 --radius 128` for the host) have oceans, ocean-centred faces and scale-aware relief. Existing worlds change only by migration: `--model natural2 --stranded anchor`, with a verified `--rollback <backup> --out <file>`.
+- **Three continents (OPT.4R).** `natural3` worlds (`&world=natural3&radius=128`, `--world natural3`) have exactly three continents (A 40 %, B 35 %, C 25 % of land) separated by ocean. The planet is 60 % ocean, 20 % mountains/hills and 20 % plains. Each continent has its own terrain, rivers (rapids, waterfalls, estuaries), climate and species table. The page's "Lớp chẩn đoán" shows continents, species richness and spawn suitability. Migrate with `--model natural3`. [OPT.4R report](docs/performance/PHASE_12A_OPT4R_REPORT.md)
 
 [Versions, migration policy and evidence](docs/PHASE_12A1R2_AUTHORITY_MIGRATION.md)
 

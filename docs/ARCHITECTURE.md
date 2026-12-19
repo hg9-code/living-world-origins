@@ -99,11 +99,13 @@ Since OPT.3, LOD transitions are geomorphed and patch seams are continuous. All 
 
 Since the 12A.1R.2 authority migration, a version 2 checkpoint names its rules in `world = { geography, terrain, collision }`:
 
-- **Geography:** `fixture-1`, `continents-1` or `continents-2` (OPT.4).
+- **Geography:** `fixture-1`, `continents-1`, `continents-2` (OPT.4) or `continents-3` (OPT.4R).
 - **Terrain:** `cells-1`, `relief-1` or `relief-2` (OPT.4).
 - **Collision:** `cells-1`, `trunks-1` or `trunks-2` (OPT.4).
 
-Released rule ids are frozen: a change in output gets a new id (for example `continents-3`), never an edit of an existing one. Hosts reject ids they do not know, so an older host refuses a newer world instead of misreading it.
+A `continents-3` world also names `ecosystem` (`ecosystems-1`) and `species` (`species-1`); these two keys exist exactly when the geography is `continents-3`.
+
+Released rule ids are frozen: a change in output gets a new id (for example `continents-4`), never an edit of an existing one. Hosts reject ids they do not know, so an older host refuses a newer world instead of misreading it.
 
 `src/biosphere/authority.ts` is the only lookup for these rules. It serves the simulation, navigation, body placement, the migration and the renderer.
 
@@ -137,6 +139,47 @@ The `natural2` preset is `continents-2` + `relief-2` + `trunks-2`:
 `--rollback <backup> --out <new>` checks the backup's content against the hash in its name and its checkpoint integrity, then restores it byte for byte to a new path.
 
 For actors that cannot stand under the new rules, `--stranded anchor` moves them to the nearest standable point around their region's site (rings out to 40 m, reported). `hold` and `nearest` behave as before.
+
+#### Three continents and ecosystems (OPT.4R)
+
+`continents-3` (`src/biosphere/continents3.ts`) builds land from three continental plates instead of free noise:
+
+- **Plates.** Plate centres sit on a seeded, randomly rotated tetrahedron (109.5° apart). Each plate has its own elongation axis, so continents cross several cube faces and their outlines do not follow face edges.
+- **Land field.** The continuous land field is `f(v) = min(s₁ + coast noise, s₁ − s₂ − strait)`, where s₁ ≥ s₂ are the two highest plate scores at the domain-warped point. The second term is negative on the whole bisector between two plates, so two continents can never touch in the continuous field. The cell classes are the sign of `f` at cell centres.
+- **Calibration.** Plate offsets are calibrated with true cell solid angles (cube cells are not equal-area) so that land shares are A 40 %, B 35 %, C 25 % and the ocean covers 60 %. The two continent identifiers are fixed by this order.
+- **Validation and retry.** A layout is accepted only if each plate's largest landmass holds at least 85 % of its land, every other landmass is under 2 % of all land, and no land of two plates lies within two cells. Otherwise the next of eight seeded rotations is tried; seeds 1–19 and 73 pass on the first or second.
+- **Terrain classes.** A ruggedness field mixes the profiles of the plates (ridge frequency and amplitude, hills, highland plateau) and is zero at the coast. Its area-weighted median over land splits mountains/hills from plains, so each covers 20 % of the planet while the shares differ per continent. Upper quantiles of the mountain class become scree, ridge and cliff cells; low-noise bands become passes.
+- **Hydrology.** Priority-flood drainage (shared with continents-1/2) and flow accumulation; rivers form above each continent's threshold flow.
+  - Each river is classified into headwaters (traced up to the source), junctions, main rivers, floodplains, mouths and estuaries.
+  - Rapids and waterfalls come from the drop of each reach. They are always deep water, never fords.
+  - Enclosed water bodies are lakes.
+  - Drainage ends at water of its own continent, so no river crosses an ocean gap.
+  - The water surface stays at sea level: rapids and waterfalls are authoritative hydrology classes, not elevated water surfaces.
+- **Forests.** Forests come from a rainfall index: continent rainfall, noise, river moisture and orographic lift.
+- **Configuration.** Everything is configured in `continents3Config`. Changing the configuration requires a new geography id.
+
+The geography exposes its `atlas`: per-cell continent, landmass (continent or island), terrain class, rainfall, hydrology flags, downstream cell and flow, plus continuous `continentAt(v)` and plate weights.
+
+`src/biosphere/ecosystems.ts` derives everything ecological from the atlas through configured rules:
+
+- `habitatAt(v)`: continent, landmass, terrain class, biome, rainfall, temperature (latitude, elevation and continent offset), fresh water and hazards (flood, rapids, waterfall, rockfall, cold).
+- `continentOfRegion(face)`: area shares of each continent and the ocean in an authority region. A continent spans several regions and a region several continents. Continent membership never replaces region ownership, epochs or authority.
+- `species-1`:
+  - flora reuse the GLB catalog;
+  - humanoids and deer are the simulated fauna;
+  - ibex and hare are prepared definitions only;
+  - deer, ibex and hare have no models.
+  - Every food source is a plant.
+  - The species distribution, cells and populations, follows from habitat suitability on each species' continents.
+- `spawnRegions` / `spawnPoint`: one suitable spawn region per continent (open land with water and food nearby, no hazard). The caller picks a standable point inside it with the authoritative rules.
+
+These are host-side planning tables, prepared for future independent populations. Today's per-region ecology, founders and grazers are unchanged, and NPCs receive none of this data (their memories are identical to natural2 worlds).
+
+**Checkpoints.** A natural3 checkpoint records its continents (ids, plate centres ×1e5 and land shares in ‰) in `Planet.continents`. Every restore recomputes them from the seed and rejects a mismatch, a missing record, or a record on a non-continents-3 world. A migration to natural3 adds the record and leaves actors where they are unless the stranded policy moves them (reported). A migration away from natural3 removes the record and says so in the report.
+
+**Distributed hosts.** Terrain workers and every host rebuild the same atlas from the seed and the geography id. `check-host.mjs --world natural3` asserts identical continent records on every replica, and the geography digest covers the atlas across processes.
+
+**Debug overlays** (natural3 page, "Lớp chẩn đoán"): continents, species richness and spawn suitability. They are presentation-only equirect textures on a sphere drawn from orbit.
 
 #### Terrain materials and LOD (OPT.4)
 

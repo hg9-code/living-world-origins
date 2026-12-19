@@ -11,6 +11,12 @@ import { SphericalWorld, normal, type V } from "../planet/geometry";
 import { sharedFlora } from "./flora";
 import { geography, geographies, type GeographyId } from "./geography";
 import { relief } from "./relief";
+import {
+  ecosystemRules,
+  speciesRules,
+  type EcosystemRule,
+  type SpeciesRule,
+} from "./ecosystems";
 import { evaluate, locate, surface, walker, type Kind } from "./terrain";
 
 export const terrainRules = ["cells-1", "relief-1", "relief-2"] as const;
@@ -19,6 +25,12 @@ export type WorldModel = {
   geography: GeographyId;
   terrain: (typeof terrainRules)[number];
   collision: (typeof collisionRules)[number];
+  /**
+   * Continental ecosystem rules and species distribution (OPT.4R). Present
+   * exactly when the geography is continents-3; older models have neither.
+   */
+  ecosystem?: EcosystemRule;
+  species?: SpeciesRule;
 };
 export const legacyModel: WorldModel = Object.freeze({
   geography: "fixture-1",
@@ -48,18 +60,38 @@ export const natural2Model: WorldModel = Object.freeze({
   terrain: "relief-2",
   collision: "trunks-2",
 });
+/**
+ * OPT.4R three-continent world: continents-3 geography (exactly three
+ * continents, 60 % ocean, 20 % mountains/hills, 20 % plains), relief-2,
+ * trunks-2, ecosystems-1 environmental rules and species-1 distribution.
+ */
+export const natural3Model: WorldModel = Object.freeze({
+  geography: "continents-3",
+  terrain: "relief-2",
+  collision: "trunks-2",
+  ecosystem: "ecosystems-1",
+  species: "species-1",
+});
 export const models = {
   legacy: legacyModel,
   compatible: compatibleModel,
   natural: naturalModel,
   natural2: natural2Model,
+  natural3: natural3Model,
 };
 
 export function validModel(m: unknown): m is WorldModel {
   if (!m || typeof m !== "object") return false;
   const o = m as Record<string, unknown>;
+  const continental = o.geography === "continents-3";
   return (
-    Object.keys(o).sort().join() === "collision,geography,terrain" &&
+    Object.keys(o).sort().join() ===
+      (continental
+        ? "collision,ecosystem,geography,species,terrain"
+        : "collision,geography,terrain") &&
+    (!continental ||
+      (ecosystemRules.includes(o.ecosystem as EcosystemRule) &&
+        speciesRules.includes(o.species as SpeciesRule))) &&
     geographies.includes(o.geography as GeographyId) &&
     terrainRules.includes(o.terrain as WorldModel["terrain"]) &&
     collisionRules.includes(o.collision as WorldModel["collision"])
@@ -68,7 +100,9 @@ export function validModel(m: unknown): m is WorldModel {
 export const sameModel = (a: WorldModel, b: WorldModel) =>
   a.geography === b.geography &&
   a.terrain === b.terrain &&
-  a.collision === b.collision;
+  a.collision === b.collision &&
+  a.ecosystem === b.ecosystem &&
+  a.species === b.species;
 
 /** Planetary scale presets. Cells stay 33×33 per face, so cells grow with R. */
 export const scales = {

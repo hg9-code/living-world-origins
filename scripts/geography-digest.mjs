@@ -16,6 +16,10 @@ export function digestOf(m, seed, world, radius) {
   const cells = 6 * m.size * m.size;
   for (let n = 0; n < cells; n++) h.update(g.kind(n, 0) + g.kind(n, 75) + ",");
   for (const f of ["E", "W", "N", "S", "F", "B"]) h.update(g.siteCell(f) + ":" + g.site(f).join(",") + ";");
+  // continents-3: the atlas (continent, landmass, terrain class, hydrology).
+  if (g.atlas)
+    for (const k of ["continent", "landmass", "major", "terrain", "hydro"])
+      h.update(Buffer.from(g.atlas[k].buffer, g.atlas[k].byteOffset, g.atlas[k].byteLength));
   const f64 = new Float64Array(5);
   for (let n = 0; n < cells; n += 3) {
     const s = r.sample([r.centres[n * 3] + 1e-3, r.centres[n * 3 + 1], r.centres[n * 3 + 2]]);
