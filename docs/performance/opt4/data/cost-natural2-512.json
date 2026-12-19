@@ -1,0 +1,31 @@
+{
+ "world": "natural2",
+ "radius": 512,
+ "res": 24,
+ "rows": [
+  {
+   "span": 1,
+   "buildMs": 5.7,
+   "morphMs": 0.98,
+   "materialMs": 7.83
+  },
+  {
+   "span": 0.25,
+   "buildMs": 4.29,
+   "morphMs": 0.77,
+   "materialMs": 6.33
+  },
+  {
+   "span": 0.0625,
+   "buildMs": 3.73,
+   "morphMs": 0.63,
+   "materialMs": 7.07
+  },
+  {
+   "span": 0.0156,
+   "buildMs": 3.5,
+   "morphMs": 0.57,
+   "materialMs": 6.85
+  }
+ ]
+}

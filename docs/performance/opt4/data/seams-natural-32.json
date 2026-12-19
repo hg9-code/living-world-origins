@@ -1,0 +1,38 @@
+{
+ "world": "natural",
+ "radius": 32,
+ "seed": 73,
+ "res": 16,
+ "materialRule": "material-2",
+ "sameLevel": {
+  "shared": 17,
+  "oldColour": 0.11105674505233765,
+  "oldSplat": 1,
+  "colour": 0,
+  "splat": 0
+ },
+ "mixedLevel": {
+  "shared": 9,
+  "oldColour": 0.09719565883278847,
+  "oldSplat": 1,
+  "colour": 0,
+  "splat": 0,
+  "morphTargetVsInterpolation": 0.00196078431372549
+ },
+ "faceEdge": {
+  "faces": "E|F",
+  "shared": 13,
+  "oldColour": 0.022800713777542114,
+  "oldSplat": 0,
+  "colour": 0,
+  "splat": 0
+ },
+ "corner": {
+  "faces": "E|F|N",
+  "shared": 27,
+  "oldColour": 0.006961748003959656,
+  "oldSplat": 0.000004589557647705078,
+  "colour": 0,
+  "splat": 0
+ }
+}

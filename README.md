@@ -13,12 +13,13 @@ Open `?PHASE_12A1R_REALISTIC_PLANET_DEMO` to see the planet rebuilt from continu
 - **Natural world.** Open `?PHASE_12A1R_REALISTIC_PLANET_DEMO&world=natural` for the versioned procedural continents. Add `&radius=128` for a larger planet.
 - **Host worlds.** Create one with `npm run sim:host -- start --world natural --model ecology --dir runs/natural`.
 - **Old checkpoints.** Migrate a legacy checkpoint with `npm run world:migrate -- --import <transfer.json> --out <new.json> --model natural`.
+- **Natural geography (OPT.4).** `natural2` worlds (`&world=natural2&radius=128` in the demo, `--world natural2 --radius 128` for the host) have oceans, ocean-centred faces and scale-aware relief. Existing worlds change only by migration: `--model natural2 --stranded anchor`, with a verified `--rollback <backup> --out <file>`.
 
 [Versions, migration policy and evidence](docs/PHASE_12A1R2_AUTHORITY_MIGRATION.md)
 
 ### Terrain streaming and LOD
 
-Terrain and props are built in workers. LOD changes geomorph smoothly, with seam-continuous patches across cube faces. Add `&geomorph=0` to compare with the earlier instant LOD swaps. [Performance and LOD reports](docs/performance/PHASE_12A_OPT3_REPORT.md)
+Terrain and props are built in workers. LOD changes geomorph smoothly, with seam-continuous patches across cube faces. Add `&geomorph=0` to compare with the earlier instant LOD swaps. Terrain materials are level-independent, so there are no straight colour seams at LOD borders. The quadtree depth follows the planet radius (`&lodDepth=N` overrides it). [OPT.3 report](docs/performance/PHASE_12A_OPT3_REPORT.md) · [OPT.4 report](docs/performance/PHASE_12A_OPT4_REPORT.md)
 
 ## Phase 12A.1R.2-PRE.2 · Humanoid motion
 
