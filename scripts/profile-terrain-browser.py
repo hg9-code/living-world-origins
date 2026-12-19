@@ -22,6 +22,14 @@ WORKERS="default,0,1,2" (OPT.2) repeats every scenario per terrain worker
 setting: "default" leaves the URL alone (the build's own default), a number
 adds ?terrainWorkers=N (0 = main-thread fallback). Builds without OPT.2
 ignore the parameter, so the same command measures a pre-OPT.2 build.
+WARMUP="default,off,async,sync" (OPT.2R) repeats per shader warm-up mode
+(?warmup=; builds without OPT.2R ignore it). COMPLETE=1 (OPT.2R) waits for
+the full scene: terrain idle and props idle (propsPending 0 where the build
+reports it) with an unchanged instance count for 1.5 s; completeAtS is
+recorded next to the terrain-only convergedAtS. Start-up records long tasks
+from navigation to the first rendered frame, the first-frame time and the
+warm-up result.
+EXTRA_QUERY is appended to every page URL (e.g. "&terrainPredict=0").
 Uses SwiftShader unless CHROMIUM_ARGS overrides it. Presentation hooks only;
 the simulation stays paused and is never touched.
 """
@@ -49,6 +57,9 @@ args = os.getenv(
     "CHROMIUM_ARGS", "--enable-unsafe-swiftshader --use-angle=swiftshader"
 ).split()
 workers = os.getenv("WORKERS", "default").split(",")
+warmups = os.getenv("WARMUP", "default").split(",")
+complete = os.getenv("COMPLETE") == "1"
+extra_query = os.getenv("EXTRA_QUERY", "")
 out.mkdir(parents=True, exist_ok=True)
 
 # Installed before any page script: long tasks, event-loop lag and Event
@@ -92,23 +103,39 @@ def stats(v):
 
 
 def converge(page, label):
-    """Wait until no terrain patch is pending for 1.5 s, or time out."""
+    """Wait until no terrain patch is pending for 1.5 s (COMPLETE=1: and
+    the props are complete and stable), or time out."""
     start = time.time()
     quiet = None
+    full = None
+    instances = None
     polls = []
     converged_at = None
+    complete_at = None
     while time.time() - start < timeout_s:
         # Synthetic pointer moves exercise input handling during streaming.
         page.mouse.move(600 + len(polls) % 7, 400)
         t = page.evaluate("window.__origins.terrain()")
-        polls.append([round(time.time() - start, 2), t["pending"], t["builds"]])
+        polls.append([round(time.time() - start, 2), t["pending"], t["builds"], t.get("instances"), t.get("propsPending")])
         if t["pending"] == 0:
             quiet = quiet or time.time()
             converged_at = quiet - start
-            if time.time() - quiet > 1.5:
-                break
         else:
             quiet = None
+            converged_at = None
+        done = t["pending"] == 0 and t.get("propsPending", 0) == 0 and t.get("instances") == instances
+        if done:
+            full = full or time.time()
+            complete_at = full - start
+        else:
+            full = None
+            complete_at = None
+        instances = t.get("instances")
+        if complete:
+            if full and time.time() - full > 1.5:
+                break
+        elif quiet and time.time() - quiet > 1.5:
+            break
         page.wait_for_timeout(250)
     wall = time.time() - start
     return {
@@ -117,8 +144,41 @@ def converge(page, label):
         "converged": wall < timeout_s,
         # First poll (250 ms period) at which nothing was pending any more.
         "convergedAtS": converged_at if wall < timeout_s else None,
+        # COMPLETE=1: first poll of the final stable period (props included;
+        # stability is judged against the previous poll, 250 ms earlier).
+        "completeAtS": (complete_at - 0.25 if complete_at else None) if complete and wall < timeout_s else None,
         "polls": polls,
     }
+
+
+def worker_heaps(browser, page):
+    """Used JS heap (MB) of every dedicated worker (terrain workers), via a
+    browser-level CDP session. Contexts are closed between runs, so only the
+    current page's workers exist."""
+    try:
+        cdp = browser.new_browser_cdp_session()
+        replies = {}
+        cdp.on(
+            "Target.receivedMessageFromTarget",
+            lambda e: replies.setdefault(e["sessionId"], []).append(json.loads(e["message"])),
+        )
+        out = []
+        for t in cdp.send("Target.getTargets")["targetInfos"]:
+            if t["type"] != "worker":
+                continue
+            sid = cdp.send("Target.attachToTarget", {"targetId": t["targetId"], "flatten": False})["sessionId"]
+            cdp.send("Target.sendMessageToTarget", {"sessionId": sid, "message": json.dumps({"id": 1, "method": "Runtime.getHeapUsage"})})
+            for _ in range(60):
+                got = [m for m in replies.get(sid, []) if m.get("id") == 1]
+                if got:
+                    out.append(got[0]["result"]["usedSize"] / 1048576)
+                    break
+                page.wait_for_timeout(50)
+            cdp.send("Target.detachFromTarget", {"sessionId": sid})
+        cdp.detach()
+        return out
+    except Exception as e:  # diagnostics only
+        return [str(e)[:120]]
 
 
 def view(page, name, action, cdp=None):
@@ -140,6 +200,7 @@ def view(page, name, action, cdp=None):
         "heapMB": page.evaluate(
             "performance.memory ? performance.memory.usedJSHeapSize / 1048576 : null"
         ),
+        "workerHeapMB": worker_heaps(page.context.browser, page),
         "longtasks": {
             **stats([d for _, d in p["longtasks"]]),
             "totalMs": sum(d for _, d in p["longtasks"]),
@@ -182,8 +243,8 @@ results = []
 with sync_playwright() as runtime:
     browser = runtime.chromium.launch(executable_path=os.getenv("CHROMIUM"), args=args)
     env = {"browser": browser.version, "args": args}
-    for (world, radius, quality), workers_param in [
-        (s, w) for s in scenarios for w in workers
+    for (world, radius, quality), workers_param, warm in [
+        (s, w, m) for s in scenarios for w in workers for m in warmups
     ]:
         for run in range(runs):
             ctx = browser.new_context(viewport={"width": 1200, "height": 800})
@@ -196,15 +257,25 @@ with sync_playwright() as runtime:
                 f"{base}/?PHASE_12A1R_REALISTIC_PLANET_DEMO&profile=terrain"
                 f"&quality={quality}&world={world}&radius={radius}"
                 + ("" if workers_param == "default" else f"&terrainWorkers={workers_param}")
+                + ("" if warm == "default" else f"&warmup={warm}")
+                + extra_query
             )
             page.locator("#notice").filter(has_text="Tick 0").wait_for(timeout=180000)
+            page.wait_for_function(
+                "performance.getEntriesByName('origins:first-frame').length > 0"
+                " || !(window.__origins && window.__origins.warmup)", timeout=180000)
             ready_s = time.time() - t0
+            page.wait_for_timeout(1500)  # settle the first frames
+            first = page.evaluate(drain)
             startup = page.evaluate(
                 "({ profile: window.__origins.profile(), library: window.__origins.library,"
+                " warmup: window.__origins.warmup ? window.__origins.warmup() : null,"
+                " firstFrameMs: (performance.getEntriesByName('origins:first-frame')[0] || {}).startTime ?? null,"
                 " nav: performance.getEntriesByType('navigation').map(e => e.toJSON()),"
                 " paint: performance.getEntriesByType('paint').map(e => [e.name, e.startTime]) })"
             )
-            print(world, radius, quality, "workers", workers_param, "run", run, "ready", round(ready_s, 1), "s", flush=True)
+            startup["longtasks"] = first["longtasks"]
+            print(world, radius, quality, "workers", workers_param, "warmup", warm, "run", run, "ready", round(ready_s, 1), "s first frame", startup["firstFrameMs"], "startup longtasks", [round(d) for _, d in first["longtasks"]], startup["warmup"], flush=True)
             nova = page.evaluate("window.__origins.actorUp('Nova')")
             spot = page.evaluate(f"window.__origins.clearNear({nova}, 3)")
             ground = f"window.__origins.stand({spot},{nova},0.12)"
@@ -223,6 +294,8 @@ with sync_playwright() as runtime:
                 "radius": int(radius),
                 "quality": quality,
                 "workers": workers_param,
+                "warmup": warm,
+                "extraQuery": extra_query,
                 "run": run,
                 "readyS": ready_s,
                 "startup": startup,
@@ -249,6 +322,10 @@ with sync_playwright() as runtime:
                     v["longtasks"]["n"],
                     "max",
                     v["longtasks"]["max"],
+                    "complete at",
+                    v.get("completeAtS") and round(v["completeAtS"], 1),
+                    "newPrograms",
+                    v["profile"]["counters"].get("frame.newPrograms"),
                     flush=True,
                 )
             ctx.close()

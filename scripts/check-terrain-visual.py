@@ -10,7 +10,8 @@ landmark finder (nearest coast, pass, river, bridge, forest, ridge).
 EXTRA_QUERY is appended to the page URL (e.g. "&terrainWorkers=0" for the
 OPT.2 main-thread fallback). CONVERGE=1 waits, before each screenshot, until
 no terrain patch has been pending for 1 s (at most CONVERGE_S seconds) and
-records how long that took.
+records how long that took; where the build reports propsPending (OPT.2R),
+the shown patches' props must be complete too.
 Requires Python Playwright with Chromium. The viewpoints use presentation-only
 hooks on window.__origins; they never touch the simulation.
 """
@@ -84,8 +85,8 @@ with sync_playwright() as runtime:
         start, quiet = page.evaluate("performance.now()"), None
         while True:
             now = page.evaluate("performance.now()")
-            pending = page.evaluate("window.__origins.terrain().pending")
-            if pending == 0:
+            t = page.evaluate("window.__origins.terrain()")
+            if t["pending"] == 0 and t.get("propsPending", 0) == 0:
                 quiet = quiet or now
                 if now - quiet > 1000:
                     return (quiet - start) / 1000

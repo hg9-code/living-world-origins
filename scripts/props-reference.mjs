@@ -80,15 +80,10 @@ for (const [k, id] of assets.entries())
     }
     partsOf.set(id + ":" + lod, list);
   }
-// The layer set and LOD of each patch's props are observed through the
-// shared flora instance and the library (the source is not instrumented).
+// The layer set of each patch's props is observed through the shared flora
+// instance (the source is not instrumented); the LOD from the part names.
 let current = null;
-const library = {
-  parts: (id, lod) => {
-    if (current && !/^grass|^stone-01/.test(id)) current.lod = lod;
-    return partsOf.get(id + ":" + lod) ?? [];
-  },
-};
+const library = { parts: (id, lod) => partsOf.get(id + ":" + lod) ?? [] };
 const { sharedFlora } = await load("biosphere/flora");
 
 const seed = Number(flags.get("--seed"));
@@ -148,7 +143,12 @@ function collect(world, profile) {
         if (!props || !props.children.length) continue;
         const u = m.userData;
         const c = calls.get([u.face, u.a0, u.a1, u.b0, u.b1].join(":"));
-        const k = keyOf(u) + "|" + c.layers + ":" + c.lod;
+        // LOD of the patch: from the scene's part names (grass and pebbles
+        // always use "low"); "low" when only those are present.
+        const named = props.children
+          .map((m) => m.geometry.name.split(":"))
+          .find(([id]) => !/^grass|^stone-01/.test(id));
+        const k = keyOf(u) + "|" + c.layers + ":" + (named ? named[1] : "low");
         out.set(k, record(props));
       }
     }

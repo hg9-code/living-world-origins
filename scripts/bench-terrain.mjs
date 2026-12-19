@@ -13,13 +13,19 @@
 //     [--worlds legacy,natural] [--radii 32,128,512]
 //     [--lods low,medium,high] [--views orbital,regional,ground]
 //     [--cycles 6] [--seed 73] [--out file.json]
-//     [--workers 0] [--frame-ms 0]
+//     [--workers 0] [--frame-ms 0] [--props 0]
 //
 // OPT.2: --workers N generates patches in N Node worker threads through the
 // real scheduler and terrain worker runtime (0 = main-thread path, as in
 // OPT.1). --frame-ms F waits F ms between select() calls, simulating a
 // render loop at 1000/F fps, to show whether convergence depends on the
 // frame rate.
+//
+// OPT.2R: --props 1 adds GLB props with a stand-in library (the same
+// deterministic box parts as scripts/props-reference.mjs; placement code
+// only reads the part list) and converges each view until the props are
+// complete too: propsPending 0 where the code reports it, otherwise (older
+// code) until no props build happened for two consecutive select() calls.
 import { createServer } from "vite";
 import { spawnSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
@@ -38,6 +44,7 @@ const flags = new Map([
   ["--one", ""],
   ["--workers", "0"],
   ["--frame-ms", "0"],
+  ["--props", "0"],
 ]);
 const argv = process.argv.slice(2);
 for (let i = 0; i < argv.length; i += 2) {
@@ -91,8 +98,30 @@ async function one(spec) {
   );
   const T = await import("three");
   const { terrainNodePort } = await import("./terrain-port.mjs");
+  let library;
+  if (spec.props) {
+    const ids = [
+      "pine-01", "pine-02", "oak-01", "oak-02", "stone-01", "boulder-01",
+      "talus-01", "cliff-01", "grass-01", "grass-02", "shrub-01",
+      "broadleaf-01", "berry-01", "log-01", "branch-01",
+    ];
+    const material = new T.MeshBasicMaterial();
+    const parts = new Map();
+    for (const [k, id] of ids.entries())
+      for (const l of ["high", "medium", "low"]) {
+        const list = [];
+        for (let q = 0; q < (/pine|oak|broadleaf/.test(id) ? 2 : 1); q++) {
+          const g = new T.BoxGeometry(0.5 + k * 0.1, 1 + q, 0.4 + q * 0.2);
+          g.computeBoundingSphere();
+          list.push({ geometry: g, material });
+        }
+        parts.set(id + ":" + l, list);
+      }
+    library = { parts: (id, l) => parts.get(id + ":" + l) ?? [] };
+  }
   const tileOptions = (lod) => ({
     ...lod,
+    ...(library ? { library } : {}),
     ...(spec.workers
       ? { workers: { count: spec.workers, factory: terrainNodePort } }
       : {}),
@@ -117,11 +146,29 @@ async function one(spec) {
     const frames = [];
     const t0 = performance.now();
     let guard = 0;
+    let quiet = 0,
+      propBuilds = -1;
     for (;;) {
       const t = performance.now();
       tiles.select(camera, 0, lod.depth);
       frames.push(performance.now() - t);
-      if (tiles.stats().pending === 0 && frames.length > 1) break;
+      const st = tiles.stats();
+      if (!spec.props) {
+        if (st.pending === 0 && frames.length > 1) break;
+      } else if ("propsPending" in st) {
+        if (
+          st.pending === 0 &&
+          st.propsPending === 0 &&
+          st.streaming.queued + st.streaming.inflight + st.streaming.ready === 0 &&
+          frames.length > 1
+        )
+          break;
+      } else {
+        const b = P.summary().counters["props.builds"] ?? 0;
+        quiet = st.pending === 0 && b === propBuilds ? quiet + 1 : 0;
+        propBuilds = b;
+        if (quiet >= 2) break;
+      }
       if (++guard > 20000) throw new Error("did not converge: " + label);
       if (spec.frameMs) await sleep(spec.frameMs);
       else if (spec.workers) await sleep(0);
@@ -162,6 +209,7 @@ async function one(spec) {
       longFrames50: r.frames.filter((f) => f > 50).length,
       shown: s.shown,
       built: s.built,
+      instances: s.instances,
       triangles: s.triangles,
       profile: P.summary(),
     };
@@ -262,6 +310,7 @@ for (const world of list("--worlds"))
           cycles: Number(flags.get("--cycles")),
           workers: Number(flags.get("--workers")),
           frameMs: Number(flags.get("--frame-ms")),
+          props: Number(flags.get("--props")),
         };
         const p = spawnSync(
           process.execPath,
@@ -286,6 +335,8 @@ for (const world of list("--worlds"))
           g.wallMs.toFixed(0),
           "ms, frame p50/max",
           g.frameMs.median.toFixed(1) + "/" + g.frameMs.max.toFixed(1),
+          "| instances",
+          g.instances,
           "| build median",
           g.profile.stages["build.total"]?.median?.toFixed(2) ?? "-",
           "ms",

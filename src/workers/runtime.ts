@@ -211,6 +211,9 @@ export function runtime(role: Role) {
     patch: () => {
       throw Error('Terrain jobs need the terrain worker');
     },
+    props: () => {
+      throw Error('Terrain jobs need the terrain worker');
+    },
   };
   return async (request: Envelope): Promise<Envelope> => {
     validate(request, role, true);

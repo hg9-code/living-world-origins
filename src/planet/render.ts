@@ -4,6 +4,7 @@ import { characterBody, physicalTerrain } from '../biosphere/body';
 import { terrainTiles } from '../biosphere/mesh';
 import { terrainWorker } from '../workers/browser';
 import type { Library } from '../biosphere/library';
+import { warmShaders, type WarmupMode, type WarmupResult } from './shader-warmup';
 import { HabitatGlobe } from '../biosphere/globe';
 import { cell, locate, point, terrain as classify } from '../biosphere/terrain';
 import { actors as humanoids, forest, quality } from './art';
@@ -89,6 +90,7 @@ export function render(
       : lowProfile
         ? 1
         : Math.min(2, Math.max(1, (navigator.hardwareConcurrency || 2) - 1));
+  const predictParam = new URLSearchParams(location.search).get('terrainPredict');
   const tiles = embodied
     ? terrainTiles(
         w,
@@ -100,6 +102,8 @@ export function render(
               library,
               sparse: lowProfile,
               workers: { count: terrainWorkers, factory: terrainWorker },
+              // P3 prediction A/B (OPT.2R evaluation): ?terrainPredict=0|1.
+              predict: predictParam === '0' ? false : predictParam === '1' ? true : undefined,
             }
           : {},
       )
@@ -317,7 +321,12 @@ export function render(
     look = new T.Vector3();
   let contact = '';
   let frameStart = 0;
+  let firstFrame = true;
   function draw(time: number) {
+    if (firstFrame) {
+      firstFrame = false;
+      performance.mark('origins:first-frame');
+    }
     if (last && time > last) fps = fps * 0.9 + 100 / (time - last);
     if (last) {
       times.push(time - last);
@@ -691,8 +700,35 @@ export function render(
     } else renderer.render(scene, camera);
     requestAnimationFrame(draw);
   }
-  requestAnimationFrame(draw);
+  // Shader preparation (OPT.2R) before the first visible frame of the
+  // exploration scene; ?warmup=async|sync|off (A/B measurement).
+  const warmParam = new URLSearchParams(location.search).get('warmup');
+  const warmMode: WarmupMode =
+    warmParam === 'off' || warmParam === 'sync' || warmParam === 'async'
+      ? warmParam
+      : exploration && tiles
+        ? 'async'
+        : 'off';
+  let warmup: WarmupResult | undefined;
+  if (warmMode !== 'off' && tiles) {
+    performance.mark('origins:warmup-start');
+    warmShaders(renderer, scene, camera, { library, terrain: tiles.materials }, warmMode)
+      .then(
+        (r) => {
+          warmup = r;
+          performance.measure('origins:warmup', 'origins:warmup-start');
+          if (terrainProfiler.enabled) {
+            terrainProfiler.record('shader.warmup', r.ms);
+            terrainProfiler.record('shader.warmupBlocking', r.blockingMs);
+          }
+        },
+        (e) => console.warn('Shader warm-up failed; compiling on first use:', e),
+      )
+      .finally(() => requestAnimationFrame(draw));
+  } else requestAnimationFrame(draw);
   return {
+    /** Shader warm-up result (undefined until done or when disabled). */
+    warmup: () => warmup ?? { mode: warmMode },
     scale,
     view: (mode: string) => {
       cameraMode = mode;

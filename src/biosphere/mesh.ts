@@ -11,6 +11,11 @@
 // on the main thread under a per-call time budget. Queued work for patches
 // that are no longer wanted is dropped; stale results are rejected. Built
 // geometry of hidden patches stays in a bounded LRU cache, then is disposed.
+// OPT.2R: prop instance matrices of shown patches go through the same queue
+// (pure prop builder, prop-build.ts), so placement queries and transforms run
+// in the workers too; the main thread only creates InstancedMeshes from the
+// packed matrices (shared GLB geometry and materials) under the same commit
+// budget. Old props stay visible until their replacement is committed.
 //
 // Nothing here is authoritative: collision, traversal and NPC state come from
 // the simulation and the headless relief/flora modules.
@@ -19,6 +24,7 @@ import { faces, type SphericalWorld, type V } from '../planet/geometry';
 import { modelOf } from './authority';
 import { flooded } from './geography';
 import { sharedFlora, fromFace, type Placement } from './flora';
+import { buildProps as buildPropArrays, type PropArrays, type PropInput } from './prop-build';
 import {
   buildPatch,
   patchEdge,
@@ -82,7 +88,6 @@ type Node = {
   bytes?: number;
   predictedHit?: boolean;
 };
-type Job = { n: Node; kind: 'mesh' | 'props'; key: string; d: number };
 
 // Shared noise for the terrain and water shaders: value noise on world-space
 // metres (non-periodic, so no visible texture tiling at any scale).
@@ -285,6 +290,8 @@ export function terrainTiles(world: SphericalWorld, options: TileOptions = {}) {
     lastLatencyMs: 0,
     commits: 0,
     stale: 0,
+    /** Shown patches still waiting for their current prop set (OPT.2R). */
+    propsPending: 0,
   };
   const commitBudget = options.commitBudget ?? 4;
   const commitMax = options.commitMax ?? 32;
@@ -296,6 +303,7 @@ export function terrainTiles(world: SphericalWorld, options: TileOptions = {}) {
     factory: options.workers?.factory,
     workers: options.workers?.count ?? 0,
     timeoutMs: options.workers?.timeoutMs,
+    buildProps: buildPropsLocal,
     onFallback: (reason) =>
       console.warn('Terrain workers unavailable, building on the main thread:', reason),
   });
@@ -344,6 +352,14 @@ export function terrainTiles(world: SphericalWorld, options: TileOptions = {}) {
     radius: R,
   });
   /** Main-thread build through the pure builder (fallback, roots, legacy). */
+  /** Main-thread prop builder (fallback path): same pure builder. */
+  function buildPropsLocal(input: PropInput): PropArrays {
+    return buildPropArrays(
+      flora,
+      input,
+      P.enabled ? (stage, ms) => P.record(stage, ms) : undefined,
+    );
+  }
   function buildLocal(input: PatchInput): PatchArrays {
     const started = performance.now();
     // Profiling laps (no effect when the profiler is disabled).
@@ -456,17 +472,6 @@ export function terrainTiles(world: SphericalWorld, options: TileOptions = {}) {
   }
 
   // ----------------------------------------------------------- props ----
-  const sink: Partial<Record<Placement['asset'], number>> = {
-    'cliff-01': 0.55,
-    'boulder-01': 0.3,
-    'talus-01': 0.25,
-    'stone-01': 0.06,
-    'log-01': 0.08,
-  };
-  const frame = new T.Matrix4(),
-    ex = new T.Vector3(),
-    ey = new T.Vector3(),
-    ez = new T.Vector3();
   function propsFor(n: Node, limit: number, camera: T.Vector3) {
     if (!library || n.depth < Math.max(1, limit - 1)) return '';
     const distance = camera.distanceTo(n.centre) * R;
@@ -489,53 +494,37 @@ export function terrainTiles(world: SphericalWorld, options: TileOptions = {}) {
           : 'medium';
     return layers.join(',') + ':' + lod;
   }
-  function buildProps(n: Node, key: string) {
+  function propInput(n: Node, key: string): PropInput {
+    const [layerList, lod] = key.split(':') as [string, Lod];
+    return {
+      face: n.face,
+      a0: n.a0,
+      a1: n.a1,
+      b0: n.b0,
+      b1: n.b1,
+      layers: layerList.split(',') as Placement['layer'][],
+      lod,
+      radius: R,
+    };
+  }
+  /**
+   * Main-thread half of props: one InstancedMesh per GLB part over shared
+   * library geometry and materials, matrices copied from the packed arrays.
+   */
+  function commitProps(n: Node, key: string, built: PropArrays) {
+    const t0 = P.enabled ? performance.now() : 0;
     releaseProps(n);
     n.propsKey = key;
-    if (!key || !library) return;
-    const [layerList, lod] = key.split(':') as [string, Lod];
-    const t0 = P.enabled ? performance.now() : 0;
-    const placements = flora.within(
-      n.face,
-      n.a0,
-      n.a1,
-      n.b0,
-      n.b1,
-      layerList.split(',') as Placement['layer'][],
-    );
-    const t1 = P.enabled ? performance.now() : 0;
-    if (P.enabled) P.record('props.query', t1 - t0);
-    const byAsset = new Map<string, Placement[]>();
-    for (const p of placements) {
-      const list = byAsset.get(p.asset) ?? [];
-      list.push(p);
-      byAsset.set(p.asset, list);
-    }
+    if (!library) return;
     const props = new T.Group();
-    for (const [asset, list] of byAsset) {
-      const assetLod: Lod = asset.startsWith('grass') || asset === 'stone-01' ? 'low' : lod;
-      for (const part of library.parts(asset as Placement['asset'], assetLod)) {
-        const mesh = new T.InstancedMesh(part.geometry, part.material, list.length);
-        for (const [i, p] of list.entries()) {
-          const up = ey.set(...p.up);
-          const ref = Math.abs(p.up[1]) > 0.9 ? ex.set(1, 0, 0) : ex.set(0, 1, 0);
-          const e = new T.Vector3().crossVectors(ref, up).normalize();
-          const north = new T.Vector3().crossVectors(up, e);
-          const x = e.multiplyScalar(Math.cos(p.yaw)).addScaledVector(north, Math.sin(p.yaw));
-          ez.crossVectors(x, up);
-          const scale = p.scale / R;
-          frame.makeBasis(
-            x.clone().multiplyScalar(scale),
-            up.clone().multiplyScalar(scale),
-            ez.clone().multiplyScalar(scale),
-          );
-          const h = p.height - (sink[p.asset] ?? 0.04) * p.scale;
-          frame.setPosition(up.clone().multiplyScalar(1 + h / R));
-          mesh.setMatrixAt(i, frame);
-        }
+    for (const g of built.groups) {
+      const matrices = built.matrices.subarray(g.offset * 16, (g.offset + g.count) * 16);
+      for (const part of library.parts(g.asset, g.lod)) {
+        const mesh = new T.InstancedMesh(part.geometry, part.material, g.count);
+        (mesh.instanceMatrix.array as Float32Array).set(matrices);
         mesh.instanceMatrix.needsUpdate = true;
         mesh.computeBoundingSphere();
-        mesh.castShadow = !asset.startsWith('grass');
+        mesh.castShadow = !g.asset.startsWith('grass');
         mesh.receiveShadow = true;
         props.add(mesh);
       }
@@ -543,8 +532,8 @@ export function terrainTiles(world: SphericalWorld, options: TileOptions = {}) {
     n.props = props;
     n.mesh.add(props);
     if (P.enabled) {
-      P.record('props.instance', performance.now() - t1);
-      P.count('props.instances', placements.length);
+      P.record('props.commit', performance.now() - t0);
+      P.count('props.instances', built.instances);
       P.count('props.builds');
     }
   }
@@ -708,16 +697,32 @@ export function terrainTiles(world: SphericalWorld, options: TileOptions = {}) {
     for (const n of predicted)
       if (!n.built && !pendingNodes.has(n))
         meshJobs.push({ key: n.key, input: inputOf(n, resolution), priority: 3, distance: camera.distanceTo(n.centre) });
-    const jobs: Job[] = [];
+    // Props of shown patches join the same queue (P2 near, P3 far): terrain
+    // refinement (P0/P1) always ranks first. The old props stay shown until
+    // the new set is committed.
+    const propJobs = new Map<string, { n: Node; key: string }>();
     for (const n of shown) {
       const key = propsFor(n, hierarchy, camera);
-      if (key !== n.propsKey)
-        jobs.push({ n, kind: 'props', key, d: camera.distanceTo(n.centre) + 0.01 });
+      if (key === n.propsKey || !n.built) continue;
+      if (!key) {
+        releaseProps(n);
+        continue;
+      }
+      const d = camera.distanceTo(n.centre) + 0.01;
+      const jobKey = 'props:' + n.key + '|' + key;
+      propJobs.set(jobKey, { n, key });
+      meshJobs.push({
+        key: jobKey,
+        kind: 'props',
+        input: propInput(n, key),
+        priority: d < n.edge * 2 ? 2 : 3,
+        distance: d,
+      });
     }
-    jobs.sort((a, b) => a.d - b.d);
     if (P.enabled) {
       P.record('select.plan', performance.now() - planStart);
-      P.record('queue.jobs', meshJobs.length + jobs.length);
+      P.record('queue.jobs', meshJobs.length);
+      P.record('queue.propJobs', propJobs.size);
     }
     // Hand the wanted set to the scheduler: drops obsolete queued work,
     // re-prioritises, and (worker mode) dispatches to idle workers at once.
@@ -736,6 +741,27 @@ export function terrainTiles(world: SphericalWorld, options: TileOptions = {}) {
         (commits >= commitMax || performance.now() - commitStart > commitBudget)
       )
         break;
+      if (r.kind === 'props') {
+        // Ownership: the patch is still shown, built, and wants this set.
+        const job = propJobs.get(r.key);
+        if (!job || !job.n.built || !r.props) {
+          scheduler.reject(r.key);
+          stats.stale++;
+          continue;
+        }
+        scheduler.take(r.key);
+        const now = performance.now();
+        commitProps(job.n, job.key, r.props);
+        commits++;
+        stats.commits++;
+        if (P.enabled) {
+          if (r.via === 'worker') P.record('props.worker', r.buildMs);
+          P.record('props.queueWait', r.dispatchedAt - r.requestedAt);
+          P.record('props.commitWait', now - r.receivedAt);
+          P.record('props.latency', performance.now() - r.requestedAt);
+        }
+        continue;
+      }
       const n = byKey.get(r.key);
       // Ownership: the patch must still exist, be unbuilt and use this grid.
       if (!n || n.built || r.arrays.samples !== (resolution + 1) ** 2) {
@@ -775,13 +801,10 @@ export function terrainTiles(world: SphericalWorld, options: TileOptions = {}) {
       P.record('commit.count', commits);
       P.record('commit.deferred', scheduler.readyCount);
     }
-    // Props (main thread) share the remaining frame budget.
-    for (const job of jobs) {
-      if (done && performance.now() - start > budget) break;
-      if (job.n.built) buildProps(job.n, job.key);
-      done++;
-    }
     stats.pending = pendingNodes.size;
+    let propsPending = 0;
+    for (const { n, key } of propJobs.values()) if (n.propsKey !== key) propsPending++;
+    stats.propsPending = propsPending;
     // Re-evaluate what can be displayed after this call's commits.
     const visible: Node[] = [];
     for (const r of roots) display(r, visible);
@@ -846,6 +869,8 @@ export function terrainTiles(world: SphericalWorld, options: TileOptions = {}) {
     group,
     select,
     cells: size * size * faces.length,
+    /** Shared terrain and water materials (shader warm-up). */
+    materials: { terrain: material as T.Material, water: water.material as T.Material },
     setLibrary(next: Library) {
       library = next;
     },
