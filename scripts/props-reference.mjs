@@ -128,6 +128,10 @@ function collect(world, profile) {
     resolution: profile.resolution,
     budget: Infinity,
     cache: 0,
+    // OPT.3: unmorphed geometry and the pre-OPT.3 selection (no merge
+    // hysteresis, no morph-delayed coarsening), as the reference was taken.
+    geomorph: false,
+    mergeFactor: 1,
     library,
     sparse: profile.sparse,
   });

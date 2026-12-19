@@ -205,3 +205,29 @@ The embodiment suite exercises patch allocation, repeat coarsening, geometry dis
   - `scripts/check-terrain-visual.py` with `CONVERGE=1`, which also waits for props.
 
   See [the OPT.2R report](performance/PHASE_12A_OPT2R_REPORT.md#reproduction).
+
+### Seamless terrain LOD and geomorphing (OPT.3)
+
+- **Byte gates kept.** Both reference fixtures stay unregenerated and pass with 0 failures.
+  - The two reference scripts drive `terrainTiles()` with `geomorph: false, mergeFactor: 1`, which is the unmorphed geometry and the pre-OPT.3 selection the fixtures were recorded with.
+  - The pure builders are compared as before. OPT.3 adds arrays and never changes the builder's own arrays.
+- **`tests/terrain-geomorph.test.ts` (10 tests; the suite is 219 tests in 25 files):**
+  - **render-only data:** builder arrays unchanged; interior shading normals equal the builder's;
+  - **parent correspondence:** every child vertex lies on its parent's rendered triangles (≤ 1 mm), and even vertices are the parent's vertices;
+  - **unit normals:** shading and morph normals are unit length on every face, including the three-face cube corners, where the builder normal is kept (regression for black NaN cells found in the first OPT.3 screenshots);
+  - **side bits** and sunk skirts;
+  - **seams:**
+    - same-level neighbours inside a face and across all cube-face edges share border positions exactly, and their shading normals agree (max 0.0000° against 124° for builder normals);
+    - a stitched side lies on the coarser neighbour's edge, inside a face and across every cube-face edge (1.4 µm against 0.35 m unstitched);
+  - **hysteresis:** 0 shown-set changes over 60 jittered frames at a split threshold (59 without);
+  - **timed morph:** refine and coarsen with no holes on any face; first insertion at the parent shape; bounded per-frame morph steps; settles back to the 6 roots;
+  - **stitching and bounds:** stitching across cube faces near a corner; a patch count bounded under rapid zoom;
+  - **authority:** physical heights, relief samples and shown position bytes are identical with geomorph on and off.
+- **Adjusted:** worker/props equivalence tests replay the same camera path inline, because hysteresis makes the shown set depend on camera history. Teleport tests step a test clock until the geomorphed collapse completes. Transfer counts include the 3 new arrays.
+- **Manual:**
+  - `node scripts/lod-transitions.mjs` (headless, deterministic): rendered-surface pop per frame (m and px), border cracks and shown-set churn on four camera paths, at R 32/128/512, for OPT.3 and for `geomorph: false`;
+  - `scripts/check-lod-transitions.py`: the ten browser viewing scenarios with filmstrips and a terrain-stats timeline;
+  - `docs/performance/opt3/data/scan-black.py`: counts pure-black canvas pixels in screenshots (NaN shading or holes);
+  - `scripts/profile-terrain-browser.py` with `EXTRA_QUERY=&geomorph=0` to compare against the morph-free selection in the same build.
+
+  See [the OPT.3 report](performance/PHASE_12A_OPT3_REPORT.md#reproduction).

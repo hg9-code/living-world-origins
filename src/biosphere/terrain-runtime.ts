@@ -7,6 +7,7 @@
 // It needs no Web Crypto: terrain must keep working on insecure LAN origins.
 // Presentation only: nothing here is read by authority or collision.
 import { buildPatch } from "./patch-build";
+import { buildMorph } from "./patch-morph";
 import { buildProps } from "./prop-build";
 import { sharedFlora, type LayerName } from "./flora";
 import type { Lod } from "../assets/catalog";
@@ -32,7 +33,8 @@ export function terrainRuntime() {
         const q = request.payload as PatchRequest;
         if (!geographies.includes(q.geography as GeographyId))
           throw Error("Unknown geography " + q.geography);
-        const p = buildPatch(relief(q.seed, q.geography as GeographyId), {
+        const ground = relief(q.seed, q.geography as GeographyId);
+        const input = {
           face: q.face as Parameters<typeof buildPatch>[1]["face"],
           a0: q.a0,
           a1: q.a1,
@@ -40,7 +42,9 @@ export function terrainRuntime() {
           b1: q.b1,
           res: q.res,
           radius: q.radius,
-        });
+        };
+        const p = buildPatch(ground, input);
+        const m = buildMorph(ground, input, p);
         payload = {
           key: q.key,
           epoch: q.epoch,
@@ -52,6 +56,9 @@ export function terrainRuntime() {
           splatB: p.splatB,
           index: p.index,
           water: p.water ?? null,
+          shadeNormal: m.shadeNormal,
+          morph: m.morph,
+          morphNormal: m.morphNormal,
           triangles: p.triangles,
           samples: p.samples,
         };

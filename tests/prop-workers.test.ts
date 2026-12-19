@@ -327,11 +327,16 @@ describe('prop scheduling', () => {
   });
 });
 
+/** Test clock: each call advances 1 s, so every LOD morph completes in one select. */
+function steps() {
+  let t = 0;
+  return () => (t += 1000);
+}
 async function converge(tiles: ReturnType<typeof terrainTiles>, camera: T.Vector3, depth: number, frames = 3000) {
   for (let f = 0; f < frames; f++) {
     tiles.select(camera, 0, depth);
     const s = tiles.stats();
-    if (s.pending === 0 && s.propsPending === 0 && s.streaming.queued === 0 && s.streaming.inflight === 0 && s.streaming.ready === 0) {
+    if (s.pending === 0 && s.morphing === 0 && s.propsPending === 0 && s.streaming.queued === 0 && s.streaming.inflight === 0 && s.streaming.ready === 0) {
       tiles.select(camera, 0, depth);
       if (tiles.stats().propsPending === 0 && tiles.stats().streaming.queued === 0) return f;
     }
@@ -346,9 +351,9 @@ describe('props with real worker threads', () => {
     terrainProfiler.enable();
     const library = stubLibrary();
     const w = worldOf(32, 73, naturalModel);
-    const inline = terrainTiles(w, { resolution: 16, budget: Infinity, cache: 16, library });
+    const inline = terrainTiles(w, { resolution: 16, budget: Infinity, cache: 16, library, now: steps() });
     terrainProfiler.reset();
-    const workers = terrainTiles(w, { resolution: 16, budget: 8, cache: 16, library, workers: { count: 2, factory: terrainNodePort } });
+    const workers = terrainTiles(w, { resolution: 16, budget: 8, cache: 16, library, workers: { count: 2, factory: terrainNodePort }, now: steps() });
     try {
       const near = new T.Vector3(...point(cell(1, 1))).multiplyScalar(1 + 2 / 32);
       const far = new T.Vector3(...point(cell(-8, 6))).multiplyScalar(1 + 2 / 32);
@@ -361,7 +366,9 @@ describe('props with real worker threads', () => {
       expect(summary.stages['props.query']).toBeUndefined();
       expect(summary.stages['props.worker'].count).toBeGreaterThan(0);
       expect(summary.stages['props.commit'].count).toBe(summary.stages['props.worker'].count);
-      for (let f = 0; f < 4; f++) inline.select(near, 0, 3);
+      // OPT.3 hysteresis: the shown set depends on the camera history, so
+      // the inline reference follows the same path (near, far, near).
+      for (const c of [near, far, near]) for (let f = 0; f < 4; f++) inline.select(c, 0, 3);
       const got = shownProps(workers.group);
       const want = shownProps(inline.group);
       expect(got.size).toBeGreaterThan(4);

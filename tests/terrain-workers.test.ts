@@ -179,7 +179,7 @@ describe('patch transfer', () => {
     expect(payload.water).not.toBeNull();
     const before = digests({ ...payload, water: payload.water ?? undefined });
     const list = transfers(payload);
-    expect(list).toHaveLength(11);
+    expect(list).toHaveLength(14); // 6 patch + 5 water + 3 OPT.3 morph arrays
     const { port1, port2 } = new MessageChannel();
     const received = new Promise<PatchReply>((r) => port2.once('message', (m) => r((m as Envelope).payload as PatchReply)));
     port1.postMessage(reply, list);
@@ -187,7 +187,7 @@ describe('patch transfer', () => {
     port1.close();
     port2.close();
     // Zero-copy: the sender no longer owns the buffers.
-    for (const a of [payload.position, payload.normal, payload.color, payload.splatA, payload.splatB, payload.index, payload.water!.index])
+    for (const a of [payload.position, payload.normal, payload.color, payload.splatA, payload.splatB, payload.index, payload.water!.index, payload.shadeNormal, payload.morph, payload.morphNormal])
       expect(a.byteLength).toBe(0);
     expect(() => validate({ ...reply, payload: got }, 'terrain', false)).not.toThrow();
     expect(digests({ ...got, water: got.water ?? undefined })).toEqual(before);
@@ -363,12 +363,17 @@ const shownDigests = (group: T.Group) =>
       return JSON.stringify(m.userData) + ['position', 'normal', 'color', 'splatA', 'splatB'].map((k) => digest(g.getAttribute(k).array as Float32Array)).join() + digest(g.index!.array as Uint16Array);
     })
     .sort();
+/** Test clock: each call advances 1 s, so every LOD morph completes in one select. */
+function steps() {
+  let t = 0;
+  return () => (t += 1000);
+}
 async function converge(tiles: ReturnType<typeof terrainTiles>, camera: T.Vector3, depth: number, frames = 2000) {
   for (let f = 0; f < frames; f++) {
     tiles.select(camera, 0, depth);
     for (const area of coverage(tiles.group)) expect(area).toBeCloseTo(4, 9);
     const s = tiles.stats();
-    if (s.pending === 0 && s.streaming.inflight === 0 && s.streaming.ready === 0) return f;
+    if (s.pending === 0 && s.morphing === 0 && s.streaming.inflight === 0 && s.streaming.ready === 0) return f;
     await new Promise((r) => setTimeout(r, 2));
   }
   throw Error('did not converge ' + JSON.stringify(tiles.stats()));
@@ -379,9 +384,9 @@ describe('terrain tiles with worker threads', () => {
     terrainProfiler.reset(true);
     terrainProfiler.enable();
     const w32 = worldOf(32, 73, naturalModel);
-    const inline = terrainTiles(w32, { resolution: 16, budget: Infinity, cache: 16 });
+    const inline = terrainTiles(w32, { resolution: 16, budget: Infinity, cache: 16, now: steps() });
     terrainProfiler.reset();
-    const workers = terrainTiles(w32, { resolution: 16, budget: 8, cache: 16, workers: { count: 2, factory: terrainNodePort } });
+    const workers = terrainTiles(w32, { resolution: 16, budget: 8, cache: 16, workers: { count: 2, factory: terrainNodePort }, now: steps() });
     try {
       expect(workers.stats().streaming.mode).toBe('workers');
       const near = new T.Vector3(...point(cell(1, 1))).multiplyScalar(1.03);
@@ -395,8 +400,9 @@ describe('terrain tiles with worker threads', () => {
       const summary = terrainProfiler.summary();
       expect(summary.stages['build.total'].count).toBe(6);
       expect(summary.counters['worker.results']).toBe(workers.stats().builds - 6);
-      inline.select(near, 0, 3);
-      inline.select(near, 0, 3);
+      // OPT.3 hysteresis: the shown set depends on the camera history, so
+      // the inline reference follows the same path (near, far, near).
+      for (const c of [near, far, near]) for (let f = 0; f < 4; f++) inline.select(c, 0, 3);
       expect(shownDigests(workers.group)).toEqual(shownDigests(inline.group));
       const s = workers.stats();
       expect(s.streaming.completed).toBeGreaterThan(0);
@@ -411,7 +417,10 @@ describe('terrain tiles with worker threads', () => {
     expect(terrainProfiler.liveBytes).toBe(0);
     // A new world (different radius and geography) gets its own epoch and
     // workers; nothing of the old world can be committed into it.
-    const next = terrainTiles(worldOf(128, 73, legacyModel), { resolution: 16, budget: 8, cache: 16, workers: { count: 1, factory: terrainNodePort } });
+    // geomorph off: the uploaded normal is then the builder's own normal,
+    // so the unmorphed geometry is compared byte for byte (OPT.3 seam
+    // normals are covered in terrain-geomorph.test.ts).
+    const next = terrainTiles(worldOf(128, 73, legacyModel), { resolution: 16, budget: 8, cache: 16, geomorph: false, workers: { count: 1, factory: terrainNodePort } });
     try {
       const camera = new T.Vector3(0.12, 0.31, 0.94).normalize().multiplyScalar(1.03);
       await converge(next, camera, 3);

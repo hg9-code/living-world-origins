@@ -16,6 +16,10 @@ Open `?PHASE_12A1R_REALISTIC_PLANET_DEMO` to see the planet rebuilt from continu
 
 [Versions, migration policy and evidence](docs/PHASE_12A1R2_AUTHORITY_MIGRATION.md)
 
+### Terrain streaming and LOD
+
+Terrain and props are built in workers. LOD changes geomorph smoothly, with seam-continuous patches across cube faces. Add `&geomorph=0` to compare with the earlier instant LOD swaps. [Performance and LOD reports](docs/performance/PHASE_12A_OPT3_REPORT.md)
+
 ## Phase 12A.1R.2-PRE.2 · Humanoid motion
 
 The asset viewer now offers 22 skeletal clips, a pose timeline, crossfades and environment contact markers. [Animation and anchor validation](docs/ASSET_ANIMATION_COMPLETION.md)

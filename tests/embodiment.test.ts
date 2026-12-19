@@ -57,7 +57,10 @@ test('terrain detail is bounded to one tile and stable while the camera remains 
 });
 
 test('hierarchical detail releases its geometry when leaving the surface', () => {
-  const tiles = terrainTiles(world);
+  // OPT.3: coarsening is geomorphed over a few frames; a stepping clock
+  // (100 ms per select) lets the test drive it deterministically.
+  let t = 0;
+  const tiles = terrainTiles(world, { now: () => (t += 100) });
   const close = new Vector3(1.025, 0, 0);
   for (let pass = 0; pass < 3; pass++) {
     tiles.select(close, 0, 2);
@@ -70,7 +73,8 @@ test('hierarchical detail releases its geometry when leaving the surface', () =>
         'dispose',
         () => disposed++,
       );
-    tiles.select(new Vector3(4, 0, 0), 0, 2);
+    for (let f = 0; f < 20 && tiles.group.children.length > 6; f++)
+      tiles.select(new Vector3(4, 0, 0), 0, 2);
     expect(tiles.group.children).toHaveLength(6);
     expect(disposed).toBeGreaterThan(0);
   }

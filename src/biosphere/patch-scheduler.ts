@@ -425,6 +425,11 @@ export class PatchScheduler {
           splatB: reply.splatB,
           index: reply.index,
           water: reply.water ?? undefined,
+          geomorph: {
+            shadeNormal: reply.shadeNormal,
+            morph: reply.morph,
+            morphNormal: reply.morphNormal,
+          },
           triangles: reply.triangles,
           samples: reply.samples,
         },

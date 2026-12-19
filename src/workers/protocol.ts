@@ -87,6 +87,10 @@ export type PatchReply = {
   splatB: Float32Array;
   index: Uint16Array;
   water: PatchWater | null;
+  /** OPT.3 render-only geomorph and seam data (patch-morph.ts). */
+  shadeNormal: Float32Array;
+  morph: Float32Array;
+  morphNormal: Float32Array;
   triangles: number;
   samples: number;
 };
@@ -371,7 +375,7 @@ function patchReply(v: unknown) {
   if (
     !exact(
       v,
-      'key epoch res position normal color splatA splatB index water triangles samples',
+      'key epoch res position normal color splatA splatB index water shadeNormal morph morphNormal triangles samples',
     ) ||
     typeof v.key !== 'string' ||
     !integer(v.epoch, 0) ||
@@ -388,6 +392,9 @@ function patchReply(v: unknown) {
     !floats(v.splatA, n * 4) ||
     !floats(v.splatB, n * 2) ||
     !indices(v.index, n, res * res * 6 + res * 24) ||
+    !floats(v.shadeNormal, n * 3) ||
+    !floats(v.morph, n * 4) ||
+    !floats(v.morphNormal, n * 3) ||
     v.samples !== grid ||
     !integer(v.triangles, 0)
   )
@@ -557,7 +564,17 @@ export function transfers(p: unknown): ArrayBuffer[] {
     return [(p as PropsReply).matrices.buffer as ArrayBuffer];
   if (p && typeof p === 'object' && 'position' in p && 'splatA' in p) {
     const r = p as PatchReply;
-    const list = [r.position, r.normal, r.color, r.splatA, r.splatB, r.index];
+    const list = [
+      r.position,
+      r.normal,
+      r.color,
+      r.splatA,
+      r.splatB,
+      r.index,
+      r.shadeNormal,
+      r.morph,
+      r.morphNormal,
+    ];
     if (r.water)
       list.push(
         r.water.position,
