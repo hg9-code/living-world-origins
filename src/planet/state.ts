@@ -19,6 +19,8 @@ import {
   type View,
 } from './simulation';
 import { exact, digest, uuid } from '../peer/wire';
+import { geography } from '../biosphere/geography';
+import { continentRecords } from '../biosphere/continents3';
 import {
   legacyModel,
   scales,
@@ -208,6 +210,11 @@ export type Planet = {
    */
   version: 1 | 2;
   world?: WorldModel;
+  /**
+   * Continents of a continents-3 world (OPT.4R): recorded at creation or
+   * migration, verified against the seed on every restore.
+   */
+  continents?: import('../biosphere/continents3').ContinentRecord[];
   session: string;
   revision: number;
   regions: Region[];
@@ -217,13 +224,23 @@ export type Snapshot = { data: string; hash: string };
 /** The authoritative rules of a checkpoint; version 1 means legacy rules. */
 export const planetModel = (p: Planet): WorldModel =>
   p.version === 2 && p.world ? p.world : legacyModel;
+/** Continent records a world must carry (continents-3 only). */
+export function expectedContinents(p: Planet) {
+  const model = planetModel(p);
+  if (model.geography !== 'continents-3') return undefined;
+  const g = geography(p.regions[0].seed, model.geography);
+  return continentRecords(g.atlas!);
+}
 export function validateWorld(p: Planet) {
+  const continental =
+    p.version === 2 && (p.world as WorldModel | undefined)?.geography === 'continents-3';
   check(
     exact(
       p,
       'version session revision regions events' +
         (p.life ? ' life' : '') +
-        (p.version === 2 ? ' world' : ''),
+        (p.version === 2 ? ' world' : '') +
+        (continental ? ' continents' : ''),
     ) &&
       (p.version === 1 || (p.version === 2 && validModel(p.world))) &&
       (p.version === 1 ||
@@ -253,6 +270,8 @@ export function validateWorld(p: Planet) {
     }
   });
   if (p.life) check(validLife(p.life, ids, first.tick));
+  if (continental)
+    check(JSON.stringify(p.continents) === JSON.stringify(expectedContinents(p)));
 
   for (const id of [
     'Nova',
