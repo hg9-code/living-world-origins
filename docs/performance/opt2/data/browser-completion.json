@@ -1,0 +1,290 @@
+[
+ {
+  "config": "OPT.1",
+  "quality": "DESKTOP_HIGH",
+  "run": 0,
+  "view": "regional",
+  "meshS": 47.80765628814697,
+  "fullS": 52.42366886138916
+ },
+ {
+  "config": "OPT.1",
+  "quality": "DESKTOP_HIGH",
+  "run": 0,
+  "view": "ground",
+  "meshS": 20.652825593948364,
+  "fullS": 22.615158796310425
+ },
+ {
+  "config": "OPT.1",
+  "quality": "DESKTOP_HIGH",
+  "run": 1,
+  "view": "regional",
+  "meshS": 61.29131245613098,
+  "fullS": 61.29131460189819
+ },
+ {
+  "config": "OPT.1",
+  "quality": "DESKTOP_HIGH",
+  "run": 1,
+  "view": "ground",
+  "meshS": 19.79411816596985,
+  "fullS": 21.771116495132446
+ },
+ {
+  "config": "OPT.1",
+  "quality": "DESKTOP_HIGH",
+  "run": 2,
+  "view": "regional",
+  "meshS": 59.638615131378174,
+  "fullS": 59.638617515563965
+ },
+ {
+  "config": "OPT.1",
+  "quality": "DESKTOP_HIGH",
+  "run": 2,
+  "view": "ground",
+  "meshS": 20.94661283493042,
+  "fullS": 22.928253412246704
+ },
+ {
+  "config": "OPT.2 w0",
+  "quality": "DESKTOP_HIGH",
+  "run": 0,
+  "view": "regional",
+  "meshS": 35.34975075721741,
+  "fullS": 52.097973585128784
+ },
+ {
+  "config": "OPT.2 w0",
+  "quality": "DESKTOP_HIGH",
+  "run": 0,
+  "view": "ground",
+  "meshS": 17.342034101486206,
+  "fullS": 19.31626319885254
+ },
+ {
+  "config": "OPT.2 w0",
+  "quality": "DESKTOP_HIGH",
+  "run": 1,
+  "view": "regional",
+  "meshS": 33.470566749572754,
+  "fullS": 53.44956612586975
+ },
+ {
+  "config": "OPT.2 w0",
+  "quality": "DESKTOP_HIGH",
+  "run": 1,
+  "view": "ground",
+  "meshS": 16.706379413604736,
+  "fullS": 20.800979614257812
+ },
+ {
+  "config": "OPT.2 w0",
+  "quality": "DESKTOP_HIGH",
+  "run": 2,
+  "view": "regional",
+  "meshS": 32.578856229782104,
+  "fullS": 48.573424100875854
+ },
+ {
+  "config": "OPT.2 w0",
+  "quality": "DESKTOP_HIGH",
+  "run": 2,
+  "view": "ground",
+  "meshS": 14.990302562713623,
+  "fullS": 19.168636560440063
+ },
+ {
+  "config": "OPT.2 default",
+  "quality": "DESKTOP_HIGH",
+  "run": 0,
+  "view": "regional",
+  "meshS": 9.716450452804565,
+  "fullS": 24.95400595664978
+ },
+ {
+  "config": "OPT.2 default",
+  "quality": "DESKTOP_HIGH",
+  "run": 0,
+  "view": "ground",
+  "meshS": 7.3612961769104,
+  "fullS": 13.04288649559021
+ },
+ {
+  "config": "OPT.2 default",
+  "quality": "DESKTOP_HIGH",
+  "run": 1,
+  "view": "regional",
+  "meshS": 9.164969682693481,
+  "fullS": 25.373257875442505
+ },
+ {
+  "config": "OPT.2 default",
+  "quality": "DESKTOP_HIGH",
+  "run": 1,
+  "view": "ground",
+  "meshS": 7.751430034637451,
+  "fullS": 13.878212690353394
+ },
+ {
+  "config": "OPT.2 default",
+  "quality": "DESKTOP_HIGH",
+  "run": 2,
+  "view": "regional",
+  "meshS": 9.191997289657593,
+  "fullS": 24.393255472183228
+ },
+ {
+  "config": "OPT.2 default",
+  "quality": "DESKTOP_HIGH",
+  "run": 2,
+  "view": "ground",
+  "meshS": 7.2235424518585205,
+  "fullS": 14.184452772140503
+ },
+ {
+  "config": "OPT.1",
+  "quality": "LOW_MOBILE",
+  "run": 0,
+  "view": "regional",
+  "meshS": 15.532851457595825,
+  "fullS": 17.045889854431152
+ },
+ {
+  "config": "OPT.1",
+  "quality": "LOW_MOBILE",
+  "run": 0,
+  "view": "ground",
+  "meshS": 4.139253377914429,
+  "fullS": 5.437468528747559
+ },
+ {
+  "config": "OPT.1",
+  "quality": "LOW_MOBILE",
+  "run": 1,
+  "view": "regional",
+  "meshS": 17.030389070510864,
+  "fullS": 18.440571546554565
+ },
+ {
+  "config": "OPT.1",
+  "quality": "LOW_MOBILE",
+  "run": 1,
+  "view": "ground",
+  "meshS": 3.9985013008117676,
+  "fullS": 5.226276159286499
+ },
+ {
+  "config": "OPT.1",
+  "quality": "LOW_MOBILE",
+  "run": 2,
+  "view": "regional",
+  "meshS": 17.19473385810852,
+  "fullS": 18.69515347480774
+ },
+ {
+  "config": "OPT.1",
+  "quality": "LOW_MOBILE",
+  "run": 2,
+  "view": "ground",
+  "meshS": 4.026730298995972,
+  "fullS": 5.297879457473755
+ },
+ {
+  "config": "OPT.2 w0",
+  "quality": "LOW_MOBILE",
+  "run": 0,
+  "view": "regional",
+  "meshS": 6.534463167190552,
+  "fullS": 14.029619932174683
+ },
+ {
+  "config": "OPT.2 w0",
+  "quality": "LOW_MOBILE",
+  "run": 0,
+  "view": "ground",
+  "meshS": 2.7861881256103516,
+  "fullS": 5.285948991775513
+ },
+ {
+  "config": "OPT.2 w0",
+  "quality": "LOW_MOBILE",
+  "run": 1,
+  "view": "regional",
+  "meshS": 5.102535247802734,
+  "fullS": 14.052757024765015
+ },
+ {
+  "config": "OPT.2 w0",
+  "quality": "LOW_MOBILE",
+  "run": 1,
+  "view": "ground",
+  "meshS": 2.8750200271606445,
+  "fullS": 4.182425498962402
+ },
+ {
+  "config": "OPT.2 w0",
+  "quality": "LOW_MOBILE",
+  "run": 2,
+  "view": "regional",
+  "meshS": 6.405059337615967,
+  "fullS": 15.208226203918457
+ },
+ {
+  "config": "OPT.2 w0",
+  "quality": "LOW_MOBILE",
+  "run": 2,
+  "view": "ground",
+  "meshS": 2.8994364738464355,
+  "fullS": 5.46674919128418
+ },
+ {
+  "config": "OPT.2 default",
+  "quality": "LOW_MOBILE",
+  "run": 0,
+  "view": "regional",
+  "meshS": 2.7096288204193115,
+  "fullS": 10.116084098815918
+ },
+ {
+  "config": "OPT.2 default",
+  "quality": "LOW_MOBILE",
+  "run": 0,
+  "view": "ground",
+  "meshS": 1.4744675159454346,
+  "fullS": 4.340457201004028
+ },
+ {
+  "config": "OPT.2 default",
+  "quality": "LOW_MOBILE",
+  "run": 1,
+  "view": "regional",
+  "meshS": 3.0172770023345947,
+  "fullS": 10.462904930114746
+ },
+ {
+  "config": "OPT.2 default",
+  "quality": "LOW_MOBILE",
+  "run": 1,
+  "view": "ground",
+  "meshS": 1.4282596111297607,
+  "fullS": 4.13985800743103
+ },
+ {
+  "config": "OPT.2 default",
+  "quality": "LOW_MOBILE",
+  "run": 2,
+  "view": "regional",
+  "meshS": 2.5107054710388184,
+  "fullS": 9.736794471740723
+ },
+ {
+  "config": "OPT.2 default",
+  "quality": "LOW_MOBILE",
+  "run": 2,
+  "view": "ground",
+  "meshS": 1.3366963863372803,
+  "fullS": 4.2120606899261475
+ }
+]

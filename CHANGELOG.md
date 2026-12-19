@@ -1,5 +1,25 @@
 # Changelog
 
+## Phase 12A.1R.2-OPT.2 · Frame-independent terrain streaming
+
+- **Pure builder.** New `src/biosphere/patch-build.ts`, the Three-free patch builder extracted from `mesh.ts`. It is byte-identical to OPT.1 for all 5,628 reference patches (`tests/fixtures/terrain-reference.json.gz`, captured before the change).
+- **Terrain workers.** New module workers `terrain-worker.ts` and `terrain-runtime.ts`: protocol role `terrain`, no Web Crypto requirement, transferred buffers.
+- **Scheduler.** An event-driven priority scheduler, `patch-scheduler.ts`, on top of `WorkerManager`:
+  - priorities P0 (siblings that complete a refinement), P1 (near), P2 (visible) and P3 (bounded prediction);
+  - aging, so low-priority work is not starved;
+  - no duplicate requests;
+  - stale-result rejection by request id, key, epoch and ownership;
+  - restart, retry and main-thread fallback.
+- **Commits.** Commits to the scene are bounded per frame.
+- **Worker count.** `?terrainWorkers=N`; the default is 1 on mobile profiles and up to 2 elsewhere.
+- **Results on SwiftShader.** Visible terrain convergence goes from 42–53 s to 4.4–6.2 s (DESKTOP_HIGH regional view) and from 13.5–14.2 s to 1.1 s (LOW_MOBILE regional view).
+- **Not improved:**
+  - main-thread peaks, which come from props and shader compilation;
+  - steady-state frame time.
+
+  No physical GPU was tested. See the [OPT.2 report](docs/performance/PHASE_12A_OPT2_REPORT.md).
+- **Unchanged.** Authority, physics, geography, checkpoints and NPC state. `eval:terrain` output is identical, and the checkpoint restores at tick 768.
+
 
 ## Phase 12A.1R.2-OPT.1 · Terrain performance profiling
 
