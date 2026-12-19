@@ -78,6 +78,23 @@ Since OPT.2R, props of shown patches travel through the same queue and workers.
 
 See [OPT.2R](performance/PHASE_12A_OPT2R_REPORT.md).
 
+Since OPT.3, LOD transitions are geomorphed and patch seams are continuous. All of it is render geometry; relief, flora, collision and the builder's arrays are unchanged.
+- **Render-only patch data.** `src/biosphere/patch-morph.ts` derives three arrays from each built patch, in the worker next to the patch:
+  - seam-continuous border normals (central differences over one extra row of relief samples, taken on the neighbouring face's grid beyond a cube-face edge);
+  - per-vertex parent-surface targets, with side bits on odd border vertices;
+  - the matching normals.
+
+  It also provides a nested-phase render index. The builder's alternating diagonal does not nest between levels, so the renderer draws the opposite phase, in which every child lies exactly in its parent's triangles.
+- **Vertex shader.** The terrain shader blends position and normal towards the target by a per-patch factor (`uMorph`) and a per-side factor (`uSide`). Patches in different states use separate materials that share one GL program.
+- **Quadtree (`mesh.ts`).**
+  - The split test works on projected size, scaled to the viewport (`setView`). Merges use hysteresis (`mergeFactor` 1.25).
+  - The wanted tree is 2:1 balanced, so every coarser-neighbour side is stitched exactly by the one-level edge morph.
+  - Refinement steps through every level: children are inserted at their parent's shape (morph 1) once the parent shows its own unstitched shape, then settle to 0.
+  - Coarsening keeps the finer patches shown while they morph to 1, then swaps them for their parent, requesting missing intermediate parents and the target's props ahead.
+  - Side factors ease over time.
+
+  `?geomorph=0` restores the pre-OPT.3 instant swaps. See [OPT.3](performance/PHASE_12A_OPT3_REPORT.md).
+
 ### Versioned world model
 
 Since the 12A.1R.2 authority migration, a version 2 checkpoint names its rules in `world = { geography, terrain, collision }`:

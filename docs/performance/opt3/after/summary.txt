@@ -1,0 +1,40 @@
+OPT.3 regression suite, 2026-12-19T14:12Z, Node v24.24.0, Linux x86_64 (idle machine)
+step exit seconds
+typecheck exit=0 3s
+test exit=0 19s
+build exit=0 6s
+host-cli exit=0 6s
+assets exit=0 0s
+host exit=0 33s
+ecology-host exit=0 37s
+eval-terrain exit=0 2s
+check-world exit=0 0s
+terrain-ref exit=0 44s
+props-ref exit=0 36s
+
+npm test:
+ Test Files  25 passed (25)
+      Tests  219 passed (219)
+
+terrain-reference:
+seconds 43.2 compared 5628 (mesh) + 5628 (pure), failures 0
+props-reference:
+seconds 35.2 instances 67484 compared 4221 (mesh) + 4221 (pure), failures 0
+
+test:host:
+PASS lines: 13
+FAIL lines: 0
+test:ecology-host:
+PASS lines: 12
+FAIL lines: 0
+test:host-cli:
+PASS default tick 2
+PASS ecology tick 3
+
+check:world runs/host-8790/transfer.json (legacy checkpoint loads and validates; exit 0):
+  tick: 768,
+  ecology: false
+
+eval:terrain: identical to docs/phase-12a1r2/authority/eval-terrain.log (diff of non-command lines empty)
+assets:validate:
+{"assets":16,"files":48,"bytes":5544632,"maxTriangles":7162}

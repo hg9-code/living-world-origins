@@ -1,5 +1,38 @@
 # Changelog
 
+## Phase 12A.1R.2-OPT.3 · Seamless terrain LOD and geomorphing
+
+- **Render-only geomorph data.** New `src/biosphere/patch-morph.ts`, run in the terrain worker next to the unchanged builder. Per vertex it computes:
+  - a parent-surface target and its normal;
+  - side bits for stitching to a coarser neighbour;
+  - seam-continuous border shading normals, also across cube faces.
+
+  A nested-phase render index makes a child at morph 1 exactly its parent's surface.
+- **Selection** (`src/biosphere/mesh.ts`):
+  - screen-space split with a merge hysteresis band (`mergeFactor` 1.25), scaled to the viewport by `setView()`;
+  - 2:1 balance;
+  - stepped refinement;
+  - geomorphed coarsening with intermediate parents requested and protected from eviction;
+  - per-side stitch factors;
+  - props shown with a hand-over during morphs.
+- **Toggles.** `?geomorph=0` (or `geomorph: false, mergeFactor: 1`) restores the pre-OPT.3 selection and geometry.
+- **Results, headless.**
+  - Per-frame terrain pop on descents and cube-face crossings: 2.2–2.4 m → 0.09–0.18 m.
+  - Hover churn: 20 → 0–1.
+  - Same-level seam normal mismatch: 124° → 0°.
+  - Mixed-level gap: 0.35 m → 1.4 µm.
+- **Results in the browser, SwiftShader.** Jitter churn: 15 → 5.
+- **Costs, reported.**
+  - +17 % worker build time;
+  - +34 % transferred bytes;
+  - +28 B per vertex;
+  - more shown patches;
+  - about 2× `select()` peaks on SwiftShader;
+  - slower ground convergence.
+
+  See the [OPT.3 report](docs/performance/PHASE_12A_OPT3_REPORT.md). Not tested on a physical GPU.
+- **Unchanged.** Builder arrays and both byte gates (fixtures not regenerated), authority, collision, physics, geography, NPC behaviour, resources and checkpoint schemas.
+
 ## Phase 12A.1R.2-OPT.2R · Props streaming and shader warm-up
 
 - **Pure prop builder.** New `src/biosphere/prop-build.ts`: the unchanged `flora.within` query plus packed instance matrices.
