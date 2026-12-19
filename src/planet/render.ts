@@ -158,6 +158,7 @@ export function render(
     }),
   );
   scene.add(air);
+  let overlayMesh: T.Mesh<T.SphereGeometry, T.MeshBasicMaterial> | undefined;
   renderer.setPixelRatio(pixels);
   canvas.style.touchAction = 'none';
   const sky = new T.BufferGeometry(),
@@ -816,6 +817,36 @@ export function render(
       pitch = nextPitch;
       zoom = nextZoom;
       cameraMode = 'planet';
+    },
+    /**
+     * Debug overlay (OPT.4R): an equirect RGBA image (row 0 = north) drawn
+     * over the globe from orbit, or none. Presentation only.
+     */
+    overlay: (img?: { width: number; height: number; pixels: Uint8ClampedArray }) => {
+      if (overlayMesh) {
+        scene.remove(overlayMesh);
+        overlayMesh.geometry.dispose();
+        overlayMesh.material.map?.dispose();
+        overlayMesh.material.dispose();
+        overlayMesh = undefined;
+      }
+      if (!img) return;
+      // DataTexture rows start at v = 0 (south): store the rows reversed.
+      const rows = new Uint8Array(img.pixels.length),
+        stride = img.width * 4;
+      for (let j = 0; j < img.height; j++)
+        rows.set(img.pixels.subarray(j * stride, (j + 1) * stride), (img.height - 1 - j) * stride);
+      const map = new T.DataTexture(rows, img.width, img.height, T.RGBAFormat);
+      map.colorSpace = T.SRGBColorSpace;
+      map.magFilter = T.LinearFilter;
+      map.minFilter = T.LinearFilter;
+      map.needsUpdate = true;
+      overlayMesh = new T.Mesh(
+        new T.SphereGeometry(1.004, 192, 96),
+        new T.MeshBasicMaterial({ map, transparent: true, depthTest: false, depthWrite: false }),
+      );
+      overlayMesh.renderOrder = 10;
+      scene.add(overlayMesh);
     },
     triangles: () => renderer.info.render.triangles,
     memory: () => ({ ...renderer.info.memory }),

@@ -2,8 +2,10 @@ import '../planet/planet.css';
 import { engine } from '../host/engine';
 import { render } from '../planet/render';
 import { HabitatGlobe } from './globe';
-import { authority, models, scales } from './authority';
+import { authority, cellMetres, models, scales } from './authority';
 import { geography, landmarks } from './geography';
+import { continentViews, overlayLegend, overlayModes, overlayPixels, type OverlayMode } from './atlas-views';
+import { spawnRegions } from './ecosystems';
 import { point } from './terrain';
 import { tangent, type V } from '../planet/geometry';
 import { loadLibrary, type Library } from './library';
@@ -34,6 +36,7 @@ export async function demo(exploration = false) {
   <label>Góc nhìn <select id="camera"><option value="planet">Hành tinh</option><option value="region">Khu vực</option>
   <option value="follow">Theo NPC</option><option value="first">Mắt NPC</option><option value="free">Tự do</option>${exploration ? '<option value="ground">Mặt đất</option>' : ''}</select></label>
   <label>NPC <select id="actor"><option>Nova</option><option>Fern-E</option><option>Fern-F</option></select></label>
+  ${exploration && rules === 'natural3' ? '<label>Lớp chẩn đoán <select id="overlay"><option value="">Không</option><option value="continents">Lục địa</option><option value="species">Phân bố loài</option><option value="spawn">Độ phù hợp spawn</option></select></label><p id="legend"></p>' : ''}
   ${exploration ? '<label>Địa điểm <select id="landmark"><option value="">Gần NPC</option><option value="0,5">Rừng</option><option value="2,2">Bờ sông</option><option value="11,0">Bờ biển</option><option value="-3,-2">Đèo</option></select></label>' : ''}
   <button id="run">Chạy</button><button id="step">+1 tick</button>
   <p>Kéo để xoay hành tinh. Cuộn để thu phóng. ${exploration ? 'WASD để di chuyển, Q/E để hạ hoặc nâng độ cao khi bay.' : ''}</p>${exploration ? '<details><summary>Chẩn đoán địa hình</summary><output id="metrics"></output></details>' : ''}<pre id="state"></pre></section></article>`;
@@ -53,21 +56,39 @@ export async function demo(exploration = false) {
   // (no trunk, rock or water within 0.9 m) in the land cell next to each
   // feature, stepping back from the feature.
   const globe = new HabitatGlobe(frame.radius, frame.seed, frame.world);
-  const spots = () =>
-    landmarks(geography(frame.seed, models[rules].geography)).map((l) => {
-      const A = authority(globe),
-        base = point(l.stand),
-        away = tangent(base, point(l.look)).map((x) => -x) as V;
-      let up = base;
+  /**
+   * Clear standing spot in a cell: step back from the looked-at cell (up to
+   * 3 m), then search a grid inside the stand cell. `ok` is false when no
+   * authoritatively standable point exists (reported, never hidden).
+   */
+  const spotAt = (stand: number, look: number) => {
+    const A = authority(globe),
+      base = point(stand),
+      away = tangent(base, point(look)).map((x) => -x) as V;
+    // Prefer 3 m of clearance (no trunk right in front of the camera),
+    // then the 1.5 m body clearance.
+    for (const clear of [3, 1.5]) {
       for (let d = 0; d <= 3; d += 0.25) {
         const v = globe.travel({ up: base, forward: away }, d).up;
-        if (A.standable(v, 1.5)) {
-          up = v;
-          break;
-        }
+        if (A.standable(v, clear)) return { up: v, ok: true };
       }
-      return { name: l.name, up, look: l.look };
-    });
+      for (let k = 1; k <= 4; k++)
+        for (let dy = -k; dy <= k; dy++)
+          for (let dx = -k; dx <= k; dx++) {
+            if (Math.max(Math.abs(dx), Math.abs(dy)) !== k) continue;
+            const v = point(stand, dx * 0.1, dy * 0.1);
+            if (A.standable(v, clear)) return { up: v, ok: true };
+          }
+    }
+    return { up: base, ok: false };
+  };
+  const spotOf = (stand: number, look: number) => spotAt(stand, look).up;
+  const spots = () =>
+    landmarks(geography(frame.seed, models[rules].geography)).map((l) => ({
+      name: l.name,
+      up: spotOf(l.stand, l.look),
+      look: l.look,
+    }));
   const screen = render(
     document.querySelector('canvas')!,
     globe,
@@ -102,6 +123,60 @@ export async function demo(exploration = false) {
       },
       landmarks: () =>
         spots().map((l) => ({ name: l.name, stand: l.up, look: point(l.look) })),
+      // continents-3 worlds (OPT.4R): continent stats, spawn regions and
+      // feature viewpoints per continent; debug overlays. Host-side world
+      // truth for evidence tooling, never part of any NPC observation.
+      continents: () => {
+        const g = geography(frame.seed, models[rules].geography);
+        if (!g.atlas) return null;
+        return {
+          ocean: g.atlas.ocean,
+          mountains: g.atlas.mountains,
+          plains: g.atlas.plains,
+          continents: g.atlas.continents.map((c) => ({
+            id: c.id,
+            centre: c.centre,
+            landShare: c.landShare,
+            faces: c.faces,
+            mountains: c.mountains,
+            forest: c.forest,
+            grassland: c.grassland,
+            rivers: c.rivers,
+          })),
+          spawn: spawnRegions(g).map((r) => ({ continent: r.continent, up: r.up, score: r.score })),
+          views: continentViews(g).map((v) => {
+            const spot = spotAt(v.stand, v.look);
+            let look = point(v.look);
+            if (v.along) {
+              // Diagonal to the sea: half coast, half water.
+              const sea = tangent(spot.up, look);
+              const side: V = [
+                spot.up[1] * sea[2] - spot.up[2] * sea[1],
+                spot.up[2] * sea[0] - spot.up[0] * sea[2],
+                spot.up[0] * sea[1] - spot.up[1] * sea[0],
+              ];
+              // The diagonal whose far side (two cells out) is land.
+              const A = authority(globe);
+              const land = (sign: number) => {
+                const dir: V = [sea[0] + sign * side[0], sea[1] + sign * side[1], sea[2] + sign * side[2]];
+                const far = globe.travel({ up: spot.up, forward: dir }, 2 * cellMetres(frame.radius)).up;
+                return A.relief.sample(far).height > 0 ? 1 : 0;
+              };
+              const sign = land(1) >= land(-1) ? 1 : -1;
+              look = [sea[0] + sign * side[0], sea[1] + sign * side[1], sea[2] + sign * side[2]];
+            }
+            return {
+              continent: v.continent,
+              name: v.name,
+              stand: spot.up,
+              standable: spot.ok,
+              look,
+              cells: [v.stand, v.look],
+            };
+          }),
+        };
+      },
+      overlay: (mode: OverlayMode | null) => showOverlay(mode),
       terrain: () => screen.terrain(),
       warmup: () => screen.warmup(),
       memory: () => screen.memory(),
@@ -121,6 +196,22 @@ export async function demo(exploration = false) {
       }),
     };
   }
+  const legend = document.querySelector('#legend');
+  function showOverlay(mode: OverlayMode | null) {
+    const g = geography(frame.seed, models[rules].geography);
+    if (!mode || !g.atlas || !overlayModes.includes(mode)) {
+      screen.overlay();
+      if (legend) legend.textContent = '';
+      return { ms: 0, legend: '' };
+    }
+    const t = performance.now();
+    screen.overlay(overlayPixels(g, mode));
+    const text = overlayLegend(g, mode);
+    if (legend) legend.textContent = text;
+    return { ms: performance.now() - t, legend: text };
+  }
+  const overlay = document.querySelector<HTMLSelectElement>('#overlay');
+  if (overlay) overlay.onchange = () => showOverlay((overlay.value || null) as OverlayMode | null);
   if (exploration)
     setInterval(() => {
       document.querySelector('#metrics')!.textContent =
