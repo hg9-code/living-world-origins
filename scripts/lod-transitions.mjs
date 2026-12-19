@@ -16,6 +16,10 @@
 //           would otherwise have to hide.
 //   churn   Changes of the displayed patch set while the camera hovers at a
 //           split threshold (LOD oscillation).
+//   colour  (OPT.4) The largest change of the rendered vertex colour (linear
+//           RGB, 0–1, interpolated over the hit triangle exactly as the
+//           shader's mix(color, morphColor, factor)) at the same probes
+//           between consecutive frames: material popping.
 //
 // Patch arrival is asynchronous in the browser; here builds are paced at one
 // patch per select() (budget 0) so every run is deterministic. Mode "opt3"
@@ -53,12 +57,15 @@ const loader = await createServer({
 });
 const load = (n) => loader.ssrLoadModule("/src/" + n + ".ts");
 const { terrainTiles, referenceScale } = await load("biosphere/mesh");
-const { worldOf, legacyModel, naturalModel } = await load("biosphere/authority");
+const { worldOf, models } = await load("biosphere/authority");
+const mesh = await load("biosphere/mesh");
 const { faceCoordinates, fromFace } = await load("biosphere/flora");
 const T = await import("three");
 
 const res = Number(flags.get("--res"));
-const depth = Number(flags.get("--depth"));
+// --depth auto: the radius-aware depth (OPT.4 lodDepth) when available.
+const depthOf = (R) =>
+  flags.get("--depth") === "auto" ? (mesh.lodDepth ? mesh.lodDepth(R, "high") : 4) : Number(flags.get("--depth"));
 const seed = Number(flags.get("--seed"));
 const row = res + 1;
 
@@ -72,8 +79,12 @@ function snapshot(tiles) {
     const x = lod.get(key);
     const g = m.geometry;
     const morph = g.getAttribute("morph")?.array;
+    const colour = g.getAttribute("color").array;
     const p = {
       ...u,
+      colour,
+      morphColour: g.getAttribute("morphColor")?.array ?? colour,
+      unit: colour instanceof Uint16Array ? 1 / 65535 : 1,
       position: g.getAttribute("position").array,
       index: g.index.array,
       morph,
@@ -85,10 +96,23 @@ function snapshot(tiles) {
   }
   return byFace;
 }
-function vertex(p, k, out) {
+function factorOf(p, k) {
   let f = p.factor;
   const bits = p.morph ? Math.round(p.morph[k * 4 + 3]) : 0;
   if (bits) f = Math.max(f, bits & 1 ? p.side[0] : bits & 2 ? p.side[1] : bits & 4 ? p.side[2] : p.side[3]);
+  return f;
+}
+/** Rendered colour of vertex k (the shader's mix(color, morphColor, f)). */
+function colourOf(p, k, out) {
+  const f = factorOf(p, k);
+  for (let c = 0; c < 3; c++) {
+    const a = p.colour[k * 3 + c] * p.unit, b = p.morphColour[k * 3 + c] * p.unit;
+    out[c] = a + (b - a) * f;
+  }
+  return out;
+}
+function vertex(p, k, out) {
+  const f = factorOf(p, k);
   for (let c = 0; c < 3; c++) {
     const a = p.position[k * 3 + c];
     out[c] = f > 0 && p.morph ? a + (p.morph[k * 4 + c] - a) * f : a;
@@ -103,11 +127,16 @@ function rayTri(d, a, b, c) {
   const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
   return (nx * a[0] + ny * a[1] + nz * a[2]) / (nx * d[0] + ny * d[1] + nz * d[2]);
 }
+const CA = [0, 0, 0], CB = [0, 0, 0], CC = [0, 0, 0];
 /** Rendered radius (planet units) along unit direction d, or NaN. */
 function radiusAt(snap, d, skip) {
+  return hitAt(snap, d, skip).r;
+}
+/** Rendered radius and colour along d ({ r: NaN } when nothing is shown). */
+function hitAt(snap, d, skip, wantColour = false) {
   const f = faceCoordinates(d);
   const list = snap.get(f.face);
-  if (!list) return NaN;
+  if (!list) return { r: NaN };
   for (const p of list) {
     if (p === skip) continue;
     if (f.a < p.a0 || f.a > p.a1 || f.b < p.b0 || f.b > p.b1) continue;
@@ -118,12 +147,19 @@ function radiusAt(snap, d, skip) {
     // The diagonal this geometry's index actually draws in cell (i, j).
     const w = (j * res + i) * 6, ix = p.index;
     const main = [ix[w], ix[w + 1], ix[w + 2]].includes(a) && [ix[w], ix[w + 1], ix[w + 2]].includes(dd);
-    let tri;
-    if (main) tri = fx >= fy ? [a, dd, b] : [a, c, dd];
-    else tri = fx + fy <= 1 ? [a, c, b] : [b, c, dd];
-    return rayTri(d, vertex(p, tri[0], A), vertex(p, tri[1], B), vertex(p, tri[2], C));
+    let tri, bw;
+    // Barycentric weights of (fx, fy) in the drawn triangle.
+    if (main) {
+      if (fx >= fy) { tri = [a, dd, b]; bw = [1 - fx, fy, fx - fy]; }
+      else { tri = [a, c, dd]; bw = [1 - fy, fy - fx, fx]; }
+    } else if (fx + fy <= 1) { tri = [a, c, b]; bw = [1 - fx - fy, fy, fx]; }
+    else { tri = [b, c, dd]; bw = [1 - fy, 1 - fx, fx + fy - 1]; }
+    const r = rayTri(d, vertex(p, tri[0], A), vertex(p, tri[1], B), vertex(p, tri[2], C));
+    if (!wantColour) return { r };
+    colourOf(p, tri[0], CA); colourOf(p, tri[1], CB); colourOf(p, tri[2], CC);
+    return { r, c: [0, 1, 2].map((k) => CA[k] * bw[0] + CB[k] * bw[1] + CC[k] * bw[2]) };
   }
-  return NaN;
+  return { r: NaN };
 }
 /** Probe directions around the camera nadir, out to the horizon (≤ 0.5 rad). */
 function probes(camera) {
@@ -202,12 +238,13 @@ function paths(tiles, R) {
   return out;
 }
 
-const worlds = { legacy: legacyModel, natural: naturalModel };
-const results = { seed, res, depth, world: flags.get("--world"), runs: [] };
+const worlds = models;
+const results = { seed, res, depth: flags.get("--depth"), world: flags.get("--world"), runs: [] };
 const wanted = list("--scenarios");
 for (const R of list("--radii").map(Number))
   for (const mode of list("--modes")) {
     const world = worldOf(R, seed, worlds[flags.get("--world")]);
+    const depth = depthOf(R);
     let t = 0;
     const opts = { budget: 0, cache: 64, resolution: res, now: () => t };
     if (mode === "off") Object.assign(opts, { geomorph: false, mergeFactor: 1 });
@@ -236,10 +273,12 @@ for (const R of list("--radii").map(Number))
         selectMax = Math.max(selectMax, ms);
         t += 16;
         const snap = snapshot(tiles);
-        let pop = 0, popPx = 0;
+        let pop = 0, popPx = 0, colourPop = 0;
         for (const d of probes(cam)) {
-          const r0 = radiusAt(prev, d), r1 = radiusAt(snap, d);
+          const h0 = hitAt(prev, d, undefined, true), h1 = hitAt(snap, d, undefined, true);
+          const r0 = h0.r, r1 = h1.r;
           if (!Number.isFinite(r0) || !Number.isFinite(r1)) continue;
+          for (let k = 0; k < 3; k++) colourPop = Math.max(colourPop, Math.abs(h1.c[k] - h0.c[k]));
           const dr = Math.abs(r1 - r0) * R;
           const dist = Math.hypot(d[0] * r1 - cam.x, d[1] * r1 - cam.y, d[2] * r1 - cam.z) * R;
           pop = Math.max(pop, dr);
@@ -248,7 +287,7 @@ for (const R of list("--radii").map(Number))
         const keys = tiles.lod().map((x) => x.key).sort().join(" ");
         const s = tiles.stats();
         frames.push({
-          pop, popPx,
+          pop, popPx, colourPop,
           crack: f % 10 === 0 ? crack(snap, cam, R) : null,
           changed: keys !== prevKeys,
           shown: s.shown, morphing: s.morphing, stitched: s.stitched, pending: s.pending, triangles: s.triangles,
@@ -263,6 +302,9 @@ for (const R of list("--radii").map(Number))
         radius: R, mode, scenario: name, frames: frames.length,
         popMaxM: Math.max(...pops), popP99M: q(pops, 0.99), popMaxPx: Math.max(...px), popP99Px: q(px, 0.99),
         framesOver1Px: px.filter((x) => x > 1).length,
+        colourPopMax: Math.max(...frames.slice(1).map((x) => x.colourPop)),
+        colourPopP99: q(frames.slice(1).map((x) => x.colourPop), 0.99),
+        depth,
         crackMaxM: Math.max(...cracks), crackP95M: q(cracks, 0.95),
         setChanges: frames.slice(1).filter((x) => x.changed).length,
         maxShown: Math.max(...frames.map((x) => x.shown)),

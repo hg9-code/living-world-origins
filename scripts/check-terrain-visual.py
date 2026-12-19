@@ -4,7 +4,8 @@ Run a production preview (npm run build && npm run preview), then:
   PREVIEW_URL=http://localhost:4173/ SCREENSHOT_DIR=out QUALITY=DESKTOP_HIGH \
     python scripts/check-terrain-visual.py
 Writes PNG screenshots and metrics.json. Uses world seed 73 like the demo.
-WORLD=legacy|compatible|natural and RADIUS=32|128|512 select the world model;
+WORLD=legacy|compatible|natural|natural2 and RADIUS=32|128|512 select the
+world model;
 non-legacy geographies take their ground viewpoints from the page's
 landmark finder (nearest coast, pass, river, bridge, forest, ridge).
 EXTRA_QUERY is appended to the page URL (e.g. "&terrainWorkers=0" for the
@@ -12,6 +13,10 @@ OPT.2 main-thread fallback). CONVERGE=1 waits, before each screenshot, until
 no terrain patch has been pending for 1 s (at most CONVERGE_S seconds) and
 records how long that took; where the build reports propsPending (OPT.2R),
 the shown patches' props must be complete too.
+OPT4=1 adds OPT.4 views: a ground view across the E/F cube-face edge
+("14-face-edge"), a steep close-up of the ground for material seams between
+LOD levels ("15-seam-closeup", "15b-seam-closeup-far") and a revisit of the
+NPC-scale view after the cycles ("16-revisit").
 Requires Python Playwright with Chromium. The viewpoints use presentation-only
 hooks on window.__origins; they never touch the simulation.
 """
@@ -148,6 +153,21 @@ with sync_playwright() as runtime:
             else:
                 page.wait_for_timeout(1500)
     metrics["after_cycles"] = page.evaluate("window.__origins.terrain()")
+    if os.getenv("OPT4") == "1":
+        # E/F cube-face edge: E's +z edge (east = +z) is F's face. Stand on
+        # the nearest clear land spot to the edge point and look across it.
+        edge = page.evaluate("window.__origins.clearNear([0.70710678,0.05,0.70710678], 2)")
+        across = [0.62, 0.06, 0.78]
+        page.evaluate(f"window.__origins.stand({edge},{across},0.18)")
+        record("14-face-edge")
+        # Material seams: a steep look at the ground near Nova, where the
+        # finest patches border coarser ones (2:1) within a few metres.
+        page.evaluate(f"window.__origins.stand({offset},{nova},0.9)")
+        record("15-seam-closeup")
+        page.evaluate(f"window.__origins.stand({offset},{nova},0.45)")
+        record("15b-seam-closeup-far")
+        page.evaluate(f"window.__origins.stand({offset},{nova},0.12)")
+        record("16-revisit")
     metrics["errors"] = errors
     browser.close()
 
