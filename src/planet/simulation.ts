@@ -42,6 +42,7 @@ import {
   type Choice,
 } from '../rl/policy';
 import { validateAction } from '../safety';
+import { stepWildlife, type Fauna, type Wild } from '../biosphere/wildlife';
 import { pinned } from '../workers/protocol';
 import type { NPCObservation } from '../agent/protocol';
 
@@ -72,6 +73,11 @@ export type Region = {
   ambient: number;
   actors: Actor[];
   patches: Patch[];
+  /**
+   * Wildlife entities inside this region (worlds with a fauna rule only,
+   * OPT.4R highlands). Simulated by the region owner like its actors.
+   */
+  wildlife?: Wild[];
 };
 export type Border = Patch[];
 export function actor(
@@ -143,6 +149,7 @@ export function initial(
       { up: point(2), kind: 'plant', stock: 3 },
       { up: point(-3), kind: 'water', stock: 3 },
     ],
+    ...(model.fauna ? { wildlife: [] } : {}),
   };
 }
 /** Anchor direction and tangent heading of a region's resource site. */
@@ -193,10 +200,14 @@ export function simulate(
   conditions?: { temperatureOffset: number; growthTicks: number },
   life?: Life,
   model?: WorldModel,
+  fauna?: Fauna,
 ): Region {
   const next = structuredClone(r),
     w = worldOf(r.radius, r.seed, model);
   next.tick++;
+  // Wildlife (fauna rule): every entity's move is validated by the
+  // authoritative relief, water and flora of this world.
+  if (next.wildlife) stepWildlife(next.wildlife, w, next.tick, fauna);
   next.ambient =
     22 -
     10 * Math.abs(axes[r.id][1]) +
@@ -405,6 +416,21 @@ export function publicView(r: Region) {
       distance,
       action,
     })),
+    // Presentation pose of the region's wildlife (natural4 only).
+    ...(r.wildlife
+      ? {
+          wildlife: r.wildlife.map(({ id, species, up, forward, alt, speed, climb, state }) => ({
+            id,
+            species,
+            up,
+            forward,
+            alt,
+            speed,
+            climb,
+            state,
+          })),
+        }
+      : {}),
   };
 }
 export type View = ReturnType<typeof publicView>;

@@ -32,6 +32,9 @@ const environment: AssetId[] = [
   'branch-01',
 ];
 const lods: Lod[] = ['high', 'medium', 'low'];
+/** Skinned wildlife (OPT.4R highlands): one rig per body plan. */
+export const creatureIds = ['bird-01', 'deer-01', 'ibex-01', 'hare-01'] as const;
+export type CreatureId = (typeof creatureIds)[number];
 
 export async function loadLibrary(options: { humanoidLod?: Lod } = {}) {
   const started = performance.now();
@@ -39,7 +42,7 @@ export async function loadLibrary(options: { humanoidLod?: Lod } = {}) {
   if (!response.ok) throw Error('Không tải được danh mục GLB');
   const catalog: { assets: Asset[] } = await response.json();
   const byId = new Map(catalog.assets.map((a) => [a.id, a]));
-  for (const id of [...environment, 'humanoid-01'])
+  for (const id of [...environment, 'humanoid-01', ...creatureIds])
     if (!byId.has(id)) throw Error('Danh mục thiếu mô hình ' + id);
   const loader = new GLTFLoader();
   const parts = new Map<string, Part[]>();
@@ -83,12 +86,26 @@ export async function loadLibrary(options: { humanoidLod?: Lod } = {}) {
   for (const required of ['IDLE', 'WALK', 'RUN', 'REST', 'LOOK_AROUND'])
     if (!clips.has(required)) throw Error('Humanoid thiếu clip ' + required);
   const humanHeight = byId.get('humanoid-01')!.lod[humanoidLod].dimensions[1];
+  // Wildlife rigs (high LOD: at most ~1.9k triangles each).
+  const creatures = new Map(
+    await Promise.all(
+      creatureIds.map(async (id) => {
+        const entry = byId.get(id)!.lod.high;
+        const gltf = await loader.loadAsync(assetRoot + entry.file);
+        bytes += entry.bytes;
+        const clips = new Map(gltf.animations.map((c) => [c.name, c]));
+        for (const name of byId.get(id)!.animations)
+          if (!clips.has(name)) throw Error(id + ' thiếu clip ' + name);
+        return [id, { scene: gltf.scene, clips, dimensions: entry.dimensions }] as const;
+      }),
+    ),
+  );
   const loadMs = performance.now() - started;
   return {
     catalog: byId,
     loadMs,
     bytes,
-    files: environment.length * lods.length + 1,
+    files: environment.length * lods.length + 1 + creatureIds.length,
     parts(id: AssetId, lod: Lod) {
       return parts.get(id + ':' + lod) ?? [];
     },
@@ -110,8 +127,49 @@ export async function loadLibrary(options: { humanoidLod?: Lod } = {}) {
       const mixer = new T.AnimationMixer(root);
       return { root, mixer, clips, height: humanHeight };
     },
+    /**
+     * A new skinned creature with its own mixer. `tint` multiplies the
+     * neutral base colour of the first material (bird plumage per species);
+     * tinted materials are cloned per instance and disposed with it.
+     */
+    creature(id: CreatureId, tint?: number) {
+      const c = creatures.get(id)!;
+      const root = cloneSkinned(c.scene) as T.Object3D;
+      const owned: T.Material[] = [];
+      root.traverse((node) => {
+        if (!(node instanceof T.Mesh)) return;
+        node.castShadow = true;
+        node.frustumCulled = false;
+        if (tint !== undefined) {
+          node.material = [node.material].flat().map((m) => {
+            const copy = (m as T.MeshStandardMaterial).clone();
+            if (copy.name === 'Feathers' || copy.name === 'Fur') copy.color.setHex(tint);
+            owned.push(copy);
+            return copy;
+          });
+          if ((node.material as T.Material[]).length === 1) node.material = (node.material as T.Material[])[0];
+        }
+      });
+      return {
+        root,
+        mixer: new T.AnimationMixer(root),
+        clips: c.clips,
+        dimensions: c.dimensions,
+        dispose: () => owned.forEach((m) => m.dispose()),
+      };
+    },
     dispose() {
       for (const g of geometries) g.dispose();
+      for (const c of creatures.values())
+        c.scene.traverse((node) => {
+          if (node instanceof T.Mesh) {
+            node.geometry.dispose();
+            for (const m of [node.material].flat()) {
+              for (const value of Object.values(m)) if (value instanceof T.Texture) value.dispose();
+              m.dispose();
+            }
+          }
+        });
       for (const m of materials) {
         for (const value of Object.values(m))
           if (value instanceof T.Texture) value.dispose();

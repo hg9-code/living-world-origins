@@ -377,7 +377,8 @@ export function terrainTiles(world: SphericalWorld, options: TileOptions = {}) {
       seed: world.seed,
       geography: geographyId,
       terrain: rules.terrain,
-      collision: rules.collision === 'trunks-2' ? 'trunks-2' : 'trunks-1',
+      collision:
+        rules.collision === 'trunks-3' ? 'trunks-3' : rules.collision === 'trunks-2' ? 'trunks-2' : 'trunks-1',
       radius: R,
     },
     render: (options.geomorph ?? true) ? 'geomorph' : 'full',

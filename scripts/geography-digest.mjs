@@ -20,11 +20,21 @@ export function digestOf(m, seed, world, radius) {
   if (g.atlas)
     for (const k of ["continent", "landmass", "major", "terrain", "hydro"])
       h.update(Buffer.from(g.atlas[k].buffer, g.atlas[k].byteOffset, g.atlas[k].byteLength));
+  // continents-4 (atlas-2): landforms and water levels too.
+  if (g.atlas?.landform)
+    for (const k of ["landform", "level"])
+      h.update(Buffer.from(g.atlas[k].buffer, g.atlas[k].byteOffset, g.atlas[k].byteLength));
   const f64 = new Float64Array(5);
+  const water = new Float64Array(3);
   for (let n = 0; n < cells; n += 3) {
     const s = r.sample([r.centres[n * 3] + 1e-3, r.centres[n * 3 + 1], r.centres[n * 3 + 2]]);
     f64.set([s.height, s.mountain, s.land, s.forest, s.moisture]);
     h.update(Buffer.from(f64.buffer));
+    // relief-3: water surface, current and white water.
+    if (s.water !== undefined) {
+      water.set([s.water, s.current, s.fall]);
+      h.update(Buffer.from(water.buffer));
+    }
   }
   return world + ":" + seed + ":" + radius + ":" + h.digest("hex");
 }

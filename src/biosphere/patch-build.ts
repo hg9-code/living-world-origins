@@ -308,6 +308,11 @@ export function buildPatch(
   }
   lap("build.skirtIndex");
   // Material colours from continuous fields and the rendered slope.
+  // relief-3 only (samples carry `open`): sand belongs to sea coasts, not to
+  // highland lakes and rivers, and alpine meadows stay green below the
+  // snow line. Other reliefs multiply by exactly 1 (byte-identical).
+  const inland = (s: ReliefSample) => (s.open === undefined ? 1 : 1 - smooth(0.15, 0.5, s.height));
+  const thaw = (s: ReliefSample) => (s.open ? 1 - 0.8 * s.open : 1);
   const c: RGB = { r: 0, g: 0, b: 0 };
   for (let k = 0; k < count; k++) {
     const s = samples[k];
@@ -330,20 +335,24 @@ export function buildPatch(
       lerp(c, C.forest, smooth(0.2, 0.8, s.forest) * 0.7);
       lerp(c, C.litter, smooth(0.5, 0.9, s.forest) * (0.25 + 0.3 * g));
       lerp(c, C.heat, smooth(0.15, 0.7, s.heat) * 0.7);
-      const beach = (1 - smooth(0.12, 0.45, s.land)) * (1 - smooth(0.15, 0.6, s.mountain));
+      const beach = (1 - smooth(0.12, 0.45, s.land)) * (1 - smooth(0.15, 0.6, s.mountain)) * inland(s);
       lerp(c, s.height < 0.08 ? C.wetSand : C.sand, beach);
-      const rocky = Math.max(smooth(26, 42, slope), smooth(0.35, 0.8, s.mountain) * smooth(1.0, 2.2, s.height));
+      // relief-3: open highlands (plateaus, valleys, meadows) stay grassy at
+      // height; steep ground is rock everywhere.
+      const soft = s.open ? 1 - 0.85 * s.open : 1;
+      const rocky = Math.max(smooth(26, 42, slope), smooth(0.35, 0.8, s.mountain) * smooth(1.0, 2.2, s.height) * soft);
       lerp(c, g > 0.5 ? C.rock : C.rockDark, rocky * (0.75 + 0.25 * g));
-      lerp(c, s.cold > 0.75 ? C.ice : C.snow, smooth(0.25, 0.7, s.cold));
+      lerp(c, s.cold > 0.75 ? C.ice : C.snow, smooth(0.25, 0.7, s.cold) * thaw(s));
     }
     const shade = 0.92 + 0.16 * g;
     color[k * 3] = c.r * shade;
     color[k * 3 + 1] = c.g * shade;
     color[k * 3 + 2] = c.b * shade;
     // Splat weights: grass, soil, rock, sand | snow, wet.
-    const beach = s.height >= 0 ? (1 - smooth(0.12, 0.45, s.land)) * (1 - smooth(0.15, 0.6, s.mountain)) : 1;
-    const rock = Math.max(smooth(24, 40, slope), smooth(0.35, 0.8, s.mountain) * smooth(1.0, 2.2, s.height));
-    const snow = smooth(0.25, 0.7, s.cold);
+    const beach = s.height >= 0 ? (1 - smooth(0.12, 0.45, s.land)) * (1 - smooth(0.15, 0.6, s.mountain)) * inland(s) : 1;
+    const soft = s.open ? 1 - 0.85 * s.open : 1;
+    const rock = Math.max(smooth(24, 40, slope), smooth(0.35, 0.8, s.mountain) * smooth(1.0, 2.2, s.height) * soft);
+    const snow = smooth(0.25, 0.7, s.cold) * thaw(s);
     const soil = (1 - rock) * Math.max(smooth(0.5, 0.9, s.forest) * 0.8, (1 - smooth(0.0, 0.35, s.moisture)) * 0.35, smooth(16, 28, slope) * 0.6);
     const grass = Math.max(0, 1 - beach - rock - snow * 0.8) * (1 - soil * 0.5);
     splatA[k * 4] = grass;
@@ -359,6 +368,22 @@ export function buildPatch(
     splatB.copyWithin(low * 2, top * 2, top * 2 + 2);
   }
   lap("build.material");
+  // relief-3: water surfaces at the authoritative river and lake levels.
+  if (ground.rule === "relief-3") {
+    const water = surfaceWater(samples, heights, position, res, R);
+    lap("build.water");
+    return {
+      position,
+      normal,
+      color,
+      splatA,
+      splatB,
+      index,
+      water,
+      triangles: index.length / 3 + (water ? water.index.length / 3 : 0),
+      samples: count,
+    };
+  }
   // Water surface at the authoritative water level (0 m) wherever the
   // ground comes close to it.
   const waterQuads: number[] = [];
@@ -430,6 +455,73 @@ export function buildPatch(
     triangles: index.length / 3 + (water ? water.index.length / 3 : 0),
     samples: count,
   };
+}
+
+/**
+ * relief-3 water mesh: every grid vertex near water gets a vertex on the
+ * nearest water surface (river or lake level, the sea at 0). Wet vertices
+ * (shoreline field < 0) sit on the surface; dry ones are pulled 0.3 m under
+ * the ground, so the opaque terrain cuts the true shoreline and banks at
+ * every LOD. Steep level changes (rapids, waterfalls) become steep water
+ * sheets with white water from the authoritative `fall` class.
+ */
+function surfaceWater(
+  samples: ReliefSample[],
+  heights: Float32Array,
+  position: Float32Array,
+  res: number,
+  R: number,
+): WaterArrays | undefined {
+  const row = res + 1,
+    count = row * row;
+  const quads: number[] = [];
+  const near = (k: number) => samples[k].land < 0.3 || heights[k] < (samples[k].water ?? 0) + 0.6;
+  for (let j = 0; j < res; j++)
+    for (let i = 0; i < res; i++) {
+      const a = j * row + i;
+      if (near(a) || near(a + 1) || near(a + row) || near(a + row + 1)) quads.push(a);
+    }
+  if (!quads.length) return undefined;
+  const wp = new Float32Array(count * 3),
+    wc = new Float32Array(count * 3),
+    info = new Float32Array(count * 3);
+  const c: RGB = { r: 0, g: 0, b: 0 };
+  const foam = linearColour(0xe6eeee);
+  for (let k = 0; k < count; k++) {
+    const s = samples[k];
+    const W = s.water ?? 0;
+    const wet = s.land < 0;
+    const h = wet ? W : Math.min(W, heights[k] - 0.3);
+    // Direction of the terrain vertex (the first `count` vertices).
+    const x = position[k * 3],
+      y = position[k * 3 + 1],
+      z = position[k * 3 + 2];
+    const r = (1 + h / R) / (Math.sqrt(x * x + y * y + z * z) || 1);
+    wp[k * 3] = x * r;
+    wp[k * 3 + 1] = y * r;
+    wp[k * 3 + 2] = z * r;
+    const depth = wet ? Math.max(0, W - heights[k]) : 0;
+    copy(c, C.waterShallow);
+    lerp(c, C.waterDeep, smooth(0.05, 2.5, depth));
+    lerp(c, foam, 0.85 * (s.fall ?? 0));
+    wc[k * 3] = c.r;
+    wc[k * 3 + 1] = c.g;
+    wc[k * 3 + 2] = c.b;
+    info[k * 3] = depth;
+    info[k * 3 + 1] = s.kind === "ford" ? 1 : 0;
+    info[k * 3 + 2] = s.kind === "deep" || (s.current ?? 0) > 0.8 ? 1 : 0;
+  }
+  const wi = new Uint16Array(quads.length * 6);
+  let q = 0;
+  for (const a of quads) {
+    wi[q++] = a;
+    wi[q++] = a + row;
+    wi[q++] = a + 1;
+    wi[q++] = a + 1;
+    wi[q++] = a + row;
+    wi[q++] = a + row + 1;
+  }
+  return { position: wp, normal: vertexNormals(wp, wi, wi.length), color: wc, info, index: wi };
 }
 
 /** Every ArrayBuffer of a patch, for zero-copy postMessage transfer. */

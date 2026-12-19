@@ -19,8 +19,11 @@ import {
 } from "./ecosystems";
 import { evaluate, locate, surface, walker, type Kind } from "./terrain";
 
-export const terrainRules = ["cells-1", "relief-1", "relief-2"] as const;
-export const collisionRules = ["cells-1", "trunks-1", "trunks-2"] as const;
+export const terrainRules = ["cells-1", "relief-1", "relief-2", "relief-3"] as const;
+export const collisionRules = ["cells-1", "trunks-1", "trunks-2", "trunks-3"] as const;
+/** Wildlife rules (OPT.4R highlands): birds, ibex and hare as region entities. */
+export const faunaRules = ["wildlife-1"] as const;
+export type FaunaRule = (typeof faunaRules)[number];
 export type WorldModel = {
   geography: GeographyId;
   terrain: (typeof terrainRules)[number];
@@ -31,6 +34,8 @@ export type WorldModel = {
    */
   ecosystem?: EcosystemRule;
   species?: SpeciesRule;
+  /** Wildlife entities (continents-4 worlds only). */
+  fauna?: FaunaRule;
 };
 export const legacyModel: WorldModel = Object.freeze({
   geography: "fixture-1",
@@ -72,17 +77,40 @@ export const natural3Model: WorldModel = Object.freeze({
   ecosystem: "ecosystems-1",
   species: "species-1",
 });
+/**
+ * OPT.4R highlands, the successor of natural3: the same three continents
+ * and 60 / 20 / 20 split (continents-4 keeps the continents-3 layout and
+ * terrain classes) with plateaus, mesas, highland valleys, alpine meadows
+ * and mountain lakes; relief-3 water surfaces above sea level; trunks-3
+ * slope-aware vegetation; ecosystems-2 highland habitats; species-2 and
+ * wildlife-1 animals and birds. natural3 worlds change only by migration.
+ */
+export const natural4Model: WorldModel = Object.freeze({
+  geography: "continents-4",
+  terrain: "relief-3",
+  collision: "trunks-3",
+  ecosystem: "ecosystems-2",
+  species: "species-2",
+  fauna: "wildlife-1",
+});
 export const models = {
   legacy: legacyModel,
   compatible: compatibleModel,
   natural: naturalModel,
   natural2: natural2Model,
   natural3: natural3Model,
+  natural4: natural4Model,
 };
 
 export function validModel(m: unknown): m is WorldModel {
   if (!m || typeof m !== "object") return false;
   const o = m as Record<string, unknown>;
+  // continents-4 has exactly one rule set (its rules exist only together).
+  if (o.geography === "continents-4" || Object.values(o).some((x) => ["relief-3", "trunks-3", "ecosystems-2", "species-2"].includes(x as string)) || "fauna" in o)
+    return (
+      Object.keys(o).sort().join() === "collision,ecosystem,fauna,geography,species,terrain" &&
+      sameModel(o as WorldModel, natural4Model)
+    );
   const continental = o.geography === "continents-3";
   return (
     Object.keys(o).sort().join() ===
@@ -102,7 +130,8 @@ export const sameModel = (a: WorldModel, b: WorldModel) =>
   a.terrain === b.terrain &&
   a.collision === b.collision &&
   a.ecosystem === b.ecosystem &&
-  a.species === b.species;
+  a.species === b.species &&
+  a.fauna === b.fauna;
 
 /** Planetary scale presets. Cells stay 33×33 per face, so cells grow with R. */
 export const scales = {
@@ -136,12 +165,12 @@ export function floraOf(w: SphericalWorld) {
     w.radius,
     m.geography,
     m.terrain,
-    m.collision === "trunks-2" ? "trunks-2" : "trunks-1",
+    m.collision === "trunks-3" ? "trunks-3" : m.collision === "trunks-2" ? "trunks-2" : "trunks-1",
   );
 }
 
 export type Blocker = {
-  reason: "slope" | "step" | "depth" | "tree" | "rock" | "log";
+  reason: "slope" | "step" | "depth" | "current" | "tree" | "rock" | "log";
   at: V;
   obstacle?: string;
 };
@@ -156,8 +185,29 @@ export function authority(w: SphericalWorld) {
       ? floraOf(w)
       : undefined;
   const kind = (n: number, tick: number): Kind => geo.kind(n, tick);
+  const surfaceWater = model.terrain === "relief-3";
+  /**
+   * Water at a point under the relief rule: surface elevation, depth,
+   * current and white water. relief-3 water surfaces follow rivers and
+   * lakes above sea level; older rules have the sea-level plane only.
+   */
+  function water(v: V) {
+    const s = ground.sample(v);
+    if (!surfaceWater) {
+      const d = Math.max(0, -s.height);
+      return { surface: 0, depth: d, current: 0, fall: 0, wet: d > 0 };
+    }
+    const wet = s.land < 0;
+    return {
+      surface: s.water ?? 0,
+      depth: wet ? Math.max(0, (s.water ?? 0) - s.height) : 0,
+      current: s.current ?? 0,
+      fall: s.fall ?? 0,
+      wet,
+    };
+  }
   /** Water depth (m) at a point under the relief rule; 0 on land. */
-  const depth = (v: V) => Math.max(0, -ground.sample(v).height);
+  const depth = (v: V) => (surfaceWater ? water(v).depth : Math.max(0, -ground.sample(v).height));
   /**
    * Continuous checks for a straight move from `a` to `b` (unit directions)
    * by a body of `radius` metres. Only active rules contribute; legacy
@@ -186,7 +236,12 @@ export function authority(w: SphericalWorld) {
         const k = kind(locate(v), tick);
         // Bridges carry walkers over the channel at the deck.
         if (k !== "bridge") {
-          if (-h > cap.wade) return { reason: "depth", at: v };
+          if (surfaceWater) {
+            const wv = water(v);
+            if (wv.depth > cap.wade) return { reason: "depth", at: v };
+            // Dangerous currents (rapids, the lip of a waterfall).
+            if (wv.wet && wv.current > cap.current) return { reason: "current", at: v };
+          } else if (-h > cap.wade) return { reason: "depth", at: v };
           const rise = Math.abs(Math.max(0, h) - Math.max(0, prev));
           const run = metres / steps;
           if (rise > cap.step) return { reason: "step", at: v };
@@ -219,10 +274,14 @@ export function authority(w: SphericalWorld) {
     if (!evaluate(surface(k), cap).traversable) return false;
     if (model.terrain !== "cells-1" && k !== "bridge" && depth(v) > cap.wade)
       return false;
+    if (surfaceWater) {
+      const wv = water(v);
+      if (wv.wet && wv.current > cap.current) return false;
+    }
     if (flora)
       for (const o of flora.obstacles(v, radius + 1.5))
         if (w.distance(o.up, v) < o.radius + radius) return false;
     return true;
   }
-  return { model, kind, relief: ground, flora, depth, blocked, standable };
+  return { model, kind, relief: ground, flora, depth, water, blocked, standable };
 }

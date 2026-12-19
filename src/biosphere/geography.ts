@@ -11,9 +11,9 @@
 import { axes, dot, faces, normal, type Face, type V } from "../planet/geometry";
 import { gradientNoise } from "./relief-noise";
 import { adjacent, cell, locate, point, size, terrain, type Kind } from "./terrain";
-import { continents3, type Atlas } from "./continents3";
+import { continents3, continents3Config, continents4Config, type Atlas } from "./continents3";
 
-export const geographies = ["fixture-1", "continents-1", "continents-2", "continents-3"] as const;
+export const geographies = ["fixture-1", "continents-1", "continents-2", "continents-3", "continents-4"] as const;
 export type GeographyId = (typeof geographies)[number];
 export type Geography = {
   id: GeographyId;
@@ -56,7 +56,34 @@ export type Geography = {
 };
 /** A river reach: a curve from the middle of the upstream link, through
  * the cell centre `via`, to the middle of the downstream link. */
-export type Channel = { a: V; via: V; b: V; half: number; bed: Kind };
+export type Channel = {
+  a: V;
+  via: V;
+  b: V;
+  half: number;
+  bed: Kind;
+  /**
+   * continents-4: water surface (base m) at the 9 points of the reach curve
+   * (t = 0, 1/8, …, 1), never rising downstream; a waterfall drops at the
+   * end of its reach. Absent on older geographies (water at sea level).
+   */
+  levels?: number[];
+  /** continents-4: 1 waterfall, 0.5 rapids, 0 calm (end of the reach). */
+  fall?: number;
+  /** continents-4: upstream flow (cells) of the reach. */
+  flow?: number;
+};
+/** continents-4 options of `riverChannels`: water levels per cell. */
+export type ChannelLevels = {
+  /** Extra upstream cells (lakes) whose outflow reach starts at their shore. */
+  sources: Map<number, number[]>;
+  /** Water surface (base m) of a cell (0 for the sea). */
+  level(n: number): number;
+  /** Steepness class of the reach leaving a cell. */
+  fall(n: number): number;
+  /** The reach ends in the sea: its water reaches sea level at the coast. */
+  estuary(n: number): boolean;
+};
 
 const count = faces.length * size * size;
 /** Fords flood on the same clock as the fixture (terrain.ts). */
@@ -84,7 +111,9 @@ export function geography(seed: number, id: GeographyId): Geography {
       (g =
         id === "continents-3"
           ? continents3(seed)
-          : continents(seed, id === "continents-2" ? 2 : 1)),
+          : id === "continents-4"
+            ? continents3(seed, continents3Config, continents4Config)
+            : continents(seed, id === "continents-2" ? 2 : 1)),
     );
   return g;
 }
@@ -405,6 +434,7 @@ export function riverChannels(
   flow: Float64Array,
   kinds: Kind[],
   centres: V[],
+  levels?: ChannelLevels,
 ) {
   // River reaches: smooth curves through cell centres, joined at the middle
   // of each link, so channels meander instead of following the cell grid.
@@ -432,14 +462,41 @@ export function riverChannels(
     if (list) list.push(n);
     else upstream.set(down[n], [n]);
   }
+  if (levels)
+    for (const [n, lakes] of levels.sources) upstream.set(n, [...(upstream.get(n) ?? []), ...lakes]);
+  /** Water surface at the middle of the link from → to (continents-4). */
+  const link = (from: number, to: number) => {
+    const L = levels!;
+    if (L.estuary(from) && kinds[to] === "ocean") return 0;
+    // A waterfall drops at the end of its reach: the link is at the foot.
+    if (L.fall(from) === 1) return L.level(to);
+    return (L.level(from) + L.level(to)) / 2;
+  };
   for (const n of rivers) {
     const c = centres[n];
     const half = Math.min(0.45, 0.26 + 0.05 * Math.sqrt(flow[n] / 14));
     const b = mid(c, centres[down[n]], n, down[n]);
     const ups = upstream.get(n) ?? [];
     const starts = ups.length ? ups.map((u) => mid(centres[u], c, u, n)) : [c];
-    for (const a of starts) {
+    for (const [i, a] of starts.entries()) {
       const reach: Channel = { a, via: c, b, half, bed: kinds[n] };
+      if (levels) {
+        const lv = levels.level(n),
+          la = ups.length ? link(ups[i], n) : lv,
+          lb = link(n, down[n]),
+          fall = levels.fall(n);
+        reach.levels = Array.from({ length: 9 }, (_, k) => {
+          const t = k / 8;
+          if (t <= 0.5) return la + (lv - la) * (t / 0.5);
+          // A waterfall keeps its pool level to 80 % of the half-reach, then
+          // drops steeply; rapids and calm reaches descend evenly.
+          const q = (t - 0.5) / 0.5;
+          const shape = fall === 1 ? Math.max(0, (q - 0.8) / 0.2) : q;
+          return lv + (lb - lv) * shape;
+        });
+        reach.fall = fall;
+        reach.flow = flow[n];
+      }
       for (const m of [n, down[n], ...adjacent(n)]) {
         const list = channels.get(m);
         if (list) list.push(reach);

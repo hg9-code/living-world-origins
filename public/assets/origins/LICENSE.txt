@@ -5,5 +5,7 @@ this directory are dedicated under CC0 1.0 Universal.
 
 https://creativecommons.org/publicdomain/zero/1.0/legalcode
 
-Source: scripts/assets/generate.py
+Source: scripts/assets/generate.py (environment, humanoid)
+Source: scripts/assets/generate-fauna.mjs (bird-01, deer-01, ibex-01,
+hare-01: skinned wildlife, Phase 12A.1R.2-OPT.4R)
 No third-party model or texture files are included.

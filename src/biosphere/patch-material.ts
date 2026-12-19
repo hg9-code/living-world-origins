@@ -121,7 +121,14 @@ export function materialAt(
     sand = 0.6;
     wet = 1 - smooth(-0.2, 0.12, s.height);
   } else {
-    const rockM = smooth(0.35, 0.8, s.mountain) * smooth(1.0, 2.2, s.height);
+    // relief-3 only (samples carry `open`): open highlands (plateaus,
+    // valleys, meadows) stay grassy at height, sand belongs to sea coasts,
+    // and meadows stay green below the snow line. Other reliefs multiply by
+    // exactly 1, so their materials are unchanged.
+    const soft = s.open ? 1 - 0.85 * s.open : 1;
+    const inland = s.open === undefined ? 1 : 1 - smooth(0.15, 0.5, s.height);
+    const thaw = s.open ? 1 - 0.8 * s.open : 1;
+    const rockM = smooth(0.35, 0.8, s.mountain) * smooth(1.0, 2.2, s.height) * soft;
     // Slope only matters below full mountain rock; skip the four samples.
     const slope = rockM < 1 ? slopeAt(ground, s.height, dir, radius) : 0;
     r = C.grassDry.r;
@@ -131,7 +138,7 @@ export function materialAt(
     lerp(C.forest, smooth(0.2, 0.8, s.forest) * 0.7);
     lerp(C.litter, smooth(0.5, 0.9, s.forest) * (0.25 + 0.3 * g));
     lerp(C.heat, smooth(0.15, 0.7, s.heat) * 0.7);
-    const beach = (1 - smooth(0.12, 0.45, s.land)) * (1 - smooth(0.15, 0.6, s.mountain));
+    const beach = (1 - smooth(0.12, 0.45, s.land)) * (1 - smooth(0.15, 0.6, s.mountain)) * inland;
     const wetSand = 1 - smooth(0.04, 0.12, s.height);
     lerp(
       {
@@ -158,10 +165,10 @@ export function materialAt(
         g: C.snow.g + (C.ice.g - C.snow.g) * ice,
         b: C.snow.b + (C.ice.b - C.snow.b) * ice,
       },
-      smooth(0.25, 0.7, s.cold),
+      smooth(0.25, 0.7, s.cold) * thaw,
     );
     rock = Math.max(smooth(24, 40, slope), rockM);
-    snow = smooth(0.25, 0.7, s.cold);
+    snow = smooth(0.25, 0.7, s.cold) * thaw;
     soil =
       (1 - rock) *
       Math.max(

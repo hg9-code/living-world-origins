@@ -3200,6 +3200,269 @@
         "candidate": false,
         "anchors": []
       }
+    },
+    {
+      "id": "bird-01",
+      "category": "creature",
+      "version": 1,
+      "dimensions": [
+        0.87182,
+        0.202622,
+        0.453
+      ],
+      "lod": {
+        "high": {
+          "file": "bird-01.high.glb",
+          "triangles": 1066,
+          "bytes": 93228,
+          "dimensions": [
+            0.87182,
+            0.202622,
+            0.453
+          ]
+        },
+        "medium": {
+          "file": "bird-01.medium.glb",
+          "triangles": 492,
+          "bytes": 73812,
+          "dimensions": [
+            0.87182,
+            0.20328,
+            0.453
+          ]
+        },
+        "low": {
+          "file": "bird-01.low.glb",
+          "triangles": 316,
+          "bytes": 67656,
+          "dimensions": [
+            0.87182,
+            0.202622,
+            0.453
+          ]
+        }
+      },
+      "materials": [
+        "Feathers",
+        "Beak"
+      ],
+      "collision": null,
+      "interaction": {
+        "candidate": false,
+        "anchors": []
+      },
+      "animations": [
+        "FLAP",
+        "GLIDE",
+        "LAND",
+        "PERCH",
+        "PECK"
+      ],
+      "rig": {
+        "root": "body",
+        "joints": 12,
+        "forward": "+Z"
+      },
+      "source": "scripts/assets/generate-fauna.mjs",
+      "license": "CC0-1.0",
+      "seed": 9101
+    },
+    {
+      "id": "deer-01",
+      "category": "creature",
+      "version": 1,
+      "dimensions": [
+        0.471533,
+        2.235221,
+        2.007638
+      ],
+      "lod": {
+        "high": {
+          "file": "deer-01.high.glb",
+          "triangles": 1890,
+          "bytes": 129156,
+          "dimensions": [
+            0.471533,
+            2.235221,
+            2.007638
+          ]
+        },
+        "medium": {
+          "file": "deer-01.medium.glb",
+          "triangles": 886,
+          "bytes": 94840,
+          "dimensions": [
+            0.471533,
+            2.235549,
+            2.007446
+          ]
+        },
+        "low": {
+          "file": "deer-01.low.glb",
+          "triangles": 810,
+          "bytes": 92304,
+          "dimensions": [
+            0.471533,
+            2.235549,
+            2.007446
+          ]
+        }
+      },
+      "materials": [
+        "Fur",
+        "Horn"
+      ],
+      "collision": null,
+      "interaction": {
+        "candidate": false,
+        "anchors": []
+      },
+      "animations": [
+        "IDLE",
+        "WALK",
+        "RUN",
+        "GRAZE",
+        "REST"
+      ],
+      "rig": {
+        "root": "hips",
+        "joints": 14,
+        "forward": "+Z"
+      },
+      "source": "scripts/assets/generate-fauna.mjs",
+      "license": "CC0-1.0",
+      "seed": 9201
+    },
+    {
+      "id": "ibex-01",
+      "category": "creature",
+      "version": 1,
+      "dimensions": [
+        0.429651,
+        1.727813,
+        1.70243
+      ],
+      "lod": {
+        "high": {
+          "file": "ibex-01.high.glb",
+          "triangles": 1874,
+          "bytes": 127616,
+          "dimensions": [
+            0.429651,
+            1.727813,
+            1.70243
+          ]
+        },
+        "medium": {
+          "file": "ibex-01.medium.glb",
+          "triangles": 826,
+          "bytes": 91580,
+          "dimensions": [
+            0.425552,
+            1.728976,
+            1.702302
+          ]
+        },
+        "low": {
+          "file": "ibex-01.low.glb",
+          "triangles": 730,
+          "bytes": 88296,
+          "dimensions": [
+            0.423676,
+            1.72794,
+            1.702302
+          ]
+        }
+      },
+      "materials": [
+        "Fur",
+        "Horn"
+      ],
+      "collision": null,
+      "interaction": {
+        "candidate": false,
+        "anchors": []
+      },
+      "animations": [
+        "IDLE",
+        "WALK",
+        "RUN",
+        "GRAZE",
+        "REST"
+      ],
+      "rig": {
+        "root": "hips",
+        "joints": 14,
+        "forward": "+Z"
+      },
+      "source": "scripts/assets/generate-fauna.mjs",
+      "license": "CC0-1.0",
+      "seed": 9202
+    },
+    {
+      "id": "hare-01",
+      "category": "creature",
+      "version": 1,
+      "dimensions": [
+        0.17296,
+        0.424652,
+        0.630123
+      ],
+      "lod": {
+        "high": {
+          "file": "hare-01.high.glb",
+          "triangles": 1706,
+          "bytes": 107880,
+          "dimensions": [
+            0.17296,
+            0.424652,
+            0.630123
+          ]
+        },
+        "medium": {
+          "file": "hare-01.medium.glb",
+          "triangles": 726,
+          "bytes": 74172,
+          "dimensions": [
+            0.171111,
+            0.424686,
+            0.630059
+          ]
+        },
+        "low": {
+          "file": "hare-01.low.glb",
+          "triangles": 650,
+          "bytes": 71636,
+          "dimensions": [
+            0.170352,
+            0.424686,
+            0.630059
+          ]
+        }
+      },
+      "materials": [
+        "Fur"
+      ],
+      "collision": null,
+      "interaction": {
+        "candidate": false,
+        "anchors": []
+      },
+      "animations": [
+        "IDLE",
+        "WALK",
+        "RUN",
+        "GRAZE",
+        "REST"
+      ],
+      "rig": {
+        "root": "hips",
+        "joints": 14,
+        "forward": "+Z"
+      },
+      "source": "scripts/assets/generate-fauna.mjs",
+      "license": "CC0-1.0",
+      "seed": 9203
     }
   ]
 }

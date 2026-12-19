@@ -13,6 +13,11 @@
 //                 their region's resource site (rings out to 40 m), for
 //                 geography changes where the old position is now sea;
 //                 reported like 'nearest'; held if none exists.
+//   - wildlife (OPT.4R highlands, fauna rule): founders are spawned when
+//     the target adds a fauna rule, every entity is listed when the target
+//     drops it, and kept entities are re-seated on the target relief
+//     (walkers on the ground, birds at least on the ground or perch) and
+//     listed with their old and new elevation. Never silent.
 //   - patches, which have canonical positions defined in metres from the
 //     region's resource site, are re-anchored when the radius or the site
 //     rule (geography) changes (reported). Patch ids, kinds, amounts and
@@ -30,7 +35,15 @@ import { characterShape } from "../biosphere/body";
 import { capabilities } from "../biosphere/navigation";
 import { locate as locateOf, walker } from "../biosphere/terrain";
 import { initial, siteFrame } from "./simulation";
-import { expectedContinents, planetModel, validateWorld, type Planet } from "./state";
+import { airborne } from "../biosphere/wildlife";
+import {
+  addWildlife,
+  expectedContinents,
+  expectedPopulations,
+  planetModel,
+  validateWorld,
+  type Planet,
+} from "./state";
 
 export type MigrationPolicy = {
   stranded?: "hold" | "nearest" | "anchor";
@@ -50,6 +63,12 @@ export type MigrationReport = {
   patches: { region: string; index: number; from: V; to: V }[];
   invalidPatches: { region: string; index: number; reason: string }[];
   notes: string[];
+  /** Present when the source or the target has a fauna rule. */
+  wildlife?: {
+    added: string[];
+    removed: string[];
+    reseated: { id: string; from: number; to: number }[];
+  };
 };
 
 function why(
@@ -201,6 +220,33 @@ export function migrateWorld(
     report.notes.push("Continent record removed: the target geography has no continents-3 atlas.");
   if (!["hold", "nearest", "anchor"].includes(P.stranded))
     throw Error("Invalid stranded policy " + P.stranded);
+  if (model.fauna || from.fauna) {
+    const wild = { added: [] as string[], removed: [] as string[], reseated: [] as { id: string; from: number; to: number }[] };
+    if (!from.fauna) {
+      addWildlife(p);
+      wild.added = p.regions.flatMap((r) => r.wildlife!.map((x) => x.id));
+      report.notes.push(`Wildlife ${model.fauna}: ${wild.added.length} founders spawned; actors untouched.`);
+    } else if (!model.fauna) {
+      wild.removed = p.regions.flatMap((r) => r.wildlife!.map((x) => x.id));
+      for (const r of p.regions) delete r.wildlife;
+      delete p.fauna;
+      delete p.populations;
+      report.notes.push(`Wildlife rule removed: ${wild.removed.length} wildlife entities listed as removed.`);
+    } else {
+      p.populations = expectedPopulations(p);
+      for (const r of p.regions)
+        for (const x of r.wildlife!) {
+          const ground = A.relief.sample(x.up);
+          const floor = ground.land < 0 ? Math.max(ground.height, ground.water ?? 0) : ground.height;
+          const to = x.state === "perch" || airborne(x.state) ? Math.max(x.alt, floor) : floor;
+          if (Math.abs(to - x.alt) > 1e-7) {
+            wild.reseated.push({ id: x.id, from: x.alt, to });
+            x.alt = Math.round(to * 1e7) / 1e7;
+          }
+        }
+    }
+    report.wildlife = wild;
+  }
   validateWorld(p);
   return { planet: p, report };
 }

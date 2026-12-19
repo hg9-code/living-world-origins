@@ -54,6 +54,18 @@ export type ReliefSample = {
   moisture: number;
   cold: number;
   heat: number;
+  /**
+   * relief-3: elevation (m) of the nearest water surface — the river or
+   * lake level near inland water, 0 for the sea. The ground is wet where
+   * `land` < 0, and the water depth is `water − height` there.
+   */
+  water?: number;
+  /** relief-3: current (m/s) of the water at this point (0 on land and in still water). */
+  current?: number;
+  /** relief-3: white water — 1 waterfall, 0.5 rapids, 0 calm. */
+  fall?: number;
+  /** relief-3: open highland ground (0–1), grassy at height. */
+  open?: number;
 };
 
 import { gradientNoise } from "./relief-noise";
@@ -71,9 +83,16 @@ export type Relief = ReturnType<typeof buildRelief>;
  * channels narrowed in cell units on large planets. At R = 32 it equals
  * relief-1 except for the narrower-channel rule (which is a no-op at 32).
  */
-export type ReliefRule = "relief-1" | "relief-2";
+export type ReliefRule = "relief-1" | "relief-2" | "relief-3";
+/**
+ * `relief-3` (OPT.4R highlands) is relief-2 plus water surfaces above sea
+ * level: river channels follow the continents-4 water levels (banks, bed
+ * depth, currents, rapids and waterfalls), mountain lakes hold flat
+ * surfaces at their spill level, and the rock detail is softened (no
+ * isolated spikes). relief-1 and relief-2 are unchanged.
+ */
 export const reliefRule = (terrain: string): ReliefRule =>
-  terrain === "relief-2" ? "relief-2" : "relief-1";
+  terrain === "relief-3" ? "relief-3" : terrain === "relief-2" ? "relief-2" : "relief-1";
 /** Vertical scale of relief-2 at radius R (1 at R = 32). */
 export const reliefScale = (radius: number) => Math.pow(Math.max(32, radius) / 32, 0.6);
 /** Weight of the metric detail layer of relief-2 (0 at R = 32, 1 from 128). */
@@ -101,7 +120,8 @@ export function relief(
 }
 
 function buildRelief(seed: number, geo: GeographyId, rule: ReliefRule = "relief-1", worldRadius = 32) {
-  const v2 = rule === "relief-2";
+  const v3 = rule === "relief-3";
+  const v2 = rule === "relief-2" || v3;
   const lift = v2 ? reliefScale(worldRadius) : 1;
   const detail = v2 ? detailWeight(worldRadius) : 0;
   // Channel width in cells shrinks on large planets (cells grow with R).
@@ -167,11 +187,16 @@ function buildRelief(seed: number, geo: GeographyId, rule: ReliefRule = "relief-
   // With a continuous coastline field the sea is not taken from the cells:
   // cells only carry rivers and lakes, the field draws the coast.
   const coastField = g.coast;
+  // relief-3: lake surfaces (m) of mountain-lake cells.
+  const atlas = v3 ? g.atlas : undefined;
+  const lakeLevel = new Float64Array(count);
+  const openRaw = new Float64Array(count);
+  const isTarn = (n: number) => !!atlas && !!(atlas.hydro[n] & 1024);
   for (let n = 0; n < count; n++) {
     const k = kinds[n];
     // Routed rivers are drawn by their channels, not by their cells.
     const routed =
-      g.channels?.has(n) && (k === "deep" || k === "ford" || k === "bridge");
+      g.channels?.has(n) && (k === "deep" || k === "ford" || k === "bridge") && !isTarn(n);
     const water =
       (coastField && k === "ocean") || routed ? undefined : waterBed[k];
     sign[n] = water === undefined ? 1 : -1;
@@ -183,6 +208,16 @@ function buildRelief(seed: number, geo: GeographyId, rule: ReliefRule = "relief-
     coldRaw[n] = k === "ice" ? 1 : k === "cold" ? 0.8 : 0;
     heatRaw[n] = k === "heat" ? 1 : 0;
     oceanRaw[n] = k === "ocean" ? 1 : 0;
+    // relief-3: open highland ground (plateau, valley, meadow and mesa
+    // surfaces with grass or forest) keeps its vegetation colour at height.
+    if (atlas?.landform) {
+      const f = atlas.landform[n];
+      openRaw[n] = (f >= 4 && f <= 7) && (k === "grass" || k === "forest" || k === "pass") ? 1 : 0;
+    }
+    if (isTarn(n)) {
+      lakeLevel[n] = atlas!.level![n] * lift;
+      bed[n] = -1.4 * Math.min(lift, 2.5);
+    }
   }
   // Continental shelf: the ocean fixture stores -10 m for every ocean cell.
   // Depth grows with distance from the coast instead of dropping 10 m at the
@@ -199,7 +234,8 @@ function buildRelief(seed: number, geo: GeographyId, rule: ReliefRule = "relief-
     forest = blur(forestRaw, 1),
     moisture = blur(waterRaw, 3),
     cold = blur(coldRaw, 1),
-    heat = blur(heatRaw, 1);
+    heat = blur(heatRaw, 1),
+    openField = v3 ? blur(openRaw, 1) : openRaw;
 
   const n1 = gradientNoise(seed),
     n2 = gradientNoise(seed + 101),
@@ -272,7 +308,9 @@ function buildRelief(seed: number, geo: GeographyId, rule: ReliefRule = "relief-
       sF = 0,
       sW = 0,
       sC = 0,
-      sH = 0;
+      sH = 0,
+      sLake = 0,
+      sO = 0;
     for (const k of wide[centre]) {
       const c: V = [centres[k * 3], centres[k * 3 + 1], centres[k * 3 + 2]];
       const d = Math.acos(Math.min(1, dot(w, c))) / footprint[k] / radius;
@@ -293,7 +331,9 @@ function buildRelief(seed: number, geo: GeographyId, rule: ReliefRule = "relief-
       } else {
         sBed += wt * bed[k];
         wBed += wt;
+        if (v3) sLake += wt * lakeLevel[k];
       }
+      if (v3) sO += wt * openField[k];
     }
     const fallback = sign[centre] > 0;
     const inv = ws ? 1 / ws : 0;
@@ -312,7 +352,10 @@ function buildRelief(seed: number, geo: GeographyId, rule: ReliefRule = "relief-
     // River channels: distance to the nearest reach curve, with a meander
     // offset of about a quarter cell so banks are never straight.
     let river = Infinity,
-      riverBed = 0;
+      riverBed = 0,
+      riverLevel = 0,
+      riverCurrent = 0,
+      riverFall = 0;
     if (g.channels) {
       const list = g.channels.get(centre);
       if (list) {
@@ -320,6 +363,8 @@ function buildRelief(seed: number, geo: GeographyId, rule: ReliefRule = "relief-
         const meander = 0.12 * fbm(n3, x * 1.3, y * 1.3, z * 1.3, 2);
         for (const ch of list) {
           let best = Infinity;
+          // relief-3: curve parameter of the nearest point (segment, offset).
+          let bestT = 0;
           let prev = ch.a;
           for (let i = 1; i <= 8; i++) {
             const t = i / 8,
@@ -341,14 +386,13 @@ function buildRelief(seed: number, geo: GeographyId, rule: ReliefRule = "relief-
                   len,
               ),
             );
-            best = Math.min(
-              best,
-              Math.hypot(
-                w[0] - prev[0] - ab[0] * s0,
-                w[1] - prev[1] - ab[1] * s0,
-                w[2] - prev[2] - ab[2] * s0,
-              ),
+            const dist = Math.hypot(
+              w[0] - prev[0] - ab[0] * s0,
+              w[1] - prev[1] - ab[1] * s0,
+              w[2] - prev[2] - ab[2] * s0,
             );
+            if (v3 && dist < best) bestT = (i - 1 + s0) / 8;
+            best = Math.min(best, dist);
             prev = q;
           }
           const d = best / cellAngle + meander;
@@ -356,6 +400,23 @@ function buildRelief(seed: number, geo: GeographyId, rule: ReliefRule = "relief-
           if (L < river) {
             river = L;
             riverBed = waterBed[ch.bed] ?? -2;
+            if (v3) {
+              const lv = ch.levels;
+              const f = bestT * 8,
+                i = Math.min(7, Math.floor(f));
+              riverLevel = lv ? (lv[i] + (lv[i + 1] - lv[i]) * (f - i)) * lift : 0;
+              const fall = ch.fall ?? 0;
+              // White water only on the steep end of a rapid or waterfall.
+              riverFall = fall && bestT > (fall === 1 ? 0.84 : 0.5) ? fall : 0;
+              riverCurrent =
+                fall === 1 && bestT > 0.84
+                  ? 3
+                  : fall
+                    ? 1.3
+                    : ch.bed === "ford"
+                      ? 0.4
+                      : 0.3 + 0.35 * Math.min(1, Math.sqrt((ch.flow ?? 9) / 40));
+            }
           }
         }
       }
@@ -372,7 +433,8 @@ function buildRelief(seed: number, geo: GeographyId, rule: ReliefRule = "relief-
     const hills =
       0.34 * (fbm(n1, x / 6.5, y / 6.5, z / 6.5, 4) + 0.45) +
       0.1 * fbm(n3, x / 1.6, y / 1.6, z / 1.6, 2);
-    const rock = ridged(x / 2.6, y / 2.6, z / 2.6);
+    // relief-3 softens the rock detail (coherent ranges, no isolated spikes).
+    const rock = ridged(x / 2.6, y / 2.6, z / 2.6) * (v3 ? 0.7 : 1);
     const landBase = shape
       ? shape.height
       : wLand
@@ -413,17 +475,43 @@ function buildRelief(seed: number, geo: GeographyId, rule: ReliefRule = "relief-
             : bed[centre];
     // relief-2: deeper oceans and rivers on large planets; fords keep their
     // wadeable authoritative depth.
-    if (v2 && bedH < waterBed.ford!) bedH *= Math.min(lift, 3);
+    if (v2 && !v3 && bedH < waterBed.ford!) bedH *= Math.min(lift, 3);
     let height: number;
+    // relief-3: the water body that defines the shoreline sets the surface
+    // W (river level, lake level or the sea at 0); depths are below W.
+    let W = 0,
+      current = 0,
+      fall = 0;
+    if (v3) {
+      if (river === L) {
+        W = riverLevel;
+        current = riverCurrent;
+        fall = riverFall;
+        // Rivers: wadeable fords, otherwise a channel about a metre deep
+        // growing slowly with the planet.
+        bedH = riverBed === waterBed.ford ? waterBed.ford! : -1.1 * Math.min(lift, 2);
+      } else if (!(sea === L && coastField)) {
+        // Lake cells carry their scaled bed already.
+        W = wBed ? sLake / wBed : 0;
+      } else if (bedH < waterBed.ford!) bedH *= Math.min(lift, 3);
+    }
     if (L >= 0) {
       const s = smooth(0, 0.55 + 0.3 * mountainField, L);
-      height = landH * s + (1 - s) * L * (0.75 + 2.5 * mountainField);
+      if (v3 && W > 0) {
+        // Banks above an elevated water surface: the ground near the water
+        // rises at least 0.2 m per lift unit above it (fading out by L = 1),
+        // so a river or lake is always contained by real terrain.
+        const bank = W + 0.2 * lift;
+        const land = landH + Math.max(0, bank - landH) * (1 - smooth(0.6, 1, L));
+        height = W + (land - W) * s + (1 - s) * L * (0.75 + 2.5 * mountainField);
+      } else height = landH * s + (1 - s) * L * (0.75 + 2.5 * mountainField);
     } else {
       // Bank profile: shallow shelf near the shoreline, authoritative bed inside.
       const s = smooth(0, 0.45, -L);
-      height = bedH * s + (1 - s) * L * 0.6;
+      height = v3 ? W + bedH * s + (1 - s) * L * 0.6 : bedH * s + (1 - s) * L * 0.6;
     }
     return {
+      ...(v3 ? { water: W, current: L < 0 ? current : 0, fall: L < 0 ? fall : 0, open: ws ? sO * inv : openField[centre] } : {}),
       height,
       land: L,
       kind: kinds[locate(u)],

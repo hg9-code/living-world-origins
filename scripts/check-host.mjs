@@ -34,6 +34,14 @@ const expectedRules = {
     ecosystem: 'ecosystems-1',
     species: 'species-1',
   },
+  natural4: {
+    geography: 'continents-4',
+    terrain: 'relief-3',
+    collision: 'trunks-3',
+    ecosystem: 'ecosystems-2',
+    species: 'species-2',
+    fauna: 'wildlife-1',
+  },
 }[worldName];
 /** Continent records seen on the first host (continents-3 worlds). */
 let continentsSeen;
@@ -44,7 +52,7 @@ function sameWorld(p, label) {
   for (const r of p.regions)
     assert.equal(r.radius, Number(worldRadius ?? 32), label + ' radius');
   // continents-3: every host and replica carries the same three continents.
-  if (expectedRules?.geography === 'continents-3') {
+  if (expectedRules?.geography === 'continents-3' || expectedRules?.geography === 'continents-4') {
     assert.deepEqual(
       p.continents.map((c) => c.id),
       ['CONTINENT_A', 'CONTINENT_B', 'CONTINENT_C'],
@@ -53,6 +61,13 @@ function sameWorld(p, label) {
     continentsSeen ??= p.continents;
     assert.deepEqual(p.continents, continentsSeen, label + ' continents agree');
   } else assert.equal(p.continents, undefined, label + ' continents');
+  // wildlife-1: every host carries the same wildlife record shape and
+  // continental populations; wildlife lives inside the regions.
+  if (expectedRules?.fauna) {
+    assert.equal(p.fauna.version, 'wildlife-1', label + ' fauna');
+    assert.deepEqual(p.populations.map((q) => q.continent), ['CONTINENT_A', 'CONTINENT_B', 'CONTINENT_C'], label + ' populations');
+    assert.ok(p.regions.every((r) => Array.isArray(r.wildlife)), label + ' wildlife');
+  } else assert.equal(p.fauna, undefined, label + ' fauna');
 }
 const url = (i) => 'http://127.0.0.1:' + (port + i);
 const children = new Set();

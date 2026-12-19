@@ -4,10 +4,11 @@ import { render } from '../planet/render';
 import { HabitatGlobe } from './globe';
 import { authority, cellMetres, models, scales } from './authority';
 import { geography, landmarks } from './geography';
-import { continentViews, overlayLegend, overlayModes, overlayPixels, type OverlayMode } from './atlas-views';
+import { continentViews, highlandViews, overlayLegend, overlayModes, overlayPixels, type OverlayMode } from './atlas-views';
 import { spawnRegions } from './ecosystems';
 import { point } from './terrain';
-import { tangent, type V } from '../planet/geometry';
+import { normal as normalV, tangent, type V } from '../planet/geometry';
+import { treeShape } from './flora';
 import { loadLibrary, type Library } from './library';
 import { terrainProfiler } from './terrain-profiler';
 
@@ -36,7 +37,7 @@ export async function demo(exploration = false) {
   <label>Góc nhìn <select id="camera"><option value="planet">Hành tinh</option><option value="region">Khu vực</option>
   <option value="follow">Theo NPC</option><option value="first">Mắt NPC</option><option value="free">Tự do</option>${exploration ? '<option value="ground">Mặt đất</option>' : ''}</select></label>
   <label>NPC <select id="actor"><option>Nova</option><option>Fern-E</option><option>Fern-F</option></select></label>
-  ${exploration && rules === 'natural3' ? '<label>Lớp chẩn đoán <select id="overlay"><option value="">Không</option><option value="continents">Lục địa</option><option value="species">Phân bố loài</option><option value="spawn">Độ phù hợp spawn</option></select></label><p id="legend"></p>' : ''}
+  ${exploration && (rules === 'natural3' || rules === 'natural4') ? '<label>Lớp chẩn đoán <select id="overlay"><option value="">Không</option><option value="continents">Lục địa</option><option value="species">Phân bố loài</option><option value="spawn">Độ phù hợp spawn</option>' + (rules === 'natural4' ? '<option value="landforms">Địa hình cao nguyên</option>' : '') + '</select></label><p id="legend"></p>' : ''}
   ${exploration ? '<label>Địa điểm <select id="landmark"><option value="">Gần NPC</option><option value="0,5">Rừng</option><option value="2,2">Bờ sông</option><option value="11,0">Bờ biển</option><option value="-3,-2">Đèo</option></select></label>' : ''}
   <button id="run">Chạy</button><button id="step">+1 tick</button>
   <p>Kéo để xoay hành tinh. Cuộn để thu phóng. ${exploration ? 'WASD để di chuyển, Q/E để hạ hoặc nâng độ cao khi bay.' : ''}</p>${exploration ? '<details><summary>Chẩn đoán địa hình</summary><output id="metrics"></output></details>' : ''}<pre id="state"></pre></section></article>`;
@@ -176,6 +177,56 @@ export async function demo(exploration = false) {
           }),
         };
       },
+      // continents-4 worlds (OPT.4R highlands): highland viewpoints with an
+      // authoritatively standable spot, plus the wildlife of the current
+      // frame. Evidence tooling only; never part of an NPC observation.
+      highlands: () => {
+        const g = geography(frame.seed, models[rules].geography);
+        if (!g.atlas?.landform) return null;
+        return highlandViews(g).map((v) => {
+          const spot = spotAt(v.stand, v.look);
+          return { ...v, standUp: spot.up, standable: spot.ok, lookUp: point(v.look) };
+        });
+      },
+      wildlife: () =>
+        frame.regions.flatMap((r) =>
+          (r.wildlife ?? []).map((x) => ({ ...x, region: r.id, tick: r.tick })),
+        ),
+      wildlifePoses: () => screen.wildlife(),
+      /** Authoritative ground height (m) at a direction, for camera framing. */
+      height: (up: V) => authority(globe).relief.sample(up).height,
+      /**
+       * Line of sight from (up, elevation) to (up, elevation): the smallest
+       * margin (m) between the sight line and the terrain or a tree canopy
+       * along it (negative: blocked). Camera framing only.
+       */
+      sight: (from: V, fromAlt: number, to: V, toAlt: number) => {
+        const A = authority(globe);
+        let margin = Infinity;
+        for (let i = 1; i < 32; i++) {
+          const t = i / 32;
+          const p = normalV([
+            from[0] + (to[0] - from[0]) * t,
+            from[1] + (to[1] - from[1]) * t,
+            from[2] + (to[2] - from[2]) * t,
+          ]);
+          const line = fromAlt + (toAlt - fromAlt) * t;
+          let floor = Math.max(0, A.relief.sample(p).height);
+          for (const o of A.flora?.obstacles(p, 3, ['tree']) ?? []) {
+            const shape = treeShape[o.asset];
+            if (shape && globe.distance(o.up, p) <= shape.canopy * o.scale)
+              floor = Math.max(floor, o.height + shape.height * o.scale);
+          }
+          margin = Math.min(margin, line - floor);
+        }
+        return margin;
+      },
+      advance: async (ticks: number) => {
+        for (let i = 0; i < ticks; i++) snapshot = await sim.advance(snapshot);
+        frame = await sim.view(snapshot);
+        show();
+        return frame.regions[0].tick;
+      },
       overlay: (mode: OverlayMode | null) => showOverlay(mode),
       terrain: () => screen.terrain(),
       warmup: () => screen.warmup(),
@@ -186,7 +237,8 @@ export async function demo(exploration = false) {
         up: [number, number, number],
         forward: [number, number, number],
         pitch?: number,
-      ) => screen.stand(up, forward, pitch),
+        height?: number,
+      ) => screen.stand(up, forward, pitch, height),
       actorUp: (id: string) => screen.actorUp(id),
       metrics: () => ({
         fps: screen.fps(),
