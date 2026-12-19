@@ -70,6 +70,14 @@ Relief and flora are deterministic functions of the seed, the radius and the wor
 
 Since OPT.2, patch geometry comes from the pure, Three-free builder `src/biosphere/patch-build.ts`. In the browser, terrain module workers (`src/biosphere/terrain-worker.ts`, role `terrain` in the worker protocol, no Web Crypto requirement) build patches. The event-driven priority scheduler `src/biosphere/patch-scheduler.ts` dispatches them through `WorkerManager`, independently of the frame rate. The render loop only updates the wanted set and commits finished arrays under a per-frame budget. Without workers, the same builder runs on the main thread. Worker output is presentation only and byte-identical to the main-thread build. See [OPT.2](performance/PHASE_12A_OPT2_REPORT.md).
 
+Since OPT.2R, props of shown patches travel through the same queue and workers.
+- **Builder.** The pure prop builder (`src/biosphere/prop-build.ts`) runs the unchanged `flora.within` placement query and packs column-major instance matrices, grouped by GLB asset. It is byte-identical to the former Three.js arithmetic.
+- **Priority.** Prop jobs (protocol job `props`) rank after refinement terrain: P2 near, P3 far.
+- **Main thread.** It only creates `InstancedMesh`es over the shared library geometry and materials, under the same commit budget. Old props stay shown until their replacement commits.
+- **Shader warm-up.** `src/planet/shader-warmup.ts` prepares every terrain, water, GLB-instanced, skinned and shadow-depth program before the first visible frame. It calls `renderer.compile()`, waits on a WebGL2 fence without blocking, then does one 1×1 canvas render. `?warmup=off|sync|async` selects the mode for A/B measurement.
+
+See [OPT.2R](performance/PHASE_12A_OPT2R_REPORT.md).
+
 ### Versioned world model
 
 Since the 12A.1R.2 authority migration, a version 2 checkpoint names its rules in `world = { geography, terrain, collision }`:

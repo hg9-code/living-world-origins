@@ -1,0 +1,69 @@
+runs 48 errors 0
+== ('legacy', 32, 'DESKTOP_HIGH')
+  OPT.2 n 3 ready 0.55 [0.54–0.57] firstFrame - startupLT 217 [217–228] warm - warmBlock -
+    regional terrain 5.28 [4.44–6.0] complete 21.91 [21.88–22.82] selMax 19.6 [15.8–22.9] frameP50 766.7 p95 2466.5 LTtotal 799 [779–1151] LTmax 799 newProg 12 heap 17.36 wHeap 3.72 liveMB 10.84 inst 1234
+    ground terrain 4.92 [4.87–4.94] complete 9.2 [8.41–11.61] selMax 16.4 [14–27.5] frameP50 1199.9 p95 0 LTtotal 0 [0–0] LTmax 0 newProg 0 heap 17.36 wHeap 4.49 liveMB 13.97 inst 1458
+    groundRevisit terrain 5.67 [5.29–5.77] complete 6.62 [6.34–6.77] selMax 16 [16–17.3] frameP50 533.3 p95 0 LTtotal 0 [0–0] LTmax 0 newProg 0 heap 17.36 wHeap 5.61 liveMB 17.37 inst 1458
+  OPT.2R n 3 ready 1.11 [1.1–1.11] firstFrame 1075 [1069.5–1083.1] startupLT 188 [187–188] warm 615.4 [612.6–625] warmBlock 59.8 [58.9–62.7]
+    regional terrain 4.95 [3.99–5.45] complete 6.64 [6.15–7.34] selMax 7.2 [5.4–8.8] frameP50 616.5 p95 0 LTtotal 0 [0–0] LTmax 0 newProg 0 heap 18.41 wHeap 9.32 liveMB 11.27 inst 1234
+    ground terrain 4.9 [3.66–4.96] complete 9.63 [9.58–9.72] selMax 6.7 [6.6–8.2] frameP50 1249.9 p95 0 LTtotal 0 [0–0] LTmax 0 newProg 0 heap 18.41 wHeap 7.5 liveMB 14.41 inst 1458
+    groundRevisit terrain 7.28 [5.84–8.14] complete 8.65 [8.37–9.96] selMax 8.2 [8–10.2] frameP50 516.7 p95 0 LTtotal 0 [0–0] LTmax 0 newProg 0 heap 18.41 wHeap 9.9 liveMB 17.02 inst 1458
+  OPT.2R warm off n 3 ready 0.58 [0.57–0.59] firstFrame 478.4 [477.7–481.2] startupLT 212 [210–235] warm - warmBlock -
+    regional terrain 6.47 [5.09–6.55] complete 7.44 [6.69–9.01] selMax 9.4 [7.7–10.7] frameP50 616.6 p95 0 LTtotal 1028 [1013–1251] LTmax 1028 newProg 12 heap 17.36 wHeap 9.0 liveMB 11.01 inst 1234
+    ground terrain 3.0 [2.97–6.19] complete 8.98 [7.95–11.45] selMax 7.5 [5.6–8.5] frameP50 1050 p95 0 LTtotal 0 [0–0] LTmax 0 newProg 0 heap 17.36 wHeap 7.79 liveMB 14.14 inst 1458
+    groundRevisit terrain 6.1 [5.9–6.24] complete 7.86 [7.69–8.24] selMax 10.4 [9.8–11.1] frameP50 533.2 p95 0 LTtotal 0 [0–0] LTmax 0 newProg 0 heap 17.36 wHeap 11.32 liveMB 17.2 inst 1458
+== ('natural', 32, 'DESKTOP_HIGH')
+  OPT.2 n 3 ready 0.66 [0.65–0.84] firstFrame - startupLT 334 [317–480] warm - warmBlock -
+    regional terrain 5.02 [4.98–6.69] complete 21.2 [21.05–22.0] selMax 29.2 [27.9–30.8] frameP50 716.6 p95 1833.2 LTtotal 904 [879–987] LTmax 904 newProg 12 heap 20.69 wHeap 4.83 liveMB 10.17 inst 1422
+    ground terrain 3.69 [3.65–3.71] complete 8.87 [8.11–9.68] selMax 16.6 [12.9–19.8] frameP50 933.3 p95 0 LTtotal 0 [0–59] LTmax 0 newProg 0 heap 20.69 wHeap 8.1 liveMB 12.87 inst 1392
+    groundRevisit terrain 5.56 [5.32–6.46] complete 6.45 [6.21–7.32] selMax 17.1 [13.7–22.1] frameP50 516.6 p95 0 LTtotal 0 [0–0] LTmax 0 newProg 0 heap 20.69 wHeap 9.79 liveMB 15.7 inst 1392
+  OPT.2R n 3 ready 1.2 [1.2–1.42] firstFrame 1173.7 [1166.5–1365.5] startupLT 281 [278–499] warm 652 [644.5–842.9] warmBlock 63.1 [60.2–226.7]
+    regional terrain 4.46 [4.45–4.65] complete 6.43 [6.39–6.64] selMax 8.9 [7.8–10.9] frameP50 533.4 p95 0 LTtotal 0 [0–0] LTmax 0 newProg 0 heap 23.37 wHeap 11.0 liveMB 10.5 inst 1422
+    ground terrain 2.75 [2.71–3.66] complete 6.96 [5.33–6.98] selMax 5.4 [5.2–8.7] frameP50 933.3 p95 0 LTtotal 0 [0–0] LTmax 0 newProg 0 heap 23.37 wHeap 11.83 liveMB 13.21 inst 1392
+    groundRevisit terrain 5.47 [4.91–6.82] complete 7.63 [6.34–8.23] selMax 11.2 [11.1–14.9] frameP50 516.7 p95 1033.3 LTtotal 0 [0–0] LTmax 0 newProg 0 heap 23.37 wHeap 14.71 liveMB 15.91 inst 1392
+  OPT.2R warm off n 3 ready 0.67 [0.64–0.68] firstFrame 572 [547.8–587.3] startupLT 328 [309–334] warm - warmBlock -
+    regional terrain 4.45 [4.4–7.27] complete 7.3 [7.24–9.01] selMax 9.6 [8.5–11.8] frameP50 533.3 p95 0 LTtotal 884 [875–2892] LTmax 884 newProg 12 heap 20.69 wHeap 10.13 liveMB 10.08 inst 1422
+    ground terrain 3.73 [3.68–4.62] complete 6.28 [6.28–7.64] selMax 8.5 [6.9–10.9] frameP50 933.2 p95 0 LTtotal 0 [0–0] LTmax 0 newProg 0 heap 20.69 wHeap 9.83 liveMB 12.79 inst 1392
+    groundRevisit terrain 5.65 [5.38–6.96] complete 7.65 [7.06–8.26] selMax 9.5 [8.8–10.8] frameP50 516.7 p95 0 LTtotal 0 [0–0] LTmax 0 newProg 0 heap 20.69 wHeap 14.1 liveMB 15.9 inst 1392
+  OPT.2R P3 off n 3 ready 1.2 [1.18–1.4] firstFrame 1172.5 [1156.4–1365.1] startupLT 291 [279–493] warm 640.5 [639.5–833.4] warmBlock 61.6 [59–208.5]
+    regional terrain 5.75 [5.33–5.9] complete 6.9 [6.52–7.14] selMax 11.7 [7.4–14.2] frameP50 500.1 p95 0 LTtotal 0 [0–0] LTmax 0 newProg 0 heap 22.03 wHeap 10.53 liveMB 8.31 inst 1422
+    ground terrain 3.67 [3.63–4.61] complete 6.97 [5.3–7.65] selMax 5.9 [5.3–10.9] frameP50 933.3 p95 0 LTtotal 0 [0–0] LTmax 0 newProg 0 heap 22.03 wHeap 11.0 liveMB 10.43 inst 1392
+    groundRevisit terrain 6.95 [6.83–7.42] complete 8.2 [8.16–8.76] selMax 9.4 [8.9–12.4] frameP50 533.3 p95 966.7 LTtotal 0 [0–0] LTmax 0 newProg 0 heap 22.03 wHeap 15.7 liveMB 14.51 inst 1392
+  OPT.2 w0 n 3 ready 0.65 [0.63–0.87] firstFrame - startupLT 313 [305–515] warm - warmBlock -
+    regional terrain 32.1 [32.0–32.4] complete 46.88 [46.55–49.45] selMax 36.6 [35.4–37] frameP50 433.3 p95 949.9 LTtotal 1386 [945–1855] LTmax 941 newProg 12 heap 18.41 wHeap 0 liveMB 7.71 inst 1422
+    ground terrain 15.67 [15.66–16.64] complete 17.75 [17.71–18.42] selMax 18.7 [16.9–19.6] frameP50 316.6 p95 1450 LTtotal 0 [0–0] LTmax 0 newProg 0 heap 18.41 wHeap 0 liveMB 10.13 inst 1392
+    groundRevisit terrain 10.85 [10.38–10.94] complete 11.29 [11.29–11.57] selMax 21.2 [18.8–22.1] frameP50 166.7 p95 633.3 LTtotal 0 [0–0] LTmax 0 newProg 0 heap 18.41 wHeap 0 liveMB 9.55 inst 1392
+  OPT.2R w0 n 3 ready 1.24 [1.21–1.46] firstFrame 1214.5 [1177.9–1418.7] startupLT 311 [287–468] warm 665 [664.9–898.2] warmBlock 63 [61.6–174.7]
+    regional terrain 34.92 [31.49–36.28] complete 45.39 [45.38–49.16] selMax 33.8 [32–36.7] frameP50 416.6 p95 949.9 LTtotal 0 [0–0] LTmax 0 newProg 0 heap 23.37 wHeap 0 liveMB 7.7 inst 1422
+    ground terrain 16.04 [15.2–16.45] complete 17.56 [17.29–18.24] selMax 24.5 [20.2–37.8] frameP50 316.7 p95 1183.2 LTtotal 0 [0–0] LTmax 0 newProg 0 heap 23.37 wHeap 0 liveMB 10.04 inst 1392
+    groundRevisit terrain 10.37 [10.35–11.05] complete 10.75 [10.71–11.42] selMax 23.2 [21.7–23.5] frameP50 166.7 p95 683.3 LTtotal 0 [0–0] LTmax 0 newProg 0 heap 23.37 wHeap 0 liveMB 9.24 inst 1392
+== ('natural', 32, 'LOW_MOBILE')
+  OPT.2 n 3 ready 0.7 [0.64–0.72] firstFrame - startupLT 289 [251–406] warm - warmBlock -
+    regional terrain 1.0 [0.96–1.2] complete 8.83 [6.7–8.96] selMax 30.1 [21.3–34.2] frameP50 166.7 p95 233.3 LTtotal 243 [177–248] LTmax 243 newProg 6 heap 40.15 wHeap 4.46 liveMB 4.2 inst 2514
+    ground terrain 0.43 [0.36–0.58] complete 2.05 [1.75–2.23] selMax 19.5 [17.6–20.7] frameP50 133.3 p95 250 LTtotal 0 [0–0] LTmax 0 newProg 0 heap 40.15 wHeap 3.84 liveMB 5.03 inst 2874
+    groundRevisit terrain 1.1 [1.08–1.52] complete 1.77 [1.75–1.91] selMax 24.5 [18.5–31.8] frameP50 100 p95 183.3 LTtotal 0 [0–0] LTmax 0 newProg 0 heap 40.15 wHeap 5.75 liveMB 4.99 inst 2874
+  OPT.2R n 3 ready 0.93 [0.92–1.13] firstFrame 906.2 [902.3–1098.9] startupLT 258 [253–463] warm 416.5 [407.7–593.8] warmBlock 53.2 [50.6–181.7]
+    regional terrain 0.83 [0.82–0.89] complete 1.63 [1.58–1.84] selMax 8.8 [7–8.9] frameP50 166.6 p95 250 LTtotal 0 [0–0] LTmax 0 newProg 0 heap 42.63 wHeap 5.63 liveMB 4.2 inst 2514
+    ground terrain 0.43 [0.41–0.43] complete 0.91 [0.88–1.16] selMax 6.5 [2.8–6.7] frameP50 183.3 p95 0 LTtotal 0 [0–0] LTmax 0 newProg 0 heap 42.63 wHeap 6.12 liveMB 5.03 inst 2874
+    groundRevisit terrain 1.39 [1.3–1.41] complete 1.67 [1.41–1.86] selMax 8.2 [7.1–9.2] frameP50 100 p95 183.3 LTtotal 0 [0–0] LTmax 0 newProg 0 heap 42.63 wHeap 6.75 liveMB 4.95 inst 2874
+  OPT.2R warm off n 3 ready 0.61 [0.6–0.64] firstFrame 535.6 [529.4–565.8] startupLT 247 [239–256] warm - warmBlock -
+    regional terrain 1.03 [0.87–1.11] complete 1.85 [1.65–2.35] selMax 9.1 [5.3–10.1] frameP50 166.6 p95 316.7 LTtotal 207 [156–301] LTmax 207 newProg 6 heap 40.15 wHeap 4.56 liveMB 4.2 inst 2514
+    ground terrain 0.44 [0.44–0.59] complete 0.9 [0.89–1.03] selMax 2.5 [2.2–4] frameP50 183.3 p95 0 LTtotal 0 [0–0] LTmax 0 newProg 0 heap 40.15 wHeap 7.51 liveMB 5.03 inst 2874
+    groundRevisit terrain 1.39 [1.36–1.45] complete 1.8 [1.8–1.82] selMax 7.4 [4.8–7.7] frameP50 100 p95 200 LTtotal 0 [0–0] LTmax 0 newProg 0 heap 40.15 wHeap 6.78 liveMB 4.95 inst 2874
+  OPT.2R P3 off n 3 ready 0.94 [0.93–1.11] firstFrame 918.4 [909–1090.1] startupLT 264 [257–377] warm 413.4 [409.2–595.4] warmBlock 53.1 [52.4–111.9]
+    regional terrain 1.55 [1.31–1.55] complete 1.84 [1.7–1.97] selMax 5.7 [5.4–7.8] frameP50 150 p95 183.4 LTtotal 0 [0–0] LTmax 0 newProg 0 heap 42.63 wHeap 5.01 liveMB 3.1 inst 2514
+    ground terrain 0.45 [0.42–0.6] complete 0.9 [0.87–1.04] selMax 3.6 [1.6–5] frameP50 183.2 p95 0 LTtotal 0 [0–0] LTmax 0 newProg 0 heap 42.63 wHeap 5.03 liveMB 3.59 inst 2874
+    groundRevisit terrain 1.21 [1.12–1.31] complete 1.62 [1.51–1.79] selMax 5.7 [5.6–7.1] frameP50 100 p95 183.3 LTtotal 0 [0–0] LTmax 0 newProg 0 heap 42.63 wHeap 5.72 liveMB 4.22 inst 2874
+== ('natural', 512, 'DESKTOP_HIGH')
+  OPT.2 n 3 ready 0.62 [0.62–0.62] firstFrame - startupLT 281 [278–291] warm - warmBlock -
+    regional terrain 4.05 [4.04–4.53] complete 12.14 [12.08–12.59] selMax 22.3 [20.2–31.9] frameP50 516.5 p95 1016.6 LTtotal 713 [704–716] LTmax 713 newProg 12 heap 22.03 wHeap 10.28 liveMB 10.34 inst 914
+    ground terrain 2.5 [1.47–2.52] complete 4.12 [3.69–4.52] selMax 13.2 [10.4–21.5] frameP50 483.3 p95 0 LTtotal 0 [0–0] LTmax 0 newProg 0 heap 22.03 wHeap 9.22 liveMB 15.12 inst 814
+    groundRevisit terrain 3.92 [3.73–4.01] complete 4.74 [4.65–4.91] selMax 10.9 [10.8–17.4] frameP50 416.8 p95 0 LTtotal 0 [0–0] LTmax 0 newProg 0 heap 22.03 wHeap 14.96 liveMB 17.69 inst 814
+  OPT.2R n 3 ready 1.18 [1.16–1.2] firstFrame 1154.7 [1133.2–1175.3] startupLT 264 [253–275] warm 613.1 [609.1–614.8] warmBlock 62.4 [58.7–66.5]
+    regional terrain 4.15 [4.09–4.43] complete 5.38 [5.31–5.67] selMax 7.5 [5.4–7.7] frameP50 516.6 p95 0 LTtotal 0 [0–0] LTmax 0 newProg 0 heap 24.8 wHeap 9.71 liveMB 10.85 inst 914
+    ground terrain 2.53 [1.48–3.08] complete 4.13 [3.71–5.3] selMax 6.4 [5.1–7.7] frameP50 499.9 p95 0 LTtotal 0 [0–0] LTmax 0 newProg 0 heap 24.8 wHeap 9.45 liveMB 15.63 inst 814
+    groundRevisit terrain 4.12 [3.85–4.59] complete 5.27 [5.14–6.08] selMax 9.1 [7.7–11.4] frameP50 433.4 p95 0 LTtotal 0 [0–0] LTmax 0 newProg 0 heap 24.8 wHeap 13.59 liveMB 17.67 inst 814
+  OPT.2R warm off n 3 ready 0.62 [0.6–0.62] firstFrame 522.1 [509–526.6] startupLT 282 [277–287] warm - warmBlock -
+    regional terrain 5.23 [4.57–6.18] complete 7.51 [5.96–7.68] selMax 8.2 [8–14.3] frameP50 450 p95 1216.6 LTtotal 1497 [724–3226] LTmax 1497 newProg 12 heap 20.69 wHeap 9.05 liveMB 10.17 inst 914
+    ground terrain 3.47 [2.55–3.61] complete 4.44 [3.77–4.89] selMax 6.5 [3.9–13.3] frameP50 516.7 p95 0 LTtotal 0 [0–0] LTmax 0 newProg 0 heap 20.69 wHeap 9.63 liveMB 14.95 inst 814
+    groundRevisit terrain 4.44 [4.0–4.46] complete 5.35 [5.32–6.27] selMax 7.4 [6.3–10.7] frameP50 433.3 p95 0 LTtotal 0 [0–0] LTmax 0 newProg 0 heap 20.69 wHeap 13.6 liveMB 17.73 inst 814
