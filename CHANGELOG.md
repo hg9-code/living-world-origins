@@ -1,5 +1,36 @@
 # Changelog
 
+## Phase 12A.1R.2-OPT.4 · Planetary scale, materials, natural geography and versioned migration
+
+- **LOD performance** (`src/biosphere/mesh.ts`).
+  - The 2:1 balance replays its recorded forced splits while no distance decision changed, and otherwise searches neighbours with cached face coordinates.
+  - Shown neighbours per side are cached per hierarchy generation.
+  - Refinement prefetches every intermediate level, ranks the next one first and settles multi-level steps faster, within the tested anti-pop bound.
+  - Headless, natural world, depth 4, against OPT.3 (`node scripts/lod-bench.mjs`):
+    - `select()` p50 0.72–0.85 → **0.19–0.26 ms**, p95 1.05–1.28 → **0.22–0.36 ms**, max 4.8–5.8 → **0.77–0.92 ms**;
+    - balance p50 0.24–0.31 → **0 ms**; morph step 0.31–0.40 → **0.055 ms**;
+    - convergence frames unchanged or lower (105–109 → 103–105).
+- **Level-independent materials.** New `src/biosphere/patch-material.ts`.
+  - Colour and splat weights are a pure function of the surface point: slope at a fixed 1.5 m metric step, and continuous metric noise instead of a per-vertex hash.
+  - Parent targets morph with the geometry factor, in one program (`lw-terrain-opt4`), packed as Uint16 colour and Uint8 splats.
+  - At shared boundaries (same level, 2:1, cube-face edge, corner) the colour difference goes from up to 0.11 (and splats up to 1.0) to **0** (`node scripts/material-seams.mjs`).
+  - Cost: about 2× the builder's patch time, from the slope samples, run in the terrain workers. Shown geometry is about 12 % smaller (packed attributes).
+- **Scale-aware terrain.**
+  - `lodDepth(R, tier)`: depth 4/5/7 at R = 32/128/512 (high tier).
+  - The cache grows with depth, and the near plane is at most 10 cm.
+  - New rules `relief-2` (relief × (R/32)^0.6, metric hills and rock detail; equal to `relief-1` at R = 32) and `trunks-2` (round((R/32)^0.75)× vegetation per cell axis).
+- **Natural geography, `continents-2`.**
+  - No forced land at face centres: about 62 % ocean, uneven continents, ocean-centred faces, islands and peninsulas.
+  - Each region's resources and founders sit at a deterministic land site (`Geography.site`).
+  - The new `natural2` preset combines `continents-2`, `relief-2` and `trunks-2`. Legacy, compatible and natural worlds are unchanged, and their byte fixtures still pass.
+- **Versioned migration.**
+  - `world:migrate --model natural2`, with the `--stranded anchor` policy.
+  - Verified `--rollback`, atomic outputs with stale-partial recovery, and region validation against the world's own sites.
+  - `scripts/check-world-migration.mjs` runs the CLI end to end.
+  - `check-host.mjs --world natural2 --radius 128` runs the coordinator/replica scenarios on the new world.
+- **Fixtures.** natural2 has separate terrain and props byte fixtures; the legacy ones are untouched.
+- **Not done.** Not measured on a physical GPU. R = 512 stays experimental. See the [OPT.4 report](docs/performance/PHASE_12A_OPT4_REPORT.md).
+
 ## Phase 12A.1R.2-OPT.3 · Seamless terrain LOD and geomorphing
 
 - **Render-only geomorph data.** New `src/biosphere/patch-morph.ts`, run in the terrain worker next to the unchanged builder. Per vertex it computes:

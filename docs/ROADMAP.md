@@ -61,4 +61,17 @@ See the [gate assessment](PHASE_12A1R2_TERRAIN.md#gate-assessment).
 
 The authority migration adds versioned world rules. New `natural` worlds use authoritative relief and trunk collision, procedural continents and a configurable radius. Old checkpoints migrate explicitly with a report. See [authority migration](PHASE_12A1R2_AUTHORITY_MIGRATION.md).
 
-The gate remains open: there are no GPU or mobile measurements, no worker streaming, no geomorphing and no texture maps. **Phase 12A.2 has not started.**
+Since then, the performance and LOD work has added:
+
+- worker terrain and prop streaming ([OPT.2](performance/PHASE_12A_OPT2_REPORT.md), [OPT.2R](performance/PHASE_12A_OPT2R_REPORT.md));
+- geomorphed, seam-continuous LOD ([OPT.3](performance/PHASE_12A_OPT3_REPORT.md));
+- OPT.4 ([report](performance/PHASE_12A_OPT4_REPORT.md)):
+  - incremental LOD selection;
+  - level-independent materials;
+  - radius-aware depth;
+  - the `natural2` world (`continents-2`, `relief-2`, `trunks-2`), with natural oceans and ocean-centred faces;
+  - versioned migration with rollback and interruption recovery.
+
+R = 128 is the primary candidate scale for new worlds and R = 512 stays experimental. Existing worlds change only through an explicit migration.
+
+The gate remains open: there are no physical GPU or mobile measurements and no texture maps, and R = 512 performance is unproven on real hardware. **OPT.5 and Phase 12A.2 have not started.**

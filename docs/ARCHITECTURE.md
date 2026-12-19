@@ -99,12 +99,49 @@ Since OPT.3, LOD transitions are geomorphed and patch seams are continuous. All 
 
 Since the 12A.1R.2 authority migration, a version 2 checkpoint names its rules in `world = { geography, terrain, collision }`:
 
-- **Geography:** `fixture-1` or `continents-1`.
-- **Terrain:** `cells-1` or `relief-1`.
-- **Collision:** `cells-1` or `trunks-1`.
+- **Geography:** `fixture-1`, `continents-1` or `continents-2` (OPT.4).
+- **Terrain:** `cells-1`, `relief-1` or `relief-2` (OPT.4).
+- **Collision:** `cells-1`, `trunks-1` or `trunks-2` (OPT.4).
+
+Released rule ids are frozen: a change in output gets a new id (for example `continents-3`), never an edit of an existing one. Hosts reject ids they do not know, so an older host refuses a newer world instead of misreading it.
 
 `src/biosphere/authority.ts` is the only lookup for these rules. It serves the simulation, navigation, body placement, the migration and the renderer.
 
 Version 1 checkpoints keep the legacy rules: fixture cells with cell-only collision.
 
 Migration is explicit and reported (`npm run world:migrate`), and a radius is chosen per world from fixed presets. See [authority migration](PHASE_12A1R2_AUTHORITY_MIGRATION.md).
+
+#### Resource sites and natural geography (OPT.4)
+
+Each region's canonical resources (one plant patch 2 m and one water patch 3 m from an anchor) and its founding actors are placed around a **resource site**, given by the geography (`Geography.site(face)`):
+
+- `fixture-1` and `continents-1`: the face centre. These are the original checkpoint coordinates, bit for bit, so legacy, compatible and natural checkpoints validate as before.
+- `continents-2`: a deterministic land cell of the face. It is the cell nearest the centre whose ring of 3 cells is open land and free of rock cells, falling back to rings of 2, 1 and 0. Nothing forces land at face centres, so oceans, ocean-centred faces, islands and peninsulas are allowed. A face with under 5 % land would receive one island at its highest point (this never triggered on seeds 1–9 and 73).
+
+`initial(world, face, owner, model)` and `validateRegion(..., model)` take the model, so region validation in the host checkpoint path (`validateWorld`, `migrate`) checks resources against the world's own sites. Resource identity is (region, index, kind): a migration may move a patch's anchor, reported, but never its kind or stock.
+
+The `natural2` preset is `continents-2` + `relief-2` + `trunks-2`:
+
+- `relief-2` multiplies relief by (R/32)^0.6. It adds metric-scale hills and rock detail (weight 0 at R = 32, full from R = 128), deepens beds (fords keep their wadeable depth) and narrows channels in cell units on large planets. At R = 32 it equals `relief-1` exactly.
+- `trunks-2` places round((R/32)^0.75) times more vegetation candidates per cell axis, and clears 4.5 m around the sites instead of around the face centres.
+
+#### World migration safety (OPT.4)
+
+`npm run world:migrate` never writes over its input or an existing output:
+
+- it writes a backup (mode 0600) named after the source hash;
+- it runs the migration twice and requires identical bytes;
+- it verifies the result by restoring it, then publishes it as `<out>.partial` followed by an atomic rename, with the report written last;
+- stale `.partial` files from an interrupted run are discarded by the next run.
+
+`--rollback <backup> --out <new>` checks the backup's content against the hash in its name and its checkpoint integrity, then restores it byte for byte to a new path.
+
+For actors that cannot stand under the new rules, `--stranded anchor` moves them to the nearest standable point around their region's site (rings out to 40 m, reported). `hold` and `nearest` behave as before.
+
+#### Terrain materials and LOD (OPT.4)
+
+- Vertex colour and splat weights in geomorph mode come from `patch-material.ts`, a pure function of the surface point: slope by forward differences at a fixed 1.5 m step, plus continuous metric noise. Every patch containing a point gives it the same material at any level, on any face.
+- Parent targets (the average of the two parent-pair vertices) morph with the same factor as the geometry, in the single terrain program (`lw-terrain-opt4`). They are packed as Uint16 colour and Uint8 splats.
+- The builder's float arrays are unchanged and are still what the byte gates check (`geomorph: false`).
+- `lodDepth(R, tier)` gives quadtree depth 4/5/7 (high) or 3/4/5 (low) at R = 32/128/512. The cache grows by 16 patches per extra level, and the near plane is `min(0.0008, 0.1/R)` planet units near the ground.
+- Camera LOD still never changes authority: collision, heights and NPC state come only from the headless rules.

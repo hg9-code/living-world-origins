@@ -231,3 +231,43 @@ The embodiment suite exercises patch allocation, repeat coarsening, geometry dis
   - `scripts/profile-terrain-browser.py` with `EXTRA_QUERY=&geomorph=0` to compare against the morph-free selection in the same build.
 
   See [the OPT.3 report](performance/PHASE_12A_OPT3_REPORT.md#reproduction).
+
+### Planetary scale, materials, geography and migration (OPT.4)
+
+- **Byte gates.**
+  - The legacy fixtures (`terrain-reference.json.gz`, `props-reference.json.gz`; legacy + natural, R 32/128/512) are unchanged and still pass with 0 failures.
+  - natural2 has its own fixtures (`terrain-reference-natural2.json.gz`, `props-reference-natural2.json.gz`), checked with `--worlds natural2`.
+  - Intentional differences between world versions live only in separate fixtures. None is regenerated to hide a mismatch.
+- **`tests/terrain-material.test.ts`.**
+  - At same-level, 2:1 mixed-level, cube-face edge and three-face corner boundaries (natural R 32 and natural2 R 128), the same surface point gets the same colour (≤ 1/65535) and splats (≤ 1/255) from every patch.
+  - Odd border morph targets equal the coarser side's interpolation.
+  - The builder arrays are unchanged, the output is deterministic, and the OPT.3 arrays are measured disagreeing at the same boundaries.
+- **`tests/opt4-world.test.ts`.**
+  - continents-1 is unchanged (forced land at face centres).
+  - continents-2 is deterministic, has ocean face centres and uneven land, and every region gets an open-land site on its own face.
+  - relief-2 equals relief-1 at R 32 and scales with the radius.
+  - trunks-2 density and site clearings hold.
+  - natural2 worlds start valid at R 32/128/512.
+  - natural2 NPCs never end a tick in deep water or inside a trunk proxy.
+  - legacy → natural2 migration (R 128, `anchor`) is deterministic and leaves the source untouched. It re-anchors exactly the 12 resource patches, keeps NPC identity, memory, brain, vitals, life and events, strands nobody, and its result advances.
+  - Forged checkpoints are rejected even with a correct hash: legacy anchors under natural2 rules, natural2 anchors under continents-1 rules, and unknown rule ids.
+  - Geography and relief digests agree across separate processes.
+- **`node scripts/check-world-migration.mjs` (CLI end to end).**
+  - Migration with a 0600 backup and a report; the source stays untouched.
+  - Overwriting, tampered input and unknown models are refused, and nothing is written.
+  - Verified rollback to a new path; a forged backup name and an existing path are refused.
+  - Interrupted runs: a stale `.partial` file is removed, and SIGKILLs at 0.15–2.6 s never leave an unverified final file. Reruns are identical.
+  - A fresh host adopts the migrated checkpoint with `sim:host fork --import`.
+- **`node scripts/check-host.mjs --world natural2 --radius 128`**, also with `--ecology`, runs the full coordinator/replica sequence on a natural2 world: planned and live authority transfer, manual import, crash recovery, quorum loss, coordinator recovery, interrupted handoff rollback and TCP partition with stale-writer refusal. The world rules, radius and resource anchors must agree on every replica.
+- **Adjusted tests.**
+  - `terrain-lod`: the cache test dwells 8 instead of 3 frames per spot. OPT.4's next-level-first scheduling builds almost nothing that is later hidden in 3 frames; the bounded-cache and eviction assertions are unchanged.
+  - `terrain-profiler`: a stepping clock instead of wall time, because geomorph progress made the profiler-on and profiler-off runs depend on frame duration.
+  - Worker protocol tests cover the `render`/`terrain`/`collision` request fields and packed material replies (20 transfers).
+- **Benchmarks (manual).**
+  - `node scripts/lod-bench.mjs`: `select()` stages, and streaming latency at a fixed number of builds per frame.
+  - `node scripts/lod-transitions.mjs --depth auto`: also reports colour pop.
+  - `node scripts/patch-cost.mjs`: build, morph and material cost per patch.
+  - `node scripts/material-seams.mjs`.
+  - `OPT4=1 python scripts/check-terrain-visual.py`: face-edge, seam close-up and revisit views.
+
+  See [the OPT.4 report](performance/PHASE_12A_OPT4_REPORT.md#reproduction).
