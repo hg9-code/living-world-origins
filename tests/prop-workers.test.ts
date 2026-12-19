@@ -130,7 +130,7 @@ describe('pure prop builder', () => {
 });
 
 describe('prop protocol', () => {
-  const request = { key: 'props:k', epoch: 1, seed: 73, geography: 'continents-1', face: 'F', a0: -0.25, a1: 0, b0: -0.25, b1: 0, layers: ['tree', 'rock'], lod: 'medium', radius: 32 };
+  const request = { key: 'props:k', epoch: 1, seed: 73, geography: 'continents-1', terrain: 'relief-1', collision: 'trunks-1', face: 'F', a0: -0.25, a1: 0, b0: -0.25, b1: 0, layers: ['tree', 'rock'], lod: 'medium', radius: 32 };
   it('validates requests and replies and transfers the matrices without copying', async () => {
     const reply = terrainRuntime()(envelope(1, 1, 1, 'props', request));
     expect(reply.type).toBe('result');

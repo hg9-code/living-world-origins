@@ -129,12 +129,8 @@ export function buildMorph(
   // --- morph targets on the parent surface ------------------------------
   const morph = new Float32Array(vertices * 4);
   const morphNormal = new Float32Array(vertices * 3);
-  const size = a1 - a0;
-  const root = size >= 2;
-  // Quadrant of this patch inside its parent (dyadic, exact arithmetic).
-  const qa = root ? 0 : a0 > -1 + Math.floor((a0 + 1) / (2 * size)) * 2 * size ? 1 : 0;
-  const qb = root ? 0 : b0 > -1 + Math.floor((b0 + 1) / (2 * size)) * 2 * size ? 1 : 0;
-  const half = res / 2;
+  const root = a1 - a0 >= 2;
+  const pair = parentPairs(input);
   const avg = (src: Float32Array, out: Float32Array, k: number, u: number, v: number, unit: boolean, stride: number) => {
     let x = (src[u * 3] + src[v * 3]) / 2,
       y = (src[u * 3 + 1] + src[v * 3 + 1]) / 2,
@@ -152,30 +148,8 @@ export function buildMorph(
   for (let j = 0; j <= res; j++)
     for (let i = 0; i <= res; i++) {
       const k = j * row + i;
-      let u = k,
-        v = k;
-      if (!root) {
-        const io = i & 1,
-          jo = j & 1;
-        if (io && !jo) {
-          u = k - 1;
-          v = k + 1;
-        } else if (!io && jo) {
-          u = k - row;
-          v = k + row;
-        } else if (io && jo) {
-          const I = qa * half + (i - 1) / 2,
-            J = qb * half + (j - 1) / 2;
-          // Nested phase: parent cell (I, J) has the a–d diagonal when even.
-          if (!((I + J) & 1)) {
-            u = (j - 1) * row + (i - 1);
-            v = (j + 1) * row + (i + 1);
-          } else {
-            u = (j - 1) * row + (i + 1);
-            v = (j + 1) * row + (i - 1);
-          }
-        }
-      }
+      const u = pair[k * 2],
+        v = pair[k * 2 + 1];
       avg(pos, morph, k, u, v, false, 4);
       avg(shadeNormal, morphNormal, k, u, v, true, 3);
       let bits = 0;
@@ -216,6 +190,56 @@ export function buildMorph(
       next++;
     }
   return { shadeNormal, morph, morphNormal };
+}
+
+/**
+ * For every grid vertex, the two vertices whose average is its point on the
+ * PARENT surface (u = v for even vertices, which are parent vertices; the
+ * ends of the parent edge or nested-phase parent diagonal otherwise). Roots
+ * have no parent: every vertex maps to itself. OPT.4 uses the same pairs
+ * for material morph targets, so geometry and material morph together.
+ */
+export function parentPairs(input: PatchInput): Uint32Array {
+  const { a0, a1, b0, res } = input;
+  const row = res + 1;
+  const pair = new Uint32Array(row * row * 2);
+  const size = a1 - a0;
+  const root = size >= 2;
+  // Quadrant of this patch inside its parent (dyadic, exact arithmetic).
+  const qa = root ? 0 : a0 > -1 + Math.floor((a0 + 1) / (2 * size)) * 2 * size ? 1 : 0;
+  const qb = root ? 0 : b0 > -1 + Math.floor((b0 + 1) / (2 * size)) * 2 * size ? 1 : 0;
+  const half = res / 2;
+  for (let j = 0; j <= res; j++)
+    for (let i = 0; i <= res; i++) {
+      const k = j * row + i;
+      let u = k,
+        v = k;
+      if (!root) {
+        const io = i & 1,
+          jo = j & 1;
+        if (io && !jo) {
+          u = k - 1;
+          v = k + 1;
+        } else if (!io && jo) {
+          u = k - row;
+          v = k + row;
+        } else if (io && jo) {
+          const I = qa * half + (i - 1) / 2,
+            J = qb * half + (j - 1) / 2;
+          // Nested phase: parent cell (I, J) has the a–d diagonal when even.
+          if (!((I + J) & 1)) {
+            u = (j - 1) * row + (i - 1);
+            v = (j + 1) * row + (i + 1);
+          } else {
+            u = (j - 1) * row + (i + 1);
+            v = (j + 1) * row + (i - 1);
+          }
+        }
+      }
+      pair[k * 2] = u;
+      pair[k * 2 + 1] = v;
+    }
+  return pair;
 }
 
 /**

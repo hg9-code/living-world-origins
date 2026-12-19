@@ -45,6 +45,19 @@ export type PatchArrays = {
   water?: WaterArrays;
   /** OPT.3 render-only extension (patch-morph.ts); never set by buildPatch. */
   geomorph?: { shadeNormal: Float32Array; morph: Float32Array; morphNormal: Float32Array };
+  /**
+   * OPT.4 render-only packed material (patch-material.ts); never set by
+   * buildPatch. With it, the builder's normal/colour/splats may be empty
+   * (worker geomorph replies do not send them).
+   */
+  material?: {
+    color: Uint16Array;
+    morphColor: Uint16Array;
+    splatA: Uint8Array;
+    splatB: Uint8Array;
+    morphSplatA: Uint8Array;
+    morphSplatB: Uint8Array;
+  };
   /** Terrain plus water triangles. */
   triangles: number;
   /** Relief samples taken (grid vertices). */
@@ -190,6 +203,8 @@ export function buildPatch(
   ground: Relief,
   input: PatchInput,
   lap: (stage: string) => void = () => {},
+  /** OPT.4: receives the grid's relief samples (no effect on the output). */
+  keep?: (samples: ReliefSample[]) => void,
 ): PatchArrays {
   const { face, a0, a1, b0, b1, res, radius: R } = input;
   const row = res + 1;
@@ -216,6 +231,7 @@ export function buildPatch(
       position[k * 3 + 2] = v[2] * r;
     }
   lap("build.sample");
+  keep?.(samples);
   const gridIndices = res * res * 6;
   const index = new Uint16Array(gridIndices + res * 4 * 6);
   let w = 0;

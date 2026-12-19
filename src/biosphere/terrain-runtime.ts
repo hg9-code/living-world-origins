@@ -8,6 +8,8 @@
 // Presentation only: nothing here is read by authority or collision.
 import { buildPatch } from "./patch-build";
 import { buildMorph } from "./patch-morph";
+import { buildMaterial } from "./patch-material";
+import type { ReliefSample } from "./relief";
 import { buildProps } from "./prop-build";
 import { sharedFlora, type LayerName } from "./flora";
 import type { Lod } from "../assets/catalog";
@@ -33,7 +35,7 @@ export function terrainRuntime() {
         const q = request.payload as PatchRequest;
         if (!geographies.includes(q.geography as GeographyId))
           throw Error("Unknown geography " + q.geography);
-        const ground = relief(q.seed, q.geography as GeographyId);
+        const ground = relief(q.seed, q.geography as GeographyId, q.terrain, q.radius);
         const input = {
           face: q.face as Parameters<typeof buildPatch>[1]["face"],
           a0: q.a0,
@@ -43,31 +45,62 @@ export function terrainRuntime() {
           res: q.res,
           radius: q.radius,
         };
-        const p = buildPatch(ground, input);
-        const m = buildMorph(ground, input, p);
-        payload = {
-          key: q.key,
-          epoch: q.epoch,
-          res: q.res,
-          position: p.position,
-          normal: p.normal,
-          color: p.color,
-          splatA: p.splatA,
-          splatB: p.splatB,
-          index: p.index,
-          water: p.water ?? null,
-          shadeNormal: m.shadeNormal,
-          morph: m.morph,
-          morphNormal: m.morphNormal,
-          triangles: p.triangles,
-          samples: p.samples,
-        };
+        let samples: ReliefSample[] = [];
+        const p = buildPatch(ground, input, undefined, (s) => (samples = s));
+        const none = new Float32Array(0);
+        if (q.render === "geomorph") {
+          // Render data only: the builder's normal, colour and splats are
+          // replaced by the seam normals and the packed material.
+          const m = buildMorph(ground, input, p);
+          payload = {
+            key: q.key,
+            epoch: q.epoch,
+            res: q.res,
+            position: p.position,
+            normal: none,
+            color: new Float32Array(0),
+            splatA: new Float32Array(0),
+            splatB: new Float32Array(0),
+            index: p.index,
+            water: p.water ?? null,
+            shadeNormal: m.shadeNormal,
+            morph: m.morph,
+            morphNormal: m.morphNormal,
+            material: buildMaterial(ground, input, samples),
+            triangles: p.triangles,
+            samples: p.samples,
+          };
+        } else
+          payload = {
+            key: q.key,
+            epoch: q.epoch,
+            res: q.res,
+            position: p.position,
+            normal: p.normal,
+            color: p.color,
+            splatA: p.splatA,
+            splatB: p.splatB,
+            index: p.index,
+            water: p.water ?? null,
+            shadeNormal: none,
+            morph: new Float32Array(0),
+            morphNormal: new Float32Array(0),
+            material: null,
+            triangles: p.triangles,
+            samples: p.samples,
+          };
       }
       if (request.kind === "props") {
         const q = request.payload as PropsRequest;
         if (!geographies.includes(q.geography as GeographyId))
           throw Error("Unknown geography " + q.geography);
-        const f = sharedFlora(q.seed, q.radius, q.geography as GeographyId);
+        const f = sharedFlora(
+          q.seed,
+          q.radius,
+          q.geography as GeographyId,
+          q.terrain,
+          q.collision === "trunks-2" ? "trunks-2" : "trunks-1",
+        );
         const p = buildProps(f, {
           face: q.face as Parameters<typeof buildProps>[1]["face"],
           a0: q.a0,

@@ -74,7 +74,9 @@ type Flight = {
 };
 
 export type SchedulerOptions = {
-  world: { seed: number; geography: string; radius: number };
+  world: { seed: number; geography: string; terrain?: string; collision?: string; radius: number };
+  /** Worker reply contents (OPT.4): geomorph data only, or builder arrays. */
+  render?: "full" | "geomorph";
   /** Main-thread builder (fallback and inline mode): the pure builder. */
   build: (input: PatchInput) => PatchArrays;
   /** Main-thread prop builder (fallback): the pure prop builder. */
@@ -323,6 +325,8 @@ export class PatchScheduler {
         epoch: this.epoch,
         seed: world.seed,
         geography: world.geography,
+        terrain: world.terrain ?? "relief-1",
+        collision: world.collision ?? "trunks-1",
         face: q.face,
         a0: q.a0,
         a1: q.a1,
@@ -345,6 +349,8 @@ export class PatchScheduler {
       epoch: this.epoch,
       seed: world.seed,
       geography: world.geography,
+      terrain: world.terrain ?? "relief-1",
+      render: this.options.render ?? "geomorph",
       face: entry.input.face,
       a0: entry.input.a0,
       a1: entry.input.a1,
@@ -425,11 +431,16 @@ export class PatchScheduler {
           splatB: reply.splatB,
           index: reply.index,
           water: reply.water ?? undefined,
-          geomorph: {
-            shadeNormal: reply.shadeNormal,
-            morph: reply.morph,
-            morphNormal: reply.morphNormal,
-          },
+          ...(reply.material
+            ? {
+                geomorph: {
+                  shadeNormal: reply.shadeNormal,
+                  morph: reply.morph,
+                  morphNormal: reply.morphNormal,
+                },
+                material: reply.material,
+              }
+            : {}),
           triangles: reply.triangles,
           samples: reply.samples,
         },

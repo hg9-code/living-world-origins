@@ -172,14 +172,14 @@ const patchKeys = (port: FakePort) => port.sent.filter((p) => p.kind === 'patch'
 describe('patch transfer', () => {
   it('transfers every geometry buffer without copying (sender buffers detach)', async () => {
     const reply = terrainRuntime()(envelope(1, 1, 1, 'patch', {
-      key: 'k', epoch: 1, seed: 73, geography: 'fixture-1', face: 'E',
+      key: 'k', epoch: 1, seed: 73, geography: 'fixture-1', terrain: 'relief-1', render: 'full', face: 'E',
       a0: 0, a1: 0.25, b0: 0, b1: 0.25, res: 16, radius: 32,
     }));
     const payload = reply.payload as PatchReply;
     expect(payload.water).not.toBeNull();
-    const before = digests({ ...payload, water: payload.water ?? undefined });
+    const before = digests({ ...payload, water: payload.water ?? undefined, material: undefined });
     const list = transfers(payload);
-    expect(list).toHaveLength(14); // 6 patch + 5 water + 3 OPT.3 morph arrays
+    expect(list).toHaveLength(14); // 6 patch + 5 water + 3 (empty in 'full' mode) OPT.3 morph arrays
     const { port1, port2 } = new MessageChannel();
     const received = new Promise<PatchReply>((r) => port2.once('message', (m) => r((m as Envelope).payload as PatchReply)));
     port1.postMessage(reply, list);
@@ -190,7 +190,7 @@ describe('patch transfer', () => {
     for (const a of [payload.position, payload.normal, payload.color, payload.splatA, payload.splatB, payload.index, payload.water!.index, payload.shadeNormal, payload.morph, payload.morphNormal])
       expect(a.byteLength).toBe(0);
     expect(() => validate({ ...reply, payload: got }, 'terrain', false)).not.toThrow();
-    expect(digests({ ...got, water: got.water ?? undefined })).toEqual(before);
+    expect(digests({ ...got, water: got.water ?? undefined, material: undefined })).toEqual(before);
   });
 });
 
@@ -331,7 +331,7 @@ describe('patch scheduler', () => {
   it('validates patch replies before use', () => {
     const handle = terrainRuntime();
     const request = envelope(1, 1, 1, 'patch', {
-      key: 'k', epoch: 1, seed: 73, geography: 'continents-1', face: 'F',
+      key: 'k', epoch: 1, seed: 73, geography: 'continents-1', terrain: 'relief-1', render: 'full', face: 'F',
       a0: -1, a1: 0, b0: -1, b1: 0, res: 8, radius: 32,
     });
     const reply = handle(request);
@@ -343,6 +343,18 @@ describe('patch scheduler', () => {
     // Unknown world versions and other roles are refused.
     const wrong = envelope(1, 2, 2, 'patch', { ...(request.payload as object), geography: 'nope-9' });
     expect(handle(wrong).type).toBe('error');
+    // OPT.4 geomorph replies: packed material, no builder normal/colour/splats.
+    const g = handle(envelope(1, 3, 3, 'patch', { ...(request.payload as object), render: 'geomorph' }));
+    expect(() => validate(g, 'terrain', false)).not.toThrow();
+    const gp = g.payload as PatchReply;
+    expect(gp.normal.length).toBe(0);
+    expect(gp.material!.color).toBeInstanceOf(Uint16Array);
+    expect(transfers(gp)).toHaveLength(20);
+    const badM = structuredClone(g) as Envelope & { payload: PatchReply };
+    badM.payload.material!.splatA = new Uint8Array(3);
+    expect(() => validate(badM, 'terrain', false)).toThrow();
+    const badR = envelope(1, 4, 4, 'patch', { ...(request.payload as object), render: 'fast' });
+    expect(() => validate(badR, 'terrain', true)).toThrow();
     expect(() => validate(request, 'simulation', true)).toThrow();
   });
 });
@@ -449,6 +461,7 @@ describe('terrain tiles with worker threads', () => {
       const { model, radius } = worldId(id);
       const s = new PatchScheduler({
         world: { seed: reference.seed, geography: model.geography, radius },
+        render: 'full',
         build: () => {
           throw Error('main thread must not build');
         },

@@ -1,7 +1,7 @@
 import { terrainProfiler } from '../biosphere/terrain-profiler';
 import { exploreGround } from '../biosphere/explorer-camera';
 import { characterBody, physicalTerrain } from '../biosphere/body';
-import { terrainTiles } from '../biosphere/mesh';
+import { lodDepth, terrainTiles } from '../biosphere/mesh';
 import { terrainWorker } from '../workers/browser';
 import type { Library } from '../biosphere/library';
 import { warmShaders, type WarmupMode, type WarmupResult } from './shader-warmup';
@@ -94,13 +94,21 @@ export function render(
   // OPT.3 geomorphing and edge stitching A/B: ?geomorph=0 restores the
   // pre-OPT.3 instant patch swaps (render geometry only either way).
   const geomorphParam = new URLSearchParams(location.search).get('geomorph');
+  // OPT.4: radius-aware quadtree depth (?lodDepth=N overrides for A/B).
+  const depthParam = new URLSearchParams(location.search).get('lodDepth');
+  const lodLevels =
+    depthParam !== null && /^[1-9]$/.test(depthParam)
+      ? Number(depthParam)
+      : lodDepth(w.radius, lowProfile ? 'low' : 'high');
   const tiles = embodied
     ? terrainTiles(
         w,
         exploration
           ? {
               budget: lowProfile ? 5 : 8,
-              cache: lowProfile ? 24 : 64,
+              // OPT.4: deeper hierarchies on larger planets keep a few more
+              // hidden patches per extra level (bounded).
+              cache: (lowProfile ? 24 : 64) + 16 * (lodLevels - (lowProfile ? 3 : 4)),
               resolution: lowProfile ? 16 : 24,
               library,
               sparse: lowProfile,
@@ -598,7 +606,10 @@ export function render(
       camera.lookAt(look);
       previousMode = cameraMode;
       if (exploration) {
-        const near = camera.position.length() < 1.25 ? 0.0008 : 0.005;
+        // Near plane in metres: 2.6 cm at R = 32 (as before), at most 10 cm
+        // on larger planets (OPT.4; was 0.0008 radii = 41 cm at R = 512).
+        const near =
+          camera.position.length() < 1.25 ? Math.min(0.0008, 0.1 / w.radius) : 0.005;
         if (camera.near !== near) {
           camera.near = near;
           camera.updateProjectionMatrix();
@@ -608,7 +619,7 @@ export function render(
       tiles?.select(
         camera.position,
         all[0]?.tick,
-        exploration ? (lowProfile ? 3 : 4) : 0,
+        exploration ? lodLevels : 0,
       );
       if (terrainProfiler.enabled)
         terrainProfiler.record('frame.select', performance.now() - selectStart);
