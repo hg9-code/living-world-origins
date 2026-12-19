@@ -1,0 +1,242 @@
+{
+  "format": "world-migration-1",
+  "source": {
+    "hash": "a089bff851b445fd390d5c60cf6ed9fa3e94e2c5409aa2198c1a2becd14c5365",
+    "version": 1,
+    "model": {
+      "geography": "fixture-1",
+      "terrain": "cells-1",
+      "collision": "cells-1"
+    },
+    "radius": 32
+  },
+  "target": {
+    "version": 2,
+    "model": {
+      "geography": "continents-3",
+      "terrain": "relief-2",
+      "collision": "trunks-2",
+      "ecosystem": "ecosystems-1",
+      "species": "species-1"
+    },
+    "radius": 128
+  },
+  "tick": 768,
+  "policy": {
+    "stranded": "hold",
+    "maxMetres": 6,
+    "radius": 128
+  },
+  "actors": 5,
+  "unchanged": [
+    "Fern-F",
+    "Deer-F"
+  ],
+  "relocated": [],
+  "stranded": [
+    {
+      "id": "Fern-E",
+      "at": [
+        0.9995881544099954,
+        0.025909599870679038,
+        -0.012337511814001079
+      ],
+      "reason": "obstacle"
+    },
+    {
+      "id": "Deer-E",
+      "at": [
+        0.998551869157608,
+        -0.05370617549155177,
+        0.0031323020157433307
+      ],
+      "reason": "obstacle"
+    },
+    {
+      "id": "Nova",
+      "at": [
+        -0.8090169943749471,
+        0,
+        0.5877852522924735
+      ],
+      "reason": "obstacle"
+    }
+  ],
+  "patches": [
+    {
+      "region": "E",
+      "index": 0,
+      "from": [
+        0.9980475107000991,
+        0.0624593178423802,
+        0
+      ],
+      "to": [
+        0.7190504535654894,
+        0.5413456662271158,
+        0.43578815367605417
+      ]
+    },
+    {
+      "region": "E",
+      "index": 1,
+      "from": [
+        0.9956086864580018,
+        -0.0936127312355129,
+        0
+      ],
+      "to": [
+        0.7365816154468848,
+        0.5080973014022364,
+        0.44641310027083936
+      ]
+    },
+    {
+      "region": "W",
+      "index": 0,
+      "from": [
+        -0.9980475107000991,
+        0.0624593178423802,
+        0
+      ],
+      "to": [
+        -0.852167259550802,
+        0.3782991827505423,
+        -0.36152550405185535
+      ]
+    },
+    {
+      "region": "W",
+      "index": 1,
+      "from": [
+        -0.9956086864580018,
+        -0.0936127312355129,
+        0
+      ],
+      "to": [
+        -0.8651174549050201,
+        0.3418602880067388,
+        -0.3670195263233419
+      ]
+    },
+    {
+      "region": "N",
+      "index": 0,
+      "from": [
+        0.0624593178423802,
+        0.9980475107000991,
+        0
+      ],
+      "to": [
+        0.16091897809053898,
+        0.7981963281533168,
+        -0.5805064204751395
+      ]
+    },
+    {
+      "region": "N",
+      "index": 1,
+      "from": [
+        -0.0936127312355129,
+        0.9956086864580018,
+        0
+      ],
+      "to": [
+        0.12225260351060888,
+        0.8026697695751591,
+        -0.5837598324182975
+      ]
+    },
+    {
+      "region": "S",
+      "index": 0,
+      "from": [
+        0.0624593178423802,
+        -0.9980475107000991,
+        0
+      ],
+      "to": [
+        0.5669362190503071,
+        -0.822252968669518,
+        0.04983351325269806
+      ]
+    },
+    {
+      "region": "S",
+      "index": 1,
+      "from": [
+        -0.0936127312355129,
+        -0.9956086864580018,
+        0
+      ],
+      "to": [
+        0.5343337276975176,
+        -0.8437254836246925,
+        0.051134877795435914
+      ]
+    },
+    {
+      "region": "F",
+      "index": 0,
+      "from": [
+        0,
+        0.0624593178423802,
+        0.9980475107000991
+      ],
+      "to": [
+        0,
+        0.07608342405037226,
+        0.997101455512312
+      ]
+    },
+    {
+      "region": "F",
+      "index": 1,
+      "from": [
+        0,
+        -0.0936127312355129,
+        0.9956086864580018
+      ],
+      "to": [
+        0,
+        0.03708601333649607,
+        0.9993120771885055
+      ]
+    },
+    {
+      "region": "B",
+      "index": 0,
+      "from": [
+        0,
+        0.0624593178423802,
+        -0.9980475107000991
+      ],
+      "to": [
+        0.24201787793829752,
+        0.5509729149019152,
+        -0.7986589971963818
+      ]
+    },
+    {
+      "region": "B",
+      "index": 1,
+      "from": [
+        0,
+        -0.0936127312355129,
+        -0.9956086864580018
+      ],
+      "to": [
+        0.24807331843181435,
+        0.5179623393951404,
+        -0.8186419508249874
+      ]
+    }
+  ],
+  "invalidPatches": [],
+  "notes": [
+    "Radius 32 m → 128 m: unit directions kept; metric distances ×4.000. Odometers, trails and cognitive maps keep their recorded metres.",
+    "Geography changed: journeys keep their remembered cells; NPCs re-plan when the new terrain blocks a remembered route.",
+    "Terrain rule cells-1 → relief-2: heights and depths change; actors are re-validated above.",
+    "Continents recorded (CONTINENT_A 400‰, CONTINENT_B 350‰, CONTINENT_C 250‰); ecosystem ecosystems-1, species species-1. Actors keep their positions unless the policy above moved them; no actor is assigned to a continent."
+  ]
+}

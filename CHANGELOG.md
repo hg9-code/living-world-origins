@@ -1,5 +1,29 @@
 # Changelog
 
+## Phase 12A.1R.2-OPT.4R · Three continents, independent ecosystems and the natural3 world
+
+- **`continents-3` geography** (`src/biosphere/continents3.ts`).
+  - Exactly three continents (`CONTINENT_A/B/C`, land shares 40/35/25 %) from three plates on a seeded, rotated tetrahedron.
+  - The continuous land field `min(s₁ + coast noise, s₁ − s₂ − strait)` keeps an ocean strait on every plate bisector, so continents can never be joined by a land bridge.
+  - Calibrated with true cell areas: ocean 59.9–60.1 %, mountains/hills 19.9–20.0 %, plains 20.0–20.1 % on seeds 73 and 1–9 (`node scripts/continents-report.mjs`).
+  - Per-continent profiles: A broad ranges, wet and forested; B rolling hills and grassland; C rugged highlands with dense forest.
+  - Hydrology per continent: headwaters traced to their source, tributary junctions, main rivers, floodplains, mouths, estuaries, rapids, waterfalls and lakes.
+  - Minor islands are classed apart from the continents.
+- **Ecosystems and species** (`src/biosphere/ecosystems.ts`).
+  - `ecosystems-1` environmental rules: temperature by latitude, elevation and continent; growth multiplier; hazards.
+  - `habitatAt`, `continentAt`, `continentOfRegion`.
+  - `species-1`: flora on catalog GLBs, humanoid and deer simulated, ibex and hare prepared. Missing animal models are reported: deer, ibex, hare.
+  - Species distribution, spawn suitability, one spawn region per continent and `spawnPoint`. These are host-side planning tables; the running ecology and NPC observations are unchanged.
+- **natural3 world** = continents-3 + relief-2 + trunks-2 + ecosystems-1 + species-1.
+  - Checkpoints record their continents (`Planet.continents`), and every restore verifies the record against the seed.
+  - `world:migrate --model natural3` adds the record. Migrating away from natural3 removes it, with a report note.
+  - `sim:host --world natural3`.
+  - `check-host.mjs --world natural3` asserts identical continent records on every replica.
+- **Debug views.** The natural3 page has a "Lớp chẩn đoán" selector for the continents, species-richness and spawn-suitability overlays. The `__origins.continents()` / `overlay()` hooks serve the evidence script (`scripts/check-continents-visual.py`).
+- **Refactor.** Priority-flood drainage and river channels are shared functions in `geography.ts`. continents-1/2 output is unchanged: the legacy and natural2 byte fixtures pass.
+- **Tests.** `tests/continents3.test.ts` (14 tests); `scripts/check-world-migration.mjs natural3`. natural3 has its own byte fixtures.
+- **Changed test.** The OPT.4 "unknown rule id" test now uses `continents-99`, because `continents-3` is now a valid id.
+
 ## Phase 12A.1R.2-OPT.4 · Planetary scale, materials, natural geography and versioned migration
 
 - **LOD performance** (`src/biosphere/mesh.ts`).
