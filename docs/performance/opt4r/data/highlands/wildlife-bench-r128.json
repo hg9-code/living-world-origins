@@ -1,0 +1,46 @@
+{
+ "radius": 128,
+ "ticks": 120,
+ "worlds": {
+  "natural3": {
+   "createMs": 266,
+   "advanceMedianMs": 3.21,
+   "advanceP95Ms": 6.98,
+   "restoreMs": 0.5,
+   "snapshotBytes": 11072,
+   "wildlife": 0,
+   "species": {},
+   "statesSampled": {},
+   "crossings": 0,
+   "belowGround": 0
+  },
+  "natural4": {
+   "createMs": 1897,
+   "advanceMedianMs": 30.58,
+   "advanceP95Ms": 75.35,
+   "restoreMs": 0.72,
+   "snapshotBytes": 19517,
+   "wildlife": 29,
+   "species": {
+    "ibex": 6,
+    "finch": 7,
+    "chough": 4,
+    "gull": 5,
+    "hare": 7
+   },
+   "statesSampled": {
+    "rest": 54,
+    "graze": 51,
+    "perch": 5,
+    "takeoff": 12,
+    "nest": 2,
+    "soar": 42,
+    "flap": 42,
+    "glide": 85,
+    "walk": 55
+   },
+   "crossings": 94,
+   "belowGround": 0
+  }
+ }
+}

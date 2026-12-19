@@ -77,7 +77,17 @@ Since then, the performance and LOD work has added:
   - continent-specific terrain, hydrology and ecosystems (`ecosystems-1`);
   - a species table (`species-1`);
   - spawn regions prepared for future independent populations, without new RL;
-  - continent records verified in checkpoints, migration and distributed hosts.
+  - continent records verified in checkpoints, migration and distributed hosts;
+  - second brief, the `natural4` world:
+    - highlands (plateaus, mesas, valleys, meadows, tarns) inside the 20 % mountain/hill class;
+    - levelled rivers and lake surfaces with waterfalls and rapids, and authoritative fords and deep water (`relief-3`);
+    - slope-aware vegetation (`trunks-3`);
+    - host-authoritative ibex, hares and 3D birds with skinned GLBs (`wildlife-1`).
+  - The second brief is partially accepted:
+    - B and C have no humanoid founders;
+    - there is no flower asset;
+    - some views are weak;
+    - SwiftShader only.
 
 R = 128 is the primary candidate scale for new worlds and R = 512 stays experimental. Existing worlds change only through an explicit migration.
 

@@ -320,3 +320,55 @@ The embodiment suite exercises patch allocation, repeat coarsening, geometry dis
 - **Manual.**
   - `node scripts/continents-report.mjs`: statistics per seed.
   - `python scripts/check-continents-visual.py`: orbit, overlay and per-continent ground views.
+
+### Highlands, water surfaces and wildlife (OPT.4R, natural4)
+
+- **`tests/highlands.test.ts`** (17 tests; seeds 73, 1, 2, 5 unless noted):
+  - continents-4 keeps the continents-3 continents, land shares and the 60/20/20 split exactly. Plateaus, mesas, valleys and meadows count as mountains/hills.
+  - Highland identities, checked per seed:
+    - A has forested plateaus and valleys;
+    - B has at least 3 mesas;
+    - C has rocky plateaus and tarns, and more meadow than B;
+    - the highland landforms stay a minority of each continent's mountain class.
+  - Rivers:
+    - every river link runs level or downhill (`level`);
+    - every river reaches the sea or a tarn;
+    - waterfalls and rapids sit at level steps;
+    - tarns hold one level water surface.
+  - relief-3 water surfaces: the surface follows the river and lake levels, and banks keep water off dry ground.
+  - Authoritative water: deep or fast water blocks walkers; fords do not.
+  - trunks-3: no tree, rock or log floats or is buried; trees and logs never stand on cliffs or in water.
+  - species-2 / ecosystems-2:
+    - every highland biome exists;
+    - every fauna species has a locomotion;
+    - diets are plants only (grass, berry, shrub);
+    - spawn regions are never on cliffs or ridges;
+    - creature GLBs exist.
+  - Wildlife founders: every species is on its continents, on standable ground (walkers) or a valid perch, deterministically.
+  - Birds:
+    - 3D paths never enter terrain, water or a canopy;
+    - at least 80 % of landing attempts succeed (perch tree, open ground, cliff).
+  - Ibex and hare move only within their slope, step and wading limits.
+  - natural4 worlds:
+    - valid and deterministic;
+    - wildlife stays inside its region;
+    - region views validate;
+    - snapshots stay ≤ 64 000 bytes after 80 ticks;
+    - region crossings happen.
+  - Fencing rejects teleported, duplicated or wrongly aged wildlife.
+  - Migration:
+    - natural3 → natural4 adds wildlife and keeps NPC identity and memory;
+    - the way back lists every removed entity.
+  - Restore refuses natural3 worlds carrying wildlife and mixed rules.
+  - The geography, relief and water digest agrees across processes.
+  - Wildlife step cost is bounded.
+- **`node scripts/assets/creature-pose-check.mjs`**: three.js CPU skinning of every creature clip at 16 phases.
+  - Quadruped feet stay on the ground in IDLE, WALK and GRAZE; no pose sinks below it; REST lies on the ground; GRAZE lowers the head.
+  - Bird: PERCH and PECK keep the feet on the perch with the wings folded; FLAP moves the wing tips.
+- **`npm run assets:validate`**: the strict creature branch (rig, joints, weights, clips, source, licence).
+- **`node scripts/check-world-migration.mjs natural4`** and **`node scripts/check-host.mjs --world natural4 --radius 128`**: as for natural3, plus identical fauna and population records on every replica.
+- **Byte gates.** natural4 has its own fixtures (`*-natural4.json.gz`). The legacy, natural2 and natural3 fixtures are unchanged.
+- **Manual.**
+  - `node scripts/highlands-report.mjs`: highland and hydrology statistics per seed.
+  - `node scripts/wildlife-bench.mjs`: host cost of natural4 against natural3.
+  - `python scripts/check-highlands-visual.py`: the 20 browser evidence views.
