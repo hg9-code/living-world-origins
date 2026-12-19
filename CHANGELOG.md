@@ -1,5 +1,13 @@
 # Changelog
 
+
+## Phase 12A.1R.2-OPT.1 · Terrain performance profiling
+
+- **Profiler.** New development-only `src/biosphere/terrain-profiler.ts`, off by default and enabled with `?profile=terrain`. It records per-stage patch build timings, queue and insertion latency, render-call CPU time with new geometry or programs, live terrain buffer bytes, and dispose time. A test proves it does not change terrain or LOD decisions.
+- **Benchmarks.** `scripts/bench-terrain.mjs` runs headless cold, warm and cycle benchmarks. `scripts/profile-terrain-browser.py` profiles the browser: long tasks, event-loop lag, input delay and V8 CPU profiles.
+- **Findings.** The earlier 59–81 s SwiftShader latency is one patch's queue wait under frames of 0.35–2.4 s combined with a frame-coupled scheduler; it is not the build cost. Full details: [report](docs/performance/PHASE_12A_OPT1_REPORT.md), [benchmarks](docs/performance/TERRAIN_BENCHMARKS.md), [OPT.2 plan](docs/performance/OPT2_IMPLEMENTATION_PLAN.md).
+- **Unchanged.** Terrain, authority, physics and NPC behaviour. `eval:terrain` output is identical, and the checkpoint restores at tick 768.
+
 ## Phase 12A.1R.2 · Authority migration
 - Added versioned world rules. `Planet.version` 2 records `world = { geography, terrain, collision }`. Version 1 checkpoints keep the legacy rules unchanged.
 - Added authoritative continuous relief (`relief-1`): slope, step and water depth limits. Added tree, rock and log collision (`trunks-1`) from catalog collision metadata, with stable obstacle ids and deterministic avoidance.

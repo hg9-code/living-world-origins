@@ -17,6 +17,7 @@ import { flooded } from './geography';
 import { sharedFlora, fromFace, type Placement } from './flora';
 import type { Library } from './library';
 import { size } from './terrain';
+import { terrainProfiler as P, timed } from './terrain-profiler';
 import type { Lod } from '../assets/catalog';
 
 export type TileOptions = {
@@ -49,6 +50,10 @@ type Node = {
   wanted: '' | 'leaf' | 'split';
   used: number;
   triangles: number;
+  /** Profiling only: request and build times, retained buffer bytes. */
+  requestedAt?: number;
+  builtAt?: number;
+  bytes?: number;
 };
 
 const colour = (hex: number) => new T.Color(hex);
@@ -262,7 +267,10 @@ export function terrainTiles(world: SphericalWorld, options: TileOptions = {}) {
   const resolution = options.resolution ?? 24;
   let library = options.library;
   const R = world.radius;
-  const flora = sharedFlora(world.seed, R, modelOf(world).geography);
+  // Cold start: builds (or reuses) the seed's geography, relief and flora.
+  const flora = timed('init.reliefFlora', () =>
+    sharedFlora(world.seed, R, modelOf(world).geography),
+  );
   const ground = flora.relief;
   const group = new T.Group();
   const material = terrainMaterial(R);
@@ -313,6 +321,15 @@ export function terrainTiles(world: SphericalWorld, options: TileOptions = {}) {
 
   function build(n: Node, res: number) {
     const started = performance.now();
+    // Profiling laps (no effect when the profiler is disabled).
+    const on = P.enabled;
+    let lap = started;
+    const lapMark = (stage: string) => {
+      if (!on) return;
+      const t = performance.now();
+      P.record(stage, t - lap);
+      lap = t;
+    };
     const row = res + 1;
     const count = row * row;
     const positions = new Float32Array((count + res * 4 * 2) * 3);
@@ -333,6 +350,8 @@ export function terrainTiles(world: SphericalWorld, options: TileOptions = {}) {
         const r = 1 + s.height / R;
         positions.set([v[0] * r, v[1] * r, v[2] * r], k * 3);
       }
+    lapMark('build.sample');
+    if (on) P.count('samples', count);
     const index: number[] = [];
     for (let j = 0; j < res; j++)
       for (let i = 0; i < res; i++) {
@@ -345,6 +364,7 @@ export function terrainTiles(world: SphericalWorld, options: TileOptions = {}) {
         if ((i + j) % 2) index.push(a, d, b, a, c, d);
         else index.push(a, c, b, b, c, d);
       }
+    lapMark('build.index');
     // Skirts: a lowered copy of each border hides cracks between LODs.
     const skirt = skirtDepth(n.edge, R) / R;
     let next = count;
@@ -365,13 +385,16 @@ export function terrainTiles(world: SphericalWorld, options: TileOptions = {}) {
           skirtOf.set(top, next++);
         }
       }
+    lapMark('build.skirt');
     const geometry = new T.BufferGeometry();
     geometry.setAttribute(
       'position',
       new T.BufferAttribute(positions.subarray(0, next * 3), 3),
     );
     geometry.setIndex(index);
+    lapMark('build.geometry');
     geometry.computeVertexNormals();
+    lapMark('build.normals');
     for (const side of border)
       for (let k = 0; k + 1 < side.length; k++) {
         const a = side[k],
@@ -384,6 +407,7 @@ export function terrainTiles(world: SphericalWorld, options: TileOptions = {}) {
     const normals = geometry.getAttribute('normal') as T.BufferAttribute;
     for (const [top, low] of skirtOf)
       normals.setXYZ(low, normals.getX(top), normals.getY(top), normals.getZ(top));
+    lapMark('build.skirtIndex');
     // Material colours from continuous fields and the rendered slope.
     const radial = new T.Vector3(),
       nrm = new T.Vector3(),
@@ -423,6 +447,7 @@ export function terrainTiles(world: SphericalWorld, options: TileOptions = {}) {
       splatA.copyWithin(low * 4, top * 4, top * 4 + 4);
       splatB.copyWithin(low * 2, top * 2, top * 2 + 2);
     }
+    lapMark('build.material');
     geometry.setAttribute('splatA', new T.BufferAttribute(splatA.subarray(0, next * 4), 4));
     geometry.setAttribute('splatB', new T.BufferAttribute(splatB.subarray(0, next * 2), 2));
     geometry.setAttribute('color', new T.BufferAttribute(colors.subarray(0, next * 3), 3));
@@ -430,6 +455,7 @@ export function terrainTiles(world: SphericalWorld, options: TileOptions = {}) {
     n.mesh.geometry.dispose();
     n.mesh.geometry = geometry;
     n.triangles = index.length / 3;
+    lapMark('build.attributes');
     // Water surface at the authoritative water level (0 m) wherever the
     // ground comes close to it.
     releaseWater(n);
@@ -473,7 +499,35 @@ export function terrainTiles(world: SphericalWorld, options: TileOptions = {}) {
       n.mesh.add(n.water);
       n.triangles += waterIndex.length / 3;
     }
+    lapMark('build.water');
     const ms = performance.now() - started;
+    if (on) {
+      P.record('build.total', ms);
+      P.record('build.total.r' + res, ms);
+      // Retained CPU-side bytes: typed arrays keep their whole backing
+      // buffer even when only a subarray is attached to the geometry.
+      const retained = new Set<ArrayBufferLike>();
+      let uploaded = 0;
+      for (const g of [n.mesh.geometry, n.water?.geometry])
+        if (g) {
+          for (const a of Object.values(g.attributes)) {
+            const arr = (a as T.BufferAttribute).array as Float32Array;
+            retained.add(arr.buffer);
+            uploaded += arr.byteLength;
+          }
+          if (g.index) {
+            retained.add((g.index.array as Uint16Array).buffer);
+            uploaded += (g.index.array as Uint16Array).byteLength;
+          }
+        }
+      let bytes = 0;
+      for (const b of retained) bytes += b.byteLength;
+      P.bytes(bytes - (n.bytes ?? 0));
+      n.bytes = bytes;
+      P.record('build.bytesRetained', bytes);
+      P.record('build.bytesUploaded', uploaded);
+      n.builtAt = performance.now();
+    }
     stats.builds++;
     stats.buildMs += ms;
     stats.maxBuildMs = Math.max(stats.maxBuildMs, ms);
@@ -492,6 +546,7 @@ export function terrainTiles(world: SphericalWorld, options: TileOptions = {}) {
     n.propsKey = '';
   }
   function release(n: Node) {
+    const t = P.enabled ? performance.now() : 0;
     releaseProps(n);
     releaseWater(n);
     if (n.mesh.parent) group.remove(n.mesh);
@@ -499,6 +554,11 @@ export function terrainTiles(world: SphericalWorld, options: TileOptions = {}) {
     n.mesh.geometry = new T.BufferGeometry();
     n.built = '';
     n.triangles = 0;
+    if (P.enabled) {
+      P.record('dispose', performance.now() - t);
+      P.bytes(-(n.bytes ?? 0));
+      n.bytes = 0;
+    }
   }
 
   // ----------------------------------------------------------- props ----
@@ -540,6 +600,7 @@ export function terrainTiles(world: SphericalWorld, options: TileOptions = {}) {
     n.propsKey = key;
     if (!key || !library) return;
     const [layerList, lod] = key.split(':') as [string, Lod];
+    const t0 = P.enabled ? performance.now() : 0;
     const placements = flora.within(
       n.face,
       n.a0,
@@ -548,6 +609,8 @@ export function terrainTiles(world: SphericalWorld, options: TileOptions = {}) {
       n.b1,
       layerList.split(',') as Placement['layer'][],
     );
+    const t1 = P.enabled ? performance.now() : 0;
+    if (P.enabled) P.record('props.query', t1 - t0);
     const byAsset = new Map<string, Placement[]>();
     for (const p of placements) {
       const list = byAsset.get(p.asset) ?? [];
@@ -585,6 +648,11 @@ export function terrainTiles(world: SphericalWorld, options: TileOptions = {}) {
     }
     n.props = props;
     n.mesh.add(props);
+    if (P.enabled) {
+      P.record('props.instance', performance.now() - t1);
+      P.count('props.instances', placements.length);
+      P.count('props.builds');
+    }
   }
 
   // -------------------------------------------------------- quadtree ----
@@ -656,6 +724,14 @@ export function terrainTiles(world: SphericalWorld, options: TileOptions = {}) {
   }
 
   function select(camera: T.Vector3, tick = 0, hierarchy = 0) {
+    const t0 = P.enabled ? performance.now() : 0;
+    try {
+      return selectInner(camera, tick, hierarchy);
+    } finally {
+      if (P.enabled) P.record('select.total', performance.now() - t0);
+    }
+  }
+  function selectInner(camera: T.Vector3, tick: number, hierarchy: number) {
     // Presentation follows the authoritative flood clock of fords.
     water.uniforms.uFlood.value = flooded(tick) ? 1 : 0;
     water.uniforms.uTime.value = performance.now() / 1000;
@@ -676,6 +752,7 @@ export function terrainTiles(world: SphericalWorld, options: TileOptions = {}) {
       }
       return;
     }
+    const planStart = P.enabled ? performance.now() : 0;
     for (const r of roots) mark(r, camera, hierarchy);
     const shown: Node[] = [];
     for (const r of roots) display(r, shown);
@@ -692,6 +769,10 @@ export function terrainTiles(world: SphericalWorld, options: TileOptions = {}) {
         jobs.push({ n, kind: 'props', key, d: camera.distanceTo(n.centre) + 0.01 });
     }
     jobs.sort((a, b) => a.d - b.d);
+    if (P.enabled) {
+      P.record('select.plan', performance.now() - planStart);
+      P.record('queue.jobs', jobs.length);
+    }
     const nextPending = new Set(jobs.filter((j) => j.kind === 'mesh').map((j) => j.n));
     for (const old of pendingKeys)
       if (!nextPending.has(old)) {
@@ -709,6 +790,12 @@ export function terrainTiles(world: SphericalWorld, options: TileOptions = {}) {
         nextPending.delete(job.n);
         const asked = requested.get(job.n);
         if (asked !== undefined) stats.lastLatencyMs = performance.now() - asked;
+        if (P.enabled && asked !== undefined) {
+          // Queue wait plus build of this one patch (what lastLatencyMs
+          // reports for the most recent build only).
+          P.record('latency.requestToBuild', performance.now() - asked);
+          job.n.requestedAt = asked;
+        }
         requested.delete(job.n);
       } else if (job.n.built) buildProps(job.n, job.key);
       done++;
@@ -722,7 +809,18 @@ export function terrainTiles(world: SphericalWorld, options: TileOptions = {}) {
     for (const child of [...group.children]) if (!set.has(child as T.Mesh)) group.remove(child);
     for (const n of visible) {
       n.used = clock;
-      if (!n.mesh.parent) group.add(n.mesh);
+      if (!n.mesh.parent) {
+        group.add(n.mesh);
+        if (P.enabled && n.requestedAt !== undefined) {
+          P.record('latency.buildToInsert', performance.now() - (n.builtAt ?? 0));
+          P.inserted(n.requestedAt);
+          n.requestedAt = undefined;
+        }
+      }
+    }
+    if (P.enabled) {
+      P.record('queue.pending', stats.pending);
+      P.record('select.jobsDone', done);
     }
     // Bounded cache: hidden built patches (never roots) are evicted by age.
     // Ancestors on the refinement path stay: they are the fallback cover.

@@ -1,0 +1,1247 @@
+{
+ "env": {
+  "browser": "161.0.8219.4",
+  "args": [
+   "--enable-unsafe-swiftshader",
+   "--use-angle=swiftshader"
+  ]
+ },
+ "profiles": {
+  "natural-32-DESKTOP_HIGH-orbital": {
+   "spanMs": 1749.936,
+   "samples": 2659,
+   "top": [
+    {
+     "fn": "(idle) :0",
+     "selfMs": 1682.807954870252,
+     "share": 0.9616397141782626
+    },
+    {
+     "fn": "(program) :0",
+     "selfMs": 20.40166077472734,
+     "share": 0.011658518239939826
+    },
+    {
+     "fn": "(garbage collector) :0",
+     "selfMs": 8.555535163595335,
+     "share": 0.004889056036103798
+    },
+    {
+     "fn": "(anonymous) :1",
+     "selfMs": 2.632472358029334,
+     "share": 0.001504324934185784
+    },
+    {
+     "fn": "noise biosphere/relief-noise.ts:26",
+     "selfMs": 1.316236179014667,
+     "share": 0.000752162467092892
+    },
+    {
+     "fn": "setValueM4 chunk-4JECOO4M.js?v=700c8701:34449",
+     "selfMs": 1.316236179014667,
+     "share": 0.000752162467092892
+    },
+    {
+     "fn": "sample biosphere/relief.ts:130",
+     "selfMs": 1.316236179014667,
+     "share": 0.000752162467092892
+    },
+    {
+     "fn": "WebGLRenderer.renderBufferDirect chunk-4JECOO4M.js?v=700c8701:42604",
+     "selfMs": 1.316236179014667,
+     "share": 0.000752162467092892
+    },
+    {
+     "fn": "needsUpdate chunk-4JECOO4M.js?v=700c8701:32525",
+     "selfMs": 1.316236179014667,
+     "share": 0.000752162467092892
+    },
+    {
+     "fn": "collect biosphere/mesh.ts:566",
+     "selfMs": 1.316236179014667,
+     "share": 0.000752162467092892
+    },
+    {
+     "fn": "(anonymous) :0",
+     "selfMs": 1.316236179014667,
+     "share": 0.000752162467092892
+    },
+    {
+     "fn": "sharedFlora biosphere/flora.ts:321",
+     "selfMs": 0.6581180895073335,
+     "share": 0.000376081233546446
+    },
+    {
+     "fn": "WebGLRenderer.render chunk-4JECOO4M.js?v=700c8701:42796",
+     "selfMs": 0.6581180895073335,
+     "share": 0.000376081233546446
+    },
+    {
+     "fn": "texSubImage2D :0",
+     "selfMs": 0.6581180895073335,
+     "share": 0.000376081233546446
+    },
+    {
+     "fn": "invert chunk-4JECOO4M.js?v=700c8701:3128",
+     "selfMs": 0.6581180895073335,
+     "share": 0.000376081233546446
+    },
+    {
+     "fn": "(anonymous) :16",
+     "selfMs": 0.6581180895073335,
+     "share": 0.000376081233546446
+    },
+    {
+     "fn": "locate biosphere/terrain.ts:27",
+     "selfMs": 0.6581180895073335,
+     "share": 0.000376081233546446
+    },
+    {
+     "fn": "getParameters chunk-4JECOO4M.js?v=700c8701:35704",
+     "selfMs": 0.6581180895073335,
+     "share": 0.000376081233546446
+    },
+    {
+     "fn": "render chunk-4JECOO4M.js?v=700c8701:34083",
+     "selfMs": 0.6581180895073335,
+     "share": 0.000376081233546446
+    },
+    {
+     "fn": "setValueT1 chunk-4JECOO4M.js?v=700c8701:34565",
+     "selfMs": 0.6581180895073335,
+     "share": 0.000376081233546446
+    },
+    {
+     "fn": "bindTexture chunk-4JECOO4M.js?v=700c8701:37486",
+     "selfMs": 0.6581180895073335,
+     "share": 0.000376081233546446
+    },
+    {
+     "fn": "renderObject chunk-4JECOO4M.js?v=700c8701:43031",
+     "selfMs": 0.6581180895073335,
+     "share": 0.000376081233546446
+    },
+    {
+     "fn": "(anonymous) planet/render.ts:531",
+     "selfMs": 0.6581180895073335,
+     "share": 0.000376081233546446
+    },
+    {
+     "fn": "terrain biosphere/globe.ts:4",
+     "selfMs": 0.6581180895073335,
+     "share": 0.000376081233546446
+    },
+    {
+     "fn": "apply chunk-4JECOO4M.js?v=700c8701:27124",
+     "selfMs": 0.6581180895073335,
+     "share": 0.000376081233546446
+    },
+    {
+     "fn": "setOptional chunk-4JECOO4M.js?v=700c8701:34951",
+     "selfMs": 0.6581180895073335,
+     "share": 0.000376081233546446
+    },
+    {
+     "fn": "update chunk-4JECOO4M.js?v=700c8701:14260",
+     "selfMs": 0.6581180895073335,
+     "share": 0.000376081233546446
+    },
+    {
+     "fn": "renderObject chunk-4JECOO4M.js?v=700c8701:36912",
+     "selfMs": 0.6581180895073335,
+     "share": 0.000376081233546446
+    },
+    {
+     "fn": "getNormalMatrix chunk-4JECOO4M.js?v=700c8701:3169",
+     "selfMs": 0.6581180895073335,
+     "share": 0.000376081233546446
+    },
+    {
+     "fn": "now :0",
+     "selfMs": 0.6581180895073335,
+     "share": 0.000376081233546446
+    },
+    {
+     "fn": "setTexture2D chunk-4JECOO4M.js?v=700c8701:37983",
+     "selfMs": 0.6581180895073335,
+     "share": 0.000376081233546446
+    },
+    {
+     "fn": "getProgramCacheKey chunk-4JECOO4M.js?v=700c8701:35919",
+     "selfMs": 0.6581180895073335,
+     "share": 0.000376081233546446
+    },
+    {
+     "fn": "setMaterial chunk-4JECOO4M.js?v=700c8701:37407",
+     "selfMs": 0.6581180895073335,
+     "share": 0.000376081233546446
+    },
+    {
+     "fn": "upload chunk-4JECOO4M.js?v=700c8701:34955",
+     "selfMs": 0.6581180895073335,
+     "share": 0.000376081233546446
+    },
+    {
+     "fn": "setValueV3f chunk-4JECOO4M.js?v=700c8701:34383",
+     "selfMs": 0.6581180895073335,
+     "share": 0.000376081233546446
+    },
+    {
+     "fn": "setup chunk-4JECOO4M.js?v=700c8701:32455",
+     "selfMs": 0.6581180895073335,
+     "share": 0.000376081233546446
+    },
+    {
+     "fn": "fieldAt biosphere/geography.ts:64",
+     "selfMs": 0.6581180895073335,
+     "share": 0.000376081233546446
+    },
+    {
+     "fn": "updateWorldMatrix chunk-4JECOO4M.js?v=700c8701:12278",
+     "selfMs": 0.6581180895073335,
+     "share": 0.000376081233546446
+    },
+    {
+     "fn": "getProgramCacheKeyBooleans chunk-4JECOO4M.js?v=700c8701:35991",
+     "selfMs": 0.6581180895073335,
+     "share": 0.000376081233546446
+    },
+    {
+     "fn": "getProgram chunk-4JECOO4M.js?v=700c8701:43049",
+     "selfMs": 0.6581180895073335,
+     "share": 0.000376081233546446
+    }
+   ]
+  },
+  "natural-32-DESKTOP_HIGH-regional": {
+   "spanMs": 53110.037,
+   "samples": 84817,
+   "top": [
+    {
+     "fn": "(idle) :0",
+     "selfMs": 50718.68584040935,
+     "share": 0.9549736491505241
+    },
+    {
+     "fn": "getProgramInfoLog :0",
+     "selfMs": 486.5357033259842,
+     "share": 0.009160899348008065
+    },
+    {
+     "fn": "getShaderInfoLog :0",
+     "selfMs": 366.9368367426341,
+     "share": 0.006908992301071719
+    },
+    {
+     "fn": "noise biosphere/relief-noise.ts:26",
+     "selfMs": 286.786810969499,
+     "share": 0.005399860876946838
+    },
+    {
+     "fn": "sample biosphere/relief.ts:130",
+     "selfMs": 201.0012365091904,
+     "share": 0.003784618649563177
+    },
+    {
+     "fn": "(program) :0",
+     "selfMs": 92.67346730018745,
+     "share": 0.0017449332091443932
+    },
+    {
+     "fn": "build biosphere/mesh.ts:228",
+     "selfMs": 77.64533746772463,
+     "share": 0.001461971067120978
+    },
+    {
+     "fn": "locate biosphere/terrain.ts:27",
+     "selfMs": 65.74806801702489,
+     "share": 0.001237959371352441
+    },
+    {
+     "fn": "fieldAt biosphere/geography.ts:64",
+     "selfMs": 48.215249879151585,
+     "share": 0.0009078368723251235
+    },
+    {
+     "fn": "(garbage collector) :0",
+     "selfMs": 40.07501288656755,
+     "share": 0.0007545657120624403
+    },
+    {
+     "fn": "toArray chunk-4JECOO4M.js?v=700c8701:9719",
+     "selfMs": 40.07501288656755,
+     "share": 0.0007545657120624403
+    },
+    {
+     "fn": "fromBufferAttribute chunk-4JECOO4M.js?v=700c8701:2870",
+     "selfMs": 28.803915512220428,
+     "share": 0.000542344105544879
+    },
+    {
+     "fn": "normal planet/geometry.ts:12",
+     "selfMs": 23.168366825046864,
+     "share": 0.0004362333022860983
+    },
+    {
+     "fn": "(anonymous) :0",
+     "selfMs": 21.91602267234163,
+     "share": 0.00041265312378414707
+    },
+    {
+     "fn": "selectInner biosphere/mesh.ts:584",
+     "selfMs": 20.037506443283775,
+     "share": 0.00037728285603122014
+    },
+    {
+     "fn": "fbm biosphere/geography.ts:37",
+     "selfMs": 20.037506443283775,
+     "share": 0.00037728285603122014
+    },
+    {
+     "fn": "smooth biosphere/mesh.ts:26",
+     "selfMs": 19.411334366931158,
+     "share": 0.0003654927667802445
+    },
+    {
+     "fn": "toArray chunk-4JECOO4M.js?v=700c8701:2857",
+     "selfMs": 17.532818137873303,
+     "share": 0.00033012249902731765
+    },
+    {
+     "fn": "floor biosphere/geography.ts:82",
+     "selfMs": 14.401957756110214,
+     "share": 0.0002711720527724395
+    },
+    {
+     "fn": "setup chunk-4JECOO4M.js?v=700c8701:32455",
+     "selfMs": 14.401957756110214,
+     "share": 0.0002711720527724395
+    },
+    {
+     "fn": "cover biosphere/mesh.ts:550",
+     "selfMs": 13.149613603404978,
+     "share": 0.0002475918742704882
+    },
+    {
+     "fn": "setProgram chunk-4JECOO4M.js?v=700c8701:43138",
+     "selfMs": 12.52344152705236,
+     "share": 0.00023580178501951258
+    },
+    {
+     "fn": "needsUpdate chunk-4JECOO4M.js?v=700c8701:32525",
+     "selfMs": 11.271097374347123,
+     "share": 0.00021222160651756134
+    },
+    {
+     "fn": "projectObject chunk-4JECOO4M.js?v=700c8701:42883",
+     "selfMs": 11.271097374347123,
+     "share": 0.00021222160651756134
+    },
+    {
+     "fn": "candidate biosphere/flora.ts:211",
+     "selfMs": 11.271097374347123,
+     "share": 0.00021222160651756134
+    },
+    {
+     "fn": "computeVertexNormals chunk-4JECOO4M.js?v=700c8701:11448",
+     "selfMs": 10.644925297994506,
+     "share": 0.0002004315172665857
+    },
+    {
+     "fn": "calm biosphere/geography.ts:49",
+     "selfMs": 10.644925297994506,
+     "share": 0.0002004315172665857
+    },
+    {
+     "fn": "WebGLRenderer.renderBufferDirect chunk-4JECOO4M.js?v=700c8701:42604",
+     "selfMs": 10.644925297994506,
+     "share": 0.0002004315172665857
+    },
+    {
+     "fn": "renderObject chunk-4JECOO4M.js?v=700c8701:36912",
+     "selfMs": 10.644925297994506,
+     "share": 0.0002004315172665857
+    },
+    {
+     "fn": "setXYZ chunk-4JECOO4M.js?v=700c8701:10679",
+     "selfMs": 8.766409068936651,
+     "share": 0.00016506124951365882
+    },
+    {
+     "fn": "bindVertexArray :0",
+     "selfMs": 8.766409068936651,
+     "share": 0.00016506124951365882
+    },
+    {
+     "fn": "updateMatrixWorld chunk-4JECOO4M.js?v=700c8701:8360",
+     "selfMs": 8.140236992584033,
+     "share": 0.0001532711602626832
+    },
+    {
+     "fn": "ridged biosphere/relief.ts:112",
+     "selfMs": 8.140236992584033,
+     "share": 0.0001532711602626832
+    },
+    {
+     "fn": "(anonymous) :16",
+     "selfMs": 8.140236992584033,
+     "share": 0.0001532711602626832
+    },
+    {
+     "fn": "texSubImage2D :0",
+     "selfMs": 6.8878928398787975,
+     "share": 0.00012969098176073194
+    },
+    {
+     "fn": "getProgram chunk-4JECOO4M.js?v=700c8701:43049",
+     "selfMs": 6.8878928398787975,
+     "share": 0.00012969098176073194
+    },
+    {
+     "fn": "vertexAttribPointer :0",
+     "selfMs": 6.8878928398787975,
+     "share": 0.00012969098176073194
+    },
+    {
+     "fn": "getProgramCacheKey chunk-4JECOO4M.js?v=700c8701:35919",
+     "selfMs": 6.8878928398787975,
+     "share": 0.00012969098176073194
+    },
+    {
+     "fn": "multiplyMatrices chunk-4JECOO4M.js?v=700c8701:6687",
+     "selfMs": 6.26172076352618,
+     "share": 0.00011790089250975629
+    },
+    {
+     "fn": "bindBuffer :0",
+     "selfMs": 6.26172076352618,
+     "share": 0.00011790089250975629
+    }
+   ]
+  },
+  "natural-32-DESKTOP_HIGH-ground": {
+   "spanMs": 20653.875,
+   "samples": 32933,
+   "top": [
+    {
+     "fn": "(idle) :0",
+     "selfMs": 19935.790195244892,
+     "share": 0.9652324416239031
+    },
+    {
+     "fn": "noise biosphere/relief-noise.ts:26",
+     "selfMs": 119.78532550936751,
+     "share": 0.005799653842650229
+    },
+    {
+     "fn": "sample biosphere/relief.ts:130",
+     "selfMs": 77.13924103482829,
+     "share": 0.00373485561594753
+    },
+    {
+     "fn": "(program) :0",
+     "selfMs": 45.78182598002004,
+     "share": 0.002216621625724957
+    },
+    {
+     "fn": "build biosphere/mesh.ts:228",
+     "selfMs": 36.37460146357757,
+     "share": 0.0017611514286581848
+    },
+    {
+     "fn": "locate biosphere/terrain.ts:27",
+     "selfMs": 28.848821850423587,
+     "share": 0.0013967752710047673
+    },
+    {
+     "fn": "toArray chunk-4JECOO4M.js?v=700c8701:9719",
+     "selfMs": 18.187300731788785,
+     "share": 0.0008805757143290924
+    },
+    {
+     "fn": "fieldAt biosphere/geography.ts:64",
+     "selfMs": 17.560152430692618,
+     "share": 0.000850211034524641
+    },
+    {
+     "fn": "selectInner biosphere/mesh.ts:584",
+     "selfMs": 14.424410925211793,
+     "share": 0.0006983876355023836
+    },
+    {
+     "fn": "(garbage collector) :0",
+     "selfMs": 14.424410925211793,
+     "share": 0.0006983876355023836
+    },
+    {
+     "fn": "fromBufferAttribute chunk-4JECOO4M.js?v=700c8701:2870",
+     "selfMs": 13.797262624115628,
+     "share": 0.0006680229556979321
+    },
+    {
+     "fn": "WebGLRenderer.renderBufferDirect chunk-4JECOO4M.js?v=700c8701:42604",
+     "selfMs": 12.542966021923299,
+     "share": 0.0006072935960890292
+    },
+    {
+     "fn": "vertexAttribPointer :0",
+     "selfMs": 11.915817720827134,
+     "share": 0.0005769289162845778
+    },
+    {
+     "fn": "(anonymous) :0",
+     "selfMs": 10.034372817538639,
+     "share": 0.0004858348768712234
+    },
+    {
+     "fn": "projectObject chunk-4JECOO4M.js?v=700c8701:42883",
+     "selfMs": 9.407224516442474,
+     "share": 0.00045547019706677195
+    },
+    {
+     "fn": "setProgram chunk-4JECOO4M.js?v=700c8701:43138",
+     "selfMs": 9.407224516442474,
+     "share": 0.00045547019706677195
+    },
+    {
+     "fn": "normal planet/geometry.ts:12",
+     "selfMs": 8.780076215346309,
+     "share": 0.0004251055172623205
+    },
+    {
+     "fn": "toArray chunk-4JECOO4M.js?v=700c8701:2857",
+     "selfMs": 8.152927914250144,
+     "share": 0.000394740837457869
+    },
+    {
+     "fn": "getParameters chunk-4JECOO4M.js?v=700c8701:35704",
+     "selfMs": 8.152927914250144,
+     "share": 0.000394740837457869
+    },
+    {
+     "fn": "floor biosphere/geography.ts:82",
+     "selfMs": 7.525779613153979,
+     "share": 0.0003643761576534175
+    },
+    {
+     "fn": "fbm biosphere/geography.ts:37",
+     "selfMs": 6.898631312057814,
+     "share": 0.00033401147784896607
+    },
+    {
+     "fn": "prune biosphere/mesh.ts:570",
+     "selfMs": 6.898631312057814,
+     "share": 0.00033401147784896607
+    },
+    {
+     "fn": "cover biosphere/mesh.ts:550",
+     "selfMs": 6.271483010961649,
+     "share": 0.0003036467980445146
+    },
+    {
+     "fn": "setup chunk-4JECOO4M.js?v=700c8701:32455",
+     "selfMs": 6.271483010961649,
+     "share": 0.0003036467980445146
+    },
+    {
+     "fn": "bindVertexArray :0",
+     "selfMs": 6.271483010961649,
+     "share": 0.0003036467980445146
+    },
+    {
+     "fn": "renderObject chunk-4JECOO4M.js?v=700c8701:36912",
+     "selfMs": 5.644334709865484,
+     "share": 0.00027328211824006316
+    },
+    {
+     "fn": "bindBuffer :0",
+     "selfMs": 5.644334709865484,
+     "share": 0.00027328211824006316
+    },
+    {
+     "fn": "smooth biosphere/mesh.ts:26",
+     "selfMs": 5.644334709865484,
+     "share": 0.00027328211824006316
+    },
+    {
+     "fn": "getProgram chunk-4JECOO4M.js?v=700c8701:43049",
+     "selfMs": 5.017186408769319,
+     "share": 0.0002429174384356117
+    },
+    {
+     "fn": "getProgramCacheKey chunk-4JECOO4M.js?v=700c8701:35919",
+     "selfMs": 5.017186408769319,
+     "share": 0.0002429174384356117
+    },
+    {
+     "fn": "draw planet/render.ts:232",
+     "selfMs": 4.3900381076731545,
+     "share": 0.00021255275863116025
+    },
+    {
+     "fn": "candidate biosphere/flora.ts:211",
+     "selfMs": 4.3900381076731545,
+     "share": 0.00021255275863116025
+    },
+    {
+     "fn": "calm biosphere/geography.ts:49",
+     "selfMs": 4.3900381076731545,
+     "share": 0.00021255275863116025
+    },
+    {
+     "fn": "updateMatrixWorld chunk-4JECOO4M.js?v=700c8701:8360",
+     "selfMs": 4.3900381076731545,
+     "share": 0.00021255275863116025
+    },
+    {
+     "fn": "drawElementsInstanced :0",
+     "selfMs": 4.3900381076731545,
+     "share": 0.00021255275863116025
+    },
+    {
+     "fn": "computeVertexNormals chunk-4JECOO4M.js?v=700c8701:11448",
+     "selfMs": 3.7628898065769896,
+     "share": 0.00018218807882670876
+    },
+    {
+     "fn": "arraysEqual chunk-4JECOO4M.js?v=700c8701:34340",
+     "selfMs": 3.7628898065769896,
+     "share": 0.00018218807882670876
+    },
+    {
+     "fn": "setupVertexAttributes chunk-4JECOO4M.js?v=700c8701:32615",
+     "selfMs": 3.7628898065769896,
+     "share": 0.00018218807882670876
+    },
+    {
+     "fn": "mark biosphere/mesh.ts:527",
+     "selfMs": 3.1357415054808246,
+     "share": 0.0001518233990222573
+    },
+    {
+     "fn": "multiplyMatrices chunk-4JECOO4M.js?v=700c8701:6687",
+     "selfMs": 3.1357415054808246,
+     "share": 0.0001518233990222573
+    }
+   ]
+  },
+  "natural-32-LOW_MOBILE-orbital": {
+   "spanMs": 2553.572,
+   "samples": 3954,
+   "top": [
+    {
+     "fn": "(idle) :0",
+     "selfMs": 2028.520397572079,
+     "share": 0.7943854324734446
+    },
+    {
+     "fn": "(program) :0",
+     "selfMs": 468.8652685887709,
+     "share": 0.18361153262518967
+    },
+    {
+     "fn": "noise biosphere/relief-noise.ts:26",
+     "selfMs": 3.874919575113809,
+     "share": 0.0015174506828528073
+    },
+    {
+     "fn": "sample biosphere/relief.ts:130",
+     "selfMs": 3.2290996459281742,
+     "share": 0.0012645422357106728
+    },
+    {
+     "fn": "setProgram chunk-4JECOO4M.js?v=700c8701:43138",
+     "selfMs": 3.2290996459281742,
+     "share": 0.0012645422357106728
+    },
+    {
+     "fn": "needsUpdate chunk-4JECOO4M.js?v=700c8701:32525",
+     "selfMs": 2.583279716742539,
+     "share": 0.0010116337885685382
+    },
+    {
+     "fn": "texSubImage2D :0",
+     "selfMs": 2.583279716742539,
+     "share": 0.0010116337885685382
+    },
+    {
+     "fn": "multiplyMatrices chunk-4JECOO4M.js?v=700c8701:6687",
+     "selfMs": 2.583279716742539,
+     "share": 0.0010116337885685382
+    },
+    {
+     "fn": "draw planet/render.ts:232",
+     "selfMs": 2.583279716742539,
+     "share": 0.0010116337885685382
+    },
+    {
+     "fn": "drawElements :0",
+     "selfMs": 1.9374597875569044,
+     "share": 0.0007587253414264037
+    },
+    {
+     "fn": "(anonymous) :16",
+     "selfMs": 1.9374597875569044,
+     "share": 0.0007587253414264037
+    },
+    {
+     "fn": "sharedFlora biosphere/flora.ts:321",
+     "selfMs": 1.2916398583712696,
+     "share": 0.0005058168942842691
+    },
+    {
+     "fn": "(garbage collector) :0",
+     "selfMs": 1.2916398583712696,
+     "share": 0.0005058168942842691
+    },
+    {
+     "fn": "setMaterial chunk-4JECOO4M.js?v=700c8701:37407",
+     "selfMs": 1.2916398583712696,
+     "share": 0.0005058168942842691
+    },
+    {
+     "fn": "fieldAt biosphere/geography.ts:64",
+     "selfMs": 1.2916398583712696,
+     "share": 0.0005058168942842691
+    },
+    {
+     "fn": "(anonymous) :0",
+     "selfMs": 1.2916398583712696,
+     "share": 0.0005058168942842691
+    },
+    {
+     "fn": "textureNeedsGenerateMipmaps chunk-4JECOO4M.js?v=700c8701:37764",
+     "selfMs": 1.2916398583712696,
+     "share": 0.0005058168942842691
+    },
+    {
+     "fn": "requestAnimationFrame :0",
+     "selfMs": 1.2916398583712696,
+     "share": 0.0005058168942842691
+    },
+    {
+     "fn": "applyMatrix4 chunk-4JECOO4M.js?v=700c8701:2309",
+     "selfMs": 0.6458199291856348,
+     "share": 0.00025290844714213456
+    },
+    {
+     "fn": "makeBasis chunk-4JECOO4M.js?v=700c8701:6465",
+     "selfMs": 0.6458199291856348,
+     "share": 0.00025290844714213456
+    },
+    {
+     "fn": "evaluate chunk-4JECOO4M.js?v=700c8701:22155",
+     "selfMs": 0.6458199291856348,
+     "share": 0.00025290844714213456
+    },
+    {
+     "fn": "WebGLRenderer.renderBufferDirect chunk-4JECOO4M.js?v=700c8701:42604",
+     "selfMs": 0.6458199291856348,
+     "share": 0.00025290844714213456
+    },
+    {
+     "fn": "terrain planet/render.ts:540",
+     "selfMs": 0.6458199291856348,
+     "share": 0.00025290844714213456
+    },
+    {
+     "fn": "cross planet/geometry.ts:2",
+     "selfMs": 0.6458199291856348,
+     "share": 0.00025290844714213456
+    },
+    {
+     "fn": "select biosphere/mesh.ts:576",
+     "selfMs": 0.6458199291856348,
+     "share": 0.00025290844714213456
+    },
+    {
+     "fn": "update chunk-4JECOO4M.js?v=700c8701:34269",
+     "selfMs": 0.6458199291856348,
+     "share": 0.00025290844714213456
+    },
+    {
+     "fn": "setValue chunk-4JECOO4M.js?v=700c8701:34947",
+     "selfMs": 0.6458199291856348,
+     "share": 0.00025290844714213456
+    },
+    {
+     "fn": "getInternalFormat chunk-4JECOO4M.js?v=700c8701:37776",
+     "selfMs": 0.6458199291856348,
+     "share": 0.00025290844714213456
+    },
+    {
+     "fn": "updateWorldMatrix chunk-4JECOO4M.js?v=700c8701:8386",
+     "selfMs": 0.6458199291856348,
+     "share": 0.00025290844714213456
+    },
+    {
+     "fn": "WebGLRenderer.render chunk-4JECOO4M.js?v=700c8701:42796",
+     "selfMs": 0.6458199291856348,
+     "share": 0.00025290844714213456
+    },
+    {
+     "fn": "updateMatrixWorld chunk-4JECOO4M.js?v=700c8701:14108",
+     "selfMs": 0.6458199291856348,
+     "share": 0.00025290844714213456
+    },
+    {
+     "fn": "setFromProjectionMatrix chunk-4JECOO4M.js?v=700c8701:14899",
+     "selfMs": 0.6458199291856348,
+     "share": 0.00025290844714213456
+    },
+    {
+     "fn": "updateTexture chunk-4JECOO4M.js?v=700c8701:38114",
+     "selfMs": 0.6458199291856348,
+     "share": 0.00025290844714213456
+    },
+    {
+     "fn": "setup chunk-4JECOO4M.js?v=700c8701:32455",
+     "selfMs": 0.6458199291856348,
+     "share": 0.00025290844714213456
+    },
+    {
+     "fn": "render chunk-4JECOO4M.js?v=700c8701:32782",
+     "selfMs": 0.6458199291856348,
+     "share": 0.00025290844714213456
+    },
+    {
+     "fn": "bindTexture :0",
+     "selfMs": 0.6458199291856348,
+     "share": 0.00025290844714213456
+    },
+    {
+     "fn": "surfaceNormal biosphere/relief.ts:247",
+     "selfMs": 0.6458199291856348,
+     "share": 0.00025290844714213456
+    },
+    {
+     "fn": "updateMatrix chunk-4JECOO4M.js?v=700c8701:8345",
+     "selfMs": 0.6458199291856348,
+     "share": 0.00025290844714213456
+    },
+    {
+     "fn": "toArray chunk-4JECOO4M.js?v=700c8701:7326",
+     "selfMs": 0.6458199291856348,
+     "share": 0.00025290844714213456
+    },
+    {
+     "fn": "copy chunk-4JECOO4M.js?v=700c8701:5654",
+     "selfMs": 0.6458199291856348,
+     "share": 0.00025290844714213456
+    }
+   ]
+  },
+  "natural-32-LOW_MOBILE-regional": {
+   "spanMs": 16418.145,
+   "samples": 24957,
+   "top": [
+    {
+     "fn": "(idle) :0",
+     "selfMs": 14928.098182473856,
+     "share": 0.9092438995071523
+    },
+    {
+     "fn": "getProgramInfoLog :0",
+     "selfMs": 251.95935148455345,
+     "share": 0.015346395800777337
+    },
+    {
+     "fn": "noise biosphere/relief-noise.ts:26",
+     "selfMs": 239.46006250751293,
+     "share": 0.014585086348519453
+    },
+    {
+     "fn": "sample biosphere/relief.ts:130",
+     "selfMs": 174.33218836398603,
+     "share": 0.010618263413070482
+    },
+    {
+     "fn": "(program) :0",
+     "selfMs": 90.78430941218897,
+     "share": 0.005529510758504628
+    },
+    {
+     "fn": "(garbage collector) :0",
+     "selfMs": 46.05001202067557,
+     "share": 0.0028048242977922024
+    },
+    {
+     "fn": "fieldAt biosphere/geography.ts:64",
+     "selfMs": 34.86643767279721,
+     "share": 0.002123652682614096
+    },
+    {
+     "fn": "build biosphere/mesh.ts:228",
+     "selfMs": 33.55072304363505,
+     "share": 0.002043514845534319
+    },
+    {
+     "fn": "fbm biosphere/geography.ts:37",
+     "selfMs": 22.367148695756704,
+     "share": 0.0013623432303562126
+    },
+    {
+     "fn": "selectInner biosphere/mesh.ts:584",
+     "selfMs": 19.735719437432387,
+     "share": 0.0012020675561966582
+    },
+    {
+     "fn": "toArray chunk-4JECOO4M.js?v=700c8701:9719",
+     "selfMs": 19.077862122851304,
+     "share": 0.0011619986376567696
+    },
+    {
+     "fn": "floor biosphere/geography.ts:82",
+     "selfMs": 18.420004808270225,
+     "share": 0.001121929719116881
+    },
+    {
+     "fn": "dot planet/geometry.ts:1",
+     "selfMs": 17.104290179108066,
+     "share": 0.0010417918820371038
+    },
+    {
+     "fn": "projectObject chunk-4JECOO4M.js?v=700c8701:42883",
+     "selfMs": 15.788575549945906,
+     "share": 0.0009616540449573266
+    },
+    {
+     "fn": "(anonymous) :0",
+     "selfMs": 14.472860920783749,
+     "share": 0.0008815162078775494
+    },
+    {
+     "fn": "fromBufferAttribute chunk-4JECOO4M.js?v=700c8701:2870",
+     "selfMs": 13.815003606202668,
+     "share": 0.0008414472893376608
+    },
+    {
+     "fn": "candidate biosphere/flora.ts:211",
+     "selfMs": 13.15714629162159,
+     "share": 0.0008013783707977722
+    },
+    {
+     "fn": "setProgram chunk-4JECOO4M.js?v=700c8701:43138",
+     "selfMs": 12.49928897704051,
+     "share": 0.0007613094522578835
+    },
+    {
+     "fn": "(anonymous) planet/geometry.ts:123",
+     "selfMs": 11.84143166245943,
+     "share": 0.000721240533717995
+    },
+    {
+     "fn": "smooth biosphere/mesh.ts:26",
+     "selfMs": 11.183574347878352,
+     "share": 0.0006811716151781063
+    },
+    {
+     "fn": "cover biosphere/mesh.ts:550",
+     "selfMs": 11.183574347878352,
+     "share": 0.0006811716151781063
+    },
+    {
+     "fn": "toArray chunk-4JECOO4M.js?v=700c8701:2857",
+     "selfMs": 10.525717033297271,
+     "share": 0.0006411026966382178
+    },
+    {
+     "fn": "updateMatrixWorld chunk-4JECOO4M.js?v=700c8701:8360",
+     "selfMs": 10.525717033297271,
+     "share": 0.0006411026966382178
+    },
+    {
+     "fn": "normal planet/geometry.ts:12",
+     "selfMs": 9.867859718716193,
+     "share": 0.0006010337780983291
+    },
+    {
+     "fn": "calm biosphere/geography.ts:49",
+     "selfMs": 9.210002404135112,
+     "share": 0.0005609648595584405
+    },
+    {
+     "fn": "has chunk-4JECOO4M.js?v=700c8701:33964",
+     "selfMs": 8.552145089554033,
+     "share": 0.0005208959410185519
+    },
+    {
+     "fn": "requestAnimationFrame :0",
+     "selfMs": 8.552145089554033,
+     "share": 0.0005208959410185519
+    },
+    {
+     "fn": "draw planet/render.ts:232",
+     "selfMs": 8.552145089554033,
+     "share": 0.0005208959410185519
+    },
+    {
+     "fn": "multiplyMatrices chunk-4JECOO4M.js?v=700c8701:6687",
+     "selfMs": 8.552145089554033,
+     "share": 0.0005208959410185519
+    },
+    {
+     "fn": "setup chunk-4JECOO4M.js?v=700c8701:32455",
+     "selfMs": 7.894287774972953,
+     "share": 0.0004808270224786633
+    },
+    {
+     "fn": "texSubImage2D :0",
+     "selfMs": 6.578573145810795,
+     "share": 0.0004006891853988861
+    },
+    {
+     "fn": "computeVertexNormals chunk-4JECOO4M.js?v=700c8701:11448",
+     "selfMs": 6.578573145810795,
+     "share": 0.0004006891853988861
+    },
+    {
+     "fn": "update chunk-4JECOO4M.js?v=700c8701:34269",
+     "selfMs": 6.578573145810795,
+     "share": 0.0004006891853988861
+    },
+    {
+     "fn": "vertexAttribPointer :0",
+     "selfMs": 6.578573145810795,
+     "share": 0.0004006891853988861
+    },
+    {
+     "fn": "region planet/geometry.ts:121",
+     "selfMs": 5.2628585166486355,
+     "share": 0.0003205513483191089
+    },
+    {
+     "fn": "(anonymous) :16",
+     "selfMs": 5.2628585166486355,
+     "share": 0.0003205513483191089
+    },
+    {
+     "fn": "copyArray chunk-4JECOO4M.js?v=700c8701:34347",
+     "selfMs": 5.2628585166486355,
+     "share": 0.0003205513483191089
+    },
+    {
+     "fn": "pos biosphere/terrain.ts:29",
+     "selfMs": 5.2628585166486355,
+     "share": 0.0003205513483191089
+    },
+    {
+     "fn": "intersectsObject chunk-4JECOO4M.js?v=700c8701:14933",
+     "selfMs": 5.2628585166486355,
+     "share": 0.0003205513483191089
+    },
+    {
+     "fn": "WebGLRenderer.renderBufferDirect chunk-4JECOO4M.js?v=700c8701:42604",
+     "selfMs": 4.605001202067556,
+     "share": 0.00028048242977922027
+    }
+   ]
+  },
+  "natural-32-LOW_MOBILE-ground": {
+   "spanMs": 5084.016,
+   "samples": 7718,
+   "top": [
+    {
+     "fn": "(idle) :0",
+     "selfMs": 4761.9009670899195,
+     "share": 0.9366416169992225
+    },
+    {
+     "fn": "noise biosphere/relief-noise.ts:26",
+     "selfMs": 51.38031199792692,
+     "share": 0.010106245141228298
+    },
+    {
+     "fn": "sample biosphere/relief.ts:130",
+     "selfMs": 35.57098522933403,
+     "share": 0.00699663125161959
+    },
+    {
+     "fn": "(program) :0",
+     "selfMs": 31.618653537185796,
+     "share": 0.006219227779217414
+    },
+    {
+     "fn": "build biosphere/mesh.ts:228",
+     "selfMs": 13.833160922518786,
+     "share": 0.0027209121534076184
+    },
+    {
+     "fn": "compose chunk-4JECOO4M.js?v=700c8701:7117",
+     "selfMs": 8.56338533298782,
+     "share": 0.0016843741902047163
+    },
+    {
+     "fn": "fieldAt biosphere/geography.ts:64",
+     "selfMs": 8.56338533298782,
+     "share": 0.0016843741902047163
+    },
+    {
+     "fn": "projectObject chunk-4JECOO4M.js?v=700c8701:42883",
+     "selfMs": 5.928497538222337,
+     "share": 0.001166105208603265
+    },
+    {
+     "fn": "fbm biosphere/geography.ts:37",
+     "selfMs": 5.928497538222337,
+     "share": 0.001166105208603265
+    },
+    {
+     "fn": "(garbage collector) :0",
+     "selfMs": 5.269775589530966,
+     "share": 0.0010365379632029023
+    },
+    {
+     "fn": "cover biosphere/mesh.ts:550",
+     "selfMs": 4.611053640839595,
+     "share": 0.0009069707178025395
+    },
+    {
+     "fn": "selectInner biosphere/mesh.ts:584",
+     "selfMs": 4.611053640839595,
+     "share": 0.0009069707178025395
+    },
+    {
+     "fn": "updateMatrixWorld chunk-4JECOO4M.js?v=700c8701:8360",
+     "selfMs": 4.611053640839595,
+     "share": 0.0009069707178025395
+    },
+    {
+     "fn": "(anonymous) :0",
+     "selfMs": 3.9523316921482246,
+     "share": 0.0007774034724021767
+    },
+    {
+     "fn": "candidate biosphere/flora.ts:211",
+     "selfMs": 3.9523316921482246,
+     "share": 0.0007774034724021767
+    },
+    {
+     "fn": "vertexAttribPointer :0",
+     "selfMs": 3.9523316921482246,
+     "share": 0.0007774034724021767
+    },
+    {
+     "fn": "mark biosphere/mesh.ts:527",
+     "selfMs": 3.293609743456854,
+     "share": 0.000647836227001814
+    },
+    {
+     "fn": "updateMatrix chunk-4JECOO4M.js?v=700c8701:8345",
+     "selfMs": 3.293609743456854,
+     "share": 0.000647836227001814
+    },
+    {
+     "fn": "bindBuffer :0",
+     "selfMs": 3.293609743456854,
+     "share": 0.000647836227001814
+    },
+    {
+     "fn": "(anonymous) planet/geometry.ts:123",
+     "selfMs": 3.293609743456854,
+     "share": 0.000647836227001814
+    },
+    {
+     "fn": "copy chunk-4JECOO4M.js?v=700c8701:2129",
+     "selfMs": 3.293609743456854,
+     "share": 0.000647836227001814
+    },
+    {
+     "fn": "toArray chunk-4JECOO4M.js?v=700c8701:2857",
+     "selfMs": 3.293609743456854,
+     "share": 0.000647836227001814
+    },
+    {
+     "fn": "fromBufferAttribute chunk-4JECOO4M.js?v=700c8701:2870",
+     "selfMs": 3.293609743456854,
+     "share": 0.000647836227001814
+    },
+    {
+     "fn": "floor biosphere/geography.ts:82",
+     "selfMs": 3.293609743456854,
+     "share": 0.000647836227001814
+    },
+    {
+     "fn": "calm biosphere/geography.ts:49",
+     "selfMs": 2.634887794765483,
+     "share": 0.0005182689816014512
+    },
+    {
+     "fn": "setProgram chunk-4JECOO4M.js?v=700c8701:43138",
+     "selfMs": 2.634887794765483,
+     "share": 0.0005182689816014512
+    },
+    {
+     "fn": "texSubImage2D :0",
+     "selfMs": 2.634887794765483,
+     "share": 0.0005182689816014512
+    },
+    {
+     "fn": "prune biosphere/mesh.ts:570",
+     "selfMs": 2.634887794765483,
+     "share": 0.0005182689816014512
+    },
+    {
+     "fn": "WebGLRenderer.renderBufferDirect chunk-4JECOO4M.js?v=700c8701:42604",
+     "selfMs": 2.634887794765483,
+     "share": 0.0005182689816014512
+    },
+    {
+     "fn": "toArray chunk-4JECOO4M.js?v=700c8701:9719",
+     "selfMs": 2.634887794765483,
+     "share": 0.0005182689816014512
+    },
+    {
+     "fn": "requestAnimationFrame :0",
+     "selfMs": 2.634887794765483,
+     "share": 0.0005182689816014512
+    },
+    {
+     "fn": "multiplyMatrices chunk-4JECOO4M.js?v=700c8701:6687",
+     "selfMs": 2.634887794765483,
+     "share": 0.0005182689816014512
+    },
+    {
+     "fn": "bindVertexArray :0",
+     "selfMs": 1.9761658460741123,
+     "share": 0.00038870173620108835
+    },
+    {
+     "fn": "upload chunk-4JECOO4M.js?v=700c8701:34955",
+     "selfMs": 1.9761658460741123,
+     "share": 0.00038870173620108835
+    },
+    {
+     "fn": "getTextureCacheKey chunk-4JECOO4M.js?v=700c8701:37965",
+     "selfMs": 1.9761658460741123,
+     "share": 0.00038870173620108835
+    },
+    {
+     "fn": "smooth biosphere/mesh.ts:26",
+     "selfMs": 1.9761658460741123,
+     "share": 0.00038870173620108835
+    },
+    {
+     "fn": "select biosphere/mesh.ts:576",
+     "selfMs": 1.9761658460741123,
+     "share": 0.00038870173620108835
+    },
+    {
+     "fn": "dot planet/geometry.ts:1",
+     "selfMs": 1.9761658460741123,
+     "share": 0.00038870173620108835
+    },
+    {
+     "fn": "disable chunk-4JECOO4M.js?v=700c8701:37238",
+     "selfMs": 1.9761658460741123,
+     "share": 0.00038870173620108835
+    },
+    {
+     "fn": "uniformMatrix4fv :0",
+     "selfMs": 1.9761658460741123,
+     "share": 0.00038870173620108835
+    }
+   ]
+  }
+ }
+}

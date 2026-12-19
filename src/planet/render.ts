@@ -1,3 +1,4 @@
+import { terrainProfiler } from '../biosphere/terrain-profiler';
 import { exploreGround } from '../biosphere/explorer-camera';
 import { characterBody, physicalTerrain } from '../biosphere/body';
 import { terrainTiles } from '../biosphere/mesh';
@@ -302,6 +303,7 @@ export function render(
     lookGoal = new T.Vector3(),
     look = new T.Vector3();
   let contact = '';
+  let frameStart = 0;
   function draw(time: number) {
     if (last && time > last) fps = fps * 0.9 + 100 / (time - last);
     if (last) {
@@ -573,11 +575,14 @@ export function render(
           camera.updateProjectionMatrix();
         }
       }
+      const selectStart = terrainProfiler.enabled ? performance.now() : 0;
       tiles?.select(
         camera.position,
         all[0]?.tick,
         exploration ? (lowProfile ? 3 : 4) : 0,
       );
+      if (terrainProfiler.enabled)
+        terrainProfiler.record('frame.select', performance.now() - selectStart);
       if (exploration) {
         for (const mixer of mixers.values()) mixer.update(frameDelta);
         // Atmospheric perspective: sky and haze near the ground, space above.
@@ -647,7 +652,30 @@ export function render(
       camera.up.set(0, 1, 0);
       camera.lookAt(0, 0, 0);
     }
-    renderer.render(scene, camera);
+    if (terrainProfiler.enabled) {
+      // CPU time of the render call. It includes synchronous driver work
+      // (geometry upload, shader compilation) but is not a GPU timing.
+      const before = renderer.info.memory.geometries,
+        programs = renderer.info.programs?.length ?? 0,
+        t = performance.now();
+      renderer.render(scene, camera);
+      const ms = performance.now() - t;
+      terrainProfiler.record('frame.render', ms);
+      const uploaded = renderer.info.memory.geometries - before;
+      if (uploaded > 0) {
+        terrainProfiler.record('frame.renderWithNewGeometry', ms);
+        terrainProfiler.count('frame.newGeometries', uploaded);
+      } else terrainProfiler.record('frame.renderNoNewGeometry', ms);
+      if ((renderer.info.programs?.length ?? 0) > programs) {
+        terrainProfiler.record('frame.renderWithNewProgram', ms);
+        terrainProfiler.count('frame.newPrograms', (renderer.info.programs?.length ?? 0) - programs);
+      }
+      terrainProfiler.frameRendered();
+      // Unclamped interval between rendered frames (frameDelta is capped
+      // at 100 ms for animation and must not be used for profiling).
+      if (frameStart > 0) terrainProfiler.record('frame.interval', time - frameStart);
+      frameStart = time;
+    } else renderer.render(scene, camera);
     requestAnimationFrame(draw);
   }
   requestAnimationFrame(draw);
@@ -681,6 +709,28 @@ export function render(
     position: () => camera.position.toArray(),
     detail: () => tiles?.group.children.length ?? 0,
     terrain: () => tiles?.stats(),
+    /** Development profiling: summary of the terrain profiler and renderer. */
+    profile: () => ({
+      ...terrainProfiler.summary(),
+      renderer: {
+        geometries: renderer.info.memory.geometries,
+        textures: renderer.info.memory.textures,
+        programs: renderer.info.programs?.length ?? 0,
+        calls: renderer.info.render.calls,
+        triangles: renderer.info.render.triangles,
+        gl: (() => {
+          const gl = renderer.getContext();
+          const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+          return {
+            renderer: dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER),
+            vendor: dbg ? gl.getParameter(dbg.UNMASKED_VENDOR_WEBGL) : gl.getParameter(gl.VENDOR),
+            version: gl.getParameter(gl.VERSION),
+            timerQuery: !!gl.getExtension('EXT_disjoint_timer_query_webgl2'),
+          };
+        })(),
+      },
+    }),
+    profileReset: () => terrainProfiler.reset(),
     /** Rendered direction of an actor (presentation, for evidence tooling). */
     actorUp: (id: string) => actors.get(id)?.position.clone().normalize().toArray(),
     /** Repeatable ground viewpoint for visual evidence (presentation only). */
