@@ -33,7 +33,9 @@ test('streaming with one build per frame never leaves holes on any face', () => 
 });
 
 test('the cache stays bounded, evicts hidden patches and cancels obsolete work', () => {
-  const tiles = terrainTiles(world, { budget: 0, cache: 6, resolution: 8 });
+  // Stepping clock: geomorphed coarsening (OPT.3) completes within frames.
+  let t = 0;
+  const tiles = terrainTiles(world, { budget: 0, cache: 6, resolution: 8, now: () => (t += 100) });
   const spots = [cell(1, 1), cell(-8, 6), cell(0, 0, 'N'), cell(5, -5, 'S'), cell(1, 1)];
   for (const spot of spots) {
     const camera = new Vector3(...point(spot)).multiplyScalar(1.02);
@@ -47,8 +49,9 @@ test('the cache stays bounded, evicts hidden patches and cancels obsolete work',
   expect(stats.evicted).toBeGreaterThan(0);
   expect(stats.cancelled).toBeGreaterThan(0);
   expect(stats.pending).toBe(0);
-  tiles.select(new Vector3(4, 0, 0), 0, 4);
+  for (let f = 0; f < 40 && tiles.group.children.length > 6; f++) tiles.select(new Vector3(4, 0, 0), 0, 4);
   expect(tiles.group.children).toHaveLength(6);
+  expect(tiles.stats().cached).toBeLessThanOrEqual(6);
 });
 
 test('skirts are deeper than the largest edge mismatch between LOD neighbours', () => {
