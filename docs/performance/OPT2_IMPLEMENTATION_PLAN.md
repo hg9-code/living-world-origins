@@ -1,6 +1,8 @@
 # Phase 12A.1R.2-OPT.2 · Worker-based terrain streaming: implementation plan
 
-> **Status: plan only. Nothing in this document is implemented.** It builds on the measurements in [TERRAIN_BENCHMARKS.md](TERRAIN_BENCHMARKS.md) and the bottleneck ranking in [PHASE_12A_OPT1_REPORT.md](PHASE_12A_OPT1_REPORT.md#bottleneck-ranking). OPT.2 needs its own approval.
+> **Status (OPT.2): implemented, with the deviations listed in [PHASE_12A_OPT2_REPORT.md](PHASE_12A_OPT2_REPORT.md#deviations-from-the-plan).** The text below is the original plan, kept unchanged as the OPT.1 record.
+>
+> **Original status: plan only. Nothing in this document is implemented.** It builds on the measurements in [TERRAIN_BENCHMARKS.md](TERRAIN_BENCHMARKS.md) and the bottleneck ranking in [PHASE_12A_OPT1_REPORT.md](PHASE_12A_OPT1_REPORT.md#bottleneck-ranking). OPT.2 needs its own approval.
 
 ## Goals and non-goals
 

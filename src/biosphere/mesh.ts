@@ -4,9 +4,13 @@
 // regular vertex grid whose heights come from the headless relief, so the
 // ecology cells are never drawn as polygons. Neighbouring patches share the
 // same continuous function; skirts hide T-junction gaps between LOD levels.
-// Builds run from a prioritised queue under a per-call time budget; queued
-// work for patches that are no longer wanted is dropped. Built geometry of
-// hidden patches stays in a bounded LRU cache, then is disposed.
+// Patch geometry comes from the pure builder (patch-build.ts). With workers
+// (OPT.2) it is generated off the main thread by a frame-independent,
+// event-driven priority scheduler (patch-scheduler.ts) and committed to the
+// scene under a per-frame budget; without workers the same queue is drained
+// on the main thread under a per-call time budget. Queued work for patches
+// that are no longer wanted is dropped; stale results are rejected. Built
+// geometry of hidden patches stays in a bounded LRU cache, then is disposed.
 //
 // Nothing here is authoritative: collision, traversal and NPC state come from
 // the simulation and the headless relief/flora modules.
@@ -15,6 +19,15 @@ import { faces, type SphericalWorld, type V } from '../planet/geometry';
 import { modelOf } from './authority';
 import { flooded } from './geography';
 import { sharedFlora, fromFace, type Placement } from './flora';
+import {
+  buildPatch,
+  patchEdge,
+  skirtDepth,
+  type PatchArrays,
+  type PatchInput,
+} from './patch-build';
+import { PatchScheduler, type PatchJob, type Priority } from './patch-scheduler';
+import type { Factory } from '../workers/pool';
 import type { Library } from './library';
 import { size } from './terrain';
 import { terrainProfiler as P, timed } from './terrain-profiler';
@@ -30,9 +43,22 @@ export type TileOptions = {
   library?: Library;
   /** Reduced vegetation for low-power profiles. */
   sparse?: boolean;
+  /**
+   * Terrain worker pool (browser). Without it, or with count 0, patches are
+   * built on the main thread under `budget` (the fallback path).
+   */
+  workers?: { count: number; factory: Factory; timeoutMs?: number };
+  /** Worker mode: milliseconds of scene commits per select() (at least one). */
+  commitBudget?: number;
+  /** Worker mode: most patches committed per select(). */
+  commitMax?: number;
+  /** Worker mode: prefetch children of patches about to split (P3). */
+  predict?: boolean;
 };
 
 type Node = {
+  /** Stable patch identity: face, depth and lower corner. */
+  key: string;
   face: (typeof faces)[number];
   a0: number;
   a1: number;
@@ -54,34 +80,9 @@ type Node = {
   requestedAt?: number;
   builtAt?: number;
   bytes?: number;
+  predictedHit?: boolean;
 };
-
-const colour = (hex: number) => new T.Color(hex);
-const C = {
-  grassDry: colour(0x7d8c45),
-  grassLush: colour(0x4e7a2f),
-  forest: colour(0x3f4d27),
-  litter: colour(0x5a4a31),
-  sand: colour(0xc9b78a),
-  wetSand: colour(0x8f8462),
-  rock: colour(0x77716a),
-  rockDark: colour(0x55504c),
-  snow: colour(0xe9eef0),
-  ice: colour(0xb9dfeb),
-  heat: colour(0xa4683f),
-  bedShallow: colour(0xa89a70),
-  bedDeep: colour(0x2f4b4a),
-  waterShallow: colour(0x3f8f8f),
-  waterDeep: colour(0x174866),
-};
-const smooth = (a: number, b: number, x: number) => {
-  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
-  return t * t * (3 - 2 * t);
-};
-function hash3(x: number, y: number, z: number) {
-  const s = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453;
-  return s - Math.floor(s);
-}
+type Job = { n: Node; kind: 'mesh' | 'props'; key: string; d: number };
 
 // Shared noise for the terrain and water shaders: value noise on world-space
 // metres (non-periodic, so no visible texture tiling at any scale).
@@ -257,9 +258,7 @@ diffuseColor.a = max(diffuseColor.a, 0.9 * danger * smoothstep(0.0, 0.2, depth))
   return { material: m, uniforms };
 }
 
-/** Skirt depth in metres for a patch whose edge spans `edge` planet units. */
-export const skirtDepth = (edge: number, radius: number) =>
-  Math.max(0.6, edge * radius * 0.08);
+export { skirtDepth };
 
 export function terrainTiles(world: SphericalWorld, options: TileOptions = {}) {
   const budget = options.budget ?? Infinity;
@@ -284,9 +283,25 @@ export function terrainTiles(world: SphericalWorld, options: TileOptions = {}) {
     evicted: 0,
     pending: 0,
     lastLatencyMs: 0,
+    commits: 0,
+    stale: 0,
   };
-  let pendingKeys = new Set<Node>();
-  const requested = new Map<Node, number>();
+  const commitBudget = options.commitBudget ?? 4;
+  const commitMax = options.commitMax ?? 32;
+  const geographyId = modelOf(world).geography;
+  // One queue for both paths: workers when available, else the main thread.
+  const scheduler = new PatchScheduler({
+    world: { seed: world.seed, geography: geographyId, radius: R },
+    build: buildLocal,
+    factory: options.workers?.factory,
+    workers: options.workers?.count ?? 0,
+    timeoutMs: options.workers?.timeoutMs,
+    onFallback: (reason) =>
+      console.warn('Terrain workers unavailable, building on the main thread:', reason),
+  });
+  const predict = options.predict ?? scheduler.mode === 'workers';
+  const predictLimit = Math.min(16, cacheLimit);
+  let predictedNow = new Set<Node>();
 
   function node(
     face: Node['face'],
@@ -297,11 +312,11 @@ export function terrainTiles(world: SphericalWorld, options: TileOptions = {}) {
     depth: number,
   ): Node {
     const centre = new T.Vector3(...fromFace(face, (a0 + a1) / 2, (b0 + b1) / 2));
-    const corner = new T.Vector3(...fromFace(face, a0, b0));
     const mesh = new T.Mesh(new T.BufferGeometry(), material);
     mesh.receiveShadow = true;
     mesh.userData = { face, a0, a1, b0, b1, depth };
     return {
+      key: face + ':' + depth + ':' + a0 + ':' + b0,
       face,
       a0,
       a1,
@@ -309,7 +324,7 @@ export function terrainTiles(world: SphericalWorld, options: TileOptions = {}) {
       b1,
       depth,
       centre,
-      edge: corner.distanceTo(new T.Vector3(...fromFace(face, a1, b0))),
+      edge: patchEdge(face, a0, a1, b0),
       mesh,
       built: '',
       propsKey: '',
@@ -319,219 +334,98 @@ export function terrainTiles(world: SphericalWorld, options: TileOptions = {}) {
     };
   }
 
-  function build(n: Node, res: number) {
+  const inputOf = (n: Node, res: number): PatchInput => ({
+    face: n.face,
+    a0: n.a0,
+    a1: n.a1,
+    b0: n.b0,
+    b1: n.b1,
+    res,
+    radius: R,
+  });
+  /** Main-thread build through the pure builder (fallback, roots, legacy). */
+  function buildLocal(input: PatchInput): PatchArrays {
     const started = performance.now();
     // Profiling laps (no effect when the profiler is disabled).
     const on = P.enabled;
     let lap = started;
-    const lapMark = (stage: string) => {
-      if (!on) return;
-      const t = performance.now();
-      P.record(stage, t - lap);
-      lap = t;
-    };
-    const row = res + 1;
-    const count = row * row;
-    const positions = new Float32Array((count + res * 4 * 2) * 3);
-    const colors = new Float32Array(positions.length);
-    const splatA = new Float32Array((positions.length / 3) * 4);
-    const splatB = new Float32Array((positions.length / 3) * 2);
-    const heights = new Float32Array(count);
-    const samples: ReturnType<typeof ground.sample>[] = [];
-    for (let j = 0; j <= res; j++)
-      for (let i = 0; i <= res; i++) {
-        const a = n.a0 + ((n.a1 - n.a0) * i) / res,
-          b = n.b0 + ((n.b1 - n.b0) * j) / res;
-        const v = fromFace(n.face, a, b);
-        const s = ground.sample(v);
-        const k = j * row + i;
-        samples.push(s);
-        heights[k] = s.height;
-        const r = 1 + s.height / R;
-        positions.set([v[0] * r, v[1] * r, v[2] * r], k * 3);
-      }
-    lapMark('build.sample');
-    if (on) P.count('samples', count);
-    const index: number[] = [];
-    for (let j = 0; j < res; j++)
-      for (let i = 0; i < res; i++) {
-        const a = j * row + i,
-          b = a + 1,
-          c = a + row,
-          d = c + 1;
-        // Alternate the diagonal to avoid directional banding.
-        // Counter-clockwise seen from outside the planet (outward normals).
-        if ((i + j) % 2) index.push(a, d, b, a, c, d);
-        else index.push(a, c, b, b, c, d);
-      }
-    lapMark('build.index');
-    // Skirts: a lowered copy of each border hides cracks between LODs.
-    const skirt = skirtDepth(n.edge, R) / R;
-    let next = count;
-    const border: number[][] = [
-      Array.from({ length: row }, (_, i) => i),
-      Array.from({ length: row }, (_, i) => i * row + res),
-      Array.from({ length: row }, (_, i) => res * row + res - i),
-      Array.from({ length: row }, (_, i) => (res - i) * row),
-    ];
-    const skirtOf = new Map<number, number>();
-    for (const side of border)
-      for (let k = 0; k < side.length; k++) {
-        const top = side[k];
-        if (!skirtOf.has(top)) {
-          const p = new T.Vector3().fromArray(positions, top * 3);
-          p.multiplyScalar(1 - skirt / p.length());
-          p.toArray(positions, next * 3);
-          skirtOf.set(top, next++);
-        }
-      }
-    lapMark('build.skirt');
-    const geometry = new T.BufferGeometry();
-    geometry.setAttribute(
-      'position',
-      new T.BufferAttribute(positions.subarray(0, next * 3), 3),
+    const arrays = buildPatch(
+      ground,
+      input,
+      on
+        ? (stage) => {
+            const t = performance.now();
+            P.record(stage, t - lap);
+            lap = t;
+          }
+        : undefined,
     );
-    geometry.setIndex(index);
-    lapMark('build.geometry');
-    geometry.computeVertexNormals();
-    lapMark('build.normals');
-    for (const side of border)
-      for (let k = 0; k + 1 < side.length; k++) {
-        const a = side[k],
-          b = side[k + 1],
-          sa = skirtOf.get(a)!,
-          sb = skirtOf.get(b)!;
-        index.push(a, b, sa, b, sb, sa);
-      }
-    geometry.setIndex(index);
-    const normals = geometry.getAttribute('normal') as T.BufferAttribute;
-    for (const [top, low] of skirtOf)
-      normals.setXYZ(low, normals.getX(top), normals.getY(top), normals.getZ(top));
-    lapMark('build.skirtIndex');
-    // Material colours from continuous fields and the rendered slope.
-    const radial = new T.Vector3(),
-      nrm = new T.Vector3(),
-      c = new T.Color();
-    for (let k = 0; k < count; k++) {
-      const s = samples[k];
-      radial.fromArray(positions, k * 3).normalize();
-      nrm.fromBufferAttribute(normals, k);
-      const slope = (Math.acos(Math.min(1, Math.abs(nrm.dot(radial)))) * 180) / Math.PI;
-      const g = hash3(positions[k * 3] * 900, positions[k * 3 + 1] * 900, positions[k * 3 + 2] * 900);
-      if (s.height < 0) {
-        c.copy(C.bedShallow).lerp(C.bedDeep, smooth(0.1, 2.2, -s.height));
-      } else {
-        c.copy(C.grassDry).lerp(C.grassLush, smooth(0.05, 0.5, s.moisture) * 0.8 + g * 0.2);
-        c.lerp(C.forest, smooth(0.2, 0.8, s.forest) * 0.7);
-        c.lerp(C.litter, smooth(0.5, 0.9, s.forest) * (0.25 + 0.3 * g));
-        c.lerp(C.heat, smooth(0.15, 0.7, s.heat) * 0.7);
-        const beach = (1 - smooth(0.12, 0.45, s.land)) * (1 - smooth(0.15, 0.6, s.mountain));
-        c.lerp(s.height < 0.08 ? C.wetSand : C.sand, beach);
-        const rocky = Math.max(smooth(26, 42, slope), smooth(0.35, 0.8, s.mountain) * smooth(1.0, 2.2, s.height));
-        c.lerp(g > 0.5 ? C.rock : C.rockDark, rocky * (0.75 + 0.25 * g));
-        c.lerp(s.cold > 0.75 ? C.ice : C.snow, smooth(0.25, 0.7, s.cold));
-      }
-      c.multiplyScalar(0.92 + 0.16 * g);
-      c.toArray(colors, k * 3);
-      // Splat weights: grass, soil, rock, sand | snow, wet.
-      const beach = s.height >= 0 ? (1 - smooth(0.12, 0.45, s.land)) * (1 - smooth(0.15, 0.6, s.mountain)) : 1;
-      const rock = Math.max(smooth(24, 40, slope), smooth(0.35, 0.8, s.mountain) * smooth(1.0, 2.2, s.height));
-      const snow = smooth(0.25, 0.7, s.cold);
-      const soil = (1 - rock) * Math.max(smooth(0.5, 0.9, s.forest) * 0.8, (1 - smooth(0.0, 0.35, s.moisture)) * 0.35, smooth(16, 28, slope) * 0.6);
-      const grass = Math.max(0, 1 - beach - rock - snow * 0.8) * (1 - soil * 0.5);
-      splatA.set([grass, soil, rock, s.height < 0 ? 0.6 : beach], k * 4);
-      splatB.set([snow, s.height < 0.12 ? 1 - smooth(-0.2, 0.12, s.height) : 0], k * 2);
+    const ms = performance.now() - started;
+    if (on) {
+      P.count('samples', arrays.samples);
+      P.record('build.total', ms);
+      P.record('build.total.r' + input.res, ms);
     }
-    for (const [top, low] of skirtOf) {
-      colors.copyWithin(low * 3, top * 3, top * 3 + 3);
-      splatA.copyWithin(low * 4, top * 4, top * 4 + 4);
-      splatB.copyWithin(low * 2, top * 2, top * 2 + 2);
-    }
-    lapMark('build.material');
-    geometry.setAttribute('splatA', new T.BufferAttribute(splatA.subarray(0, next * 4), 4));
-    geometry.setAttribute('splatB', new T.BufferAttribute(splatB.subarray(0, next * 2), 2));
-    geometry.setAttribute('color', new T.BufferAttribute(colors.subarray(0, next * 3), 3));
+    return arrays;
+  }
+  /**
+   * Main-thread commit: wraps finished arrays in Three.js geometry (no
+   * recomputation, no copies). GPU upload happens at the next render.
+   */
+  function apply(n: Node, p: PatchArrays, buildMs: number) {
+    const t0 = P.enabled ? performance.now() : 0;
+    const geometry = new T.BufferGeometry();
+    geometry.setAttribute('position', new T.BufferAttribute(p.position, 3));
+    geometry.setIndex(new T.BufferAttribute(p.index, 1));
+    geometry.setAttribute('normal', new T.BufferAttribute(p.normal, 3));
+    geometry.setAttribute('splatA', new T.BufferAttribute(p.splatA, 4));
+    geometry.setAttribute('splatB', new T.BufferAttribute(p.splatB, 2));
+    geometry.setAttribute('color', new T.BufferAttribute(p.color, 3));
     geometry.computeBoundingSphere();
     n.mesh.geometry.dispose();
     n.mesh.geometry = geometry;
-    n.triangles = index.length / 3;
-    lapMark('build.attributes');
+    n.triangles = p.triangles;
     // Water surface at the authoritative water level (0 m) wherever the
     // ground comes close to it.
     releaseWater(n);
-    const waterIndex: number[] = [];
-    for (let j = 0; j < res; j++)
-      for (let i = 0; i < res; i++) {
-        const a = j * row + i;
-        const q = [a, a + 1, a + row, a + row + 1];
-        // Generous coverage: opaque land hides the excess, so the visible
-        // shoreline is the true terrain/water intersection at every LOD.
-        if (q.some((k) => heights[k] < 0.6))
-          waterIndex.push(q[0], q[2], q[1], q[1], q[2], q[3]);
-      }
-    if (waterIndex.length) {
-      const wp = new Float32Array(count * 3),
-        wc = new Float32Array(count * 3),
-        info = new Float32Array(count * 3);
-      for (let k = 0; k < count; k++) {
-        const p = new T.Vector3().fromArray(positions, k * 3).normalize();
-        p.toArray(wp, k * 3);
-        c.copy(C.waterShallow)
-          .lerp(C.waterDeep, smooth(0.05, 2.5, -heights[k]))
-          .toArray(wc, k * 3);
-        // Hazard class from the authoritative cell kind and depth.
-        const kind = samples[k].kind,
-          depth = Math.max(0, -heights[k]);
-        // One-hot weights interpolate cleanly across a triangle; a class
-        // index would pass through the 'ford' value between 0 and 2.
-        const ford = kind === 'ford' ? 1 : 0;
-        const current = kind === 'deep' ? 1 : 0;
-        info.set([depth, ford, current], k * 3);
-      }
+    if (p.water) {
       const wg = new T.BufferGeometry();
-      wg.setAttribute('position', new T.BufferAttribute(wp, 3));
-      wg.setAttribute('color', new T.BufferAttribute(wc, 3));
-      wg.setAttribute('info', new T.BufferAttribute(info, 3));
-      wg.setIndex(waterIndex);
-      wg.computeVertexNormals();
+      wg.setAttribute('position', new T.BufferAttribute(p.water.position, 3));
+      wg.setAttribute('color', new T.BufferAttribute(p.water.color, 3));
+      wg.setAttribute('info', new T.BufferAttribute(p.water.info, 3));
+      wg.setIndex(new T.BufferAttribute(p.water.index, 1));
+      wg.setAttribute('normal', new T.BufferAttribute(p.water.normal, 3));
       n.water = new T.Mesh(wg, water.material);
       n.water.renderOrder = 1;
       n.mesh.add(n.water);
-      n.triangles += waterIndex.length / 3;
     }
-    lapMark('build.water');
-    const ms = performance.now() - started;
-    if (on) {
-      P.record('build.total', ms);
-      P.record('build.total.r' + res, ms);
-      // Retained CPU-side bytes: typed arrays keep their whole backing
-      // buffer even when only a subarray is attached to the geometry.
-      const retained = new Set<ArrayBufferLike>();
-      let uploaded = 0;
+    if (P.enabled) {
+      P.record('commit.apply', performance.now() - t0);
+      // Arrays are exactly sized: retained and uploaded bytes are equal.
+      let bytes = 0;
       for (const g of [n.mesh.geometry, n.water?.geometry])
         if (g) {
-          for (const a of Object.values(g.attributes)) {
-            const arr = (a as T.BufferAttribute).array as Float32Array;
-            retained.add(arr.buffer);
-            uploaded += arr.byteLength;
-          }
-          if (g.index) {
-            retained.add((g.index.array as Uint16Array).buffer);
-            uploaded += (g.index.array as Uint16Array).byteLength;
-          }
+          for (const a of Object.values(g.attributes))
+            bytes += ((a as T.BufferAttribute).array as Float32Array).byteLength;
+          bytes += (g.index!.array as Uint16Array).byteLength;
         }
-      let bytes = 0;
-      for (const b of retained) bytes += b.byteLength;
       P.bytes(bytes - (n.bytes ?? 0));
       n.bytes = bytes;
       P.record('build.bytesRetained', bytes);
-      P.record('build.bytesUploaded', uploaded);
+      P.record('build.bytesUploaded', bytes);
       n.builtAt = performance.now();
     }
     stats.builds++;
-    stats.buildMs += ms;
-    stats.maxBuildMs = Math.max(stats.maxBuildMs, ms);
+    stats.buildMs += buildMs;
+    stats.maxBuildMs = Math.max(stats.maxBuildMs, buildMs);
   }
+  function buildNow(n: Node, res: number) {
+    const t = performance.now();
+    const arrays = buildLocal(inputOf(n, res));
+    apply(n, arrays, performance.now() - t);
+    n.built = 'r' + res;
+  }
+
   function releaseWater(n: Node) {
     if (!n.water) return;
     n.mesh.remove(n.water);
@@ -657,9 +551,9 @@ export function terrainTiles(world: SphericalWorld, options: TileOptions = {}) {
 
   // -------------------------------------------------------- quadtree ----
   const roots = faces.map((f) => node(f, -1, 1, -1, 1, 0));
+  // Roots are built synchronously: they are the hole-free fallback cover.
   for (const r of roots) {
-    build(r, resolution);
-    r.built = 'r' + resolution;
+    buildNow(r, resolution);
     group.add(r.mesh);
   }
   function wantSplit(n: Node, camera: T.Vector3, limit: number) {
@@ -667,20 +561,36 @@ export function terrainTiles(world: SphericalWorld, options: TileOptions = {}) {
     const d = camera.distanceTo(n.centre);
     return d < n.edge * 1.9;
   }
+  function split(n: Node) {
+    const am = (n.a0 + n.a1) / 2,
+      bm = (n.b0 + n.b1) / 2;
+    return [
+      node(n.face, n.a0, am, n.b0, bm, n.depth + 1),
+      node(n.face, am, n.a1, n.b0, bm, n.depth + 1),
+      node(n.face, n.a0, am, bm, n.b1, n.depth + 1),
+      node(n.face, am, n.a1, bm, n.b1, n.depth + 1),
+    ];
+  }
+  /**
+   * Scheduling class of a wanted leaf. P0: a sibling is already built (or
+   * finished), so this patch is what keeps the refined group invisible
+   * (cover() inserts siblings atomically). P1: near the camera. P2: other
+   * visible detail. (P3, prediction, is assigned by the caller.)
+   */
+  function priorityOf(n: Node, parent: Map<Node, Node>, d: number): Priority {
+    const p = parent.get(n);
+    if (
+      p?.wanted === 'split' &&
+      p.children!.some((c) => c !== n && (c.built || scheduler.isReady(c.key)))
+    )
+      return 0;
+    return d < n.edge * 2 ? 1 : 2;
+  }
   function mark(n: Node, camera: T.Vector3, limit: number) {
     n.used = clock;
     if (wantSplit(n, camera, limit)) {
       n.wanted = 'split';
-      if (!n.children) {
-        const am = (n.a0 + n.a1) / 2,
-          bm = (n.b0 + n.b1) / 2;
-        n.children = [
-          node(n.face, n.a0, am, n.b0, bm, n.depth + 1),
-          node(n.face, am, n.a1, n.b0, bm, n.depth + 1),
-          node(n.face, n.a0, am, bm, n.b1, n.depth + 1),
-          node(n.face, am, n.a1, bm, n.b1, n.depth + 1),
-        ];
-      }
+      n.children ??= split(n);
       for (const c of n.children) mark(c, camera, limit);
     } else {
       n.wanted = 'leaf';
@@ -709,16 +619,21 @@ export function terrainTiles(world: SphericalWorld, options: TileOptions = {}) {
   function display(n: Node, out: Node[]) {
     out.push(...(cover(n) ?? [n]));
   }
-  function collect(n: Node, out: Node[]) {
+  function collect(n: Node, out: Node[], parent?: Map<Node, Node>) {
     out.push(n);
-    n.children?.forEach((c) => collect(c, out));
+    n.children?.forEach((c) => {
+      parent?.set(c, n);
+      collect(c, out, parent);
+    });
   }
   function prune(n: Node) {
     if (!n.children) return;
     for (const c of n.children) prune(c);
     if (
       n.wanted !== 'split' &&
-      n.children.every((c) => !c.built && !c.children)
+      n.children.every(
+        (c) => !c.built && !c.children && !scheduler.isPending(c.key),
+      )
     )
       n.children = undefined;
   }
@@ -744,25 +659,56 @@ export function terrainTiles(world: SphericalWorld, options: TileOptions = {}) {
       );
       for (const r of roots) {
         const res = r === nearest && camera.length() < 1.65 ? resolution * 2 : resolution;
-        if (r.built !== 'r' + res) {
-          build(r, res);
-          r.built = 'r' + res;
-        }
+        if (r.built !== 'r' + res) buildNow(r, res);
         if (!r.mesh.parent) group.add(r.mesh);
       }
       return;
     }
     const planStart = P.enabled ? performance.now() : 0;
     for (const r of roots) mark(r, camera, hierarchy);
+    // P3 prediction (worker mode): children of leaves close to splitting
+    // are generated ahead of need while workers would otherwise idle.
+    // Bounded: at most `predictLimit` patches, nearest parents first; built
+    // predictions are kept (not evicted) while they stay predicted.
+    const predicted = (predictedNow = new Set<Node>());
+    if (predict && scheduler.mode === 'workers') {
+      const near: { n: Node; d: number }[] = [];
+      const visit = (n: Node) => {
+        if (n.wanted === 'split') return n.children?.forEach(visit);
+        if (n.wanted !== 'leaf' || n.depth >= hierarchy) return;
+        const d = camera.distanceTo(n.centre);
+        if (d < n.edge * 1.9 * 1.35) near.push({ n, d });
+      };
+      roots.forEach(visit);
+      near.sort((a, b) => a.d - b.d);
+      for (const { n } of near) {
+        if (predicted.size + 4 > predictLimit) break;
+        n.children ??= split(n);
+        for (const c of n.children) {
+          predicted.add(c);
+          c.used = clock;
+        }
+      }
+    }
     const shown: Node[] = [];
     for (const r of roots) display(r, shown);
     // Jobs: wanted leaves without geometry, then props for shown leaves.
     const all: Node[] = [];
-    for (const r of roots) collect(r, all);
-    const jobs: { n: Node; kind: 'mesh' | 'props'; key: string; d: number }[] = [];
+    const parent = new Map<Node, Node>();
+    for (const r of roots) collect(r, all, parent);
+    const byKey = new Map(all.map((n) => [n.key, n]));
+    const meshJobs: PatchJob[] = [];
+    const pendingNodes = new Set<Node>();
     for (const n of all)
-      if (n.wanted === 'leaf' && !n.built)
-        jobs.push({ n, kind: 'mesh', key: 'r' + resolution, d: camera.distanceTo(n.centre) });
+      if (n.wanted === 'leaf' && !n.built) {
+        const d = camera.distanceTo(n.centre);
+        meshJobs.push({ key: n.key, input: inputOf(n, resolution), priority: priorityOf(n, parent, d), distance: d });
+        pendingNodes.add(n);
+      }
+    for (const n of predicted)
+      if (!n.built && !pendingNodes.has(n))
+        meshJobs.push({ key: n.key, input: inputOf(n, resolution), priority: 3, distance: camera.distanceTo(n.centre) });
+    const jobs: Job[] = [];
     for (const n of shown) {
       const key = propsFor(n, hierarchy, camera);
       if (key !== n.propsKey)
@@ -771,38 +717,72 @@ export function terrainTiles(world: SphericalWorld, options: TileOptions = {}) {
     jobs.sort((a, b) => a.d - b.d);
     if (P.enabled) {
       P.record('select.plan', performance.now() - planStart);
-      P.record('queue.jobs', jobs.length);
+      P.record('queue.jobs', meshJobs.length + jobs.length);
     }
-    const nextPending = new Set(jobs.filter((j) => j.kind === 'mesh').map((j) => j.n));
-    for (const old of pendingKeys)
-      if (!nextPending.has(old)) {
-        stats.cancelled++;
-        requested.delete(old);
-      }
-    for (const n of nextPending) if (!requested.has(n)) requested.set(n, performance.now());
+    // Hand the wanted set to the scheduler: drops obsolete queued work,
+    // re-prioritises, and (worker mode) dispatches to idle workers at once.
+    stats.cancelled += scheduler.update(meshJobs);
     const start = performance.now();
-    let done = 0;
+    // Main-thread mode builds under the frame budget (fallback path).
+    let done = scheduler.drain(budget, start, 0);
+    // Commit finished patches, P0 first. Worker results are paced by a
+    // separate commit budget; main-thread builds were already budgeted.
+    const commitStart = performance.now();
+    let commits = 0;
+    for (const r of scheduler.ready()) {
+      if (
+        scheduler.mode === 'workers' &&
+        commits &&
+        (commits >= commitMax || performance.now() - commitStart > commitBudget)
+      )
+        break;
+      const n = byKey.get(r.key);
+      // Ownership: the patch must still exist, be unbuilt and use this grid.
+      if (!n || n.built || r.arrays.samples !== (resolution + 1) ** 2) {
+        scheduler.reject(r.key);
+        stats.stale++;
+        continue;
+      }
+      scheduler.take(r.key);
+      const now = performance.now();
+      apply(n, r.arrays, r.buildMs);
+      n.built = 'r' + resolution;
+      n.used = clock;
+      pendingNodes.delete(n);
+      commits++;
+      stats.commits++;
+      stats.lastLatencyMs = now - r.requestedAt;
+      if (P.enabled) {
+        if (r.via === 'worker') {
+          P.record('worker.build', r.buildMs);
+          P.record('queue.wait', r.dispatchedAt - r.requestedAt);
+          P.record('worker.roundTrip', r.receivedAt - r.dispatchedAt);
+          P.record('worker.overhead', Math.max(0, r.receivedAt - r.dispatchedAt - r.buildMs));
+          P.record('commit.wait', now - r.receivedAt);
+          P.count('worker.results');
+        } else P.record('queue.wait', r.dispatchedAt - r.requestedAt);
+        P.record('latency.requestToBuild', r.receivedAt - r.requestedAt);
+        P.count('priority.p' + r.priority);
+        n.builtAt = r.receivedAt;
+        // A prefetched patch was not needed yet: its later insertion is a
+        // prediction hit, not request latency.
+        if (r.priority === 3) n.predictedHit = true;
+        else n.requestedAt = r.requestedAt;
+      }
+    }
+    if (P.enabled) {
+      P.record('commit.frame', performance.now() - commitStart);
+      P.record('commit.count', commits);
+      P.record('commit.deferred', scheduler.readyCount);
+    }
+    // Props (main thread) share the remaining frame budget.
     for (const job of jobs) {
       if (done && performance.now() - start > budget) break;
-      if (job.kind === 'mesh') {
-        build(job.n, resolution);
-        job.n.built = job.key;
-        nextPending.delete(job.n);
-        const asked = requested.get(job.n);
-        if (asked !== undefined) stats.lastLatencyMs = performance.now() - asked;
-        if (P.enabled && asked !== undefined) {
-          // Queue wait plus build of this one patch (what lastLatencyMs
-          // reports for the most recent build only).
-          P.record('latency.requestToBuild', performance.now() - asked);
-          job.n.requestedAt = asked;
-        }
-        requested.delete(job.n);
-      } else if (job.n.built) buildProps(job.n, job.key);
+      if (job.n.built) buildProps(job.n, job.key);
       done++;
     }
-    pendingKeys = nextPending;
-    stats.pending = nextPending.size;
-    // Re-evaluate what can be displayed after this call's builds.
+    stats.pending = pendingNodes.size;
+    // Re-evaluate what can be displayed after this call's commits.
     const visible: Node[] = [];
     for (const r of roots) display(r, visible);
     const set = new Set(visible.map((n) => n.mesh));
@@ -811,8 +791,20 @@ export function terrainTiles(world: SphericalWorld, options: TileOptions = {}) {
       n.used = clock;
       if (!n.mesh.parent) {
         group.add(n.mesh);
+        if (P.enabled && n.predictedHit) {
+          P.count('predict.used');
+          n.predictedHit = false;
+        }
         if (P.enabled && n.requestedAt !== undefined) {
-          P.record('latency.buildToInsert', performance.now() - (n.builtAt ?? 0));
+          const now = performance.now();
+          P.record('latency.buildToInsert', now - (n.builtAt ?? 0));
+          // Sibling wait: the group is inserted when its last member is built.
+          const siblings = parent.get(n)?.children;
+          if (siblings) {
+            const ready = Math.max(...siblings.map((c) => c.builtAt ?? 0));
+            P.record('latency.buildToSiblingReady', ready - (n.builtAt ?? ready));
+            P.record('latency.siblingReadyToInsert', now - ready);
+          }
           P.inserted(n.requestedAt);
           n.requestedAt = undefined;
         }
@@ -820,7 +812,9 @@ export function terrainTiles(world: SphericalWorld, options: TileOptions = {}) {
     }
     if (P.enabled) {
       P.record('queue.pending', stats.pending);
-      P.record('select.jobsDone', done);
+      P.record('select.jobsDone', done + commits);
+      P.record('scheduler.queued', scheduler.queued);
+      P.record('scheduler.inflight', scheduler.inflight);
     }
     // Bounded cache: hidden built patches (never roots) are evicted by age.
     // Ancestors on the refinement path stay: they are the fallback cover.
@@ -829,6 +823,7 @@ export function terrainTiles(world: SphericalWorld, options: TileOptions = {}) {
         n.depth > 0 &&
         n.built &&
         !set.has(n.mesh) &&
+        !predicted.has(n) &&
         n.wanted !== 'leaf' &&
         n.wanted !== 'split',
     );
@@ -873,19 +868,36 @@ export function terrainTiles(world: SphericalWorld, options: TileOptions = {}) {
         shown: shown.length,
         built: all.filter((n) => n.built).length,
         // Evictable hidden geometry (bounded by `cache`).
-        cached: all.filter((n) => n.built && !n.mesh.parent && !n.wanted)
-          .length,
+        cached: all.filter(
+          (n) => n.built && !n.mesh.parent && !n.wanted && !predictedNow.has(n),
+        ).length,
+        // Prefetched (P3) patches kept while predicted (≤ min(16, cache)).
+        predicted: all.filter((n) => n.built && predictedNow.has(n)).length,
         // Hidden ancestors kept as hole-free fallback cover.
         pinned: all.filter((n) => n.built && !n.mesh.parent && n.wanted)
           .length,
         triangles,
         instances,
         avgBuildMs: stats.builds ? stats.buildMs / stats.builds : 0,
+        // Patch generation (OPT.2): where patches are built and queue state.
+        streaming: {
+          mode: scheduler.mode,
+          fallbackReason: scheduler.fallbackReason,
+          workers: scheduler.workers,
+          workersReady: scheduler.workersReady,
+          utilization: scheduler.utilization(),
+          queued: scheduler.queued,
+          inflight: scheduler.inflight,
+          ready: scheduler.readyCount,
+          epoch: scheduler.epoch,
+          ...scheduler.stats,
+        },
       };
     },
     /** Rendered ground height (metres) along a direction: for diagnostics. */
     heightAt: (v: V) => ground.sample(v).height,
     dispose() {
+      scheduler.dispose();
       for (const n of nodes()) release(n);
       material.dispose();
       water.material.dispose();

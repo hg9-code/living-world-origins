@@ -1,0 +1,10 @@
+typecheck exit=0 3.006298145s
+test exit=0 14.510815055s
+build exit=0 5.159345492s
+test:host-cli exit=0 6.197986160s
+assets:validate exit=0 .522274520s
+test:host exit=0 32.894381027s
+test:ecology-host exit=0 36.750222089s
+eval:terrain exit=0 1.750904851s
+check:world exit=0 .560197457s
+terrain-reference exit=0 43.547092725s

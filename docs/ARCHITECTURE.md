@@ -68,6 +68,8 @@ Since 12A.1R.2 the patches are a quadtree over continuous face coordinates. They
 
 Relief and flora are deterministic functions of the seed, the radius and the world model, so camera LOD cannot change them. See [12A.1R.2](PHASE_12A1R2_TERRAIN.md).
 
+Since OPT.2, patch geometry comes from the pure, Three-free builder `src/biosphere/patch-build.ts`. In the browser, terrain module workers (`src/biosphere/terrain-worker.ts`, role `terrain` in the worker protocol, no Web Crypto requirement) build patches. The event-driven priority scheduler `src/biosphere/patch-scheduler.ts` dispatches them through `WorkerManager`, independently of the frame rate. The render loop only updates the wanted set and commits finished arrays under a per-frame budget. Without workers, the same builder runs on the main thread. Worker output is presentation only and byte-identical to the main-thread build. See [OPT.2](performance/PHASE_12A_OPT2_REPORT.md).
+
 ### Versioned world model
 
 Since the 12A.1R.2 authority migration, a version 2 checkpoint names its rules in `world = { geography, terrain, collision }`:

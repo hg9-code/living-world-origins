@@ -168,3 +168,12 @@ The embodiment suite exercises patch allocation, repeat coarsening, geometry dis
 
 - `tests/terrain-profiler.test.ts` checks that profiling on and off yields byte-identical legacy and natural geometry with the same LOD and build counts. It also checks that live byte accounting returns to 0 after dispose, and that p95 is reported only for n ≥ 20.
 - Benchmarks are manual and not part of `npm test`: `node --expose-gc scripts/bench-terrain.mjs` and `scripts/profile-terrain-browser.py`. See [the report](performance/PHASE_12A_OPT1_REPORT.md#reproduction).
+
+### Worker terrain streaming (OPT.2)
+
+- **Byte gate.** `tests/fixtures/terrain-reference.json.gz` holds SHA-256 digests of every geometry array of 5,628 patches. It was written from the unmodified OPT.1 builder (commit `e7a27f5`) and must never be regenerated to hide a mismatch. `node scripts/terrain-reference.mjs --check tests/fixtures/terrain-reference.json.gz` rebuilds all of them through `terrainTiles()` and the pure builder.
+- **`tests/terrain-workers.test.ts` (13 tests):**
+  - the pure builder against a sample of the reference (every world, radius, resolution, face and depth); palette and patch edge against Three.js; exact buffer sizes;
+  - the scheduler with fake ports: priority, distance and arrival ordering; one job per worker; dispatch on completion without a frame; no duplicate requests; priority updates; aging against starvation; queue bound; stale rejection after camera moves and world switches; crash, restart, retry and main-thread fallback; reply validation;
+  - zero-copy transfer (sender buffers detach); real Node worker threads (`scripts/terrain-port.mjs`): reference bytes with transferred buffers; hole-free coverage every frame through camera moves; worker and main-thread output equal; no main-thread patch build after the roots; a world switch; bounded cache; live bytes back to 0.
+- **Manual:** `scripts/bench-terrain.mjs --workers N --frame-ms F`, `scripts/profile-terrain-browser.py` with `WORKERS=...`, and `scripts/check-terrain-visual.py` with `CONVERGE=1` and `EXTRA_QUERY=&terrainWorkers=N`. See [the OPT.2 report](performance/PHASE_12A_OPT2_REPORT.md#reproduction).
