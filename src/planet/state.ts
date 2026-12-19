@@ -25,9 +25,20 @@ import {
   legacyModel,
   scales,
   validModel,
+  worldOf,
   type WorldModel,
 } from '../biosphere/authority';
 import { choices } from '../rl/policy';
+import {
+  faunaRecord,
+  spawnWildlife,
+  validFauna,
+  validWild,
+  wildMaxStep,
+  wildlifeConfig,
+  type Wild,
+} from '../biosphere/wildlife';
+import { populationRecords } from '../biosphere/populations';
 import { pinned } from '../workers/protocol';
 
 export function check(ok: unknown): asserts ok {
@@ -53,7 +64,7 @@ function pose(a: View['actors'][number]) {
 }
 export function validateView(v: View, ecology = false) {
   check(
-    exact(v, 'id tick epoch owner ambient stock actors') &&
+    exact(v, 'id tick epoch owner ambient stock actors' + (v.wildlife ? ' wildlife' : '')) &&
       faces.includes(v.id) &&
       nat(v.tick) &&
       nat(v.epoch) &&
@@ -77,6 +88,17 @@ export function validateView(v: View, ecology = false) {
     pose(a);
     ids.add(a.id);
   }
+  if (v.wildlife) {
+    check(Array.isArray(v.wildlife) && v.wildlife.length <= wildlifeConfig.perRegion);
+    for (const x of v.wildlife)
+      check(
+        exact(x, 'id species up forward alt speed climb state') &&
+          validWild({ ...x, energy: 0, age: 0, home: x.up, homeAlt: 0, target: null }) &&
+          !ids.has(x.id) &&
+          (ids.add(x.id), true) &&
+          region(x.up) === v.id,
+      );
+  }
 }
 export function validatePatch(p: Patch) {
   check(
@@ -94,8 +116,9 @@ export function validateRegion(
   /** World rules: resource sites come from the geography (OPT.4). */
   model: WorldModel = legacyModel,
 ) {
+  const wild = !!model.fauna;
   check(
-    exact(r, 'id seed radius tick epoch owner ambient patches actors') &&
+    exact(r, 'id seed radius tick epoch owner ambient patches actors' + (wild ? ' wildlife' : '')) &&
       faces.includes(r.id) &&
       nat(r.tick) &&
       nat(r.epoch) &&
@@ -116,6 +139,17 @@ export function validateRegion(
         dot(p.up, canonical.patches[i].up) > 1 - 1e-10,
     );
   });
+  if (wild) {
+    check(Array.isArray(r.wildlife) && r.wildlife.length <= wildlifeConfig.perRegion);
+    const seen = new Set<string>();
+    for (const x of r.wildlife!)
+      check(
+        validWild(x) &&
+          !seen.has(x.id) &&
+          (seen.add(x.id), true) &&
+          (region(x.up) === r.id || (departures && neighbours(r.id).includes(region(x.up)))),
+      );
+  }
   const ids = new Set<string>();
   for (const a of r.actors) {
     pose(a);
@@ -215,6 +249,14 @@ export type Planet = {
    * migration, verified against the seed on every restore.
    */
   continents?: import('../biosphere/continents3').ContinentRecord[];
+  /** Wildlife record of a world with a fauna rule (OPT.4R highlands). */
+  fauna?: import('../biosphere/wildlife').Fauna;
+  /**
+   * Continental populations of a natural4 world (OPT.4R highlands): one per
+   * continent with its spawn region and founding humanoids; recomputed and
+   * verified on every restore.
+   */
+  populations?: import('../biosphere/populations').PopulationRecord[];
   session: string;
   revision: number;
   regions: Region[];
@@ -224,23 +266,65 @@ export type Snapshot = { data: string; hash: string };
 /** The authoritative rules of a checkpoint; version 1 means legacy rules. */
 export const planetModel = (p: Planet): WorldModel =>
   p.version === 2 && p.world ? p.world : legacyModel;
-/** Continent records a world must carry (continents-3 only). */
+/**
+ * Founding wildlife, the wildlife record and the continental populations of
+ * a new world with a fauna rule (natural4). Deterministic from seed, radius
+ * and rules; never touches actors.
+ */
+export function addWildlife(p: Planet) {
+  const model = planetModel(p);
+  const { seed, radius } = p.regions[0];
+  const founders = spawnWildlife(worldOf(radius, seed, model));
+  for (const r of p.regions) r.wildlife = [];
+  for (const x of founders) p.regions[faces.indexOf(region(x.up))].wildlife!.push(x);
+  p.fauna = faunaRecord(founders.length);
+  p.populations = expectedPopulations(p);
+}
+
+/**
+ * Continental populations a natural4 world must carry: spawn regions from
+ * the geography and the founders of the world's initial regions.
+ */
+const populationCache = new Map<string, ReturnType<typeof populationRecords>>();
+export function expectedPopulations(p: Planet) {
+  const model = planetModel(p);
+  if (!model.fauna) return undefined;
+  const { seed, radius } = p.regions[0];
+  // Deterministic in seed, radius and rules (founder sites do not depend
+  // on the owner), so computed once per world.
+  const key = seed + '/' + radius + '/' + JSON.stringify(model);
+  let records = populationCache.get(key);
+  if (!records) {
+    const w = new SphericalWorld(radius, seed);
+    const founders = faces.flatMap((f) => initial(w, f, p.regions[0].owner, model).actors);
+    records = populationRecords(geography(seed, model.geography), founders);
+    if (populationCache.size > 16) populationCache.clear();
+    populationCache.set(key, records);
+  }
+  return structuredClone(records);
+}
+const validPopulations = (p: Planet) =>
+  JSON.stringify(p.populations) === JSON.stringify(expectedPopulations(p));
+
+/** Continent records a world must carry (continents-3 and continents-4). */
 export function expectedContinents(p: Planet) {
   const model = planetModel(p);
-  if (model.geography !== 'continents-3') return undefined;
+  if (model.geography !== 'continents-3' && model.geography !== 'continents-4') return undefined;
   const g = geography(p.regions[0].seed, model.geography);
   return continentRecords(g.atlas!);
 }
 export function validateWorld(p: Planet) {
-  const continental =
-    p.version === 2 && (p.world as WorldModel | undefined)?.geography === 'continents-3';
+  const geo = p.version === 2 ? (p.world as WorldModel | undefined)?.geography : undefined;
+  const continental = geo === 'continents-3' || geo === 'continents-4';
+  const wild = p.version === 2 && !!(p.world as WorldModel | undefined)?.fauna;
   check(
     exact(
       p,
       'version session revision regions events' +
         (p.life ? ' life' : '') +
         (p.version === 2 ? ' world' : '') +
-        (continental ? ' continents' : ''),
+        (continental ? ' continents' : '') +
+        (wild ? ' fauna populations' : ''),
     ) &&
       (p.version === 1 || (p.version === 2 && validModel(p.world))) &&
       (p.version === 1 ||
@@ -272,6 +356,18 @@ export function validateWorld(p: Planet) {
   if (p.life) check(validLife(p.life, ids, first.tick));
   if (continental)
     check(JSON.stringify(p.continents) === JSON.stringify(expectedContinents(p)));
+  if (wild) {
+    check(validFauna(p.fauna!));
+    let top = 0;
+    for (const r of p.regions)
+      for (const x of r.wildlife!) {
+        check(!ids.has(x.id));
+        ids.add(x.id);
+        top = Math.max(top, Number(x.id.split('-')[1]));
+      }
+    check(p.fauna!.next >= top);
+    check(validPopulations(p));
+  }
 
   for (const id of [
     'Nova',
@@ -393,6 +489,20 @@ export class RegionAuthorityManager {
         proposal.radius === r.radius &&
         proposal.seed === r.seed,
     );
+    // Wildlife: the same entities (turnover and region crossings happen
+    // after the fence), each displaced no further than its species can
+    // move in one tick.
+    check(!r.wildlife === !proposal.wildlife);
+    if (r.wildlife) {
+      check(proposal.wildlife!.length === r.wildlife.length);
+      const w = new SphericalWorld(r.radius, r.seed);
+      for (const [i, x] of proposal.wildlife!.entries()) {
+        const b = r.wildlife[i];
+        check(x.id === b.id && x.species === b.species && x.age === b.age + 1);
+        // 1 mm: checkpoint positions are rounded to 1e-7 of the radius.
+        check(w.distance(b.up, x.up) <= wildMaxStep(x.species) + 1e-3);
+      }
+    }
   }
   static eligible(
     o: {
@@ -419,6 +529,21 @@ export class RegionAuthorityManager {
 export function migrate(next: Planet) {
   const tick = next.regions[0].tick,
     events: Migration[] = [];
+  // Wildlife crossing a region boundary moves to the region that now
+  // contains it (counted, not logged as NPC migration events).
+  if (next.fauna) {
+    const moving: Wild[] = [];
+    for (const r of next.regions)
+      r.wildlife = r.wildlife!.filter((x) => {
+        if (region(x.up) === r.id) return true;
+        moving.push(x);
+        return false;
+      });
+    for (const x of moving) {
+      next.regions[faces.indexOf(region(x.up))].wildlife!.push(x);
+      next.fauna.crossings++;
+    }
+  }
   const incoming: { a: Actor; dest: Region }[] = [];
   for (const r of next.regions) {
     validateRegion(r, true, !!next.life, planetModel(next));

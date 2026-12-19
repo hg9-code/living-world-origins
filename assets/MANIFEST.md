@@ -30,3 +30,15 @@ without modifying them. Grass clumps omit their preview soil plate on the
 planet. Deer remain project-authored primitives because the catalog has no
 deer model. Screenshots in docs/phase-12a1r2 are captured from this
 repository's own builds.
+
+## Phase 12A.1R.2-OPT.4R highlands
+bird-01, deer-01, ibex-01 and hare-01 in public/assets/origins are generated
+by this repository's scripts/assets/generate-fauna.mjs (Node, no Blender):
+lofted low-poly bodies skinned to project-authored rigs (bird 12 joints;
+quadrupeds 14), LINEAR clips (bird FLAP, GLIDE, LAND, PERCH, PECK;
+quadrupeds IDLE, WALK, RUN, GRAZE, REST) and procedural 64×64 PNG colour and
+normal textures. Deterministic (fixed seeds in catalog.json), CC0-1.0 like the
+rest of the folder, validated by npm run assets:validate (creature branch).
+The planet exploration route now draws the population.ts deer with deer-01
+instead of primitives. One bird rig serves finch, chough and gull, tinted per
+species at render time. No third-party art.

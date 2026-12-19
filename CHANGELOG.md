@@ -1,5 +1,40 @@
 # Changelog
 
+## Phase 12A.1R.2-OPT.4R (second brief) · Highlands, levelled hydrology, wildlife and the natural4 world
+
+- **`continents-4` geography** (`src/biosphere/continents3.ts`): continents-3 layout and split unchanged.
+  - Landforms (`atlas.landform`), all inside the mountain/hill class: plateaus (forest / grassland / rocky / alpine styles), mesas, highland valleys, alpine meadows, tarns.
+  - Per-continent highland profiles (`continents4Config`): A forested plateaus, valleys and large rivers; B grassland plateaus and mesas; C rocky plateaus, meadows, steep valleys and lakes.
+  - Hydrology:
+    - priority-flood tarns with level surfaces;
+    - river water levels (`atlas.level`) that never rise downstream;
+    - springs, streams, waterfalls and rapids at level steps;
+    - rivers that reach neither the sea nor a tarn are dropped.
+- **`relief-3`**: water surface, current, fall and open-grass fields.
+  - The patch builder draws river and lake surfaces at their level with foam at falls; banks keep water off dry ground.
+  - Highland materials: open grass instead of height rock, sand only on sea coasts, meadows below the snow line.
+  - Authoritative `water(v)`: deep or fast water blocks walkers; fords pass.
+- **`trunks-3`**: slope-aware vegetation (supported, dry, non-cliff ground; slight tilt). Exposes `treeShape` (height, perch, canopy) and layer-filtered obstacles.
+- **`ecosystems-2` / `species-2`**: highland biomes; locomotion (walk or fly), nesting and size per species; ibex, hare, finch, chough and gull; plant-only diets.
+- **`wildlife-1`** (`src/biosphere/wildlife.ts`): host-authoritative region entities, fenced, migrated between regions, checkpointed.
+  - Ibex and hare walk under their slope, step and wading caps.
+  - Birds fly bounded 3D paths with takeoff, flap, glide, soar (slope lift, thermals), land, perch and nest.
+  - Choices use bounded perception only.
+- **natural4 world** = continents-4 + relief-3 + trunks-3 + ecosystems-2 + species-2 + wildlife-1.
+  - `Planet.fauna` and `Planet.populations` (one spawn region per continent) are verified on restore.
+  - `world:migrate --model natural4` reports added and removed wildlife.
+  - `sim:host --world natural4`; `check-host.mjs --world natural4` checks the records on every replica.
+- **Assets** (`scripts/assets/generate-fauna.mjs`, CC0): deterministic skinned bird-01 (12 joints; FLAP, GLIDE, LAND, PERCH, PECK) and deer-01, ibex-01, hare-01 (14 joints; IDLE, WALK, RUN, GRAZE, REST), each in three LODs.
+  - `assets:validate` has a strict `creature` branch.
+  - `scripts/assets/creature-pose-check.mjs` checks the poses.
+  - The renderer draws deer with deer-01 (no more primitives) and wildlife with state → clip mapping and pose interpolation.
+- **Workers.** Terrain and prop workers pass `trunks-3` through. Without this, the browser props of natural4 would fall back to `trunks-1` and differ from the authoritative flora.
+- **Debug and evidence.**
+  - The "Địa hình cao nguyên" overlay.
+  - `__origins.highlands()`, `wildlife()`, `height()`, `sight()` and `advance()` hooks.
+  - `scripts/check-highlands-visual.py` (20 views), `scripts/highlands-report.mjs`, `scripts/wildlife-bench.mjs`.
+- **Tests.** `tests/highlands.test.ts` (17 tests). Legacy, natural2 and natural3 byte fixtures pass unregenerated; natural4 has its own.
+
 ## Phase 12A.1R.2-OPT.4R · Three continents, independent ecosystems and the natural3 world
 
 - **`continents-3` geography** (`src/biosphere/continents3.ts`).

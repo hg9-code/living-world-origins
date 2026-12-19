@@ -99,7 +99,7 @@ export function terrainRuntime() {
           q.radius,
           q.geography as GeographyId,
           q.terrain,
-          q.collision === "trunks-2" ? "trunks-2" : "trunks-1",
+          q.collision === "trunks-3" ? "trunks-3" : q.collision === "trunks-2" ? "trunks-2" : "trunks-1",
         );
         const p = buildProps(f, {
           face: q.face as Parameters<typeof buildProps>[1]["face"],

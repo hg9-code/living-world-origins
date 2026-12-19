@@ -28,7 +28,7 @@ const results = [];
 // Target preset: natural2 (OPT.4, default) or natural3 (OPT.4R), e.g.
 //   node scripts/check-world-migration.mjs natural3
 const target = process.argv[2] ?? "natural2";
-if (!["natural2", "natural3"].includes(target)) throw new Error("target must be natural2 or natural3");
+if (!["natural2", "natural3", "natural4"].includes(target)) throw new Error("target must be natural2, natural3 or natural4");
 const pass = (n, name, detail = "") => {
   results.push({ n, name, result: "PASS", detail });
   console.log("PASS", n, name, detail);
@@ -70,7 +70,9 @@ assert.equal(readFileSync(summary.backup, "utf8"), raw, "backup equals source");
 assert.equal((statSync(summary.backup).mode & 0o777).toString(8), "600");
 const migrated = await sim.restore(JSON.parse(readFileSync(out, "utf8")));
 assert.deepEqual(migrated.world, models[target]);
-if (target === "natural3") assert.deepEqual(migrated.continents.map((c) => c.id), ["CONTINENT_A", "CONTINENT_B", "CONTINENT_C"]);
+if (target === "natural3" || target === "natural4")
+  assert.deepEqual(migrated.continents.map((c) => c.id), ["CONTINENT_A", "CONTINENT_B", "CONTINENT_C"]);
+if (target === "natural4") assert.ok(migrated.fauna && migrated.regions.some((r) => r.wildlife.length), "natural4 wildlife founders");
 assert.ok(migrated.regions.every((r) => r.radius === 128));
 const report = JSON.parse(readFileSync(out + ".report.json", "utf8"));
 assert.equal(report.format, "world-migration-1");

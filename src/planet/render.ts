@@ -273,8 +273,144 @@ export function render(
     actors.set(id, g);
     return g;
   }
+  /**
+   * Skinned creature for a deer actor or a wildlife entity: catalog models
+   * face +Z with feet at the origin, metres → planet units. Presentation
+   * only: the pose comes from the authoritative state each tick.
+   */
+  const tints: Record<string, number> = {
+    finch: 0xb07a4a,
+    chough: 0x2a2a30,
+    gull: 0xf2f2ee,
+  };
+  function creature(key: string, id: 'bird-01' | 'deer-01' | 'ibex-01' | 'hare-01', species = '') {
+    const c = library!.creature(id, tints[species]);
+    const g = new T.Group();
+    c.root.rotation.y = Math.PI;
+    // Species size (body length, m) over the model length.
+    const size: Record<string, number> = { finch: 0.16, chough: 0.38, gull: 0.45, hare: 0.55, ibex: 1.4 };
+    const length = c.dimensions[2];
+    c.root.scale.setScalar((size[species] ? size[species] / length : 1) / w.radius);
+    g.add(c.root);
+    g.userData.glb = true;
+    g.userData.dispose = c.dispose;
+    mixers.set(key, c.mixer);
+    let current: T.AnimationAction | undefined,
+      currentName = '';
+    g.userData.play = (name: string, speed = 1) => {
+      if (name !== currentName) {
+        const clip = c.clips.get(name) ?? c.clips.values().next().value!;
+        const next = c.mixer.clipAction(clip);
+        next.reset().play();
+        if (current) current.crossFadeTo(next, 0.3, false);
+        current = next;
+        currentName = name;
+      }
+      if (current) current.timeScale = speed;
+    };
+    return g;
+  }
+  // Wildlife (natural4): skinned creatures posed from each tick's
+  // authoritative state, interpolated between ticks for presentation only.
+  const wild = new Map<
+    string,
+    { g: T.Group; tick: number; old: T.Vector3; now: T.Vector3; oldQ: T.Quaternion; nowQ: T.Quaternion; changed: number }
+  >();
+  const wildModel: Record<string, 'bird-01' | 'ibex-01' | 'hare-01'> = {
+    finch: 'bird-01',
+    chough: 'bird-01',
+    gull: 'bird-01',
+    ibex: 'ibex-01',
+    hare: 'hare-01',
+  };
+  function drawWildlife(all: View[], time: number) {
+    const seen = new Set<string>();
+    for (const r of all)
+      for (const x of r.wildlife ?? []) {
+        seen.add(x.id);
+        let e = wild.get(x.id);
+        const radial = vec(x.up);
+        const now = radial.clone().multiplyScalar(1 + x.alt / w.radius);
+        const bird = wildModel[x.species] === 'bird-01';
+        // Orientation: walkers stand along local gravity; birds pitch with
+        // their climb and stay upright when perched.
+        let q = frameOf(x.up, x.forward);
+        if (bird && x.speed > 0.1) {
+          const pitch = Math.atan2(x.climb, Math.max(0.5, x.speed));
+          const side = vec(x.up).cross(vec(x.forward).negate()).normalize();
+          q = new T.Quaternion().setFromAxisAngle(side, pitch).multiply(q);
+        }
+        if (!e) {
+          const g = creature('wild:' + x.id, wildModel[x.species], x.species);
+          scene.add(g);
+          e = { g, tick: r.tick, old: now.clone(), now, oldQ: q.clone(), nowQ: q, changed: time };
+          wild.set(x.id, e);
+        } else if (e.tick !== r.tick) {
+          e.old.copy(e.g.position);
+          e.oldQ.copy(e.g.quaternion);
+          e.now = now;
+          e.nowQ = q;
+          e.tick = r.tick;
+          e.changed = time;
+        }
+        // One tick lasts the host interval; ease over 0.9 s.
+        const k = Math.min(1, (time - e.changed) / 900);
+        e.g.position.copy(e.old).lerp(e.now, k);
+        e.g.quaternion.copy(e.oldQ).slerp(e.nowQ, k);
+        e.g.visible = true;
+        const s = x.state;
+        e.g.userData.play(
+          bird
+            ? s === 'takeoff' || s === 'flap'
+              ? 'FLAP'
+              : s === 'glide' || s === 'soar'
+                ? 'GLIDE'
+                : s === 'land'
+                  ? 'LAND'
+                  : s === 'graze'
+                    ? 'PECK'
+                    : 'PERCH'
+            : s === 'walk'
+              ? 'WALK'
+              : s === 'graze'
+                ? 'GRAZE'
+                : s === 'rest'
+                  ? 'REST'
+                  : 'IDLE',
+          bird && s === 'takeoff' ? 1.4 : x.species === 'finch' && s === 'flap' ? 1.6 : 1,
+        );
+      }
+    for (const [id, e] of wild)
+      if (!seen.has(id)) {
+        scene.remove(e.g);
+        mixers.delete('wild:' + id);
+        e.g.userData.dispose?.();
+        wild.delete(id);
+      }
+  }
+  /** Wildlife presentation poses (evidence tooling). */
+  const wildPoses = () =>
+    [...wild.entries()].map(([id, e]) => ({ id, position: e.g.position.toArray(), visible: e.g.visible }));
   function model(id: string) {
     if (!id.startsWith('Deer') && library && exploration) return skinned(id);
+    if (id.startsWith('Deer') && library && exploration) {
+      const g = creature(id, 'deer-01');
+      g.userData.animate = (action: string) =>
+        g.userData.play(
+          action === 'move' || action === 'left' || action === 'right'
+            ? 'WALK'
+            : action === 'retreat'
+              ? 'RUN'
+              : action === 'consume' || action === 'drink'
+                ? 'GRAZE'
+                : action === 'rest'
+                  ? 'REST'
+                  : 'IDLE',
+        );
+      scene.add(g);
+      actors.set(id, g);
+      return g;
+    }
     if (!id.startsWith('Deer')) {
       const g = human(id);
       scene.add(g);
@@ -334,6 +470,8 @@ export function render(
     lookGoal = new T.Vector3(),
     look = new T.Vector3();
   let contact = '';
+  /** Ground-camera eye height (m); evidence views may raise it. */
+  let eye = 1.65;
   let frameStart = 0;
   let firstFrame = true;
   function draw(time: number) {
@@ -459,7 +597,10 @@ export function render(
         scene.remove(model);
         actors.delete(id);
         previousPoses.delete(id);
+        mixers.delete(id);
+        model.userData.dispose?.();
       }
+    if (library && exploration) drawWildlife(all, time);
     const g = actors.get(name);
     shadow.visible = false;
     if (embodied) {
@@ -508,7 +649,7 @@ export function render(
           cameraGoal
             .copy(vec(ground.position))
             .divideScalar(w.radius)
-            .addScaledVector(camera.up, 1.65 / w.radius);
+            .addScaledVector(camera.up, eye / w.radius);
           lookGoal
             .copy(cameraGoal)
             .addScaledVector(vec(groundPose.forward), 0.12)
@@ -800,9 +941,12 @@ export function render(
     }),
     profileReset: () => terrainProfiler.reset(),
     /** Rendered direction of an actor (presentation, for evidence tooling). */
+    /** Wildlife presentation poses (evidence tooling). */
+    wildlife: () => wildPoses(),
     actorUp: (id: string) => actors.get(id)?.position.clone().normalize().toArray(),
     /** Repeatable ground viewpoint for visual evidence (presentation only). */
-    stand: (up: V, forward: V, lookPitch = 0.1) => {
+    stand: (up: V, forward: V, lookPitch = 0.1, height = 1.65) => {
+      eye = height;
       cameraMode = 'ground';
       previousMode = 'ground';
       landmark = undefined;

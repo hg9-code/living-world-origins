@@ -1,0 +1,64 @@
+[
+ {
+  "world": "natural3",
+  "radius": 128,
+  "res": 24,
+  "rows": [
+   {
+    "span": 1,
+    "buildMs": 6.48,
+    "morphMs": 1.2,
+    "materialMs": 5
+   },
+   {
+    "span": 0.25,
+    "buildMs": 4.83,
+    "morphMs": 0.81,
+    "materialMs": 4.58
+   },
+   {
+    "span": 0.0625,
+    "buildMs": 5.02,
+    "morphMs": 0.8,
+    "materialMs": 8.64
+   },
+   {
+    "span": 0.0156,
+    "buildMs": 4.88,
+    "morphMs": 0.8,
+    "materialMs": 9.9
+   }
+  ]
+ },
+ {
+  "world": "natural4",
+  "radius": 128,
+  "res": 24,
+  "rows": [
+   {
+    "span": 1,
+    "buildMs": 6.89,
+    "morphMs": 1.29,
+    "materialMs": 5.24
+   },
+   {
+    "span": 0.25,
+    "buildMs": 5.81,
+    "morphMs": 1.02,
+    "materialMs": 7.2
+   },
+   {
+    "span": 0.0625,
+    "buildMs": 5.7,
+    "morphMs": 0.98,
+    "materialMs": 11.29
+   },
+   {
+    "span": 0.0156,
+    "buildMs": 5.76,
+    "morphMs": 0.98,
+    "materialMs": 11.4
+   }
+  ]
+ }
+]

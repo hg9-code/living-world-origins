@@ -15,12 +15,14 @@ import {
 } from '../biosphere/authority';
 import { migrateWorld, type MigrationPolicy } from '../planet/world-migration';
 import { initial, borders, simulate, publicView } from '../planet/simulation';
+import { wildlifeTurnover } from '../biosphere/wildlife';
 import {
   migrate,
   RegionAuthorityManager,
   upgradeMinds,
   check,
   expectedContinents,
+  addWildlife,
   planetModel,
   RegionSnapshotManager,
   type Planet,
@@ -80,6 +82,7 @@ export async function engine(checkpoint: string) {
       };
       const continents = expectedContinents(p);
       if (continents) p.continents = continents;
+      if (world.model?.fauna) addWildlife(p);
       upgradeMinds(p);
       if (ecology) {
         p.life = initialize(p.regions);
@@ -119,14 +122,16 @@ export async function engine(checkpoint: string) {
           seasonAt(r.tick + 1, r.seed, r.id),
           p.life,
           planetModel(p),
+          p.fauna,
         ),
       );
       p.revision++;
-      if (p.life)
+      if (p.life || p.fauna)
         p.regions.forEach((r, i) =>
           RegionAuthorityManager.fence(prior[i], r, r.owner),
         );
       if (p.life) turnover(p);
+      if (p.fauna) wildlifeTurnover(p.regions, p.fauna);
       const events = migrate(p);
       if (p.life) p.life.migrations += events.length;
       return snapshots.seal(p);

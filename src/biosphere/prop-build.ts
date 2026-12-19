@@ -95,9 +95,11 @@ export function buildProps(
   for (const [asset, list] of byAsset) {
     groups.push({ asset, lod: assetLod(asset, input.lod), offset: i, count: list.length });
     for (const p of list) {
-      const ux = p.up[0],
-        uy = p.up[1],
-        uz = p.up[2];
+      // trunks-3 props that follow the ground use their tilt as model up.
+      const axis = p.tilt ?? p.up;
+      const ux = axis[0],
+        uy = axis[1],
+        uz = axis[2];
       // ref = |up.y| > 0.9 ? (1,0,0) : (0,1,0); e = normalize(ref × up)
       const rx = Math.abs(uy) > 0.9 ? 1 : 0,
         ry = rx ? 0 : 1,
@@ -142,9 +144,9 @@ export function buildProps(
       matrices[o + 9] = zy * scale;
       matrices[o + 10] = zz * scale;
       matrices[o + 11] = 0;
-      matrices[o + 12] = ux * lift;
-      matrices[o + 13] = uy * lift;
-      matrices[o + 14] = uz * lift;
+      matrices[o + 12] = p.up[0] * lift;
+      matrices[o + 13] = p.up[1] * lift;
+      matrices[o + 14] = p.up[2] * lift;
       matrices[o + 15] = 1;
       i++;
     }

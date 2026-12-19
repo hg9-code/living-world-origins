@@ -13,6 +13,7 @@ import {
   type Face,
   type V,
 } from "../planet/geometry";
+import { continents4Config } from "./continents3";
 import { geography, type GeographyId } from "./geography";
 import { relief, type ReliefSample } from "./relief";
 import { adjacent, basis, decode, point, size, type Kind } from "./terrain";
@@ -48,6 +49,11 @@ export type Placement = {
   layer: LayerName;
   /** Walkable deck (bridge logs) rather than an obstacle. */
   deck?: boolean;
+  /**
+   * trunks-3: model up axis (unit, world) for props that follow the ground
+   * (grass, shrubs, rocks); trees stay vertical and have none.
+   */
+  tilt?: V;
 };
 export type LayerName = "tree" | "rock" | "wood" | "shrub" | "grass";
 
@@ -183,6 +189,17 @@ const layers: Layer[] = [
   },
 ];
 export const layerNames = layers.map((l) => l.name);
+/**
+ * Tree geometry at scale 1 from catalog.json (dimensions and the trunk
+ * capsule top): full height, trunk top (where a bird perches) and canopy
+ * radius (half the larger horizontal extent).
+ */
+export const treeShape: Partial<Record<AssetId, { height: number; perch: number; canopy: number }>> = {
+  "pine-01": { height: 6.27469, perch: 4.464, canopy: 2.28539 },
+  "pine-02": { height: 7.33643, perch: 5.22288, canopy: 2.27013 },
+  "oak-01": { height: 6.32139, perch: 3.888, canopy: 2.18461 },
+  "oak-02": { height: 7.11537, perch: 4.54896, canopy: 2.10141 },
+};
 
 function hash(...values: number[]) {
   let h = 0x811c9dc5;
@@ -232,7 +249,168 @@ export function fromFace(face: Face, a: number, b: number): V {
  */
 export const floraDensity = (radius: number) =>
   Math.max(1, Math.round(Math.pow(Math.max(32, radius) / 32, 0.75)));
-export type FloraRule = "trunks-1" | "trunks-2";
+export type FloraRule = "trunks-1" | "trunks-2" | "trunks-3";
+
+/**
+ * trunks-3 (OPT.4R highlands) vegetation and rock rules, per layer: the
+ * habitat (cell kind and continents-4 landform, treeline), the steepest
+ * slope it grows or rests on, the support radius (m at scale 1) whose
+ * ground must vary by at most `spread` (m), and how far the model follows
+ * the ground normal (0 vertical, 1 fully aligned).
+ */
+type Habitat = { kind: Kind; landform: number; aboveTreeline: boolean; cold: boolean };
+type Layer3 = {
+  slope: number;
+  support: number;
+  spread: number;
+  follow: number;
+  choose(
+    s: ReliefSample,
+    h: Habitat,
+    random: () => number,
+  ): { asset: AssetId; scale: number } | undefined;
+};
+// LANDFORM values (continents3.ts): plain 1, hills 2, range 3, plateau 4,
+// mesa 5, valley 6, meadow 7, lake 8.
+const MEADOW = 7,
+  VALLEY = 6,
+  PLATEAU = 4,
+  MESA = 5;
+const layers3: Layer3[] = [
+  {
+    // Trees: forests, forested plateaus, valley groves and scattered pines
+    // on rocky slopes; never above the treeline, on meadows or cliffs.
+    slope: 30,
+    support: 0.45,
+    spread: 0.35,
+    follow: 0,
+    choose(s, h, random) {
+      if (h.aboveTreeline || h.cold || h.landform === MEADOW || s.land < 0.45) return;
+      const p =
+        h.kind === "forest"
+          ? 0.62
+          : h.kind === "grass"
+            ? h.landform === VALLEY
+              ? 0.12 + 0.3 * s.forest
+              : 0.02 + 0.22 * s.forest
+            : h.kind === "scree"
+              ? 0.08
+              : h.kind === "ridge" || h.kind === "pass"
+                ? 0.03
+                : 0;
+      if (random() > p) return;
+      const highland = s.mountain > 0.25 || s.cold > 0.2 || h.landform >= PLATEAU || s.height > 2.6;
+      const asset = highland
+        ? pick<AssetId>(["pine-01", "pine-02"], random())
+        : pick<AssetId>(["oak-01", "oak-02", "pine-01"], random());
+      return { asset, scale: 0.62 + random() * 0.38 };
+    },
+  },
+  {
+    // Rocks: scarps and cliffs collect boulders and cliff blocks, scree
+    // slopes talus; banks pebbles; open ground is mostly clear.
+    slope: 90,
+    support: 0.5,
+    spread: 1.2,
+    follow: 1,
+    choose(s, h, random) {
+      if (s.land < 0.05) return;
+      const r = random();
+      if (h.kind === "cliff")
+        return r < 0.75
+          ? { asset: "cliff-01", scale: 0.55 + random() * 0.4 }
+          : { asset: "boulder-01", scale: 0.4 + random() * 0.4 };
+      if (h.kind === "scree" || h.landform === MESA)
+        return r < 0.45
+          ? { asset: "talus-01", scale: 0.35 + random() * 0.35 }
+          : r < 0.8
+            ? { asset: "stone-01", scale: 0.8 + random() * 1.2 }
+            : undefined;
+      if (h.kind === "ridge" || h.kind === "pass")
+        return r < 0.25
+          ? { asset: "boulder-01", scale: 0.3 + random() * 0.35 }
+          : r < 0.55
+            ? { asset: "stone-01", scale: 0.8 + random() * 1.4 }
+            : undefined;
+      const bank = s.land < 0.35 && s.moisture > 0.1;
+      if (r < (bank ? 0.22 : 0.035 + 0.1 * s.mountain + (h.landform === MEADOW ? 0.08 : 0)))
+        return { asset: "stone-01", scale: 0.7 + random() * 1.3 };
+      if (r > 0.992 && h.kind === "grass")
+        return { asset: "boulder-01", scale: 0.25 + random() * 0.25 };
+    },
+  },
+  {
+    // Fallen wood in forests only, on gentle ground.
+    slope: 18,
+    support: 1.0,
+    spread: 0.25,
+    follow: 0.6,
+    choose(s, h, random) {
+      if (s.land < 0.4 || h.aboveTreeline) return;
+      const p = h.kind === "forest" ? 0.16 : 0.02 * s.forest;
+      if (random() > p) return;
+      return random() < 0.45
+        ? { asset: "log-01", scale: 0.55 + random() * 0.35 }
+        : { asset: "branch-01", scale: 0.7 + random() * 0.5 };
+    },
+  },
+  {
+    // Shrubs: understorey, valley thickets; low alpine shrubs on meadows;
+    // edible berries only below the treeline.
+    slope: 34,
+    support: 0.3,
+    spread: 0.3,
+    follow: 0.5,
+    choose(s, h, random) {
+      if (s.land < 0.3 || h.cold) return;
+      const alpine = h.landform === MEADOW || h.aboveTreeline;
+      const p = alpine
+        ? 0.18
+        : h.kind === "forest"
+          ? 0.3
+          : h.kind === "grass"
+            ? (h.landform === VALLEY ? 0.15 : 0.07) + 0.2 * s.moisture
+            : h.kind === "scree"
+              ? 0.05
+              : 0.03;
+      if (random() > p) return;
+      if (alpine) return { asset: "shrub-01", scale: 0.3 + random() * 0.25 };
+      const r = random();
+      return {
+        asset: r < 0.5 ? "shrub-01" : r < 0.85 ? "broadleaf-01" : "berry-01",
+        scale: 0.45 + random() * 0.45,
+      };
+    },
+  },
+  {
+    // Grass: meadows (short alpine grass), open ground, rocky grassland.
+    slope: 36,
+    support: 0.2,
+    spread: 0.25,
+    follow: 1,
+    choose(s, h, random) {
+      if (s.land < 0.12 || h.cold) return;
+      const alpine = h.landform === MEADOW || h.aboveTreeline;
+      const p = alpine
+        ? 0.7
+        : h.kind === "grass"
+          ? 0.55
+          : h.kind === "forest"
+            ? 0.3
+            : h.kind === "scree"
+              ? 0.25
+              : h.kind === "ridge" || h.kind === "pass"
+                ? 0.05
+                : 0;
+      if (random() > p) return;
+      return alpine
+        ? { asset: "grass-02", scale: 0.4 + random() * 0.35 }
+        : { asset: random() < 0.5 ? "grass-01" : "grass-02", scale: 0.6 + random() * 0.7 };
+    },
+  },
+];
+/** trunks-3 layers that outrank each other for space (lower index wins). */
+const solid = (a: AssetId) => footprint[a] !== undefined;
 
 export function flora(
   seed: number,
@@ -242,7 +420,8 @@ export function flora(
   rule: FloraRule = "trunks-1",
 ) {
   const ground = relief(seed, geo, terrain, worldRadius);
-  const v2 = rule === "trunks-2";
+  const v3 = rule === "trunks-3";
+  const v2 = rule === "trunks-2" || v3;
   const scale = v2 ? floraDensity(worldRadius) : 1;
   // trunks-2: clearings around each region's resource site (geography
   // sites, e.g. continents-2), not around the face centre.
@@ -373,6 +552,154 @@ export function flora(
     memo.set(key, result);
     return result;
   }
+  // ------------------------------------------------- trunks-3 ----
+  const atlas = v3 ? g.atlas : undefined;
+  const treeline = (n: number) => {
+    const c = atlas!.continent[n];
+    return c >= 0 ? continents4Config.profiles[c].treeline : Infinity;
+  };
+  const tangentFrame = (v: V) => {
+    const ref: V = Math.abs(v[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0];
+    const e = normal([
+      ref[1] * v[2] - ref[2] * v[1],
+      ref[2] * v[0] - ref[0] * v[2],
+      ref[0] * v[1] - ref[1] * v[0],
+    ]);
+    const n: V = [v[1] * e[2] - v[2] * e[1], v[2] * e[0] - v[0] * e[2], v[0] * e[1] - v[1] * e[0]];
+    return { e, n };
+  };
+  const base3memo = new Map<string, Placement | null>();
+  /**
+   * One trunks-3 candidate before spacing: (1) sample the authoritative
+   * relief, (2) habitat from the cell kind, landform and treeline, (3) the
+   * slope limit of the layer, (4) stable support — four ground samples
+   * around the footprint, all dry, varying by at most the layer's spread —
+   * (5) base height at the lowest support point (never floating) and the
+   * model axis following the ground normal where the layer does, (6) a
+   * deterministic yaw. Spacing (collision) is `candidate3`.
+   */
+  function base3(face: Face, layer: number, i: number, j: number) {
+    const key = face + layer + ":" + i + ":" + j;
+    const known = base3memo.get(key);
+    if (known !== undefined) return known;
+    const L = layers[layer],
+      L3 = layers3[layer];
+    const random = generator(hash(seed, faces.indexOf(face), layer, i, j));
+    const cellSize = 2 / size / (L.density * scale);
+    const a = -1 + (i + 0.5 + (random() - 0.5) * 0.9) * cellSize,
+      b = -1 + (j + 0.5 + (random() - 0.5) * 0.9) * cellSize;
+    let result: Placement | null = null;
+    if (Math.abs(a) < 1 && Math.abs(b) < 1) {
+      const up = fromFace(face, a, b);
+      const s = ground.sample(up);
+      const site = g.site(face);
+      const clear =
+        L.name !== "grass" && L.name !== "shrub" && Math.acos(Math.min(1, dot(up, site))) * worldRadius < 4.5;
+      const n = s.cell;
+      const h: Habitat = {
+        kind: s.kind,
+        landform: atlas?.landform?.[n] ?? 0,
+        aboveTreeline: !!atlas && atlas.height[n] >= treeline(n),
+        cold: s.kind === "ice" || s.kind === "cold" || s.cold > 0.5,
+      };
+      const slope = s.land >= 0 && !clear ? slopeOf(up, s.height) : Infinity;
+      const choice = slope <= L3.slope ? L3.choose(s, h, random) : undefined;
+      if (choice) {
+        const r = Math.max(0.15, L3.support * choice.scale) / worldRadius;
+        const { e, n: north } = tangentFrame(up);
+        let lo = s.height,
+          hi = s.height,
+          dry = true;
+        for (const [x, y] of [
+          [1, 0],
+          [-1, 0],
+          [0, 1],
+          [0, -1],
+        ]) {
+          const q = ground.sample(
+            normal([
+              up[0] + (e[0] * x + north[0] * y) * r,
+              up[1] + (e[1] * x + north[1] * y) * r,
+              up[2] + (e[2] * x + north[2] * y) * r,
+            ]),
+          );
+          if (q.land < 0) dry = false;
+          lo = Math.min(lo, q.height);
+          hi = Math.max(hi, q.height);
+        }
+        if (dry && hi - lo <= L3.spread * Math.max(1, choice.scale)) {
+          let tilt: V | undefined;
+          if (L3.follow > 0) {
+            const g = ground.surfaceNormal(up, worldRadius);
+            tilt = normal([
+              up[0] * (1 - L3.follow) + g[0] * L3.follow,
+              up[1] * (1 - L3.follow) + g[1] * L3.follow,
+              up[2] * (1 - L3.follow) + g[2] * L3.follow,
+            ]);
+          }
+          result = {
+            id: face + ":" + L.name + ":" + i + ":" + j,
+            asset: choice.asset,
+            up,
+            height: lo,
+            yaw: random() * Math.PI * 2,
+            scale: choice.scale,
+            layer: L.name,
+            ...(tilt ? { tilt } : {}),
+          };
+        }
+      }
+    }
+    if (base3memo.size > 400000) base3memo.clear();
+    base3memo.set(key, result);
+    return result;
+  }
+  /** Rank for space: rocks outrank trees, trees outrank fallen wood. */
+  const rank: Partial<Record<LayerName, number>> = { rock: 0, tree: 1, wood: 2 };
+  const order3 = (p: Placement) => hash(seed, ...Array.from(p.id, (c) => c.charCodeAt(0)));
+  const spacedMemo = new Map<string, Placement | null>();
+  /**
+   * trunks-3 spacing: a solid prop (trunk, log, large rock) is dropped when
+   * its collision footprint plus 0.2 m overlaps a higher-ranked solid prop
+   * of the same face, so trunks never intersect rocks or each other.
+   */
+  function candidate3(face: Face, layer: number, i: number, j: number) {
+    const p = base3(face, layer, i, j);
+    if (!p || !solid(p.asset)) return p;
+    const key = face + layer + ":" + i + ":" + j;
+    const known = spacedMemo.get(key);
+    if (known !== undefined) return known;
+    const mine = footprint[p.asset]! * p.scale;
+    const c = faceCoordinates(p.up);
+    let result: Placement | null = p;
+    search: for (let other = 0; other < 3; other++) {
+      const n = size * layers[other].density * scale,
+        cellSize = 2 / n;
+      const span = 4 / worldRadius;
+      const i0 = Math.max(0, Math.floor((c.a - span + 1) / cellSize)),
+        i1 = Math.min(n - 1, Math.floor((c.a + span + 1) / cellSize)),
+        j0 = Math.max(0, Math.floor((c.b - span + 1) / cellSize)),
+        j1 = Math.min(n - 1, Math.floor((c.b + span + 1) / cellSize));
+      for (let jj = j0; jj <= j1; jj++)
+        for (let ii = i0; ii <= i1; ii++) {
+          const q = base3(face, other, ii, jj);
+          if (!q || q === p || !solid(q.asset)) continue;
+          const d = Math.acos(Math.min(1, dot(p.up, q.up))) * worldRadius;
+          if (d >= mine + footprint[q.asset]! * q.scale + 0.2) continue;
+          const wins =
+            rank[q.layer]! < rank[p.layer]! || (q.layer === p.layer && (order3(q) < order3(p) || (order3(q) === order3(p) && q.id < p.id)));
+          if (wins) {
+            result = null;
+            break search;
+          }
+        }
+    }
+    if (spacedMemo.size > 400000) spacedMemo.clear();
+    spacedMemo.set(key, result);
+    return result;
+  }
+  const candidateOf = v3 ? candidate3 : candidate;
+
   /** Every placement whose base lies inside a face-coordinate rectangle. */
   function within(
     face: Face,
@@ -399,7 +726,7 @@ export function flora(
         j1 = Math.min(n - 1, Math.floor((b1 + 1) / cellSize) + 1);
       for (let j = j0; j <= j1; j++)
         for (let i = i0; i <= i1; i++) {
-          const p = candidate(face, index, i, j);
+          const p = candidateOf(face, index, i, j);
           if (!p) continue;
           const c = faceCoordinates(p.up);
           if (c.face === face && c.a >= a0 && c.a < a1 && c.b >= b0 && c.b < b1)
@@ -409,18 +736,18 @@ export function flora(
     return out;
   }
   /** Solid collision proxies (trunks, logs, large rocks) near a point. */
-  function obstacles(v: V, metres: number) {
+  function obstacles(v: V, metres: number, include: LayerName[] = ["tree", "rock", "wood"]) {
     const c = faceCoordinates(v);
     const span =
       (metres + 3) / worldRadius / Math.abs(dot(v, basis(c.face).up)) ** 2;
-    const result: { id: string; up: V; radius: number; asset: AssetId }[] = [];
+    const result: { id: string; up: V; radius: number; asset: AssetId; height: number; scale: number }[] = [];
     for (const p of within(
       c.face,
       c.a - span,
       c.a + span,
       c.b - span,
       c.b + span,
-      ["tree", "rock", "wood"],
+      include,
     )) {
       if (p.deck) continue;
       if (p.asset === "log-01") {
@@ -449,6 +776,8 @@ export function flora(
             radius: footprint["log-01"]! * p.scale,
             asset: p.asset,
             id: p.id + ":" + t,
+            height: p.height,
+            scale: p.scale,
           });
         }
         continue;
@@ -460,6 +789,8 @@ export function flora(
           up: p.up,
           radius: r * p.scale,
           asset: p.asset,
+          height: p.height,
+          scale: p.scale,
         });
     }
     return result;
@@ -480,4 +811,4 @@ export function sharedFlora(
   if (!f) shared.set(key, (f = flora(seed, worldRadius, geo, terrain, rule)));
   return f;
 }
-const reliefRuleOf = (t: string) => (t === "relief-2" ? "relief-2" : "relief-1");
+const reliefRuleOf = (t: string) => (t === "relief-3" ? "relief-3" : t === "relief-2" ? "relief-2" : "relief-1");

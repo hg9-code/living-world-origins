@@ -3,7 +3,7 @@
 // texture; the evidence script uses the viewpoints. Presentation tooling
 // only: nothing here touches the simulation or any NPC observation.
 import { type V } from "../planet/geometry";
-import { continentIds, HYDRO, MOUNTAINS, PLAINS } from "./continents3";
+import { continentIds, HYDRO, LANDFORM, MOUNTAINS, PLAINS } from "./continents3";
 import { cellHabitats, spawnRegions, spawnSuitability, speciesAt } from "./ecosystems";
 import type { Geography } from "./geography";
 import { adjacent, locate, type Kind } from "./terrain";
@@ -91,7 +91,94 @@ export function continentViews(g: Geography): ContinentView[] {
   return out;
 }
 
-export const overlayModes = ["continents", "species", "spawn"] as const;
+export type HighlandView = {
+  continent: string;
+  name: "plateau" | "plateau-edge" | "mesa" | "rocky" | "meadow" | "valley" | "mountain-river" | "waterfall" | "mouth";
+  /** Plateau style of the cell looked at (plateau views). */
+  style?: string;
+  stand: number;
+  look: number;
+};
+/**
+ * Highland viewpoints of a continents-4 world (deterministic, in cell order
+ * from each continent's spawn region): a plateau top (standing on it,
+ * looking across), a plateau edge (from the foot of its scarp), a mesa
+ * (from open ground two to four cells away), rocky highland ground, an
+ * alpine meadow, a highland valley floor (looking along it), a mountain
+ * stream, a waterfall and a river mouth.
+ */
+export function highlandViews(g: Geography): HighlandView[] {
+  const a = g.atlas!;
+  if (!a.landform) return [];
+  const f = a.landform;
+  const kind = (n: number) => g.kind(n, 0);
+  const walk = (n: number) => ["grass", "forest", "scree", "pass", "rock"].includes(kind(n)) && !(a.hydro[n] & (HYDRO.river | HYDRO.lake));
+  const out: HighlandView[] = [];
+  const regions = spawnRegions(g);
+  continentIds.forEach((id, ci) => {
+    const dist = new Map([[regions[ci].cell, 0]]);
+    const order = [regions[ci].cell];
+    for (let i = 0; i < order.length; i++)
+      for (const m of adjacent(order[i]))
+        if (!dist.has(m) && a.continent[m] === ci) {
+          dist.set(m, dist.get(order[i])! + 1);
+          order.push(m);
+        }
+    const view = (v: Omit<HighlandView, "continent">) => out.push({ continent: id, ...v });
+    const style = (n: number) => (kind(n) === "forest" ? "forest" : kind(n) === "scree" ? "rocky" : f[n] === LANDFORM.meadow ? "alpine" : "grassland");
+    // Plateau interior: a plateau cell whose neighbours are all plateau.
+    const top = order.find((n) => f[n] === LANDFORM.plateau && walk(n) && adjacent(n).every((m) => f[m] === LANDFORM.plateau));
+    if (top !== undefined) view({ name: "plateau", style: style(top), stand: top, look: adjacent(top).find((m) => f[m] === LANDFORM.plateau)! });
+    // Scarp: open lower ground next to a plateau cell.
+    const foot = order.find((n) => f[n] !== LANDFORM.plateau && walk(n) && adjacent(n).some((m) => f[m] === LANDFORM.plateau));
+    if (foot !== undefined) {
+      const lookAt = adjacent(foot).find((m) => f[m] === LANDFORM.plateau)!;
+      view({ name: "plateau-edge", style: style(lookAt), stand: foot, look: lookAt });
+    }
+    const mesa = order.find((n) => f[n] === LANDFORM.mesa);
+    if (mesa !== undefined) {
+      const near = new Map([[mesa, 0]]);
+      const q = [mesa];
+      let stand: number | undefined;
+      for (let i = 0; i < q.length && stand === undefined; i++)
+        for (const m of adjacent(q[i]))
+          if (!near.has(m)) {
+            near.set(m, near.get(q[i])! + 1);
+            q.push(m);
+            if (near.get(m)! >= 3 && f[m] !== LANDFORM.mesa && walk(m) && a.terrain[m] === PLAINS) stand = m;
+          }
+      if (stand !== undefined) view({ name: "mesa", stand, look: mesa });
+    }
+    const rocky = order.find((n) => kind(n) === "scree" && a.terrain[n] === MOUNTAINS && adjacent(n).some((m) => ["ridge", "cliff"].includes(kind(m))));
+    if (rocky !== undefined) view({ name: "rocky", stand: rocky, look: adjacent(rocky).find((m) => ["ridge", "cliff"].includes(kind(m)))! });
+    // Meadow: the grassy meadow cell most surrounded by grassy meadow (the
+    // first such cell can sit against a rock knoll).
+    const grassy = (n: number) => f[n] === LANDFORM.meadow && ["grass", "pass"].includes(kind(n));
+    let meadow: number | undefined,
+      best = 1;
+    for (const n of order)
+      if (grassy(n) && walk(n)) {
+        const k = adjacent(n).filter(grassy).length;
+        if (k > best) (meadow = n), (best = k);
+      }
+    if (meadow !== undefined) view({ name: "meadow", stand: meadow, look: adjacent(meadow).find(grassy)! });
+    const valley = order.find((n) => f[n] === LANDFORM.valley && walk(n) && adjacent(n).filter((m) => f[m] === LANDFORM.valley).length >= 2);
+    if (valley !== undefined) view({ name: "valley", stand: valley, look: adjacent(valley).find((m) => f[m] === LANDFORM.valley)! });
+    const besideWater = (pick: (n: number) => boolean, name: HighlandView["name"]) => {
+      const m = order.find((n) => pick(n) && adjacent(n).some(walk));
+      if (m !== undefined) view({ name, stand: adjacent(m).find(walk)!, look: m });
+    };
+    besideWater((n) => !!(a.hydro[n] & HYDRO.stream), "mountain-river");
+    besideWater((n) => !!(a.hydro[n] & HYDRO.waterfall), "waterfall");
+    besideWater(
+      (n) => !!(a.hydro[n] & HYDRO.river) && adjacent(n).some((m) => kind(m) === "ocean" && !(a.hydro[m] & HYDRO.lake)),
+      "mouth",
+    );
+  });
+  return out;
+}
+
+export const overlayModes = ["continents", "species", "spawn", "landforms"] as const;
 export type OverlayMode = (typeof overlayModes)[number];
 const colours: Record<string, [number, number, number]> = {
   CONTINENT_A: [214, 92, 64],
@@ -138,6 +225,36 @@ export function overlayPixels(g: Geography, mode: OverlayMode, width = 768, heig
           else if (h & HYDRO.rapids) c = [90, 230, 255, 255];
           else if (h & HYDRO.river) c = [40, 110, 235, 235];
         }
+      } else if (mode === "landforms") {
+        // continents-4: plateaus, mesas, valleys, meadows, ranges, lakes.
+        const lf = a.landform?.[n] ?? -1;
+        const h = a.hydro[n];
+        c =
+          h & HYDRO.waterfall
+            ? [255, 255, 255, 255]
+            : h & HYDRO.lake
+              ? [120, 190, 255, 230]
+              : h & HYDRO.river
+                ? [40, 110, 235, 235]
+                : lf === LANDFORM.plateau
+                  ? g.kind(n, 0) === "forest"
+                    ? [30, 120, 60, 225]
+                    : g.kind(n, 0) === "scree"
+                      ? [150, 120, 100, 225]
+                      : [190, 210, 90, 225]
+                  : lf === LANDFORM.mesa
+                    ? [215, 110, 50, 240]
+                    : lf === LANDFORM.valley
+                      ? [90, 200, 160, 225]
+                      : lf === LANDFORM.meadow
+                        ? [240, 150, 220, 225]
+                        : lf === LANDFORM.range
+                          ? [110, 100, 95, 210]
+                          : lf === LANDFORM.hills
+                            ? [170, 150, 120, 190]
+                            : lf === LANDFORM.plain
+                              ? [235, 235, 210, 120]
+                              : [0, 0, 0, 0];
       } else if (a.continent[n] >= 0) {
         if (mode === "species") {
           let r = rich.get(n);
@@ -164,6 +281,8 @@ export function overlayLegend(g: Geography, mode: OverlayMode) {
         .map((c) => `${c.id}: ${(c.landShare * 100).toFixed(1)} % đất, núi/đồi ${(c.mountains * 100).toFixed(0)} %`)
         .join(" · ") + ` · đại dương ${(a.ocean * 100).toFixed(1)} % · đỏ A, vàng B, tím C; tối = núi/đồi; xanh = sông; lục lam = ghềnh; trắng = thác`
     );
-  if (mode === "species") return "Số loài có mặt và phù hợp mỗi ô (species-1): đỏ 0 → xanh lá 7+";
+  if (mode === "species") return "Số loài có mặt và phù hợp mỗi ô: đỏ 0 → xanh lá 7+";
+  if (mode === "landforms")
+    return "Địa hình (continents-4): xanh rừng = cao nguyên rừng, vàng lục = cao nguyên cỏ, nâu xám = cao nguyên đá, cam = mesa, ngọc = thung lũng, hồng = đồng cỏ núi cao, xám = dãy núi, be = đồi, xanh dương = sông/hồ, trắng = thác";
   return "Độ phù hợp spawn của người (0 đỏ → 1 xanh lá); trắng = vùng spawn đã chọn của mỗi lục địa";
 }

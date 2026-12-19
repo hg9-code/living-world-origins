@@ -99,11 +99,11 @@ Since OPT.3, LOD transitions are geomorphed and patch seams are continuous. All 
 
 Since the 12A.1R.2 authority migration, a version 2 checkpoint names its rules in `world = { geography, terrain, collision }`:
 
-- **Geography:** `fixture-1`, `continents-1`, `continents-2` (OPT.4) or `continents-3` (OPT.4R).
-- **Terrain:** `cells-1`, `relief-1` or `relief-2` (OPT.4).
-- **Collision:** `cells-1`, `trunks-1` or `trunks-2` (OPT.4).
+- **Geography:** `fixture-1`, `continents-1`, `continents-2` (OPT.4), `continents-3` or `continents-4` (OPT.4R).
+- **Terrain:** `cells-1`, `relief-1`, `relief-2` (OPT.4) or `relief-3` (OPT.4R highlands).
+- **Collision:** `cells-1`, `trunks-1`, `trunks-2` (OPT.4) or `trunks-3` (OPT.4R highlands).
 
-A `continents-3` world also names `ecosystem` (`ecosystems-1`) and `species` (`species-1`); these two keys exist exactly when the geography is `continents-3`.
+A `continents-3` world also names `ecosystem` (`ecosystems-1`) and `species` (`species-1`); these two keys exist exactly when the geography is `continents-3` or `continents-4`. The `natural4` preset (`continents-4`, `relief-3`, `trunks-3`, `ecosystems-2`, `species-2`) adds `fauna: wildlife-1`; that key exists only on natural4 worlds, and hosts refuse any other mix.
 
 Released rule ids are frozen: a change in output gets a new id (for example `continents-4`), never an edit of an existing one. Hosts reject ids they do not know, so an older host refuses a newer world instead of misreading it.
 
@@ -180,6 +180,33 @@ These are host-side planning tables, prepared for future independent populations
 **Distributed hosts.** Terrain workers and every host rebuild the same atlas from the seed and the geography id. `check-host.mjs --world natural3` asserts identical continent records on every replica, and the geography digest covers the atlas across processes.
 
 **Debug overlays** (natural3 page, "Lớp chẩn đoán"): continents, species richness and spawn suitability. They are presentation-only equirect textures on a sphere drawn from orbit.
+
+#### Highlands, water surfaces and wildlife (OPT.4R, natural4)
+
+`continents-4` reuses the continents-3 plates, calibration and 60/20/20 split unchanged, then shapes the mountain/hill class into landforms (`atlas.landform`): ridge, scarp, plateau, mesa, valley, alpine meadow and tarn. Plateaus, mesas and valleys stay inside the mountain/hill class; there is no fourth category. Each continent has a highland profile (`continents4Config`): A forested plateaus and broad valleys with large rivers, B grassland plateaus and mesas, C rocky plateaus, alpine meadows, steep valleys and tarns.
+
+- **Elevation.** Plateaus are flat-topped tables with scarp edges, mesas are small isolated tables with cliff rims, and valleys are carved along the river network. The field stays continuous: nothing follows cell edges.
+- **Hydrology.** Priority-flood lakes (tarns) fill depressions to a level spill height. Each river cell has a water level (`atlas.level`) that never rises downstream. Steps above a threshold become rapids or waterfalls. Rivers start at springs and headwaters and end at a mouth or a tarn; a river whose path reaches neither is dropped.
+- **relief-3.** Samples add `water` (surface elevation), `current`, `fall` and `open` (plateau, meadow and valley grass). River and lake surfaces are drawn at their own level from the patch builder, with banks cut so that water never covers dry ground. The authoritative `water(v)` gives depth and current: deep or fast water blocks walkers, and fords do not.
+- **trunks-3.** Vegetation is placed by slope, support and moisture. A plant stands only on supported dry ground below a cliff slope, and tilts slightly with the ground. Trees expose `height`, `perch` and `canopy` (`treeShape`) for birds and the sight queries.
+- **Materials.** Under relief-3, open highland grass softens the height rock term, sand stays on sea coasts, and meadows stay green below the snow line. Other reliefs are multiplied by exactly 1 and stay byte-identical.
+
+`species-2` / `ecosystems-2` add the highland biomes (plateau grassland, highland forest, alpine meadow, rocky summit, mountain valley, mesa summit) and species with locomotion (`walk` or `fly`), nesting and size. Diets stay plant-only.
+
+**Wildlife (`wildlife-1`, `src/biosphere/wildlife.ts`).** Ibex, hare and three birds (finch, chough, gull) are host-authoritative entities stored in their region (`Region.wildlife`), stepped with the region tick:
+
+- **Walkers.** Ibex and hare choose locally among five headings, under the same `blocked` rules as NPCs plus their own slope caps. Ibex reach steeper rock than hares; neither swims or crosses deep water.
+- **Birds.** Birds are 3D agents with states takeoff, flap, glide, soar, land, perch and nest. Each substep keeps the bird above the terrain, water and canopy floor (`floorAt`); slope lift and thermals give soaring. A bird lands on its own perch tree, on open ground with a clear sky, or on a cliff ledge for choughs, and goes around after refused approaches.
+- **Perception.** Every choice uses a bounded perception radius around the entity: no global map.
+- **Bounded motion.** Speed is bounded per species (`wildMaxStep`). `RegionAuthorityManager.fence` rejects a step that teleports, duplicates or ages an entity wrongly.
+- **Regions.** Entities move between regions on migration (`fauna.crossings`).
+- **Turnover.** Walker births and deaths keep the populations bounded.
+
+**Populations.** `Planet.populations` records one spawn region per continent (`populationRecords`), recomputed and verified on restore. Founders are still placed by the existing region-site rule, and no new RL is involved.
+
+**Assets.** `scripts/assets/generate-fauna.mjs` writes deterministic skinned GLBs (bird-01 with 12 joints, and deer-01, ibex-01, hare-01 with 14) with their clips. `validate.mjs` checks them strictly (category `creature`), and `creature-pose-check.mjs` checks the poses. The renderer maps each authoritative state to a clip and interpolates poses between ticks; animation never moves an entity.
+
+**Migration.** `world:migrate --model natural4` adds wildlife and population records. Migrating back to natural3 lists every removed entity in the report. NPC identity and memory are unchanged.
 
 #### Terrain materials and LOD (OPT.4)
 

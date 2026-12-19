@@ -68,7 +68,24 @@ for (const item of catalog.assets) {
   ids.add(item.id);
   assert.equal(item.version, 1);
   assert.equal(item.license, 'CC0-1.0');
-  assert.equal(item.source, 'scripts/assets/generate.py');
+  // Wildlife creatures (OPT.4R) come from the Node glTF generator; every
+  // other asset from the Blender generator.
+  const creature = item.category === 'creature';
+  assert.equal(
+    item.source,
+    creature ? 'scripts/assets/generate-fauna.mjs' : 'scripts/assets/generate.py',
+  );
+  if (creature) {
+    assert.ok(
+      item.rig &&
+        typeof item.rig.root === 'string' &&
+        Number.isInteger(item.rig.joints) &&
+        item.rig.joints >= 8 &&
+        item.rig.joints <= 32 &&
+        item.rig.forward === '+Z',
+    );
+    assert.ok(item.animations.length >= 4 && item.collision === null);
+  }
   assert.ok(floats(item.dimensions, 3) && item.dimensions.every((n) => n > 0));
   assert.ok(item.interaction.anchors.every((v) => floats(v, 3)));
   if (item.collision) {
@@ -116,6 +133,7 @@ for (const item of catalog.assets) {
         assert.ok(json.images[tex.source]);
       }
       const character = item.category === 'character';
+      const skinned = character || creature;
       const binary = (id) => accessor(json, bin, id);
       const min = [Infinity, Infinity, Infinity],
         max = [-Infinity, -Infinity, -Infinity];
@@ -173,7 +191,7 @@ for (const item of catalog.assets) {
               });
             }
           triangles += indexes.a.count / 3;
-          if (character) {
+          if (skinned) {
             const joints = binary(attr.JOINTS_0),
               weights = binary(attr.WEIGHTS_0);
             assert.equal(joints.a.count, p.a.count);
@@ -238,10 +256,11 @@ for (const item of catalog.assets) {
             Math.max(0.15, item.dimensions[i] * 0.32),
         ),
       );
-      if (character) {
+      if (skinned) {
+        assert.equal(json.skins.length, 1);
         const skin = json.skins[0],
           set = new Set(skin.joints);
-        assert.equal(set.size, 18);
+        assert.equal(set.size, character ? 18 : item.rig.joints);
         assert.equal(binary(skin.inverseBindMatrices).a.count, set.size);
         const parents = new Map();
         for (const parent of set)
@@ -256,13 +275,13 @@ for (const item of catalog.assets) {
             seen.add(cursor);
             cursor = parents.get(cursor);
           }
-          assert.equal(json.nodes[cursor].name, 'pelvis');
+          assert.equal(json.nodes[cursor].name, character ? 'pelvis' : item.rig.root);
         }
         assert.deepEqual(
           new Set(json.animations.map((a) => a.name)),
           new Set(item.animations),
         );
-        assert.equal(json.animations.length, 22);
+        assert.equal(json.animations.length, character ? 22 : item.animations.length);
         for (const a of json.animations) {
           assert.ok(
             a.channels.length &&

@@ -5,6 +5,7 @@
 - Nothing was measured on a physical GPU or mobile device: **PHYSICAL GPU: NOT TESTED**.
 - The Phase 12A.1R.2 gate stays open. OPT.5 and Phase 12A.2 have not started.
 - No new RL training algorithm was added.
+- **Second brief:** the highlands, hydrology, vegetation and wildlife of the `natural4` world are documented in [Highlands and wildlife (natural4)](#highlands-and-wildlife-natural4).
 
 **Scope.** A new world preset, `natural3`, with:
 
@@ -389,4 +390,396 @@ npm run world:migrate -- --import <transfer.json> --out <new.json> --model natur
 npm run build && npx vite preview --port 4182 --strictPort &
 PREVIEW_URL=http://localhost:4182/ SCREENSHOT_DIR=out RADIUS=128 python scripts/check-continents-visual.py
 SRC=out python3 docs/performance/opt4r/data/make-sheets.py
+```
+
+---
+
+## Highlands and wildlife (natural4)
+
+**Second OPT.4R brief.** Highland geography, levelled hydrology, slope-aware vegetation, wildlife and aerial life were added on top of the three-continent world.
+
+**Status: implemented, tested headless and measured on SwiftShader. Partially accepted: see [acceptance](#acceptance-122).**
+
+- **PHYSICAL GPU: NOT TESTED.**
+- The Phase 12A.1R.2 gate stays open. OPT.5 and Phase 12A.2 have not started.
+- No reinforcement learning was added or changed.
+
+**Scope.** A new world preset, `natural4`:
+
+| Rule | Id | What it adds |
+|---|---|---|
+| Geography | `continents-4` | continents-3 layout and split unchanged; landforms; levelled rivers; tarns |
+| Terrain | `relief-3` | water surface, current, fall, open-grass fields |
+| Collision | `trunks-3` | slope-aware vegetation; tree shape for birds |
+| Ecosystem | `ecosystems-2` | highland biomes |
+| Species | `species-2` | locomotion, nesting, size; ibex, hare, finch, chough, gull |
+| Fauna | `wildlife-1` | host-authoritative wildlife entities |
+
+natural3 and every older world keep their exact rules:
+
+- legacy, natural, natural2 and natural3 terrain and prop fixtures pass **unregenerated**, with 0 failures;
+- natural4 has its own fixtures, written once after the generator was final;
+- a world becomes natural4 only by creation or by explicit migration.
+
+All headless numbers use seed 73 at R 128 on one machine (Node 24), unless a seed range is given. The 10-seed ranges use seeds 73 and 1–9. Data is in [`opt4r/data/highlands/`](opt4r/data/highlands/).
+
+### H1. Geography: highlands inside the 60/20/20 split
+
+`continents-4` takes the continents-3 plates, calibration and class split unchanged, then shapes the mountain/hill class into landforms:
+
+- ridges and scarps;
+- plateaus, in four styles: forest, grassland, rocky and alpine;
+- mesas;
+- highland valleys;
+- alpine meadows;
+- tarns.
+
+Plateaus, mesas and valleys count as mountains/hills; there is no fourth category.
+
+| Measure (`node scripts/highlands-report.mjs`) | Target | Seeds 73, 1–9 |
+|---|---|---|
+| Ocean | 60 % | **59.9–60.1 %** |
+| Mountains and hills (with plateaus, mesas, valleys) | 20 % | **19.9–20.0 %** |
+| Plains | 20 % | **20.0–20.1 %** |
+| Land A / B / C | 40 / 35 / 25 % | unchanged from continents-3 |
+| Geography generation | – | 0.2–1.1 s per process, depending on machine load |
+
+Highland share of each continent's land (min–max over the 10 seeds):
+
+| | Plateau | Mesas (count) | Meadow | Valley | Tarns (count) |
+|---|---|---|---|---|---|
+| A: forested plateaus, valleys, large rivers | 2.6–13.2 % | 0 | 0.4–5.4 % | 1.5–5.5 % | 7–21 |
+| B: hills, grassland plateaus, mesas | 0.5–4.7 % | **6–9** | 0 % | 0–0.8 % | 0–1 |
+| C: rocky plateaus, meadows, steep valleys, lakes | 1.3–14.3 % | 1–3 | **2.0–10.8 %** | 1.0–7.1 % | 5–23 |
+
+- The identities hold on every seed, as configured and tested:
+  - A has forest plateaus and valleys;
+  - B has at least 3 mesas;
+  - C has rocky plateaus, tarns and more meadow than B.
+- **Weakness.** B's grassland plateaus are small (0.5–4.7 % of B's land). B reads as hills and mesas more than as broad grassland tablelands.
+
+### H2. Hydrology and water
+
+**Rivers.**
+- Each river cell carries a water level (`atlas.level`) that never rises downstream: **0 uphill links on all 10 seeds**.
+- Springs and headwaters start rivers. Waterfalls and rapids sit at level steps.
+- A river reaches the sea at a mouth or estuary, or ends in a tarn. Rivers whose path reaches neither were removed (some ended in ice cells).
+
+**Tarns.** Priority-flood lakes with one level surface.
+
+| Per seed (10 seeds) | Range |
+|---|---|
+| River cells | 296–382 |
+| Stream reaches / springs / headwaters | 74–112 / 50–65 / 54–74 |
+| Waterfalls / rapids | 3–12 / 29–52 |
+| Mouths / estuaries | 36–43 / 8–14 |
+| Tarn cells | 38–89 |
+
+**Surfaces (`relief-3`).**
+- River and lake water is drawn at its own level, not at sea level, with foam where water falls.
+- Banks are cut so the surface never covers dry ground (test 4).
+- The authoritative `water(v)` returns surface, depth, current and fall: deep or fast water (current > 0.8) blocks walkers, and shallow slow water is a ford (test 5).
+
+**Materials (relief-3 only).**
+- Open highland grass (plateau, meadow and valley) softens the height-rock term.
+- Sand stays on sea coasts.
+- Meadows stay green below the snow line.
+- Applied identically in the builder and the geomorph material (`patch-material.ts`). Other reliefs are multiplied by exactly 1, as the byte gates confirm.
+
+### H3. Vegetation (`trunks-3`)
+
+- **Placement.** Plants are placed by slope, support and moisture.
+  - Trees and logs never stand on cliffs or in water, and nothing floats or is buried (test 6).
+  - Plants tilt slightly with the ground.
+- **Tree shapes.** `treeShape` exposes height, perch and canopy radius per tree model, for birds and line-of-sight queries.
+- **Workers.** Terrain and prop workers now pass `trunks-3`. Without this, browser props would fall back to `trunks-1` and differ from the authoritative flora.
+
+### H4. Ecosystems and species
+
+**Highland biomes** (`ecosystems-2`): plateau grassland, highland forest, alpine meadow, rocky summit, mountain valley and mesa summit. Planet shares over 10 seeds:
+
+| Biome | Planet share |
+|---|---|
+| Highland forest | 3.7–6.9 % |
+| Rocky summit | 2.7–5.0 % |
+| Alpine meadow | 0.5–1.4 % |
+| Plateau grassland | 0.3–1.3 % |
+| Mesa summit | 0.15–0.4 % |
+| Mountain valley | 0.03–0.27 % |
+
+**Species** (`species-2`) adds locomotion, nesting and size:
+
+| Species | Locomotion |
+|---|---|
+| Ibex | walk; slope 48°, step 0.7 m, wading 0.35 m |
+| Hare | walk; 30°, 0.25 m, 0.12 m |
+| Deer | walk; 32°, as before |
+| Finch, chough, gull | fly |
+
+- Every diet is plants (grass, berry, shrub): no predation.
+- Every fauna species has a catalog model (test 7).
+- **No flower asset exists.** Meadows show grass and shrubs only.
+
+### H5. Wildlife (`wildlife-1`)
+
+Ibex, hare and the three birds are host-authoritative entities in their region (`Region.wildlife`), stepped with the region tick.
+
+**Walkers.**
+- Each step is a local choice among five headings, with an activity budget (graze, rest, walk).
+- Moves follow the NPC `blocked` rules plus the species caps: no cliffs, no deep or fast water (test 11).
+
+**Birds.** Birds are 3D agents with states takeoff, flap, glide, soar, land, perch and nest.
+- Every substep keeps the bird above the terrain, water and canopy floor.
+- Slope lift and thermals let choughs and gulls soar.
+- **Landing.** A bird lands:
+  - finches on their own perch tree;
+  - any bird on open ground under a clear sky;
+  - choughs on a cliff ledge.
+- **Go-around.** After two refused approach substeps, the bird climbs away and retries.
+- **Tests 9–10.** Bounded 3D paths never enter terrain, water or a canopy, and at least 80 % of landing attempts succeed (16/16 in a development probe).
+
+**Perception.** All choices use a bounded radius around the entity; there is no global map.
+
+**Authority.**
+- Speed is bounded per species (`wildMaxStep`).
+- `RegionAuthorityManager.fence` rejects teleported, duplicated or wrongly aged entities (test 13).
+- Entities migrate between regions (`fauna.crossings`).
+- Walker births and deaths keep populations bounded.
+
+**Host cost** (`node scripts/wildlife-bench.mjs 128 120`, 120 ticks, [data](opt4r/data/highlands/wildlife-bench-r128.json)):
+
+| | natural3 | natural4 |
+|---|---|---|
+| Create | 0.27 s | 1.90 s |
+| Advance, median / p95 | 3.2 / 7.0 ms | **30.6 / 75.4 ms** |
+| Restore | 0.50 ms | 0.72 ms |
+| Snapshot | 11.1 KB | 19.5 KB (cap 64 KB) |
+| Wildlife | 0 | 29: ibex 6, hare 7, finch 7, chough 4, gull 5 |
+| Region crossings in 120 ticks | – | 94 |
+| Entities ever below ground (sampled every 10 ticks) | – | **0** |
+
+- The sampled states cover every behaviour:
+
+| State | Samples |
+|---|---|
+| glide | 85 |
+| walk | 55 |
+| rest | 54 |
+| graze | 51 |
+| soar | 42 |
+| flap | 42 |
+| takeoff | 12 |
+| perch | 5 |
+| nest | 2 |
+
+- **Cost.** Advance is about 10× natural3, dominated, in development profiling, by bird floor queries against the flora. It fits a 1 s authoritative tick but is the main OPT.5 cost candidate.
+
+**Creature assets.** `scripts/assets/generate-fauna.mjs` is a deterministic Node glTF writer (Blender is not installed); the output is CC0.
+
+| Asset | Joints | Clips | Triangles, high / medium / low |
+|---|---|---|---|
+| bird-01 | 12 | FLAP, GLIDE, LAND, PERCH, PECK | 1066 / 492 / 316 |
+| deer-01 | 14 | IDLE, WALK, RUN, GRAZE, REST | 1890 / 886 / 810 |
+| ibex-01 | 14 | same as deer | 1874 / 826 / 730 |
+| hare-01 | 14 | same as deer | 1706 / 726 / 650 |
+
+- `assets:validate` checks them strictly (category `creature`: rig, joints, weights, clips, source, licence).
+- `creature-pose-check.mjs` checks every clip at 16 phases with three.js skinning ([data](opt4r/data/highlands/creature-poses.json)):
+  - feet stay on the ground (within 1.4 cm) in IDLE, WALK and GRAZE, and no pose sinks below 3.4 cm;
+  - REST lies on the ground;
+  - GRAZE lowers the head to 26 % (deer), 35 % (ibex) or 62 % (hare) of its standing height;
+  - the bird folds its wings when perched (span 0.38 vs 0.87 m) and its FLAP amplitude is 0.28 m.
+- This check found that REST sank deer 24 cm into the ground; the generator was fixed.
+- **Rendering.**
+  - Deer are drawn with deer-01, no longer primitives.
+  - Each authoritative state maps to a clip, and poses are interpolated between ticks. Animation never moves an entity.
+  - One bird rig serves the three birds with per-species tints.
+- **Limitation.** The models are stylised low-poly procedural animals, not production art.
+
+### H6. NPCs and populations
+
+- **Records.** `Planet.populations` records one spawn region per continent, verified on restore and on every replica.
+- **Founders are unchanged.** They are placed by the existing region-site rule: on seed 73 all humanoid founders are on A. B and C have spawn regions but no humanoid founders, so independent populations per continent are **PARTIAL**.
+- **Behaviour is unchanged.** NPCs keep their walking caps (no cliffs, no climbing, no deep water), their private memory and their bounded observations. They receive no wildlife, landform or continent data.
+- **No new RL** and no policy change.
+
+### H7. Checkpoints, migration and distributed hosts
+
+**Checkpoint validation.** Restore validates the fauna record and the population record, unique wildlife ids, `next ≥ top`, and each entity's region. Restore refuses:
+- natural3 worlds that carry wildlife;
+- natural4 rules mixed with other rules (test 15).
+
+**Migration.**
+- natural3 → natural4 adds wildlife and keeps NPC identity and memory.
+- natural4 → natural3 lists every removed entity in the report (test 14).
+- `node scripts/check-world-migration.mjs natural4`: PASS, covering:
+  - the legacy restore;
+  - migration and resource identity;
+  - NPC state unchanged;
+  - invalid input refused;
+  - verified rollback;
+  - 7 SIGKILL interruptions;
+  - adoption by a new host.
+- natural3: PASS.
+
+**A real legacy checkpoint.** A **copy** of `runs/host-8790/transfer.json` (legacy, R 32) was migrated to natural4 R 128. The original's sha256 is unchanged (`1240d0394b897e1e…`).
+- With `--stranded anchor`, 3 actors moved to their region anchor, each listed with its reason (obstacle); Fern-F and Deer-F were unchanged; 29 wildlife entities were added.
+- With `--stranded hold`, nothing moved and the same 3 are listed as stranded.
+- Reports: [`real-legacy-8790-to-natural4-128-*.report.json`](opt4r/data/highlands/).
+
+**Distributed hosts.**
+- `node scripts/check-host.mjs --world natural4 --radius 128` (also `--ecology`): PASS. Every replica has identical rules, fauna and population records, and quorum loss, coordinator recovery, interrupted handoff rollback and TCP partitions pass.
+- `npm run test:host` and `npm run test:host-cli`: PASS.
+- The geography, relief and water digest agrees across processes (test 16).
+
+### H8. Visual evidence
+
+Real captures come from `scripts/check-highlands-visual.py` against `npm run build` and `vite preview`, on SwiftShader (Chromium, 1200 × 800, DESKTOP_HIGH, natural4, seed 73, R 128).
+
+- **Capture runs.** The sheets combine three runs of the same build; only the meadow viewpoint pick (`atlas-views.ts`, debug only) changed before the last run:
+  - most views come from the first run;
+  - the second run re-framed the deer;
+  - the third re-picked the meadow and re-framed the perched bird.
+  - Each view's run is recorded in [`browser-views.json`](opt4r/data/highlands/browser-views.json).
+- **Wildlife timing.** Wildlife is shown after 60 authoritative ticks. A view that needs a state (for example a perched bird) advances at most 60 more ticks and records how many.
+
+| Sheet | Views |
+|---|---|
+| [planet-and-landforms](opt4r/visual/highlands/planet-and-landforms.webp) | 1 planet; 2–4 landform overlays of A, B, C |
+| [highland-landforms](opt4r/visual/highlands/highland-landforms.webp) | 5 forested plateau; 6 grassland plateau; 7 mesa; 8 rocky highlands; 9 alpine meadow; 10 highland valley; 12 trees on slopes; 20 open world |
+| [water](opt4r/visual/highlands/water.webp) | 11 mountain river; 11b waterfall; 11c river mouth |
+| [wildlife](opt4r/visual/highlands/wildlife.webp) | 13 deer on hills; 14 ibex; 15 hare; 16 bird over forest; 17 bird soaring over mountains; 18 bird perched on a tree; 19 NPC |
+
+**What the images show, honestly.**
+
+*Good:*
+- the planet;
+- forested plateau;
+- mesa (a flat-topped table with a scarp);
+- the mountain river and waterfall channel, with water at its own level between banks;
+- the ibex in rocky terrain;
+- the hare grazing on grass;
+- a finch flying over the coastal forest;
+- a chough soaring over a river valley and a mesa;
+- the deer with deer-01.
+
+*Weak:*
+- The **grassland plateau** is seen from below as a low scarp.
+- The **alpine meadow** view (a cell centre, no standable point) is dominated by rock around a small meadow.
+- The **highland valley** shows rapids with strong foam flecks.
+- In the **perched bird** view the 15 cm finch is inside the crown and is not discernible.
+- The **NPC** is partly behind a trunk; NPCs are not on a plateau, because founders spawn by the region-site rule.
+- The **deer** stands next to Nova (0.2 m apart): actors do not collide with each other, as before.
+
+**Browser measurements** (same runs, SwiftShader, [data](opt4r/data/highlands/browser-views.json)):
+
+| Ground views (18) | Range | Median |
+|---|---|---|
+| Frame rate | 4–18 fps | 7.5 fps |
+| Draw calls | 180–433 | – |
+| Triangles | 136 k–723 k | – |
+| Terrain convergence | – | 11.5 s, max 16.4 s |
+
+- Orbit views use 84–97 draw calls and 65–114 k triangles.
+- The JS heap reads 29.8–51 MB. Chromium quantises `performance.memory` without flags, so it is only a rough bound.
+- No page errors.
+- These are SwiftShader (CPU) numbers and say nothing about GPU frame rates. **PHYSICAL GPU: NOT TESTED.**
+
+**Patch cost at R 128** (`node scripts/patch-cost.mjs <world> 128`, ms per patch, [data](opt4r/data/highlands/patch-cost-r128.json)):
+
+| Span | natural3 build / morph / material | natural4 build / morph / material |
+|---|---|---|
+| 1 | 6.5 / 1.2 / 5.0 | 6.9 / 1.3 / 5.2 |
+| 0.25 | 4.8 / 0.8 / 4.6 | 5.8 / 1.0 / 7.2 |
+| 0.0625 | 5.0 / 0.8 / 8.6 | 5.7 / 1.0 / 11.3 |
+| 0.0156 | 4.9 / 0.8 / 9.9 | 5.8 / 1.0 / 11.4 |
+
+natural4 costs +6–20 % in the build (water surface) and +4–57 % in the material (open field, slope samples).
+
+### H9. Tests
+
+| Command | Result |
+|---|---|
+| `npm run typecheck` | PASS |
+| `npm test` | **PASS: 29 files, 262 tests**, including `tests/highlands.test.ts` (17 tests) |
+| `npm run build` | PASS |
+| `npm run test:host-cli` | PASS (default tick 4, ecology tick 3) |
+| `npm run test:host` | PASS |
+| `npm run assets:validate` | PASS: 20 assets, 60 files, 6.66 MB, maximum 7162 triangles |
+| `npm run assets:poses` (humanoid) | PASS |
+| `node scripts/assets/creature-pose-check.mjs` | PASS |
+| `node scripts/check-world-migration.mjs natural4` / `natural3` | PASS |
+| `node scripts/check-host.mjs --world natural4 --radius 128` (also `--ecology`) | PASS |
+
+**Byte gates** (`terrain-reference.mjs` and `props-reference.mjs --check`, 0 failures for each):
+
+| World | Terrain patches (mesh + pure) | Prop patches (mesh + pure) |
+|---|---|---|
+| legacy and natural | 5628 + 5628 | 4221 + 4221 |
+| natural2 | 2847 + 2847 | 1805 + 1805 |
+| natural3 | 2964 + 2964 | 1461 + 1461 |
+| natural4 (new) | 2971 + 2971 (self-check) | – |
+
+**Timeout note.** A full `npm test` run made while the SwiftShader capture loaded the CPU failed 5 tests in 4 files (the one inspected was a 5 s timeout). The run on an idle machine passed everything; no test or timeout was changed.
+
+### Acceptance 1–22
+
+| # | Criterion | Evidence | Status |
+|---|---|---|---|
+| 1 | natural3 preserved; new versioned ids | fixtures unregenerated; natural4 separate | PASS |
+| 2 | 3 continents, 60/20/20, A/B/C 40/35/25 | highlands-report, test 1 | PASS |
+| 3 | Continent identities (A/B/C) | test 2; table H1 | PASS (B plateaus small) |
+| 4 | Plateaus, mesas and valleys inside mountains/hills | test 1 | PASS |
+| 5 | Coherent mountain ranges | continents-3 ridges, unchanged | PARTIAL: not re-measured |
+| 6 | Plateau styles: forest, grassland, rocky, alpine | `plateauStyles`, views 5–8 | PARTIAL: grassland plateau view weak |
+| 7 | Mesas | B 6–9 per seed, view 7 | PASS |
+| 8 | Highland valleys | stats, view 10 | PARTIAL: view dominated by rapids |
+| 9 | Alpine meadows (grass, flowers, shrubs) | C 2–11 %, view 9 | PARTIAL: no flower asset; weak view |
+| 10 | Rivers: headwaters, lakes, rapids, waterfalls, mouths; never uphill | test 3; 0 uphill links | PASS |
+| 11 | Terrain-aware water surfaces | test 4, views 11 and 11b | PASS |
+| 12 | Fords and deep water; no walking through deep water | test 5 | PASS |
+| 13 | No floating, buried or cliff plants | test 6 | PASS |
+| 14 | Slope-aware deterministic vegetation | test 6, view 12, fixtures | PASS |
+| 15 | Deer, ibex, hare, birds | 29 entities; deer-01 | PASS |
+| 16 | Bird behaviours (takeoff to nest) | states sampled; tests 9–10 | PASS |
+| 17 | Bounded bird physics; never through terrain or trees | test 9; 0 below ground | PASS |
+| 18 | No omniscience | bounded perception; NPC data unchanged | PASS |
+| 19 | Skinned bird GLB with flap, glide, land, perch | validate, pose check, views 16–17 | PASS (stylised) |
+| 20 | NPC habitats; no cliffs, no climbing | unchanged NPC rules | PARTIAL: NPCs not on plateaus |
+| 21 | Independent populations per continent | population records | PARTIAL: B and C have no humanoid founders |
+| 22 | Authority, fencing, checkpoints, migration; measured performance | tests 12–16; host and migration checks; benchmarks | PASS (SwiftShader only) |
+
+### Open items (highlands)
+
+1. **Hardware.** PHYSICAL GPU: NOT TESTED. Every browser number is SwiftShader.
+2. **Populations.** No humanoid founders on B or C, and NPCs do not start on plateaus. Wiring spawn regions to founders needs a new population rule id.
+3. **Assets.**
+   - No flower or meadow-shrub asset.
+   - The animals are stylised procedural low-poly models.
+   - One bird rig is tinted for three species.
+4. **Views.** The grassland plateau, alpine meadow, highland valley and perched bird views are weak (see H8). The highland valley's foam reads too strong.
+5. **Scale.** At R 128, mesas and plateaus are small: cube cells are about 25 m.
+6. **Cost.**
+   - Wildlife advance is about 31 ms median per tick (about 10× natural3).
+   - World creation takes 1.9 s.
+   - Ground views converge in about 11.5 s on SwiftShader.
+7. **Actors overlap.** Actors still do not collide with each other (the deer next to Nova); this rule is unchanged.
+8. **Gate.** The Phase 12A.1R.2 gate stays open. Do not start OPT.5 or 12A.2 without review.
+
+### Reproduction (highlands)
+
+```bash
+npx vitest run tests/highlands.test.ts
+node scripts/highlands-report.mjs > highlands-report.json
+node scripts/wildlife-bench.mjs 128 120
+node scripts/patch-cost.mjs natural4 128
+node scripts/assets/generate-fauna.mjs && npm run assets:validate && node scripts/assets/creature-pose-check.mjs
+node scripts/terrain-reference.mjs --worlds natural4 --check tests/fixtures/terrain-reference-natural4.json.gz
+node scripts/props-reference.mjs --worlds natural4 --check tests/fixtures/props-reference-natural4.json.gz
+node scripts/check-world-migration.mjs natural4
+node scripts/check-host.mjs --world natural4 --radius 128
+npm run world:migrate -- --import <transfer.json> --out <new.json> --model natural4 --radius 128 --stranded anchor
+npm run build && npx vite preview --port 4182 --strictPort &
+PREVIEW_URL=http://localhost:4182/ SCREENSHOT_DIR=out python scripts/check-highlands-visual.py   # ONLY=<views> for a subset
+SRC=out python3 docs/performance/opt4r/data/make-highland-sheets.py
 ```

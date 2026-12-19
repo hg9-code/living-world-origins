@@ -13,6 +13,7 @@ import { faces, normal, type Face, type V } from "../planet/geometry";
 import {
   continentIds,
   HYDRO,
+  LANDFORM,
   MOUNTAINS,
   PLAINS,
   regionShares,
@@ -22,8 +23,8 @@ import {
 import type { Geography } from "./geography";
 import { adjacent, locate, point, size, type Kind } from "./terrain";
 
-export const ecosystemRules = ["ecosystems-1"] as const;
-export const speciesRules = ["species-1"] as const;
+export const ecosystemRules = ["ecosystems-1", "ecosystems-2"] as const;
+export const speciesRules = ["species-1", "species-2"] as const;
 export type EcosystemRule = (typeof ecosystemRules)[number];
 export type SpeciesRule = (typeof speciesRules)[number];
 
@@ -39,7 +40,22 @@ export const biomes = [
   "alpine",
   "tundra",
 ] as const;
-export type Biome = (typeof biomes)[number];
+/**
+ * ecosystems-2 (continents-4) adds highland habitats from the landforms:
+ * plateau grassland, highland forest, alpine meadow, rocky summit,
+ * mountain valley and mesa summit. ecosystems-1 never produces them.
+ */
+export const highlandBiomes = [
+  "plateau-grassland",
+  "highland-forest",
+  "alpine-meadow",
+  "rocky-summit",
+  "mountain-valley",
+  "mesa-summit",
+] as const;
+export type Biome = (typeof biomes)[number] | (typeof highlandBiomes)[number];
+/** ecosystems-2: the rules of a continents-4 (atlas-2) geography. */
+export const highlandRules = (g: Geography) => g.atlas?.version === "atlas-2";
 export const hazards = ["flood", "rapids", "waterfall", "rockfall", "cold"] as const;
 export type Hazard = (typeof hazards)[number];
 
@@ -89,6 +105,7 @@ const fresh = (a: Atlas, n: number) => !!(a.hydro[n] & (HYDRO.river | HYDRO.lake
 export function biomeOf(g: Geography, n: number): Biome {
   const a = g.atlas!;
   const k = g.kind(n, 0);
+  if (highlandRules(g)) return biomeOf2(g, n);
   if (k === "ocean") return a.hydro[n] & HYDRO.lake ? "lake" : "ocean";
   if (a.hydro[n] & HYDRO.river) return "river";
   if (k === "ice" || k === "cold") return "tundra";
@@ -96,6 +113,30 @@ export function biomeOf(g: Geography, n: number): Biome {
   if (a.hydro[n] & HYDRO.floodplain) return "floodplain";
   if (adjacent(n).some((m) => g.kind(m, 0) === "ocean" && !(a.hydro[m] & HYDRO.lake))) return "coast";
   if (k === "forest") return "forest";
+  return a.terrain[n] === MOUNTAINS ? "highland" : "grassland";
+}
+
+/**
+ * ecosystems-2 biome: highland landforms first (mesa and plateau surfaces,
+ * alpine meadows, highland valleys, rocky ground), then the ecosystems-1
+ * lowland biomes.
+ */
+function biomeOf2(g: Geography, n: number): Biome {
+  const a = g.atlas!;
+  const k = g.kind(n, 0);
+  const f = a.landform![n];
+  if (k === "ocean") return a.hydro[n] & HYDRO.lake ? "lake" : "ocean";
+  if (a.hydro[n] & HYDRO.tarn) return "lake";
+  if (a.hydro[n] & HYDRO.river) return "river";
+  if (k === "ice" || k === "cold") return "tundra";
+  if (f === LANDFORM.mesa) return "mesa-summit";
+  if (f === LANDFORM.meadow) return "alpine-meadow";
+  if (f === LANDFORM.plateau) return k === "forest" ? "highland-forest" : k === "scree" ? "rocky-summit" : "plateau-grassland";
+  if (f === LANDFORM.valley) return k === "forest" ? "highland-forest" : "mountain-valley";
+  if (k === "cliff" || k === "ridge" || k === "scree" || k === "pass") return "rocky-summit";
+  if (a.hydro[n] & HYDRO.floodplain) return "floodplain";
+  if (adjacent(n).some((m) => g.kind(m, 0) === "ocean" && !(a.hydro[m] & HYDRO.lake))) return "coast";
+  if (k === "forest") return a.terrain[n] === MOUNTAINS ? "highland-forest" : "forest";
   return a.terrain[n] === MOUNTAINS ? "highland" : "grassland";
 }
 
@@ -188,6 +229,19 @@ export type Species = {
         source: string;
       };
   notes?: string;
+  /**
+   * species-2: authoritative locomotion limits (wildlife-1 validates every
+   * move with them). Walkers: steepest slope (°), step (m), wading depth (m),
+   * current (m/s), speed (m/s). Fliers: cruise speed, glide ratio, turn
+   * radius (m) and terrain clearance (m).
+   */
+  locomotion?:
+    | { mode: "walk"; slope: number; step: number; wade: number; current: number; speed: number; width: number }
+    | { mode: "fly"; speed: number; glide: number; turnRadius: number; clearance: number; walk: number };
+  /** species-2 birds: where they nest and perch. */
+  nesting?: ("tree" | "cliff" | "ground")[];
+  /** Body length (m) for presentation scale. */
+  size?: number;
 };
 
 /**
@@ -345,6 +399,181 @@ export const speciesConfig = Object.freeze({
   ] as Species[]),
 });
 
+const flora2 = speciesConfig.species
+  .filter((x) => x.kind === "flora")
+  .map((x) => ({
+    ...x,
+    habitat: {
+      ...x.habitat,
+      ...(x.id === "pine" ? { "highland-forest": 1, "rocky-summit": 0.3, "mountain-valley": 0.6 } : {}),
+      ...(x.id === "oak" ? { "mountain-valley": 0.5 } : {}),
+      ...(x.id === "broadleaf" ? { "highland-forest": 0.7, "mountain-valley": 0.6 } : {}),
+      ...(x.id === "berry" ? { "mountain-valley": 0.8, "plateau-grassland": 0.5, "highland-forest": 0.6 } : {}),
+      ...(x.id === "grass"
+        ? { "plateau-grassland": 1, "alpine-meadow": 1, "mountain-valley": 0.9, "mesa-summit": 0.6, "rocky-summit": 0.3 }
+        : {}),
+      ...(x.id === "shrub" ? { "alpine-meadow": 0.8, "plateau-grassland": 0.6, "mesa-summit": 0.5, "rocky-summit": 0.4 } : {}),
+    },
+    notes: "trunks-3: slope-aware placement with stable support (flora.ts); no growth simulation.",
+  }));
+/**
+ * species-2 (natural4): species-1 flora with highland habitats; humanoids
+ * and deer as before (the deer keeps its population.ts simulation); ibex,
+ * hare and three birds are simulated by wildlife-1 (wildlife.ts) with the
+ * locomotion limits below. Every fauna diet is plants, seeds or
+ * invertebrate gleaning: no predation is simulated.
+ */
+export const species2Config = Object.freeze({
+  id: "species-2" as SpeciesRule,
+  species: Object.freeze([
+    ...flora2,
+    {
+      id: "humanoid",
+      kind: "fauna",
+      assets: ["humanoid-01"],
+      simulation: "active",
+      continents: ["CONTINENT_A", "CONTINENT_B", "CONTINENT_C"],
+      habitat: {
+        grassland: 1,
+        floodplain: 0.9,
+        forest: 0.8,
+        coast: 0.8,
+        "plateau-grassland": 0.8,
+        "mountain-valley": 0.9,
+        "highland-forest": 0.6,
+        highland: 0.6,
+        river: 0.3,
+      },
+      food: ["berry"],
+      water: { required: true, withinCells: 3 },
+      tolerance: { minC: 4, maxC: 34, minRain: 0.2, maxRain: 1.4 },
+      populationLimit: 12,
+      reproduction: { model: "none" },
+      locomotion: { mode: "walk", slope: 32, step: 0.3, wade: 0.5, current: 0.8, speed: 1.6, width: 0.55 },
+      notes: "Plant-only diet. Founders exist; no humanoid reproduction is simulated. No climbing.",
+      size: 1.8,
+    },
+    {
+      id: "deer",
+      kind: "fauna",
+      assets: ["deer-01"],
+      simulation: "active",
+      continents: ["CONTINENT_A", "CONTINENT_B"],
+      habitat: { grassland: 1, floodplain: 0.9, forest: 0.8, highland: 0.8, "mountain-valley": 0.8, "plateau-grassland": 0.7, coast: 0.4 },
+      food: ["grass", "berry"],
+      water: { required: true, withinCells: 4 },
+      tolerance: { minC: -2, maxC: 32, minRain: 0.2, maxRain: 1.3 },
+      populationLimit: 20,
+      reproduction: {
+        model: "sexual-lottery",
+        adultAgeTicks: 50,
+        intervalTicks: 60,
+        lifeSpanTicks: 480,
+        source: "population.ts turnover (grazers)",
+      },
+      locomotion: { mode: "walk", slope: 32, step: 0.3, wade: 0.5, current: 0.8, speed: 1.6, width: 0.55 },
+      notes: "The existing grazer actors (population.ts), unchanged; drawn with deer-01.",
+      size: 1.6,
+    },
+    {
+      id: "ibex",
+      kind: "fauna",
+      assets: ["ibex-01"],
+      simulation: "active",
+      continents: ["CONTINENT_C", "CONTINENT_A"],
+      habitat: { "rocky-summit": 1, "alpine-meadow": 1, "mesa-summit": 0.8, highland: 0.7, "mountain-valley": 0.5 },
+      food: ["grass", "shrub"],
+      water: { required: true, withinCells: 5 },
+      tolerance: { minC: -12, maxC: 24, minRain: 0.2, maxRain: 1.5 },
+      populationLimit: 10,
+      reproduction: {
+        model: "sexual-lottery",
+        adultAgeTicks: 120,
+        intervalTicks: 240,
+        lifeSpanTicks: 2400,
+        source: "wildlife.ts",
+      },
+      // Sure-footed on steep rock but never on cliffs (cliff cells: 88°).
+      locomotion: { mode: "walk", slope: 48, step: 0.7, wade: 0.35, current: 0.6, speed: 1.4, width: 0.3 },
+      size: 1.4,
+    },
+    {
+      id: "hare",
+      kind: "fauna",
+      assets: ["hare-01"],
+      simulation: "active",
+      continents: ["CONTINENT_B", "CONTINENT_A"],
+      habitat: { grassland: 1, "plateau-grassland": 1, "alpine-meadow": 0.7, coast: 0.6, floodplain: 0.7 },
+      food: ["grass", "berry"],
+      water: { required: false, withinCells: 0 },
+      tolerance: { minC: -6, maxC: 34, minRain: 0.1, maxRain: 1.1 },
+      populationLimit: 24,
+      reproduction: {
+        model: "sexual-lottery",
+        adultAgeTicks: 60,
+        intervalTicks: 120,
+        lifeSpanTicks: 1200,
+        source: "wildlife.ts",
+      },
+      locomotion: { mode: "walk", slope: 30, step: 0.25, wade: 0.12, current: 0.3, speed: 2.4, width: 0.2 },
+      size: 0.5,
+    },
+    {
+      id: "finch",
+      kind: "fauna",
+      assets: ["bird-01"],
+      simulation: "active",
+      continents: ["CONTINENT_A", "CONTINENT_B", "CONTINENT_C"],
+      habitat: { forest: 1, "highland-forest": 1, "mountain-valley": 0.8, grassland: 0.6, floodplain: 0.6 },
+      food: ["grass", "berry"],
+      water: { required: true, withinCells: 6 },
+      tolerance: { minC: -4, maxC: 34, minRain: 0.3, maxRain: 1.5 },
+      populationLimit: 16,
+      reproduction: { model: "none" },
+      locomotion: { mode: "fly", speed: 7, glide: 4, turnRadius: 3, clearance: 1.5, walk: 0.3 },
+      nesting: ["tree"],
+      notes: "Seed-eater: perches and nests in trees, feeds on grassland seeds.",
+      size: 0.16,
+    },
+    {
+      id: "chough",
+      kind: "fauna",
+      assets: ["bird-01"],
+      simulation: "active",
+      continents: ["CONTINENT_C", "CONTINENT_A"],
+      habitat: { "alpine-meadow": 1, "rocky-summit": 1, "mesa-summit": 0.8, "plateau-grassland": 0.6 },
+      food: ["grass", "berry"],
+      water: { required: false, withinCells: 0 },
+      tolerance: { minC: -14, maxC: 24, minRain: 0.2, maxRain: 1.5 },
+      populationLimit: 10,
+      reproduction: { model: "none" },
+      locomotion: { mode: "fly", speed: 9, glide: 9, turnRadius: 6, clearance: 2.5, walk: 0.5 },
+      nesting: ["cliff"],
+      notes: "Mountain soarer: cliff nests, rides slope lift, gleans seeds and insects on alpine meadows.",
+      size: 0.38,
+    },
+    {
+      id: "gull",
+      kind: "fauna",
+      assets: ["bird-01"],
+      simulation: "active",
+      continents: ["CONTINENT_A", "CONTINENT_B", "CONTINENT_C"],
+      habitat: { coast: 1, river: 0.5, lake: 0.6, floodplain: 0.4 },
+      food: ["berry", "grass"],
+      water: { required: true, withinCells: 3 },
+      tolerance: { minC: -8, maxC: 34, minRain: 0.1, maxRain: 1.5 },
+      populationLimit: 12,
+      reproduction: { model: "none" },
+      locomotion: { mode: "fly", speed: 10, glide: 12, turnRadius: 7, clearance: 2.5, walk: 0.5 },
+      nesting: ["cliff", "ground"],
+      notes: "Coastal glider; may cross straits between continents when its energy allows.",
+      size: 0.45,
+    },
+  ] as Species[]),
+});
+/** Species rules of a geography: species-2 on continents-4, else species-1. */
+export const speciesOf = (g: Geography) => (highlandRules(g) ? species2Config : speciesConfig);
+
 /** Suitability (0–1) of a habitat for a species (ignores its continent list). */
 export function suitability(s: Species, h: Habitat) {
   const pref = s.habitat[h.biome] ?? 0;
@@ -396,7 +625,7 @@ function waterWithin(g: Geography, n: number, r: number) {
 export function speciesDistribution(g: Geography) {
   const a = g.atlas!;
   const hab = cellHabitats(g);
-  return speciesConfig.species.map((s) => {
+  return speciesOf(g).species.map((s) => {
     const byContinent = continentIds.map((id, ci) => {
       let area = 0,
         cells = 0;
@@ -427,8 +656,8 @@ export function speciesAt(g: Geography, n: number) {
   const c = a.continent[n];
   if (c < 0) return [];
   const h = cellHabitats(g)[n];
-  return speciesConfig.species
-    .filter((s) => s.continents.includes(continentIds[c]) && suitability(s, h) >= 0.5)
+  return speciesOf(g)
+    .species.filter((s) => s.continents.includes(continentIds[c]) && suitability(s, h) >= 0.5)
     .map((s) => s.id);
 }
 
@@ -450,10 +679,16 @@ export function spawnSuitability(g: Geography, n: number) {
   if (!ring.every((m) => ["grass", "forest", "rock"].includes(g.kind(m, 0)))) return 0;
   const water = waterWithin(g, n, 2) ? 1 : waterWithin(g, n, 4) ? 0.5 : 0;
   if (!water) return 0;
-  const food =
-    ring.filter((m) => ["grassland", "forest", "floodplain", "coast"].includes(cellHabitats(g)[m].biome)).length /
-    ring.length;
-  const gentle = a.terrain[n] === PLAINS ? 1 : 0.5;
+  // ecosystems-2: plateau grasslands, highland valleys and highland forests
+  // also feed a population; plateau and valley floors are gentle ground
+  // (cliffs and ridges are excluded by the ring test above).
+  const highland = highlandRules(g);
+  const foodBiomes = highland
+    ? ["grassland", "forest", "floodplain", "coast", "plateau-grassland", "mountain-valley", "highland-forest"]
+    : ["grassland", "forest", "floodplain", "coast"];
+  const food = ring.filter((m) => foodBiomes.includes(cellHabitats(g)[m].biome)).length / ring.length;
+  const f = highland ? a.landform![n] : -1;
+  const gentle = a.terrain[n] === PLAINS ? 1 : f === LANDFORM.plateau || f === LANDFORM.valley ? 0.8 : 0.5;
   const climate = h.temperatureC >= 10 && h.temperatureC <= 28 ? 1 : 0.5;
   return 0.35 * water + 0.3 * food + 0.2 * gentle + 0.15 * climate;
 }
@@ -531,14 +766,16 @@ export function ecosystemSummary(g: Geography) {
       hazards: hz,
       /** Plant-food habitat share × growth multiplier (resource abundance). */
       plantAbundance: (food / landArea) * ecosystemsConfig.continents[id].growth,
-      species: speciesConfig.species.filter((s) => s.continents.includes(id)).map((s) => s.id),
+      species: speciesOf(g)
+        .species.filter((s) => s.continents.includes(id))
+        .map((s) => s.id),
     };
   });
 }
 
-/** Catalog assets required by species-1 that do not exist, by species. */
-export function missingAssets(catalog: Set<string>) {
-  return speciesConfig.species
+/** Catalog assets required by a species rule that do not exist, by species. */
+export function missingAssets(catalog: Set<string>, rules: { species: readonly Species[] } = speciesConfig) {
+  return rules.species
     .map((s) => ({
       species: s.id,
       missing: s.assets.length ? s.assets.filter((x) => !catalog.has(x)) : ["(no model defined)"],

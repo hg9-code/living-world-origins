@@ -123,6 +123,110 @@ export const continents3Config = Object.freeze({
 });
 export type Continents3Config = typeof continents3Config;
 
+/**
+ * Highland landforms of `continents-4` (OPT.4R highlands), per continent.
+ * Base metres are R-independent (relief rules scale them). Every landform
+ * lives inside the mountains/hills class: plateaus, mesas, highland valleys,
+ * alpine meadows and mountain lakes never change a cell's terrain class, so
+ * the 60 / 20 / 20 split and the continent layout equal continents-3.
+ */
+export type HighlandProfile = {
+  id: ContinentId;
+  /** Plateau field threshold (higher = fewer plateaus) and rise (base m). */
+  plateauThreshold: number;
+  plateauLift: number;
+  /** Plateau surface: forested, grassland or rocky (alpine above the treeline). */
+  plateauStyle: "forest" | "grassland" | "rocky";
+  /** Mesas / table mountains: count, radius (cells) and rise (base m). */
+  mesas: number;
+  mesaRadius: [number, number];
+  mesaLift: [number, number];
+  /** Highland valley network: depth (base m) and line width (field units). */
+  valleyDepth: number;
+  valleyWidth: number;
+  /** Mountain lakes carved in highland valleys. */
+  lakes: number;
+  /** Alpine meadows above this base height (Infinity: none). */
+  meadowHeight: number;
+  /** No forest above this base height. */
+  treeline: number;
+};
+export const continents4Config = Object.freeze({
+  /** Water surface of a river this far below its cell (base m). */
+  bank: 0.22,
+  /**
+   * Depression depth (base m) that holds a lake: highland basins from this
+   * depth, lowland basins (plains) from `basinDepth`.
+   */
+  lakeDepth: 0.3,
+  basinDepth: 0.6,
+  profiles: Object.freeze([
+    // Broad ranges with forested plateaus, wide highland valleys.
+    Object.freeze({
+      id: "CONTINENT_A",
+      plateauThreshold: 0.1,
+      plateauLift: 1.45,
+      plateauStyle: "forest",
+      mesas: 0,
+      mesaRadius: [0.6, 1.2],
+      mesaLift: [1.0, 1.6],
+      valleyDepth: 0.9,
+      valleyWidth: 0.075,
+      lakes: 2,
+      meadowHeight: 2.7,
+      treeline: 2.95,
+    }),
+    // Rolling hills with grassland plateaus, isolated mesas and table
+    // mountains.
+    Object.freeze({
+      id: "CONTINENT_B",
+      plateauThreshold: 0.02,
+      plateauLift: 1.15,
+      plateauStyle: "grassland",
+      mesas: 9,
+      mesaRadius: [0.45, 1.3],
+      mesaLift: [1.1, 2.1],
+      valleyDepth: 0.45,
+      valleyWidth: 0.06,
+      lakes: 1,
+      meadowHeight: Infinity,
+      treeline: 3.6,
+    }),
+    // Rugged highlands: rocky plateaus, alpine meadows, steep valleys,
+    // mountain lakes, short steep rivers.
+    Object.freeze({
+      id: "CONTINENT_C",
+      plateauThreshold: 0.06,
+      plateauLift: 1.35,
+      plateauStyle: "rocky",
+      mesas: 3,
+      mesaRadius: [0.8, 1.6],
+      mesaLift: [1.0, 1.5],
+      valleyDepth: 1.25,
+      valleyWidth: 0.07,
+      lakes: 4,
+      meadowHeight: 2.9,
+      treeline: 3.1,
+    }),
+  ] as HighlandProfile[]),
+});
+export type Continents4Config = typeof continents4Config;
+
+/** Landform per cell (continents-4). Plains and hills are the base classes. */
+export const LANDFORM = Object.freeze({
+  water: 0,
+  plain: 1,
+  hills: 2,
+  range: 3,
+  plateau: 4,
+  mesa: 5,
+  valley: 6,
+  meadow: 7,
+  lake: 8,
+});
+export const landformNames = ["water", "plain", "hills", "range", "plateau", "mesa", "valley", "meadow", "lake"] as const;
+export type LandformName = (typeof landformNames)[number];
+
 /** Hydrology flags per cell (bit set). */
 export const HYDRO = Object.freeze({
   river: 1,
@@ -135,6 +239,12 @@ export const HYDRO = Object.freeze({
   waterfall: 128,
   floodplain: 256,
   lake: 512,
+  /** continents-4: a lake above sea level in a highland basin. */
+  tarn: 1024,
+  /** continents-4: a headwater on a plateau, mesa or alpine meadow. */
+  spring: 2048,
+  /** continents-4: a river reach inside the mountains/hills class. */
+  stream: 4096,
 });
 /** Terrain class per cell: 0 ocean or lake, 1 plains, 2 mountains/hills. */
 export const OCEAN = 0,
@@ -168,10 +278,29 @@ export type ContinentStats = {
     floodplain: number;
     lakes: number;
   };
+  /** continents-4 only: highland landforms and highland hydrology. */
+  highlands?: HighlandStats;
+};
+export type HighlandStats = {
+  /** Area shares of the continent's land. */
+  plateau: number;
+  mesa: number;
+  valley: number;
+  meadow: number;
+  /** Connected plateaus, mesas, valley systems; mountain lakes; springs; stream reaches. */
+  plateaus: number;
+  mesas: number;
+  valleys: number;
+  tarns: number;
+  springs: number;
+  streams: number;
+  /** Plateau surfaces by style (cells). */
+  plateauStyles: Record<"forest" | "grassland" | "rocky" | "alpine", number>;
 };
 
 export type Atlas = {
-  version: "atlas-1";
+  /** atlas-1: continents-3; atlas-2: continents-4 (adds landforms and water levels). */
+  version: "atlas-1" | "atlas-2";
   config: Continents3Config;
   /** Generation attempt that produced a valid layout (0 normally). */
   attempt: number;
@@ -188,6 +317,13 @@ export type Atlas = {
   flow: Float64Array;
   /** Base (R-independent) elevation at cell centres, metres. */
   height: Float64Array;
+  /** continents-4: landform per cell (`LANDFORM`). */
+  landform?: Uint8Array;
+  /**
+   * continents-4: water surface (base m) of river and lake cells, NaN
+   * elsewhere; never rises downstream.
+   */
+  level?: Float64Array;
   /** Planet shares by area. */
   ocean: number;
   lakes: number;
@@ -267,7 +403,12 @@ function rotation(a: number, b: number, c: number) {
 
 type Plate = { centre: V; e: V; g: V; aspect: number };
 
-export function continents3(seed: number, config: Continents3Config = continents3Config): Geography & { atlas: Atlas } {
+export function continents3(
+  seed: number,
+  config: Continents3Config = continents3Config,
+  /** continents-4: highland landforms and water levels (absent: continents-3). */
+  highlands?: Continents4Config,
+): Geography & { atlas: Atlas } {
   const P = config.profiles;
   const n1 = gradientNoise(seed * 11 + 1),
     n2 = gradientNoise(seed * 11 + 2),
@@ -512,6 +653,44 @@ export function continents3(seed: number, config: Continents3Config = continents
     tauCliff = quantile(mRough, mArea, 0.9);
 
   const passAt = (v: V) => fbm(n7, v, 5.5, 2);
+
+  // ------------------------------------------- highlands (continents-4) ----
+  // Continuous landform fields evaluated at any direction; cell landforms
+  // are the same fields at cell centres. None of them reads or changes the
+  // terrain class (ruggedness `rough` and its median `tau`).
+  const H = highlands;
+  const HP = H?.profiles;
+  const n8 = gradientNoise(seed * 11 + 8),
+    n9 = gradientNoise(seed * 11 + 9),
+    n10 = gradientNoise(seed * 11 + 10),
+    n11 = gradientNoise(seed * 11 + 11),
+    n12 = gradientNoise(seed * 11 + 12);
+  const hblend = (weights: number[], key: keyof HighlandProfile) =>
+    weights.reduce((acc, x, i) => acc + x * (HP![i][key] as number), 0);
+  /** 0 on plains, 1 inside the mountains/hills class (narrow transition). */
+  const hillZone = (r: number) => smooth01((r - tau) / (0.3 * tau));
+  /** 1 on the rugged ranges (ridges and cliffs). */
+  const rangeZone = (r: number) => smooth01((r - tauRidge) / Math.max(1e-6, tauCliff - tauRidge));
+  /**
+   * Plateau mask: a noise field above a per-continent threshold, inside the
+   * hills but outside the rugged ranges. The final smoothstep is narrow
+   * (steep scarps) except where a ramp field opens a gentle access route.
+   */
+  function plateauAt(u: V, weights: number[], r: number) {
+    const zone = hillZone(r) * (1 - rangeZone(r));
+    if (zone <= 0) return 0;
+    const pf = fbm(n8, u, 2.4, 4) + 0.06 * fbm(n9, u, 13, 2) - hblend(weights, "plateauThreshold");
+    const raw = smooth01(pf / 0.08) * zone;
+    const ramp = clamp01((-0.16 - fbm(n10, u, 6.5, 2)) / 0.12);
+    const lo = 0.42 - 0.32 * ramp,
+      hi = 0.58 + 0.32 * ramp;
+    return smooth01((raw - lo) / (hi - lo));
+  }
+  type MesaSite = { v: V; rho: number; cos: number; top: number };
+  type LakeSite = { v: V; rho: number; cos: number; depth: number };
+  const mesaSites: MesaSite[] = [],
+    lakeSites: LakeSite[] = [];
+
   function elevation(v: V) {
     const u = normal(v);
     const e = evalAt(u);
@@ -528,14 +707,113 @@ export function continents3(seed: number, config: Continents3Config = continents
       m * (2.4 - 1.6 * pass) +
       1.1 * blend(e.weights, "highland") * clamp01(c / 0.3) +
       0.4 * lat;
-    return { height, mountain: m * (1 - 0.5 * pass), coast: c, rugged: r };
+    if (!H) return { height, mountain: m * (1 - 0.5 * pass), coast: c, rugged: r, plateau: 0, mesa: 0, valley: 0 };
+    let h = height,
+      mount = m * (1 - 0.5 * pass);
+    // Plateau: an elevated surface with gentle summit variation.
+    const pl = c > 0 ? plateauAt(u, e.weights, r) : 0;
+    if (pl > 0) {
+      const top =
+        0.3 +
+        Math.min(1.2, Math.max(0, c * 4)) +
+        hblend(e.weights, "plateauLift") +
+        0.12 * fbm(n11, u, 9, 2) +
+        0.4 * lat;
+      h += (top - h) * pl;
+      mount = mount * (1 - pl) + 0.06 * pl;
+    }
+    // Mesas and table mountains: flat tops, steep eroded sides.
+    let mesa = 0;
+    for (const s of mesaSites) {
+      const cosd = dot(u, s.v);
+      if (cosd < s.cos) continue;
+      const d = (Math.acos(Math.min(1, cosd)) / s.rho) * (1 + 0.22 * fbm(n12, u, 31, 2));
+      const mm = smooth01((1 - d) / 0.14);
+      if (mm <= 0) continue;
+      h += (s.top + 0.05 * fbm(n9, u, 40, 2) - h) * mm;
+      mount = mount * (1 - mm) + 0.05 * mm;
+      mesa = Math.max(mesa, mm);
+    }
+    // Highland valleys: the zero lines of a noise field inside the hills
+    // form a connected network of lowered, smoother floors.
+    const vf = Math.abs(fbm(n10, u, 1.8, 3));
+    const val = smooth01(1 - vf / hblend(e.weights, "valleyWidth")) * hillZone(r) * (1 - pl) * (1 - mesa);
+    if (val > 0) {
+      h -= hblend(e.weights, "valleyDepth") * val * clamp01((h - 0.6) / 1.5);
+      mount *= 1 - 0.85 * val;
+    }
+    // Mountain lake basins (filled by the drainage below).
+    for (const l of lakeSites) {
+      const cosd = dot(u, l.v);
+      if (cosd < l.cos) continue;
+      const d = (Math.acos(Math.min(1, cosd)) / l.rho) * (1 + 0.2 * fbm(n12, u, 23, 2));
+      if (d < 1) h -= l.depth * smooth01((1 - d) / 0.6);
+    }
+    return { height: h, mountain: mount, coast: c, rugged: r, plateau: pl, mesa, valley: val };
+  }
+  if (H) {
+    // Sites from a pre-pass of the continuous fields at cell centres.
+    const pre = centres.map((c, n) => (owner[n] >= 0 ? elevation(c) : undefined));
+    const cellAngle = Math.PI / 2 / size;
+    const order = landIdx.slice().sort((a, b) => hash(seed, a, 71) - hash(seed, b, 71) || a - b);
+    const near = (v: V, sites: { v: V }[], cells: number) =>
+      sites.some((s) => Math.acos(Math.min(1, dot(v, s.v))) < cells * cellAngle);
+    // Plains centres within three cells (a mesa never reaches a plains cell).
+    const plainsGap = (n: number) => {
+      let best = Infinity;
+      for (let dy = -3; dy <= 3; dy++)
+        for (let dx = -3; dx <= 3; dx++) {
+          const m = locate(point(n, dx, dy));
+          if (owner[m] >= 0 && rough[m] <= tau)
+            best = Math.min(best, Math.acos(Math.min(1, dot(centres[n], centres[m]))));
+        }
+      return best;
+    };
+    for (let i = 0; i < 3; i++) {
+      const prof = HP![i];
+      let placed = 0;
+      for (const n of order) {
+        if (placed >= prof.mesas) break;
+        const e = pre[n]!;
+        if (owner[n] !== i || rough[n] <= tau || rough[n] >= tauRidge || e.plateau > 0.2 || field[n] < 0.1) continue;
+        if (near(centres[n], mesaSites, 4)) continue;
+        const want = cellAngle * (prof.mesaRadius[0] + (prof.mesaRadius[1] - prof.mesaRadius[0]) * hash(seed, n, 72));
+        const rho = Math.min(want, 0.9 * plainsGap(n));
+        if (rho < 0.4 * cellAngle) continue;
+        const top = e.height + prof.mesaLift[0] + (prof.mesaLift[1] - prof.mesaLift[0]) * hash(seed, n, 73);
+        mesaSites.push({ v: centres[n], rho, cos: Math.cos(1.4 * rho), top });
+        placed++;
+      }
+    }
+    for (let i = 0; i < 3; i++) {
+      const prof = HP![i];
+      let placed = 0;
+      for (const n of order) {
+        if (placed >= prof.lakes) break;
+        const e = pre[n]!;
+        if (owner[n] !== i || rough[n] <= tau || e.valley < 0.55 || e.plateau > 0.2 || e.mesa > 0) continue;
+        if (field[n] < 0.12 || Math.abs(centres[n][1]) > 0.8) continue;
+        if (near(centres[n], lakeSites, 5) || near(centres[n], mesaSites, 3)) continue;
+        const rho = cellAngle * (0.8 + 0.5 * hash(seed, n, 74));
+        lakeSites.push({ v: centres[n], rho, cos: Math.cos(1.3 * rho), depth: 0.7 + 0.4 * hash(seed, n, 75) });
+        placed++;
+      }
+    }
   }
 
   const kinds: Kind[] = new Array(count);
   const terrainClass = new Uint8Array(count);
   const height = new Float64Array(count);
+  // continents-4 landform fields at cell centres.
+  const plateauC = new Float64Array(count),
+    mesaC = new Float64Array(count),
+    valleyC = new Float64Array(count);
   for (let n = 0; n < count; n++) {
-    height[n] = elevation(centres[n]).height;
+    const ev = elevation(centres[n]);
+    height[n] = ev.height;
+    plateauC[n] = ev.plateau;
+    mesaC[n] = ev.mesa;
+    valleyC[n] = ev.valley;
     if (owner[n] < 0) {
       kinds[n] = "ocean";
       continue;
@@ -548,6 +826,25 @@ export function continents3(seed: number, config: Continents3Config = continents
   }
   for (let n = 0; n < count; n++)
     if ((kinds[n] === "ridge" || kinds[n] === "cliff") && passAt(centres[n]) < -0.16) kinds[n] = "pass";
+  // continents-4: landform of each land cell; plateau, mesa and valley
+  // surfaces are walkable ground (their scarps are real slopes in the relief).
+  const landform = H ? new Uint8Array(count) : undefined;
+  if (landform)
+    for (let n = 0; n < count; n++) {
+      if (owner[n] < 0) continue;
+      const cold = kinds[n] === "ice" || kinds[n] === "cold";
+      if (terrainClass[n] === PLAINS) landform[n] = LANDFORM.plain;
+      else if (!cold && mesaC[n] > 0.5) {
+        landform[n] = LANDFORM.mesa;
+        kinds[n] = owner[n] === 2 || hash(seed, n, 76) < 0.3 ? "scree" : "grass";
+      } else if (!cold && plateauC[n] > 0.5) {
+        landform[n] = LANDFORM.plateau;
+        kinds[n] = HP![owner[n]].plateauStyle === "rocky" && hash(seed, n, 77) < 0.55 ? "scree" : "grass";
+      } else if (!cold && valleyC[n] > 0.5) {
+        landform[n] = LANDFORM.valley;
+        kinds[n] = "grass";
+      } else landform[n] = rough[n] > tauScree ? LANDFORM.range : LANDFORM.hills;
+    }
 
   // ------------------------------------------------------- hydrology ----
   const { down, order } = drainage(kinds, height);
@@ -567,7 +864,81 @@ export function continents3(seed: number, config: Continents3Config = continents
   }
   const threshold = (n: number) => P[Math.max(0, owner[n])].riverFlow;
   const rivers: number[] = [];
-  for (const n of order) {
+  // continents-4: mountain lakes fill the depressions left by the priority
+  // flood (fill level − ground > lakeDepth); one flat surface per lake at
+  // its spill height. Rivers then get water levels that never rise
+  // downstream, from their cell's ground minus a bank down to the sea.
+  let level: Float64Array | undefined;
+  if (H) {
+    const fill = new Float64Array(count);
+    for (let n = 0; n < count; n++) fill[n] = height[n];
+    for (const n of order) fill[n] = Math.max(fill[down[n]] + 1e-4, height[n]);
+    const basin = new Int8Array(count).fill(-1);
+    for (let n = 0; n < count; n++)
+      if (
+        owner[n] >= 0 &&
+        kinds[n] !== "ice" &&
+        kinds[n] !== "cold" &&
+        fill[n] - height[n] > (terrainClass[n] === MOUNTAINS ? H.lakeDepth : H.basinDepth)
+      )
+        basin[n] = 0;
+    const tarns = components(basin);
+    const top = tarns.sizes.map(() => -Infinity);
+    for (let n = 0; n < count; n++) if (basin[n] === 0) top[tarns.id[n]] = Math.max(top[tarns.id[n]], fill[n]);
+    level = new Float64Array(count).fill(NaN);
+    for (let n = 0; n < count; n++)
+      if (basin[n] === 0) {
+        level[n] = top[tarns.id[n]];
+        kinds[n] = "deep";
+        hydro[n] |= HYDRO.lake | HYDRO.tarn;
+        landform![n] = LANDFORM.lake;
+      }
+    const isRiver = new Uint8Array(count);
+    for (const n of order)
+      if (!(hydro[n] & HYDRO.tarn) && kinds[n] !== "ice" && flow[n] >= threshold(n)) isRiver[n] = 1;
+    // A river must reach the sea or a lake: channels draining into ice
+    // sheets or cold ground (meltwater under glaciers) are not rivers.
+    // `order` runs downstream first, so the outlet is decided before n.
+    const reaches = new Uint8Array(count);
+    for (const n of order) {
+      if (!isRiver[n]) continue;
+      const d = down[n];
+      reaches[n] = kinds[d] === "ocean" || hydro[d] & HYDRO.tarn || (isRiver[d] && reaches[d]) ? 1 : 0;
+    }
+    for (let n = 0; n < count; n++) if (isRiver[n] && !reaches[n]) isRiver[n] = 0;
+    const inflows = new Map<number, number[]>();
+    for (const n of order) {
+      const list = inflows.get(down[n]);
+      if (list) list.push(n);
+      else inflows.set(down[n], [n]);
+    }
+    const downLevel = (n: number) => {
+      const d = down[n];
+      if (kinds[d] === "ocean") return 0;
+      return Number.isNaN(level![d]) ? height[d] - H.bank : level![d];
+    };
+    for (let i = order.length - 1; i >= 0; i--) {
+      const n = order[i];
+      if (!isRiver[n]) continue;
+      let L = height[n] - H.bank;
+      for (const m of inflows.get(n) ?? []) if (!Number.isNaN(level[m])) L = Math.min(L, level[m]);
+      level[n] = Math.max(0, L);
+    }
+    for (const n of order) if (isRiver[n]) level[n] = Math.max(level[n], downLevel(n));
+    for (const n of order) {
+      if (!isRiver[n]) continue;
+      const t = threshold(n);
+      const drop = level[n] - downLevel(n);
+      hydro[n] |= HYDRO.river;
+      if (terrainClass[n] === MOUNTAINS) hydro[n] |= HYDRO.stream;
+      if (flow[n] >= config.mainRiver * t) hydro[n] |= HYDRO.main;
+      if (drop >= config.waterfallDrop) hydro[n] |= HYDRO.waterfall;
+      else if (drop >= config.rapidsDrop) hydro[n] |= HYDRO.rapids;
+      kinds[n] = hydro[n] & (HYDRO.waterfall | HYDRO.rapids) || hash(seed, n, 17) >= 0.14 ? "deep" : "ford";
+      rivers.push(n);
+    }
+  }
+  for (const n of H ? [] : order) {
     const k = kinds[n];
     if (k === "cliff" || k === "ice") continue;
     const t = threshold(n);
@@ -623,8 +994,25 @@ export function continents3(seed: number, config: Continents3Config = continents
       (wet ? 0.12 : 0) +
       0.1 * clamp01((rough[n] - tau) / Math.max(1e-6, tau));
     if (kinds[n] !== "grass") continue;
-    if (rain[n] > config.forestRain) kinds[n] = "forest";
+    // continents-4: no forest above the continent's treeline.
+    if (rain[n] > config.forestRain && (!H || height[n] < HP![owner[n]].treeline)) kinds[n] = "forest";
     else if (terrainClass[n] === PLAINS && hash(seed, n, 29) < 0.012) kinds[n] = "rock";
+  }
+  if (landform) {
+    // Alpine meadows: open high ground above the meadow line — high
+    // valley floors, saddles (passes keep their kind) and gentle hill tops;
+    // never ridges, cliffs, ice or water.
+    for (let n = 0; n < count; n++) {
+      if (owner[n] < 0 || terrainClass[n] !== MOUNTAINS) continue;
+      const f = landform[n];
+      if (f !== LANDFORM.hills && f !== LANDFORM.range && f !== LANDFORM.valley) continue;
+      if (!["grass", "scree", "forest", "pass"].includes(kinds[n]) || height[n] < HP![owner[n]].meadowHeight) continue;
+      landform[n] = LANDFORM.meadow;
+      if (kinds[n] !== "pass") kinds[n] = "grass";
+    }
+    // Springs: river sources on plateaus, mesas, meadows or hills.
+    for (let n = 0; n < count; n++)
+      if (hydro[n] & HYDRO.headwater && terrainClass[n] === MOUNTAINS) hydro[n] |= HYDRO.spring;
   }
   for (let n = 0; n < count; n++)
     if (
@@ -633,7 +1021,30 @@ export function continents3(seed: number, config: Continents3Config = continents
       adjacent(n).some((m) => hydro[m] & HYDRO.main)
     )
       hydro[n] |= HYDRO.floodplain;
-  const channels = riverChannels(seed, rivers, down, flow, kinds, centres);
+  const channels = riverChannels(
+    seed,
+    rivers,
+    down,
+    flow,
+    kinds,
+    centres,
+    level && {
+      // Lakes feed the river leaving them, so channels start at the shore.
+      sources: (() => {
+        const map = new Map<number, number[]>();
+        for (const m of order)
+          if (hydro[m] & HYDRO.tarn && hydro[down[m]] & HYDRO.river) {
+            const list = map.get(down[m]);
+            if (list) list.push(m);
+            else map.set(down[m], [m]);
+          }
+        return map;
+      })(),
+      level: (n) => (kinds[n] === "ocean" ? 0 : Number.isNaN(level![n]) ? height[n] - H!.bank : level![n]),
+      fall: (n) => (hydro[n] & HYDRO.waterfall ? 1 : hydro[n] & HYDRO.rapids ? 0.5 : 0),
+      estuary: (n) => kinds[down[n]] === "ocean",
+    },
+  );
 
   // ---------------------------------------------------------- atlas ----
   const land = components(owner);
@@ -725,10 +1136,48 @@ export function continents3(seed: number, config: Continents3Config = continents
       grassland: grass / a,
       islands,
       rivers: r,
+      ...(landform ? { highlands: highlandStats(i, a) } : {}),
     };
   });
+  /** Highland landform statistics of continent i (continents-4). */
+  function highlandStats(i: number, landArea: number): HighlandStats {
+    const groups = (pred: (n: number) => boolean) =>
+      components(Int8Array.from(owner, (o, n) => (o === i && pred(n) ? i : -1))).sizes.length;
+    const share = (f: number) => {
+      let x = 0;
+      for (let n = 0; n < count; n++) if (owner[n] === i && landform![n] === f) x += area[n];
+      return x / landArea;
+    };
+    const styles = { forest: 0, grassland: 0, rocky: 0, alpine: 0 };
+    let springs = 0,
+      streams = 0;
+    for (let n = 0; n < count; n++) {
+      if (owner[n] !== i) continue;
+      if (hydro[n] & HYDRO.spring) springs++;
+      if (hydro[n] & HYDRO.stream) streams++;
+      if (landform![n] !== LANDFORM.plateau) continue;
+      if (height[n] >= HP![i].meadowHeight) styles.alpine++;
+      else if (kinds[n] === "forest") styles.forest++;
+      else if (kinds[n] === "scree") styles.rocky++;
+      else styles.grassland++;
+    }
+    return {
+      plateau: share(LANDFORM.plateau),
+      mesa: share(LANDFORM.mesa),
+      valley: share(LANDFORM.valley),
+      meadow: share(LANDFORM.meadow),
+      plateaus: groups((n) => landform![n] === LANDFORM.plateau),
+      mesas: groups((n) => landform![n] === LANDFORM.mesa),
+      valleys: groups((n) => landform![n] === LANDFORM.valley),
+      tarns: groups((n) => !!(hydro[n] & HYDRO.tarn)),
+      springs,
+      streams,
+      plateauStyles: styles,
+    };
+  }
   const atlas: Atlas = {
-    version: "atlas-1",
+    version: H ? "atlas-2" : "atlas-1",
+    ...(landform ? { landform, level } : {}),
     config,
     attempt: L.attempt,
     valid: L.valid,
@@ -756,7 +1205,7 @@ export function continents3(seed: number, config: Continents3Config = continents
 
   const siteCells = faces.map((f) => chooseSite(f, kinds, centres));
   return {
-    id: "continents-3",
+    id: H ? "continents-4" : "continents-3",
     seed,
     site: (f) => centres[siteCells[faces.indexOf(f)]],
     siteCell: (f) => siteCells[faces.indexOf(f)],

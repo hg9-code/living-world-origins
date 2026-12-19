@@ -1,0 +1,285 @@
+{
+  "format": "world-migration-1",
+  "source": {
+    "hash": "a089bff851b445fd390d5c60cf6ed9fa3e94e2c5409aa2198c1a2becd14c5365",
+    "version": 1,
+    "model": {
+      "geography": "fixture-1",
+      "terrain": "cells-1",
+      "collision": "cells-1"
+    },
+    "radius": 32
+  },
+  "target": {
+    "version": 2,
+    "model": {
+      "geography": "continents-4",
+      "terrain": "relief-3",
+      "collision": "trunks-3",
+      "ecosystem": "ecosystems-2",
+      "species": "species-2",
+      "fauna": "wildlife-1"
+    },
+    "radius": 128
+  },
+  "tick": 768,
+  "policy": {
+    "stranded": "hold",
+    "maxMetres": 6,
+    "radius": 128
+  },
+  "actors": 5,
+  "unchanged": [
+    "Fern-F",
+    "Deer-F"
+  ],
+  "relocated": [],
+  "stranded": [
+    {
+      "id": "Fern-E",
+      "at": [
+        0.9995881544099954,
+        0.025909599870679038,
+        -0.012337511814001079
+      ],
+      "reason": "obstacle"
+    },
+    {
+      "id": "Deer-E",
+      "at": [
+        0.998551869157608,
+        -0.05370617549155177,
+        0.0031323020157433307
+      ],
+      "reason": "obstacle"
+    },
+    {
+      "id": "Nova",
+      "at": [
+        -0.8090169943749471,
+        0,
+        0.5877852522924735
+      ],
+      "reason": "obstacle"
+    }
+  ],
+  "patches": [
+    {
+      "region": "E",
+      "index": 0,
+      "from": [
+        0.9980475107000991,
+        0.0624593178423802,
+        0
+      ],
+      "to": [
+        0.7190504535654894,
+        0.5413456662271158,
+        0.43578815367605417
+      ]
+    },
+    {
+      "region": "E",
+      "index": 1,
+      "from": [
+        0.9956086864580018,
+        -0.0936127312355129,
+        0
+      ],
+      "to": [
+        0.7365816154468848,
+        0.5080973014022364,
+        0.44641310027083936
+      ]
+    },
+    {
+      "region": "W",
+      "index": 0,
+      "from": [
+        -0.9980475107000991,
+        0.0624593178423802,
+        0
+      ],
+      "to": [
+        -0.852167259550802,
+        0.3782991827505423,
+        -0.36152550405185535
+      ]
+    },
+    {
+      "region": "W",
+      "index": 1,
+      "from": [
+        -0.9956086864580018,
+        -0.0936127312355129,
+        0
+      ],
+      "to": [
+        -0.8651174549050201,
+        0.3418602880067388,
+        -0.3670195263233419
+      ]
+    },
+    {
+      "region": "N",
+      "index": 0,
+      "from": [
+        0.0624593178423802,
+        0.9980475107000991,
+        0
+      ],
+      "to": [
+        0.015624364224883372,
+        0.7853957889644144,
+        -0.618796682214387
+      ]
+    },
+    {
+      "region": "N",
+      "index": 1,
+      "from": [
+        -0.0936127312355129,
+        0.9956086864580018,
+        0
+      ],
+      "to": [
+        -0.02343535429172257,
+        0.7852759403719638,
+        -0.618702256050638
+      ]
+    },
+    {
+      "region": "S",
+      "index": 0,
+      "from": [
+        0.0624593178423802,
+        -0.9980475107000991,
+        0
+      ],
+      "to": [
+        0.3782991827505423,
+        -0.852167259550802,
+        -0.36152550405185535
+      ]
+    },
+    {
+      "region": "S",
+      "index": 1,
+      "from": [
+        -0.0936127312355129,
+        -0.9956086864580018,
+        0
+      ],
+      "to": [
+        0.3418602880067388,
+        -0.8651174549050201,
+        -0.3670195263233419
+      ]
+    },
+    {
+      "region": "F",
+      "index": 0,
+      "from": [
+        0,
+        0.0624593178423802,
+        0.9980475107000991
+      ],
+      "to": [
+        0,
+        0.13582751311928512,
+        0.990732500062368
+      ]
+    },
+    {
+      "region": "F",
+      "index": 1,
+      "from": [
+        0,
+        -0.0936127312355129,
+        0.9956086864580018
+      ],
+      "to": [
+        0,
+        0.09703325113561441,
+        0.9952811402684433
+      ]
+    },
+    {
+      "region": "B",
+      "index": 0,
+      "from": [
+        0,
+        0.0624593178423802,
+        -0.9980475107000991
+      ],
+      "to": [
+        0.24201787793829752,
+        0.5509729149019152,
+        -0.7986589971963818
+      ]
+    },
+    {
+      "region": "B",
+      "index": 1,
+      "from": [
+        0,
+        -0.0936127312355129,
+        -0.9956086864580018
+      ],
+      "to": [
+        0.24807331843181435,
+        0.5179623393951404,
+        -0.8186419508249874
+      ]
+    }
+  ],
+  "invalidPatches": [
+    {
+      "region": "S",
+      "index": 1,
+      "reason": "water 3.22 m"
+    }
+  ],
+  "notes": [
+    "Radius 32 m → 128 m: unit directions kept; metric distances ×4.000. Odometers, trails and cognitive maps keep their recorded metres.",
+    "Geography changed: journeys keep their remembered cells; NPCs re-plan when the new terrain blocks a remembered route.",
+    "Terrain rule cells-1 → relief-3: heights and depths change; actors are re-validated above.",
+    "Continents recorded (CONTINENT_A 400‰, CONTINENT_B 350‰, CONTINENT_C 250‰); ecosystem ecosystems-2, species species-2. Actors keep their positions unless the policy above moved them; no actor is assigned to a continent.",
+    "Wildlife wildlife-1: 29 founders spawned; actors untouched."
+  ],
+  "wildlife": {
+    "added": [
+      "Ibex-3",
+      "Ibex-6",
+      "Bird-20",
+      "Bird-23",
+      "Bird-24",
+      "Bird-29",
+      "Ibex-1",
+      "Ibex-2",
+      "Hare-7",
+      "Bird-26",
+      "Bird-27",
+      "Bird-28",
+      "Hare-8",
+      "Hare-9",
+      "Bird-16",
+      "Bird-17",
+      "Bird-18",
+      "Bird-25",
+      "Ibex-4",
+      "Ibex-5",
+      "Bird-19",
+      "Bird-22",
+      "Bird-14",
+      "Bird-15",
+      "Bird-21",
+      "Hare-10",
+      "Hare-11",
+      "Hare-12",
+      "Hare-13"
+    ],
+    "removed": [],
+    "reseated": []
+  }
+}
