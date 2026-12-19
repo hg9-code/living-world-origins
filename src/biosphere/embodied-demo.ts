@@ -103,6 +103,7 @@ export async function demo(exploration = false) {
       landmarks: () =>
         spots().map((l) => ({ name: l.name, stand: l.up, look: point(l.look) })),
       terrain: () => screen.terrain(),
+      warmup: () => screen.warmup(),
       memory: () => screen.memory(),
       orbit: (yaw: number, pitch: number, zoom: number) =>
         screen.orbit(yaw, pitch, zoom),

@@ -1,0 +1,5 @@
+typecheck exit=0 3.145751940s
+test exit=0 15.583444207s
+build exit=0 5.387174656s
+test:host-cli exit=0 6.465651600s
+assets:validate exit=0 .543940886s

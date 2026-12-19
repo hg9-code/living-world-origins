@@ -53,6 +53,7 @@ export type Jobs = {
   evaluate: [{ candidate: string; incumbent: string }, Review];
   simulate: [{ seed: number; rounds: number }, string];
   patch: [PatchRequest, PatchReply];
+  props: [PropsRequest, PropsReply];
 };
 /** Terrain patch generation request (Phase 12A.1R.2-OPT.2, presentation only). */
 export type PatchRequest = {
@@ -89,6 +90,31 @@ export type PatchReply = {
   triangles: number;
   samples: number;
 };
+/** Prop instance generation for one patch (Phase 12A.1R.2-OPT.2R, presentation only). */
+export type PropsRequest = {
+  key: string;
+  epoch: number;
+  seed: number;
+  geography: string;
+  face: string;
+  a0: number;
+  a1: number;
+  b0: number;
+  b1: number;
+  layers: string[];
+  lod: string;
+  radius: number;
+};
+/** Instanced assets in scene order; group i owns counts[i] matrices. */
+export type PropsReply = {
+  key: string;
+  epoch: number;
+  assets: string[];
+  lods: string[];
+  counts: number[];
+  matrices: Float32Array;
+  instances: number;
+};
 export type Kind = keyof Jobs;
 export type Role = 'simulation' | 'inference' | 'training' | 'terrain';
 export const roles: Record<Role, Kind[]> = {
@@ -104,7 +130,7 @@ export const roles: Record<Role, Kind[]> = {
     'restore',
     'evaluate',
   ],
-  terrain: ['patch'],
+  terrain: ['patch', 'props'],
 };
 export type Envelope = {
   protocol: 1;
@@ -240,6 +266,8 @@ function accepts(k: Kind, v: unknown) {
       );
     case 'patch':
       return patchRequest(v);
+    case 'props':
+      return propsRequest(v);
     case 'simulate':
       return (
         exact(v, 'seed rounds') &&
@@ -274,6 +302,46 @@ function patchRequest(v: unknown) {
     v.radius > 0 &&
     v.radius <= 1e7
   );
+}
+const layerIds = ['tree', 'rock', 'wood', 'shrub', 'grass'];
+const lodIds = ['high', 'medium', 'low'];
+const assetId = (v: unknown) =>
+  typeof v === 'string' && /^[a-z0-9-]{1,32}$/.test(v);
+function propsRequest(v: unknown) {
+  if (!exact(v, 'key epoch seed geography face a0 a1 b0 b1 layers lod radius'))
+    return false;
+  const { layers, lod, ...rest } = v;
+  return (
+    Array.isArray(layers) &&
+    layers.length >= 1 &&
+    layers.length <= layerIds.length &&
+    new Set(layers).size === layers.length &&
+    layers.every((l) => layerIds.includes(l)) &&
+    lodIds.includes(lod as string) &&
+    patchRequest({ ...rest, res: 1 })
+  );
+}
+/** Group lists and packed matrices of a prop reply, checked before use. */
+function propsReply(v: unknown) {
+  if (
+    !exact(v, 'key epoch assets lods counts matrices instances') ||
+    typeof v.key !== 'string' ||
+    !integer(v.epoch, 0) ||
+    !integer(v.instances, 0, 65536) ||
+    !Array.isArray(v.assets) ||
+    !Array.isArray(v.lods) ||
+    !Array.isArray(v.counts) ||
+    v.assets.length > 64 ||
+    v.lods.length !== v.assets.length ||
+    v.counts.length !== v.assets.length ||
+    new Set(v.assets).size !== v.assets.length ||
+    !v.assets.every(assetId) ||
+    !v.lods.every((l) => lodIds.includes(l)) ||
+    !v.counts.every((c) => integer(c, 1, 65536)) ||
+    v.counts.reduce((a: number, c: number) => a + c, 0) !== v.instances
+  )
+    return false;
+  return floats(v.matrices, v.instances * 16);
 }
 /** An exactly sized, finite Float32Array that owns its whole buffer. */
 function floats(v: unknown, length: number): v is Float32Array {
@@ -428,6 +496,8 @@ function result(k: Kind, v: unknown) {
       return hash(v);
     case 'patch':
       return patchReply(v);
+    case 'props':
+      return propsReply(v);
     case 'infer':
       return (
         Array.isArray(v) && v.length > 0 && v.length <= 4 && v.every(choice)
@@ -483,6 +553,8 @@ export function validate(
     throw Error('Payload ' + k);
 }
 export function transfers(p: unknown): ArrayBuffer[] {
+  if (p && typeof p === 'object' && 'matrices' in p && 'assets' in p)
+    return [(p as PropsReply).matrices.buffer as ArrayBuffer];
   if (p && typeof p === 'object' && 'position' in p && 'splatA' in p) {
     const r = p as PatchReply;
     const list = [r.position, r.normal, r.color, r.splatA, r.splatB, r.index];

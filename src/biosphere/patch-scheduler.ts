@@ -19,22 +19,37 @@
 // ?terrainWorkers=0) the same queue is drained on the main thread through
 // the same pure builder under a time budget: the fallback.
 //
+// OPT.2R: the same queue also carries prop jobs (instance matrices for a
+// shown patch, pure prop builder). Terrain and props share one bounded
+// worker pool and one ranking, so props never add workers or starve a
+// refinement: terrain P0/P1 always rank ahead of props (P2 near, P3 far).
+//
 // Three-free and DOM-free. Presentation only.
 import type { PatchArrays, PatchInput } from "./patch-build";
+import type { PropArrays, PropGroup, PropInput } from "./prop-build";
 import { WorkerManager, type Factory } from "../workers/pool";
-import type { PatchReply, PatchRequest } from "../workers/protocol";
+import type {
+  PatchReply,
+  PatchRequest,
+  PropsReply,
+  PropsRequest,
+} from "../workers/protocol";
 
 /** 0 sibling completes a visible refinement · 1 near · 2 visible · 3 predictive */
 export type Priority = 0 | 1 | 2 | 3;
-export type PatchJob = {
-  key: string;
-  input: PatchInput;
-  priority: Priority;
-  distance: number;
-};
+type JobBase = { key: string; priority: Priority; distance: number };
+export type PatchJob = JobBase &
+  (
+    | { kind?: "patch"; input: PatchInput }
+    | { kind: "props"; input: PropInput }
+  );
 export type Ready = {
   key: string;
+  kind: "patch" | "props";
+  /** Terrain result (kind 'patch'). */
   arrays: PatchArrays;
+  /** Prop result (kind 'props'). */
+  props?: PropArrays;
   priority: Priority;
   distance: number;
   requestId: number;
@@ -62,6 +77,8 @@ export type SchedulerOptions = {
   world: { seed: number; geography: string; radius: number };
   /** Main-thread builder (fallback and inline mode): the pure builder. */
   build: (input: PatchInput) => PatchArrays;
+  /** Main-thread prop builder (fallback): the pure prop builder. */
+  buildProps?: (input: PropInput) => PropArrays;
   /** Worker factory; without it (or with workers 0) the main thread builds. */
   factory?: Factory;
   workers?: number;
@@ -97,6 +114,9 @@ export class PatchScheduler {
     mainBuilds: 0,
     maxQueue: 0,
     maxReady: 0,
+    /** Prop jobs completed (worker or main thread) and their build time. */
+    props: 0,
+    propsMs: 0,
   };
   #queue = new Map<string, Entry>();
   #flight = new Map<number, Flight>();
@@ -201,10 +221,15 @@ export class PatchScheduler {
     if (a.distance !== b.distance) return a.distance < b.distance;
     return a.seq < b.seq;
   }
-  #pick(now: number) {
+  #pick(now: number, terrainFirst = false) {
     let best: Entry | undefined;
-    for (const e of this.#queue.values())
+    for (const e of this.#queue.values()) {
+      if (terrainFirst && best && (best.kind === "props") !== (e.kind === "props")) {
+        if (best.kind === "props") best = e;
+        continue;
+      }
       if (!best || this.#better(e, best, now)) best = e;
+    }
     return best;
   }
 
@@ -288,6 +313,33 @@ export class PatchScheduler {
   #dispatch(slot: Slot, entry: Entry, now: number) {
     const id = ++this.#request;
     const { world } = this.options;
+    this.#flight.set(id, { entry, slot, epoch: this.epoch, dispatchedAt: now });
+    this.#flightKey.set(entry.key, id);
+    this.stats.dispatched++;
+    if (entry.kind === "props") {
+      const q = entry.input;
+      const request: PropsRequest = {
+        key: entry.key,
+        epoch: this.epoch,
+        seed: world.seed,
+        geography: world.geography,
+        face: q.face,
+        a0: q.a0,
+        a1: q.a1,
+        b0: q.b0,
+        b1: q.b1,
+        layers: q.layers,
+        lod: q.lod,
+        radius: world.radius,
+      };
+      slot.manager
+        .run("props", request, id, this.timeoutMs)
+        .then(
+          (reply) => this.#done(id, reply, slot.manager.lastMs),
+          (e) => this.#failed(id, e),
+        );
+      return;
+    }
     const request: PatchRequest = {
       key: entry.key,
       epoch: this.epoch,
@@ -301,9 +353,6 @@ export class PatchScheduler {
       res: entry.input.res,
       radius: world.radius,
     };
-    this.#flight.set(id, { entry, slot, epoch: this.epoch, dispatchedAt: now });
-    this.#flightKey.set(entry.key, id);
-    this.stats.dispatched++;
     slot.manager
       .run("patch", request, id, this.timeoutMs)
       .then(
@@ -311,7 +360,7 @@ export class PatchScheduler {
         (e) => this.#failed(id, e),
       );
   }
-  #done(id: number, reply: PatchReply, ms: number) {
+  #done(id: number, reply: PatchReply | PropsReply, ms: number) {
     const f = this.#flight.get(id);
     if (!f) return;
     this.#flight.delete(id);
@@ -323,17 +372,51 @@ export class PatchScheduler {
     const now = this.#now();
     // 1 request and world epoch · 2 ownership (same key, same grid) ·
     // 3 still wanted. Anything else is stale and released to the GC.
+    const e = f.entry;
+    const isProps = e.kind === "props";
     const valid =
       f.epoch === this.epoch &&
       reply.epoch === this.epoch &&
-      reply.key === f.entry.key &&
-      reply.res === f.entry.input.res &&
-      this.#wanted.has(f.entry.key) &&
-      !this.#ready.has(f.entry.key);
+      reply.key === e.key &&
+      (isProps ? "matrices" in reply : "res" in reply && reply.res === e.input.res) &&
+      this.#wanted.has(e.key) &&
+      !this.#ready.has(e.key);
     if (!valid) this.stats.stale++;
-    else {
+    else if (isProps) {
+      const r = reply as PropsReply;
+      let offset = 0;
+      const groups: PropGroup[] = r.assets.map((asset, i) => {
+        const g = {
+          asset: asset as PropGroup["asset"],
+          lod: r.lods[i] as PropGroup["lod"],
+          offset,
+          count: r.counts[i],
+        };
+        offset += r.counts[i];
+        return g;
+      });
+      this.stats.props++;
+      this.stats.propsMs += ms;
+      this.#ready.set(e.key, {
+        key: e.key,
+        kind: "props",
+        arrays: undefined as never,
+        props: { groups, matrices: r.matrices, instances: r.instances },
+        priority: e.priority,
+        distance: e.distance,
+        requestId: id,
+        requestedAt: e.requestedAt,
+        dispatchedAt: f.dispatchedAt,
+        receivedAt: now,
+        buildMs: ms,
+        via: "worker",
+      });
+      this.stats.maxReady = Math.max(this.stats.maxReady, this.#ready.size);
+    } else {
+      reply = reply as PatchReply;
       this.#ready.set(f.entry.key, {
         key: f.entry.key,
+        kind: "patch",
         arrays: {
           position: reply.position,
           normal: reply.normal,
@@ -428,14 +511,27 @@ export class PatchScheduler {
     while (this.#queue.size) {
       if (done && this.#now() - started > budget) break;
       const now = this.#now();
-      const e = this.#pick(now)!;
+      // The main thread has one budget: queued terrain first, props after
+      // (the OPT.2 order). Workers rank both kinds together instead.
+      const e = this.#pick(now, true)!;
       this.#queue.delete(e.key);
-      const arrays = this.options.build(e.input);
+      let arrays: PatchArrays = undefined as never;
+      let props: PropArrays | undefined;
+      if (e.kind === "props") {
+        if (!this.options.buildProps) continue;
+        props = this.options.buildProps(e.input);
+      } else arrays = this.options.build(e.input);
       const end = this.#now();
-      this.stats.mainBuilds++;
+      if (!props) this.stats.mainBuilds++;
+      if (props) {
+        this.stats.props++;
+        this.stats.propsMs += end - now;
+      }
       this.#ready.set(e.key, {
         key: e.key,
+        kind: e.kind ?? "patch",
         arrays,
+        props,
         priority: e.priority,
         distance: e.distance,
         requestId: ++this.#request,

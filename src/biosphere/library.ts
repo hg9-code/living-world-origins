@@ -92,6 +92,12 @@ export async function loadLibrary(options: { humanoidLod?: Lod } = {}) {
     parts(id: AssetId, lod: Lod) {
       return parts.get(id + ':' + lod) ?? [];
     },
+    /** Every static part of every asset and LOD (shader warm-up). */
+    allParts(): [AssetId, Part][] {
+      return environment.flatMap((id) =>
+        lods.flatMap((lod) => (parts.get(id + ':' + lod) ?? []).map((p): [AssetId, Part] => [id, p])),
+      );
+    },
     /** A new skinned humanoid instance with its own mixer and clip actions. */
     humanoid() {
       const root = cloneSkinned(human.scene) as T.Object3D;

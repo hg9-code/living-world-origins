@@ -1,5 +1,20 @@
 # Changelog
 
+## Phase 12A.1R.2-OPT.2R · Props streaming and shader warm-up
+
+- **Pure prop builder.** New `src/biosphere/prop-build.ts`: the unchanged `flora.within` query plus packed instance matrices.
+  - It is byte-identical to OPT.2 for all 4,221 reference prop sets (`tests/fixtures/props-reference.json.gz`, captured before the change).
+  - It runs as a `props` job in the existing terrain workers, through the same scheduler and queue (P2/P3, after refinement terrain), and its matrices are transferred.
+  - The main thread only creates `InstancedMesh`es from shared GLB geometry and materials, under the shared commit budget.
+- **Shader warm-up.** New `src/planet/shader-warmup.ts`. Before the first frame, it compiles every terrain, water, instanced GLB, skinned and shadow-depth program and waits on a WebGL2 fence. `?warmup=async|sync|off` selects the mode. It removes the 0.2–1.5 s stall when props first appear, at the cost of a first frame 0.4–0.6 s later.
+- **Results on SwiftShader.**
+  - Full scene (terrain + props) on DESKTOP_HIGH regional: 12–22 s → 5.4–6.6 s.
+  - Full scene on LOW_MOBILE regional: 8.8 s → 1.6 s.
+  - `select()` peak while streaming: 16–30 ms → 5–11 ms.
+  - Not tested on a physical GPU.
+- **P3 prediction.** Evaluated (`?terrainPredict=0|1`) and kept. See the [OPT.2R report](docs/performance/PHASE_12A_OPT2R_REPORT.md).
+- **Unchanged.** Terrain geometry, flora rules, authority, physics, checkpoints and NPC state.
+
 ## Phase 12A.1R.2-OPT.2 · Frame-independent terrain streaming
 
 - **Pure builder.** New `src/biosphere/patch-build.ts`, the Three-free patch builder extracted from `mesh.ts`. It is byte-identical to OPT.1 for all 5,628 reference patches (`tests/fixtures/terrain-reference.json.gz`, captured before the change).

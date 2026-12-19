@@ -177,3 +177,31 @@ The embodiment suite exercises patch allocation, repeat coarsening, geometry dis
   - the scheduler with fake ports: priority, distance and arrival ordering; one job per worker; dispatch on completion without a frame; no duplicate requests; priority updates; aging against starvation; queue bound; stale rejection after camera moves and world switches; crash, restart, retry and main-thread fallback; reply validation;
   - zero-copy transfer (sender buffers detach); real Node worker threads (`scripts/terrain-port.mjs`): reference bytes with transferred buffers; hole-free coverage every frame through camera moves; worker and main-thread output equal; no main-thread patch build after the roots; a world switch; bounded cache; live bytes back to 0.
 - **Manual:** `scripts/bench-terrain.mjs --workers N --frame-ms F`, `scripts/profile-terrain-browser.py` with `WORKERS=...`, and `scripts/check-terrain-visual.py` with `CONVERGE=1` and `EXTRA_QUERY=&terrainWorkers=N`. See [the OPT.2 report](performance/PHASE_12A_OPT2_REPORT.md#reproduction).
+
+### Worker prop streaming and shader warm-up (OPT.2R)
+
+- **Byte gate.** `tests/fixtures/props-reference.json.gz` holds 4,221 patch prop sets (67,484 instance slots) recorded through `terrainTiles()` with a stand-in GLB library:
+  - asset/LOD/part order, instance counts and the SHA-256 of every `instanceMatrix`;
+  - bounding spheres and shadow flags;
+  - legacy and natural worlds, R 32/128/512, dense and sparse profiles, every face plus a seam and a corner, at ground level and 60 m.
+
+  It was written from the unmodified OPT.2 code (commit `21a7f9d`) and must never be regenerated to hide a mismatch. `node scripts/props-reference.mjs --check tests/fixtures/props-reference.json.gz` rebuilds all of them through `terrainTiles()` and the pure prop builder.
+- **`tests/prop-workers.test.ts` (11 tests):**
+  - **pure builder:** against a reference sample; exact matrix buffer size;
+  - **protocol:** request and reply validation, including malformed groups, counts, LODs and non-finite matrices; zero-copy matrix transfer;
+  - **scheduler:**
+    - main-thread fallback through the same builder, building queued terrain before props (the OPT.2 order);
+    - refinement terrain dispatched before props;
+    - stale props rejected after camera moves and epoch changes;
+    - crash, restart and retry, then fallback after repeated crashes;
+  - **real Node worker threads:**
+    - reference bytes;
+    - `terrainTiles()` with props through camera moves and eviction, with no placement query on the main thread, output equal to the main-thread path and no duplicate prop groups;
+    - live bytes back to 0;
+    - a world switch checked against the reference.
+- **Manual:**
+  - `scripts/bench-terrain.mjs --props 1`;
+  - `scripts/profile-terrain-browser.py` with `COMPLETE=1`, `WARMUP=off,async,sync` and `EXTRA_QUERY=&terrainPredict=0` (start-up long tasks, first frame, full-scene completion, worker heaps);
+  - `scripts/check-terrain-visual.py` with `CONVERGE=1`, which also waits for props.
+
+  See [the OPT.2R report](performance/PHASE_12A_OPT2R_REPORT.md#reproduction).
