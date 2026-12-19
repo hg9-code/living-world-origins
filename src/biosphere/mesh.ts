@@ -23,7 +23,8 @@ import * as T from 'three';
 import { faces, type SphericalWorld, type V } from '../planet/geometry';
 import { modelOf } from './authority';
 import { flooded } from './geography';
-import { sharedFlora, fromFace, type Placement } from './flora';
+import { sharedFlora, fromFace, faceCoordinates, type Placement } from './flora';
+import { buildMorph, nestedIndex } from './patch-morph';
 import { buildProps as buildPropArrays, type PropArrays, type PropInput } from './prop-build';
 import {
   buildPatch,
@@ -60,7 +61,25 @@ export type TileOptions = {
   commitMax?: number;
   /** Worker mode: prefetch children of patches about to split (P3). */
   predict?: boolean;
+  /**
+   * OPT.3 geomorphing and edge stitching (render geometry only; default on).
+   * Off: patches swap instantly, as before OPT.3.
+   */
+  geomorph?: boolean;
+  /** Duration of one refine or merge morph. */
+  morphMs?: number;
+  /**
+   * Split when a patch edge projects to more than `splitPx` pixels; stay
+   * split until it falls below splitPx / mergeFactor (hysteresis).
+   */
+  splitPx?: number;
+  mergeFactor?: number;
+  /** Clock for morph animation (tests). */
+  now?: () => number;
 };
+/** Projection scale of the reference view: 800 px tall, 42° vertical fov. */
+export const referenceScale = 800 / (2 * Math.tan((42 * Math.PI) / 360));
+export type LodView = { height: number; fov: number };
 
 type Node = {
   /** Stable patch identity: face, depth and lower corner. */
@@ -87,6 +106,13 @@ type Node = {
   builtAt?: number;
   bytes?: number;
   predictedHit?: boolean;
+  /** OPT.3: 0 own shape … 1 parent shape (render only). */
+  morph: number;
+  /** Per-side odd-vertex factor (b0, a1, b1, a0); see patch-morph.ts. */
+  side: [number, number, number, number];
+  /** Own material while morphing or stitched (shares the GL program). */
+  own?: T.MeshStandardMaterial;
+  up?: Node;
 };
 
 // Shared noise for the terrain and water shaders: value noise on world-space
@@ -110,7 +136,12 @@ float lwFbm(vec3 x){ float s = 0.0, a = 0.5; for (int i = 0; i < 4; i++) { s += 
  * shows through thin soil), and fades detail with distance to avoid shimmer.
  * The vertex colour remains the regional tint.
  */
-function terrainMaterial(radius: number) {
+type MorphState = { uMorph: { value: number }; uSide: { value: T.Vector4 } };
+const morphState = (): MorphState => ({
+  uMorph: { value: 0 },
+  uSide: { value: new T.Vector4() },
+});
+function terrainMaterial(radius: number, state: MorphState = morphState()) {
   const m = new T.MeshStandardMaterial({
     vertexColors: true,
     roughness: 0.92,
@@ -118,14 +149,27 @@ function terrainMaterial(radius: number) {
   });
   m.onBeforeCompile = (shader) => {
     shader.uniforms.uRadius = { value: radius };
+    // OPT.3 geomorph: per-material morph factor and coarser-neighbour sides
+    // (a shared MeshStandardMaterial only uploads uniforms on a material
+    // switch, so patches in different morph states use different materials
+    // that share one GL program).
+    shader.uniforms.uMorph = state.uMorph;
+    shader.uniforms.uSide = state.uSide;
     shader.vertexShader = shader.vertexShader
       .replace(
         '#include <common>',
-        '#include <common>\nattribute vec4 splatA;\nattribute vec2 splatB;\nvarying vec4 vSplatA;\nvarying vec2 vSplatB;\nvarying vec3 vSurface;',
+        '#include <common>\nattribute vec4 splatA;\nattribute vec2 splatB;\nattribute vec4 morph;\nattribute vec3 morphNormal;\nuniform float uMorph;\nuniform vec4 uSide;\nvarying vec4 vSplatA;\nvarying vec2 vSplatB;\nvarying vec3 vSurface;',
+      )
+      .replace(
+        '#include <beginnormal_vertex>',
+        // Odd border vertices follow their side's factor (1 next to a coarser
+        // neighbour: they lie on its edge; a morphing same-level neighbour:
+        // both sides use the larger factor, so the shared edge matches).
+        'int lwBits = int(morph.w + 0.5);\nfloat lwMorph = uMorph;\nif (lwBits != 0) lwMorph = max(lwMorph, (lwBits & 1) != 0 ? uSide.x : (lwBits & 2) != 0 ? uSide.y : (lwBits & 4) != 0 ? uSide.z : uSide.w);\nvec3 objectNormal = lwMorph > 0.0 ? normalize(mix(normal, morphNormal, lwMorph)) : normal;',
       )
       .replace(
         '#include <begin_vertex>',
-        '#include <begin_vertex>\nvSurface = position;\nvSplatA = splatA;\nvSplatB = splatB;',
+        'vec3 transformed = lwMorph > 0.0 ? mix(position, morph.xyz, lwMorph) : position;\nvSurface = transformed;\nvSplatA = splatA;\nvSplatB = splatB;',
       );
     shader.fragmentShader = shader.fragmentShader
       .replace(
@@ -191,6 +235,8 @@ roughnessFactor = mix(roughnessFactor, lwRough, midFade);`,
 }`,
       );
   };
+  m.customProgramCacheKey = () => 'lw-terrain-opt3';
+  m.userData.morphState = state;
   return m;
 }
 
@@ -292,6 +338,11 @@ export function terrainTiles(world: SphericalWorld, options: TileOptions = {}) {
     stale: 0,
     /** Shown patches still waiting for their current prop set (OPT.2R). */
     propsPending: 0,
+    /** OPT.3: shown patches morphing / stitched to a coarser neighbour. */
+    morphing: 0,
+    stitched: 0,
+    refineMorphs: 0,
+    mergeMorphs: 0,
   };
   const commitBudget = options.commitBudget ?? 4;
   const commitMax = options.commitMax ?? 32;
@@ -308,6 +359,32 @@ export function terrainTiles(world: SphericalWorld, options: TileOptions = {}) {
       console.warn('Terrain workers unavailable, building on the main thread:', reason),
   });
   const predict = options.predict ?? scheduler.mode === 'workers';
+  // OPT.3 LOD: screen-space split threshold with merge hysteresis.
+  const geomorph = options.geomorph ?? true;
+  const morphMs = Math.max(1, options.morphMs ?? 350);
+  const mergeFactor = Math.max(1, options.mergeFactor ?? 1.25);
+  // Distance factor at the reference view: split when d < edge * splitFactor
+  // (1.9 ≙ ~548 px for the reference 800 px / 42° view, as before OPT.3).
+  const splitFactor = options.splitPx ? referenceScale / options.splitPx : 1.9;
+  let viewScale = 1;
+  const now = options.now ?? (() => performance.now());
+  let lastMorphAt = -1;
+  /** Merging patches and their morph rate (levels still to collapse). */
+  const mergingNow = new Map<Node, number>();
+  const mergeChain = new Set<Node>();
+  const mergeNeeds = new Set<Node>();
+  const mergeTargets = new Set<Node>();
+  /** Shown parents whose children are ready: settle 3× faster. */
+  const settling = new Set<Node>();
+  const clearMerge = () => {
+    mergingNow.clear();
+    mergeChain.clear();
+    mergeNeeds.clear();
+    mergeTargets.clear();
+    settling.clear();
+  };
+  const rootOf = new Map<string, Node>();
+  const nested = new Map<number, Uint16Array>();
   const predictLimit = Math.min(16, cacheLimit);
   let predictedNow = new Set<Node>();
 
@@ -336,6 +413,8 @@ export function terrainTiles(world: SphericalWorld, options: TileOptions = {}) {
       mesh,
       built: '',
       propsKey: '',
+      morph: 0,
+      side: [0, 0, 0, 0],
       wanted: '',
       used: 0,
       triangles: 0,
@@ -376,6 +455,11 @@ export function terrainTiles(world: SphericalWorld, options: TileOptions = {}) {
           }
         : undefined,
     );
+    if (geomorph) {
+      const m0 = on ? performance.now() : 0;
+      arrays.geomorph = buildMorph(ground, input, arrays);
+      if (on) P.record('build.morph', performance.now() - m0);
+    }
     const ms = performance.now() - started;
     if (on) {
       P.count('samples', arrays.samples);
@@ -392,12 +476,31 @@ export function terrainTiles(world: SphericalWorld, options: TileOptions = {}) {
     const t0 = P.enabled ? performance.now() : 0;
     const geometry = new T.BufferGeometry();
     geometry.setAttribute('position', new T.BufferAttribute(p.position, 3));
-    geometry.setIndex(new T.BufferAttribute(p.index, 1));
+    // Geomorph: the nested-phase render index (one shared array per grid
+    // size; each geometry still gets its own GPU buffer).
+    let index = p.index;
+    if (geomorph && p.geomorph) {
+      const res = Math.round(Math.sqrt(p.samples)) - 1;
+      let shared = nested.get(res);
+      if (!shared) nested.set(res, (shared = nestedIndex(res, p.index)));
+      index = shared;
+    }
+    geometry.setIndex(new T.BufferAttribute(index, 1));
     geometry.setAttribute('normal', new T.BufferAttribute(p.normal, 3));
     geometry.setAttribute('splatA', new T.BufferAttribute(p.splatA, 4));
     geometry.setAttribute('splatB', new T.BufferAttribute(p.splatB, 2));
     geometry.setAttribute('color', new T.BufferAttribute(p.color, 3));
+    // OPT.3: seam-continuous shading normals and parent-surface targets.
+    // The authoritative-comparable arrays above stay as built.
+    const g = geomorph && p.geomorph ? p.geomorph : identityMorph(p);
+    geometry.setAttribute('normal', new T.BufferAttribute(g.shadeNormal, 3));
+    geometry.setAttribute('morph', new T.BufferAttribute(g.morph, 4));
+    geometry.setAttribute('morphNormal', new T.BufferAttribute(g.morphNormal, 3));
     geometry.computeBoundingSphere();
+    // Cover the parent shape too (the morphed surface lies between both):
+    // the morph target never leaves the parent's triangles, which lie within
+    // a quarter edge of this patch's own surface.
+    if (geomorph && n.depth > 0) geometry.boundingSphere!.radius += n.edge * 0.25;
     n.mesh.geometry.dispose();
     n.mesh.geometry = geometry;
     n.triangles = p.triangles;
@@ -435,6 +538,17 @@ export function terrainTiles(world: SphericalWorld, options: TileOptions = {}) {
     stats.buildMs += buildMs;
     stats.maxBuildMs = Math.max(stats.maxBuildMs, buildMs);
   }
+  /** Geomorph disabled: own shape everywhere, builder normals (pre-OPT.3). */
+  function identityMorph(p: PatchArrays) {
+    const n = p.position.length / 3;
+    const morph = new Float32Array(n * 4);
+    for (let i = 0; i < n; i++) {
+      morph[i * 4] = p.position[i * 3];
+      morph[i * 4 + 1] = p.position[i * 3 + 1];
+      morph[i * 4 + 2] = p.position[i * 3 + 2];
+    }
+    return { shadeNormal: p.normal, morph, morphNormal: p.normal };
+  }
   function buildNow(n: Node, res: number) {
     const t = performance.now();
     const arrays = buildLocal(inputOf(n, res));
@@ -464,6 +578,10 @@ export function terrainTiles(world: SphericalWorld, options: TileOptions = {}) {
     n.mesh.geometry = new T.BufferGeometry();
     n.built = '';
     n.triangles = 0;
+    n.morph = 0;
+    n.mesh.material = material;
+    n.own?.dispose();
+    n.own = undefined;
     if (P.enabled) {
       P.record('dispose', performance.now() - t);
       P.bytes(-(n.bytes ?? 0));
@@ -540,25 +658,35 @@ export function terrainTiles(world: SphericalWorld, options: TileOptions = {}) {
 
   // -------------------------------------------------------- quadtree ----
   const roots = faces.map((f) => node(f, -1, 1, -1, 1, 0));
+  for (const r of roots) rootOf.set(r.face, r);
   // Roots are built synchronously: they are the hole-free fallback cover.
   for (const r of roots) {
     buildNow(r, resolution);
     group.add(r.mesh);
   }
+  /**
+   * Split test on projected size: a patch splits when its edge would span
+   * more than `splitPx` pixels and, once split, stays split until it spans
+   * less than splitPx / mergeFactor (hysteresis: no split/merge oscillation
+   * when the camera hovers at a threshold).
+   */
+  const splitDistance = (n: Node) => n.edge * splitFactor * viewScale;
   function wantSplit(n: Node, camera: T.Vector3, limit: number) {
     if (n.depth >= limit) return false;
     const d = camera.distanceTo(n.centre);
-    return d < n.edge * 1.9;
+    return d < splitDistance(n) * (n.wanted === 'split' ? mergeFactor : 1);
   }
   function split(n: Node) {
     const am = (n.a0 + n.a1) / 2,
       bm = (n.b0 + n.b1) / 2;
-    return [
+    const children = [
       node(n.face, n.a0, am, n.b0, bm, n.depth + 1),
       node(n.face, am, n.a1, n.b0, bm, n.depth + 1),
       node(n.face, n.a0, am, bm, n.b1, n.depth + 1),
       node(n.face, am, n.a1, bm, n.b1, n.depth + 1),
     ];
+    for (const c of children) c.up = n;
+    return children;
   }
   /**
    * Scheduling class of a wanted leaf. P0: a sibling is already built (or
@@ -586,6 +714,59 @@ export function terrainTiles(world: SphericalWorld, options: TileOptions = {}) {
       if (n.children) for (const c of n.children) unmark(c);
     }
   }
+  /**
+   * 2:1 balance of the wanted tree (OPT.3): neighbouring wanted leaves
+   * differ by at most one level, so every coarser-neighbour side can be
+   * stitched exactly by the one-level edge morph (no T-junction crack, no
+   * stitch change when a stitched patch refines). Forces the coarser leaf
+   * to split; repeats until stable (bounded by the depth limit).
+   */
+  function balance(limit: number) {
+    const locate = (v: V): Node | null => {
+      const { face, a, b } = faceCoordinates(v);
+      let r = rootOf.get(face);
+      while (r && r.wanted === 'split' && r.children) {
+        const am = (r.a0 + r.a1) / 2,
+          bm = (r.b0 + r.b1) / 2;
+        r = r.children[(a < am ? 0 : 1) + (b < bm ? 0 : 2)];
+      }
+      return r ?? null;
+    };
+    for (let pass = 0; pass < limit; pass++) {
+      const leaves: Node[] = [];
+      const visit = (n: Node) => {
+        if (n.wanted === 'split' && n.children) n.children.forEach(visit);
+        else if (n.wanted === 'leaf' && n.depth >= 2) leaves.push(n);
+      };
+      roots.forEach(visit);
+      let changed = false;
+      for (const n of leaves)
+        for (const [a, b] of probesOf(n)) {
+          const nb = locate(fromFace(n.face, a, b));
+          if (!nb || nb.wanted !== 'leaf' || nb.depth >= n.depth - 1) continue;
+          nb.wanted = 'split';
+          nb.children ??= split(nb);
+          for (const c of nb.children) {
+            c.wanted = 'leaf';
+            c.used = clock;
+          }
+          changed = true;
+        }
+      if (!changed) break;
+    }
+  }
+  /** Face-plane points just across each side (b0, a1, b1, a0). */
+  function probesOf(n: Node): [number, number][] {
+    const e = (n.a1 - n.a0) * 0.25,
+      am = (n.a0 + n.a1) / 2,
+      bm = (n.b0 + n.b1) / 2;
+    return [
+      [am, n.b0 - e],
+      [n.a1 + e, bm],
+      [am, n.b1 + e],
+      [n.a0 - e, bm],
+    ];
+  }
   function unmark(n: Node) {
     n.wanted = '';
     if (n.children) for (const c of n.children) unmark(c);
@@ -594,16 +775,81 @@ export function terrainTiles(world: SphericalWorld, options: TileOptions = {}) {
   // descendants (coarsening) or to the nearest built ancestor (refining).
   function cover(n: Node): Node[] | null {
     if (n.wanted === 'split' && n.children) {
+      if (geomorph && !n.mesh.parent && shownAbove(n)) {
+        // Geomorphed refinement steps through every level: children morph
+        // from their parent's shape, so the parent must be what is shown
+        // when they are inserted. Build it first (P1) if it was skipped.
+        if (!n.built) {
+          mergeNeeds.add(n);
+          return null;
+        }
+        return [n];
+      }
       const parts = n.children.map(cover);
-      if (parts.every((p) => p)) return (parts as Node[][]).flat();
+      if (parts.every((p) => p)) {
+        // A shown parent still settling from its own parent's shape, or
+        // still stitched to a neighbour (which 2:1 balance is refining),
+        // finishes first (faster while children wait), so the children
+        // start exactly from the shape on screen.
+        if (geomorph && n.mesh.parent && (n.morph > 0 || n.side.some((x) => x > 0))) {
+          settling.add(n);
+          return [n];
+        }
+        return (parts as Node[][]).flat();
+      }
       return n.built ? [n] : null;
     }
-    if (n.built) return [n];
+    if (n.built) {
+      if (geomorph && n.children) {
+        const finer = coarsen(n);
+        if (finer) return finer;
+      }
+      return [n];
+    }
     if (n.children) {
       const parts = n.children.map(cover);
       if (parts.every((p) => p)) return (parts as Node[][]).flat();
     }
     return null;
+  }
+  /**
+   * Geomorphed coarsening: while finer patches under a now-wanted leaf `n`
+   * are still shown, they stay shown and morph towards their parent's
+   * shape; a sibling group is replaced by its parent once all four have
+   * finished (morph 1), so deeper groups merge level by level up to `n`.
+   * Missing intermediate parents are requested (`mergeNeeds`) and their
+   * groups hold until built. Returns null when `n` can replace them now,
+   * or when the finer patches no longer cover `n` (then `n` shows at once).
+   */
+  function coarsen(n: Node): Node[] | null {
+    const under = (c: Node): Node[] | null => {
+      if (c.mesh.parent) return [c];
+      if (!c.children) return null;
+      const parts = c.children.map(under);
+      if (!parts.every((p) => p)) return null;
+      const flat = (parts as Node[][]).flat();
+      if (c.built && flat.every((x) => x.up === c && x.morph >= 1)) return [c];
+      mergeChain.add(c);
+      if (!c.built) mergeNeeds.add(c);
+      return flat;
+    };
+    const parts = n.children!.map(under);
+    if (!parts.every((p) => p)) return null;
+    const shownBelow = (parts as Node[][]).flat();
+    if (shownBelow.every((c) => c.up === n && c.morph >= 1)) return null;
+    mergeTargets.add(n);
+    const set = new Set(shownBelow);
+    // Several levels to collapse (fast zoom-out): each merges faster, so the
+    // whole collapse takes about morphMs · ln(levels), not morphMs · levels.
+    const levels = Math.max(...shownBelow.map((c) => c.depth - n.depth));
+    for (const c of shownBelow)
+      if (c.up!.built && c.up!.children!.every((s) => set.has(s))) mergingNow.set(c, levels);
+    return shownBelow;
+  }
+  /** Is an ancestor of `n` shown (as of the last frame)? */
+  function shownAbove(n: Node) {
+    for (let a = n.up; a; a = a.up) if (a.mesh.parent) return true;
+    return false;
   }
   function display(n: Node, out: Node[]) {
     out.push(...(cover(n) ?? [n]));
@@ -655,6 +901,11 @@ export function terrainTiles(world: SphericalWorld, options: TileOptions = {}) {
     }
     const planStart = P.enabled ? performance.now() : 0;
     for (const r of roots) mark(r, camera, hierarchy);
+    if (geomorph) {
+      const b0 = P.enabled ? performance.now() : 0;
+      balance(hierarchy);
+      if (P.enabled) P.record('lod.balance', performance.now() - b0);
+    }
     // P3 prediction (worker mode): children of leaves close to splitting
     // are generated ahead of need while workers would otherwise idle.
     // Bounded: at most `predictLimit` patches, nearest parents first; built
@@ -666,7 +917,7 @@ export function terrainTiles(world: SphericalWorld, options: TileOptions = {}) {
         if (n.wanted === 'split') return n.children?.forEach(visit);
         if (n.wanted !== 'leaf' || n.depth >= hierarchy) return;
         const d = camera.distanceTo(n.centre);
-        if (d < n.edge * 1.9 * 1.35) near.push({ n, d });
+        if (d < splitDistance(n) * 1.35) near.push({ n, d });
       };
       roots.forEach(visit);
       near.sort((a, b) => a.d - b.d);
@@ -680,6 +931,7 @@ export function terrainTiles(world: SphericalWorld, options: TileOptions = {}) {
       }
     }
     const shown: Node[] = [];
+    clearMerge();
     for (const r of roots) display(r, shown);
     // Jobs: wanted leaves without geometry, then props for shown leaves.
     const all: Node[] = [];
@@ -694,6 +946,13 @@ export function terrainTiles(world: SphericalWorld, options: TileOptions = {}) {
         meshJobs.push({ key: n.key, input: inputOf(n, resolution), priority: priorityOf(n, parent, d), distance: d });
         pendingNodes.add(n);
       }
+    // Intermediate parents a geomorphed coarsening steps through (P1).
+    for (const n of mergeNeeds)
+      if (!pendingNodes.has(n)) {
+        const d = camera.distanceTo(n.centre);
+        meshJobs.push({ key: n.key, input: inputOf(n, resolution), priority: 1, distance: d });
+        pendingNodes.add(n);
+      }
     for (const n of predicted)
       if (!n.built && !pendingNodes.has(n))
         meshJobs.push({ key: n.key, input: inputOf(n, resolution), priority: 3, distance: camera.distanceTo(n.centre) });
@@ -701,7 +960,9 @@ export function terrainTiles(world: SphericalWorld, options: TileOptions = {}) {
     // refinement (P0/P1) always ranks first. The old props stay shown until
     // the new set is committed.
     const propJobs = new Map<string, { n: Node; key: string }>();
-    for (const n of shown) {
+    // OPT.3: a coarsening's target (and the parents it steps through) get
+    // their props ahead of the swap, so vegetation has no gap.
+    for (const n of new Set([...shown, ...mergeTargets, ...mergeChain])) {
       const key = propsFor(n, hierarchy, camera);
       if (key === n.propsKey || !n.built) continue;
       if (!key) {
@@ -807,8 +1068,10 @@ export function terrainTiles(world: SphericalWorld, options: TileOptions = {}) {
     stats.propsPending = propsPending;
     // Re-evaluate what can be displayed after this call's commits.
     const visible: Node[] = [];
+    clearMerge();
     for (const r of roots) display(r, visible);
     const set = new Set(visible.map((n) => n.mesh));
+    const before = new Set(group.children);
     for (const child of [...group.children]) if (!set.has(child as T.Mesh)) group.remove(child);
     for (const n of visible) {
       n.used = clock;
@@ -833,6 +1096,7 @@ export function terrainTiles(world: SphericalWorld, options: TileOptions = {}) {
         }
       }
     }
+    if (geomorph) morphStep(visible, before);
     if (P.enabled) {
       P.record('queue.pending', stats.pending);
       P.record('select.jobsDone', done + commits);
@@ -847,6 +1111,7 @@ export function terrainTiles(world: SphericalWorld, options: TileOptions = {}) {
         n.built &&
         !set.has(n.mesh) &&
         !predicted.has(n) &&
+        !mergeChain.has(n) &&
         n.wanted !== 'leaf' &&
         n.wanted !== 'split',
     );
@@ -858,6 +1123,94 @@ export function terrainTiles(world: SphericalWorld, options: TileOptions = {}) {
       stats.evicted++;
     }
     for (const r of roots) prune(r);
+  }
+
+  /**
+   * Advances render-only morph factors and per-side stitching for the shown
+   * patches. Patches inserted over a shown ancestor start at their parent's
+   * shape (1) and settle to their own (0); merging groups move to 1.
+   */
+  function morphStep(visible: Node[], before: Set<T.Object3D>) {
+    const t0 = P.enabled ? performance.now() : 0;
+    const t = now();
+    const dt = lastMorphAt < 0 ? 0 : Math.max(0, t - lastMorphAt);
+    lastMorphAt = t;
+    const step = dt / morphMs;
+    const fresh = new Set<Node>();
+    let morphing = 0,
+      stitched = 0;
+    for (const n of visible) {
+      if (!before.has(n.mesh)) {
+        let a = n.up,
+          over = false;
+        while (a && !over) {
+          over = before.has(a.mesh);
+          a = a.up;
+        }
+        n.morph = over ? 1 : 0;
+        // Refined: morph 1 dominates every side. Coarsened: the merged
+        // children showed this patch's own shape, so stitching starts at 0
+        // and eases in below.
+        n.side = [0, 0, 0, 0];
+        fresh.add(n);
+        if (over) stats.refineMorphs++;
+        continue;
+      }
+      const rate = mergingNow.get(n) ?? 0;
+      if (rate && n.morph < 1 && n.morph + step * rate >= 1) stats.mergeMorphs++;
+      n.morph = rate
+        ? Math.min(1, n.morph + step * rate)
+        : Math.max(0, n.morph - step * (settling.has(n) ? 3 : 1));
+    }
+    const shownNow = new Set(visible);
+    const locate = (v: V): Node | null => {
+      const { face, a, b } = faceCoordinates(v);
+      let r = rootOf.get(face);
+      while (r && !shownNow.has(r)) {
+        if (!r.children) return null;
+        const am = (r.a0 + r.a1) / 2,
+          bm = (r.b0 + r.b1) / 2;
+        r = r.children[(a < am ? 0 : 1) + (b < bm ? 0 : 2)];
+      }
+      return r ?? null;
+    };
+    for (const n of visible) {
+      if (n.depth > 0) {
+        const probes = probesOf(n);
+        for (let k = 0; k < 4; k++) {
+          const nb = locate(fromFace(n.face, probes[k][0], probes[k][1]));
+          const target = !nb ? 0 : nb.depth < n.depth ? 1 : nb.depth === n.depth ? nb.morph : 0;
+          // Sides follow their target smoothly (no step at a patch swap);
+          // a refined patch (morph 1) takes it at once, it is hidden by
+          // the morph anyway.
+          const was = n.side[k];
+          n.side[k] =
+            n.morph >= 1 && fresh.has(n)
+              ? target
+              : target > was
+                ? Math.min(target, was + step * 3)
+                : Math.max(target, was - step * 3);
+        }
+      }
+      const active = n.morph > 0 || n.side.some((x) => x > 0);
+      if (active) {
+        n.own ??= terrainMaterial(R);
+        const st = n.own.userData.morphState as ReturnType<typeof morphState>;
+        st.uMorph.value = n.morph;
+        st.uSide.value.set(n.side[0], n.side[1], n.side[2], n.side[3]);
+        n.mesh.material = n.own;
+        if (n.morph > 0) morphing++;
+        if (n.side.some((x) => x >= 1)) stitched++;
+      } else n.mesh.material = material;
+      // Props sit on authoritative heights: show them once the shape is.
+      // Props sit on authoritative heights: on a refined patch they appear
+      // once it is mostly its own shape; a merging patch keeps them until
+      // its parent (with its props, requested ahead) replaces it.
+      if (n.props) n.props.visible = mergingNow.has(n) || n.morph <= 0.5;
+    }
+    stats.morphing = morphing;
+    stats.stitched = stitched;
+    if (P.enabled) P.record('lod.morph', performance.now() - t0);
   }
 
   function nodes() {
@@ -873,6 +1226,22 @@ export function terrainTiles(world: SphericalWorld, options: TileOptions = {}) {
     materials: { terrain: material as T.Material, water: water.material as T.Material },
     setLibrary(next: Library) {
       library = next;
+    },
+    /**
+     * Screen-space LOD: scales split distances to the viewport so a patch
+     * splits at the same projected size on any screen (clamped 0.75–1.5×
+     * the reference 800 px / 42° view to keep patch counts bounded).
+     */
+    setView(view: LodView) {
+      const scale = view.height / (2 * Math.tan((view.fov * Math.PI) / 360));
+      viewScale = Math.min(1.5, Math.max(0.75, scale / referenceScale));
+    },
+    /** Shown patches with their render-only LOD state (diagnostics, tests). */
+    lod() {
+      return (group.children as T.Mesh[]).map((m) => {
+        const n = nodes().find((x) => x.mesh === m)!;
+        return { key: n.key, depth: n.depth, morph: n.morph, side: [...n.side] };
+      });
     },
     stats() {
       const all = nodes();

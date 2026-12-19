@@ -91,6 +91,9 @@ export function render(
         ? 1
         : Math.min(2, Math.max(1, (navigator.hardwareConcurrency || 2) - 1));
   const predictParam = new URLSearchParams(location.search).get('terrainPredict');
+  // OPT.3 geomorphing and edge stitching A/B: ?geomorph=0 restores the
+  // pre-OPT.3 instant patch swaps (render geometry only either way).
+  const geomorphParam = new URLSearchParams(location.search).get('geomorph');
   const tiles = embodied
     ? terrainTiles(
         w,
@@ -104,6 +107,8 @@ export function render(
               workers: { count: terrainWorkers, factory: terrainWorker },
               // P3 prediction A/B (OPT.2R evaluation): ?terrainPredict=0|1.
               predict: predictParam === '0' ? false : predictParam === '1' ? true : undefined,
+              geomorph: geomorphParam !== '0',
+              mergeFactor: geomorphParam === '0' ? 1 : undefined,
             }
           : {},
       )
@@ -370,6 +375,8 @@ export function render(
       renderer.setSize(width, height, false);
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
+      // Screen-space LOD: split at the same projected patch size (CSS px).
+      tiles?.setView({ height, fov: camera.fov });
     }
     const name = selected(),
       all = views();

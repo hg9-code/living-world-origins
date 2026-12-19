@@ -113,6 +113,10 @@ function collect(world, tier) {
     resolution: tier.resolution,
     budget: Infinity,
     cache: 0,
+    // OPT.3: unmorphed geometry and the pre-OPT.3 selection (no merge
+    // hysteresis, no morph-delayed coarsening), as the reference was taken.
+    geomorph: false,
+    mergeFactor: 1,
   });
   const take = () => {
     for (const m of tiles.group.children) {
