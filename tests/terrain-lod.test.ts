@@ -39,7 +39,9 @@ test('the cache stays bounded, evicts hidden patches and cancels obsolete work',
   const spots = [cell(1, 1), cell(-8, 6), cell(0, 0, 'N'), cell(5, -5, 'S'), cell(1, 1)];
   for (const spot of spots) {
     const camera = new Vector3(...point(spot)).multiplyScalar(1.02);
-    for (let frame = 0; frame < 3; frame++) tiles.select(camera, 0, 4);
+    // OPT.4 prioritises the next intermediate level, so very short visits
+    // build almost nothing that is later hidden: dwell 8 frames per spot.
+    for (let frame = 0; frame < 8; frame++) tiles.select(camera, 0, 4);
   }
   let frames = 0;
   do tiles.select(new Vector3(...point(cell(1, 1))).multiplyScalar(1.02), 0, 4);

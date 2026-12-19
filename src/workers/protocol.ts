@@ -61,6 +61,14 @@ export type PatchRequest = {
   epoch: number;
   seed: number;
   geography: string;
+  /** Terrain rule id (OPT.4: relief-2 depends on the radius). */
+  terrain: string;
+  /**
+   * 'geomorph': morph, seam and level-independent material data only (the
+   * builder's float normal, colour and splats are not sent); 'full': the
+   * builder's arrays only (geomorph off).
+   */
+  render: 'full' | 'geomorph';
   face: string;
   a0: number;
   a1: number;
@@ -91,8 +99,18 @@ export type PatchReply = {
   shadeNormal: Float32Array;
   morph: Float32Array;
   morphNormal: Float32Array;
+  /** OPT.4 packed level-independent material (patch-material.ts). */
+  material: PatchMaterial | null;
   triangles: number;
   samples: number;
+};
+export type PatchMaterial = {
+  color: Uint16Array;
+  morphColor: Uint16Array;
+  splatA: Uint8Array;
+  splatB: Uint8Array;
+  morphSplatA: Uint8Array;
+  morphSplatB: Uint8Array;
 };
 /** Prop instance generation for one patch (Phase 12A.1R.2-OPT.2R, presentation only). */
 export type PropsRequest = {
@@ -100,6 +118,9 @@ export type PropsRequest = {
   epoch: number;
   seed: number;
   geography: string;
+  terrain: string;
+  /** Flora rule (OPT.4 trunks-2 density). */
+  collision: string;
   face: string;
   a0: number;
   a1: number;
@@ -285,7 +306,9 @@ const unit = (v: unknown): v is number =>
   typeof v === 'number' && Number.isFinite(v) && v >= -1 && v <= 1;
 function patchRequest(v: unknown) {
   return (
-    exact(v, 'key epoch seed geography face a0 a1 b0 b1 res radius') &&
+    exact(v, 'key epoch seed geography terrain render face a0 a1 b0 b1 res radius') &&
+    ruleId(v.terrain) &&
+    (v.render === 'full' || v.render === 'geomorph') &&
     typeof v.key === 'string' &&
     v.key.length > 0 &&
     v.key.length <= 200 &&
@@ -307,14 +330,16 @@ function patchRequest(v: unknown) {
     v.radius <= 1e7
   );
 }
+const ruleId = (v: unknown) => typeof v === 'string' && /^[a-z0-9-]{1,32}$/.test(v);
 const layerIds = ['tree', 'rock', 'wood', 'shrub', 'grass'];
 const lodIds = ['high', 'medium', 'low'];
 const assetId = (v: unknown) =>
   typeof v === 'string' && /^[a-z0-9-]{1,32}$/.test(v);
 function propsRequest(v: unknown) {
-  if (!exact(v, 'key epoch seed geography face a0 a1 b0 b1 layers lod radius'))
+  if (!exact(v, 'key epoch seed geography terrain collision face a0 a1 b0 b1 layers lod radius'))
     return false;
-  const { layers, lod, ...rest } = v;
+  if (!ruleId(v.terrain) || !ruleId(v.collision)) return false;
+  const { layers, lod, collision: _collision, ...rest } = v;
   return (
     Array.isArray(layers) &&
     layers.length >= 1 &&
@@ -322,7 +347,7 @@ function propsRequest(v: unknown) {
     new Set(layers).size === layers.length &&
     layers.every((l) => layerIds.includes(l)) &&
     lodIds.includes(lod as string) &&
-    patchRequest({ ...rest, res: 1 })
+    patchRequest({ ...rest, render: 'full', res: 1 })
   );
 }
 /** Group lists and packed matrices of a prop reply, checked before use. */
@@ -359,6 +384,15 @@ function floats(v: unknown, length: number): v is Float32Array {
   for (let i = 0; i < v.length; i++) if (!Number.isFinite(v[i])) return false;
   return true;
 }
+/** An exactly sized integer array of `type` that owns its whole buffer. */
+function packed(v: unknown, type: typeof Uint16Array | typeof Uint8Array, length: number) {
+  return (
+    v instanceof type &&
+    v.length === length &&
+    v.byteOffset === 0 &&
+    v.buffer.byteLength === v.byteLength
+  );
+}
 function indices(v: unknown, vertices: number, length?: number) {
   if (
     !(v instanceof Uint16Array) ||
@@ -375,7 +409,7 @@ function patchReply(v: unknown) {
   if (
     !exact(
       v,
-      'key epoch res position normal color splatA splatB index water shadeNormal morph morphNormal triangles samples',
+      'key epoch res position normal color splatA splatB index water shadeNormal morph morphNormal material triangles samples',
     ) ||
     typeof v.key !== 'string' ||
     !integer(v.epoch, 0) ||
@@ -385,16 +419,32 @@ function patchReply(v: unknown) {
   const res = v.res,
     grid = (res + 1) ** 2,
     n = grid + 4 * res;
+  // Geomorph replies carry morph and packed material data and no builder
+  // normal/colour/splats; full replies the reverse (empty arrays).
+  const g = v.material !== null;
+  const m = v.material as Record<string, unknown>;
+  const b = g ? 0 : 1,
+    d = g ? 1 : 0;
   if (
     !floats(v.position, n * 3) ||
-    !floats(v.normal, n * 3) ||
-    !floats(v.color, n * 3) ||
-    !floats(v.splatA, n * 4) ||
-    !floats(v.splatB, n * 2) ||
+    !floats(v.normal, n * 3 * b) ||
+    !floats(v.color, n * 3 * b) ||
+    !floats(v.splatA, n * 4 * b) ||
+    !floats(v.splatB, n * 2 * b) ||
     !indices(v.index, n, res * res * 6 + res * 24) ||
-    !floats(v.shadeNormal, n * 3) ||
-    !floats(v.morph, n * 4) ||
-    !floats(v.morphNormal, n * 3) ||
+    !floats(v.shadeNormal, n * 3 * d) ||
+    !floats(v.morph, n * 4 * d) ||
+    !floats(v.morphNormal, n * 3 * d) ||
+    (g &&
+      !(
+        exact(m, 'color morphColor splatA splatB morphSplatA morphSplatB') &&
+        packed(m.color, Uint16Array, n * 3) &&
+        packed(m.morphColor, Uint16Array, n * 3) &&
+        packed(m.splatA, Uint8Array, n * 4) &&
+        packed(m.splatB, Uint8Array, n * 2) &&
+        packed(m.morphSplatA, Uint8Array, n * 4) &&
+        packed(m.morphSplatB, Uint8Array, n * 2)
+      )) ||
     v.samples !== grid ||
     !integer(v.triangles, 0)
   )
@@ -575,6 +625,9 @@ export function transfers(p: unknown): ArrayBuffer[] {
       r.morph,
       r.morphNormal,
     ];
+    if (r.material)
+      for (const a of Object.values(r.material) as (Uint16Array | Uint8Array)[])
+        list.push(a as unknown as Uint16Array);
     if (r.water)
       list.push(
         r.water.position,

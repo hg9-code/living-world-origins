@@ -1,0 +1,157 @@
+{
+ "seed": 73,
+ "res": 24,
+ "buildsPerFrame": 3,
+ "world": "natural2",
+ "tier": "high",
+ "runs": [
+  {
+   "radius": 128,
+   "depth": 4,
+   "select": {
+    "frames": 5409,
+    "p50": 0.204,
+    "p95": 0.277,
+    "max": 0.855,
+    "mean": 0.203
+   },
+   "balance": {
+    "p50": 0,
+    "p95": 0.001,
+    "max": 0.154
+   },
+   "morph": {
+    "p50": 0.055,
+    "p95": 0.071,
+    "max": 0.454
+   },
+   "plan": {
+    "p50": 0.086,
+    "p95": 0.111,
+    "max": 0.595
+   },
+   "latency": [
+    {
+     "scenario": "orbit",
+     "frames": 23,
+     "simMs": 384,
+     "builds": 4,
+     "shown": 9,
+     "triangles": 19802,
+     "shownBytes": 565740
+    },
+    {
+     "scenario": "orbitToGround",
+     "frames": 105,
+     "simMs": 1696,
+     "builds": 144,
+     "shown": 117,
+     "triangles": 242956,
+     "shownBytes": 7354620
+    },
+    {
+     "scenario": "groundToOrbit",
+     "frames": 40,
+     "simMs": 656,
+     "builds": 0,
+     "shown": 9,
+     "triangles": 19802,
+     "shownBytes": 565740
+    },
+    {
+     "scenario": "groundRevisit",
+     "frames": 88,
+     "simMs": 1424,
+     "builds": 80,
+     "shown": 117,
+     "triangles": 242956,
+     "shownBytes": 7354620
+    },
+    {
+     "scenario": "groundWalk",
+     "pendingFrames": 9,
+     "maxShown": 129,
+     "builds": 36,
+     "settleFrames": 4,
+     "shown": 129,
+     "triangles": 268998,
+     "shownBytes": 8108940
+    }
+   ]
+  },
+  {
+   "radius": 512,
+   "depth": 4,
+   "select": {
+    "frames": 5409,
+    "p50": 0.19,
+    "p95": 0.238,
+    "max": 3.782,
+    "mean": 0.189
+   },
+   "balance": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0.144
+   },
+   "morph": {
+    "p50": 0.054,
+    "p95": 0.063,
+    "max": 0.478
+   },
+   "plan": {
+    "p50": 0.08,
+    "p95": 0.098,
+    "max": 0.684
+   },
+   "latency": [
+    {
+     "scenario": "orbit",
+     "frames": 23,
+     "simMs": 384,
+     "builds": 4,
+     "shown": 9,
+     "triangles": 19602,
+     "shownBytes": 565740
+    },
+    {
+     "scenario": "orbitToGround",
+     "frames": 105,
+     "simMs": 1696,
+     "builds": 144,
+     "shown": 117,
+     "triangles": 240744,
+     "shownBytes": 7354620
+    },
+    {
+     "scenario": "groundToOrbit",
+     "frames": 40,
+     "simMs": 656,
+     "builds": 0,
+     "shown": 9,
+     "triangles": 19602,
+     "shownBytes": 565740
+    },
+    {
+     "scenario": "groundRevisit",
+     "frames": 88,
+     "simMs": 1424,
+     "builds": 80,
+     "shown": 117,
+     "triangles": 240744,
+     "shownBytes": 7354620
+    },
+    {
+     "scenario": "groundWalk",
+     "pendingFrames": 3,
+     "maxShown": 126,
+     "builds": 12,
+     "settleFrames": 4,
+     "shown": 126,
+     "triangles": 256868,
+     "shownBytes": 7920360
+    }
+   ]
+  }
+ ]
+}

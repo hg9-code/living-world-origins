@@ -27,6 +27,10 @@ const flags = new Map([
   ["--write", ""],
   ["--check", ""],
   ["--seed", "73"],
+  // OPT.4: one fixture per world version. The legacy fixture holds
+  // legacy+natural (relief-1); natural2 (continents-2/relief-2/trunks-2)
+  // has its own file and never overwrites the legacy one.
+  ["--worlds", "legacy,natural"],
 ]);
 const argv = process.argv.slice(2);
 for (let i = 0; i < argv.length; i += 2) {
@@ -45,7 +49,7 @@ const loader = await createServer({
 });
 const load = (n) => loader.ssrLoadModule("/src/" + n + ".ts");
 const { terrainTiles } = await load("biosphere/mesh");
-const { worldOf, modelOf, legacyModel, naturalModel } = await load("biosphere/authority");
+const { worldOf, models } = await load("biosphere/authority");
 let pure = null;
 try {
   pure = await load("biosphere/prop-build");
@@ -84,7 +88,7 @@ for (const [k, id] of assets.entries())
 // instance (the source is not instrumented); the LOD from the part names.
 let current = null;
 const library = { parts: (id, lod) => partsOf.get(id + ":" + lod) ?? [] };
-const { sharedFlora } = await load("biosphere/flora");
+const { floraOf } = await load("biosphere/authority");
 
 const seed = Number(flags.get("--seed"));
 const directions = [
@@ -98,7 +102,12 @@ const profiles = [
   { name: "sparse", resolution: 16, depth: 3, sparse: true },
 ];
 const heights = [1.7, 60];
-const worlds = { legacy: legacyModel, natural: naturalModel };
+const worlds = Object.fromEntries(
+  flags.get("--worlds").split(",").map((n) => {
+    if (!models[n]) throw new Error("Unknown world " + n);
+    return [n, models[n]];
+  }),
+);
 const keyOf = (u) => [u.face, u.depth, u.a0, u.a1, u.b0, u.b1].join(":");
 
 function record(props) {
@@ -116,7 +125,7 @@ function record(props) {
 
 function collect(world, profile) {
   const out = new Map();
-  const f = sharedFlora(world.seed, world.radius, modelOf(world).geography);
+  const f = floraOf(world);
   const within = f.within;
   const calls = new Map();
   f.within = (face, a0, a1, b0, b1, layers) => {
@@ -196,7 +205,7 @@ for (const [name, model] of Object.entries(worlds))
           fail(label + " patch count " + got.size + " vs " + Object.keys(ref).length);
         // Pure builder: same matrices, groups and order without Three.js.
         if (pure) {
-          const f = sharedFlora(seed, radius, model.geography);
+          const f = floraOf(worldOf(radius, seed, model));
           for (const [k, v] of Object.entries(ref)) {
             const [where, propsKey] = k.split("|");
             const [face, , a0, a1, b0, b1] = where.split(":");

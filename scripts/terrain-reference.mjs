@@ -23,6 +23,10 @@ const flags = new Map([
   ["--write", ""],
   ["--check", ""],
   ["--seed", "73"],
+  // OPT.4: one fixture per world version. The legacy fixture holds
+  // legacy+natural (relief-1); natural2 (continents-2/relief-2/trunks-2)
+  // has its own file and never overwrites the legacy one.
+  ["--worlds", "legacy,natural"],
 ]);
 const argv = process.argv.slice(2);
 for (let i = 0; i < argv.length; i += 2) {
@@ -41,7 +45,7 @@ const loader = await createServer({
 });
 const load = (n) => loader.ssrLoadModule("/src/" + n + ".ts");
 const { terrainTiles } = await load("biosphere/mesh");
-const { worldOf, legacyModel, naturalModel } = await load("biosphere/authority");
+const { worldOf, models } = await load("biosphere/authority");
 let pure = null;
 try {
   pure = await load("biosphere/patch-build");
@@ -72,7 +76,12 @@ const tiers = [
   { resolution: 24, depth: 4 },
   { resolution: 16, depth: 3 },
 ];
-const worlds = { legacy: legacyModel, natural: naturalModel };
+const worlds = Object.fromEntries(
+  flags.get("--worlds").split(",").map((n) => {
+    if (!models[n]) throw new Error("Unknown world " + n);
+    return [n, models[n]];
+  }),
+);
 
 function record(mesh) {
   const g = mesh.geometry;
@@ -179,7 +188,7 @@ for (const [name, model] of Object.entries(worlds))
       // The pure builder must reproduce every reference patch on its own.
       if (pure?.buildPatch) {
         const { relief } = await load("biosphere/relief");
-        const ground = relief(seed, model.geography);
+        const ground = relief(seed, model.geography, model.terrain, radius);
         for (const [key, rec] of Object.entries(ref)) {
           const p = pure.buildPatch(ground, {
             face: rec.face,

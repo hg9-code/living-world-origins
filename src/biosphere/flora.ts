@@ -13,7 +13,7 @@ import {
   type Face,
   type V,
 } from "../planet/geometry";
-import type { GeographyId } from "./geography";
+import { geography, type GeographyId } from "./geography";
 import { relief, type ReliefSample } from "./relief";
 import { adjacent, basis, decode, point, size, type Kind } from "./terrain";
 
@@ -222,12 +222,31 @@ export function fromFace(face: Face, a: number, b: number): V {
   ]);
 }
 
+/**
+ * Placement density multiplier per ecological cell under the `trunks-2`
+ * collision rule (OPT.4): cells grow with the radius (33 per face edge), so
+ * trunks-1 vegetation thins out per square metre on large planets. trunks-2
+ * places (R/32)^0.75 times more candidates per cell axis (rounded): about a
+ * fifth of the R = 32 density per m² at R = 128 and a thirtieth at R = 512,
+ * which keeps instance counts bounded while ground views stay vegetated.
+ */
+export const floraDensity = (radius: number) =>
+  Math.max(1, Math.round(Math.pow(Math.max(32, radius) / 32, 0.75)));
+export type FloraRule = "trunks-1" | "trunks-2";
+
 export function flora(
   seed: number,
   worldRadius: number,
   geo: GeographyId = "fixture-1",
+  terrain = "relief-1",
+  rule: FloraRule = "trunks-1",
 ) {
-  const ground = relief(seed, geo);
+  const ground = relief(seed, geo, terrain, worldRadius);
+  const v2 = rule === "trunks-2";
+  const scale = v2 ? floraDensity(worldRadius) : 1;
+  // trunks-2: clearings around each region's resource site (geography
+  // sites, e.g. continents-2), not around the face centre.
+  const g = geography(seed, geo);
   const memo = new Map<string, Placement | null>();
   // Authored landmarks: the solid rock cell holds one boulder at its centre
   // and the bridge cell carries a deck of three logs across the channel.
@@ -320,7 +339,7 @@ export function flora(
     if (known !== undefined) return known;
     const L = layers[layer];
     const random = generator(hash(seed, faces.indexOf(face), layer, i, j));
-    const cellSize = 2 / size / L.density;
+    const cellSize = 2 / size / (L.density * scale);
     const a = -1 + (i + 0.5 + (random() - 0.5) * 0.9) * cellSize,
       b = -1 + (j + 0.5 + (random() - 0.5) * 0.9) * cellSize;
     let result: Placement | null = null;
@@ -329,9 +348,10 @@ export function flora(
       const s = ground.sample(up);
       // Clearing around each face centre: the regions' canonical resource
       // patches and founding actors stand there; solid props stay clear.
-      const centre = Math.acos(
-        Math.min(1, Math.hypot(a, b) ? 1 / Math.hypot(1, a, b) : 1),
-      );
+      const site = v2 ? g.site(face) : undefined;
+      const centre = site
+        ? Math.acos(Math.min(1, dot(up, site)))
+        : Math.acos(Math.min(1, Math.hypot(a, b) ? 1 / Math.hypot(1, a, b) : 1));
       const clear =
         L.name !== "grass" && L.name !== "shrub" && centre * worldRadius < 4.5;
       const choice =
@@ -371,7 +391,7 @@ export function flora(
     }
     for (const [index, L] of layers.entries()) {
       if (!include.includes(L.name)) continue;
-      const n = size * L.density,
+      const n = size * L.density * scale,
         cellSize = 2 / n;
       const i0 = Math.max(0, Math.floor((a0 + 1) / cellSize) - 1),
         i1 = Math.min(n - 1, Math.floor((a1 + 1) / cellSize) + 1),
@@ -452,9 +472,12 @@ export function sharedFlora(
   seed: number,
   worldRadius: number,
   geo: GeographyId = "fixture-1",
+  terrain = "relief-1",
+  rule: FloraRule = "trunks-1",
 ) {
-  const key = seed + ":" + worldRadius + ":" + geo;
+  const key = seed + ":" + worldRadius + ":" + geo + ":" + reliefRuleOf(terrain) + ":" + rule;
   let f = shared.get(key);
-  if (!f) shared.set(key, (f = flora(seed, worldRadius, geo)));
+  if (!f) shared.set(key, (f = flora(seed, worldRadius, geo, terrain, rule)));
   return f;
 }
+const reliefRuleOf = (t: string) => (t === "relief-2" ? "relief-2" : "relief-1");

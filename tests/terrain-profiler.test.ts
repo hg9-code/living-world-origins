@@ -10,10 +10,14 @@ function snapshot(model: typeof legacyModel, profile: boolean) {
   terrainProfiler.reset(true);
   if (profile) terrainProfiler.enable();
   else terrainProfiler.disable();
+  // Deterministic clock: geomorph progress (OPT.3) must not depend on how
+  // long a profiled frame takes.
+  let t = 0;
   const tiles = terrainTiles(worldOf(32, 73, model), {
     resolution: 16,
     budget: Infinity,
     cache: 8,
+    now: () => (t += 16),
   });
   const camera = new T.Vector3(0.12, 0.31, 0.94)
     .normalize()
