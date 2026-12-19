@@ -8,11 +8,11 @@
 // and bridges on rivers, forests by moisture and cold caps by latitude.
 // A version string is part of the world model; changing the algorithm
 // requires a new id (continents-2, …), never an edit of continents-1.
-import { dot, faces, normal, type V } from "../planet/geometry";
+import { axes, dot, faces, normal, type Face, type V } from "../planet/geometry";
 import { gradientNoise } from "./relief-noise";
-import { adjacent, cell, point, size, terrain, type Kind } from "./terrain";
+import { adjacent, cell, locate, point, size, terrain, type Kind } from "./terrain";
 
-export const geographies = ["fixture-1", "continents-1"] as const;
+export const geographies = ["fixture-1", "continents-1", "continents-2"] as const;
 export type GeographyId = (typeof geographies)[number];
 export type Geography = {
   id: GeographyId;
@@ -38,6 +38,15 @@ export type Geography = {
    * thresholded values of the same fields at cell centres.
    */
   elevation?(v: V): { height: number; mountain: number; coast: number };
+  /**
+   * Resource site of a region (unit direction): where its canonical patches
+   * and founding actors are anchored. The face centre for fixture-1 and
+   * continents-1 (the checkpoint's legacy anchors); a deterministic land
+   * site chosen from the geography for continents-2 (OPT.4).
+   */
+  site(face: Face): V;
+  /** Cell of `site(face)`. */
+  siteCell(face: Face): number;
 };
 /** A river reach: a curve from the middle of the upstream link, through
  * the cell centre `via`, to the middle of the downstream link. */
@@ -47,11 +56,15 @@ const count = faces.length * size * size;
 /** Fords flood on the same clock as the fixture (terrain.ts). */
 export const flooded = (tick: number) => tick % 120 >= 75;
 
+const centreSite = (face: Face) => axes[face];
+const centreCell = (face: Face) => cell(0, 0, face);
 const fixture: Geography = {
   id: "fixture-1",
   seed: 0,
   kind: terrain,
   lift: () => 0,
+  site: centreSite,
+  siteCell: centreCell,
 };
 
 const cache = new Map<string, Geography>();
@@ -59,7 +72,7 @@ export function geography(seed: number, id: GeographyId): Geography {
   if (id === "fixture-1") return fixture;
   const key = id + ":" + seed;
   let g = cache.get(key);
-  if (!g) cache.set(key, (g = continents(seed)));
+  if (!g) cache.set(key, (g = continents(seed, id === "continents-2" ? 2 : 1)));
   return g;
 }
 
@@ -85,11 +98,24 @@ function hash(...values: number[]) {
 }
 
 const lat = (u: V) => Math.max(0, Math.abs(u[1]) - 0.8);
-function continents(seed: number): Geography {
+/**
+ * Procedural continents. Version 1 (`continents-1`) is frozen. Version 2
+ * (`continents-2`, OPT.4) removes every face-centre constraint: no home
+ * lift, land floor, founders' valleys or dry homes. It has larger oceans
+ * (sea level at the 60 % quantile), an extra very-low-frequency
+ * continentality field (uneven continents, ocean-dominated hemispheres),
+ * a sixth fBm octave (finer coasts, more islets) and, on a face with almost
+ * no land, one island raised at the face's highest point (never at the
+ * centre by rule), so every region has a land site for its resources.
+ * Region resource sites are then chosen from the result (see `site`).
+ */
+function continents(seed: number, version: 1 | 2 = 1): Geography {
+  const v2 = version === 2;
   const n1 = gradientNoise(seed * 7 + 1),
     n2 = gradientNoise(seed * 7 + 2),
     n3 = gradientNoise(seed * 7 + 3),
-    n4 = gradientNoise(seed * 7 + 4);
+    n4 = gradientNoise(seed * 7 + 4),
+    n5 = gradientNoise(seed * 7 + 5);
   const fbm = (
     f: ReturnType<typeof gradientNoise>,
     v: V,
@@ -108,7 +134,9 @@ function continents(seed: number): Geography {
   };
   const centres: V[] = [];
   for (let n = 0; n < count; n++) centres.push(point(n));
-  const homeAxes = homes.map((h) => [centres[h], homeLift(h)] as const);
+  const homeAxes = v2 ? [] : homes.map((h) => [centres[h], homeLift(h)] as const);
+  /** continents-2 islands guaranteeing a land site: [axis, amplitude]. */
+  const islands: [V, number][] = [];
   // Founders' valleys: mountain belts fade within about five cells of the E
   // and F homes so the founding NPCs start on open, walkable ground.
   const calm = (v: V) => {
@@ -130,10 +158,14 @@ function continents(seed: number): Geography {
       v[2] + 0.35 * fbm(n4, v, 1.3, 3),
     ]);
   const fieldAt = (v: V, w = warp(v)) => {
-    let c = fbm(n1, w, 1.6, 5);
+    let c = v2 ? fbm(n1, w, 1.4, 6) + 0.5 * fbm(n5, v, 0.55, 2) : fbm(n1, w, 1.6, 5);
     for (const [h, lift] of homeAxes) {
       const d = Math.acos(Math.min(1, dot(v, h)));
       c += lift * Math.exp(-((d / (lift > 0.4 ? 0.36 : 0.2)) ** 2));
+    }
+    for (const [h, amp] of islands) {
+      const d = Math.acos(Math.min(1, dot(v, h)));
+      c += amp * Math.exp(-((d / 0.16) ** 2));
     }
     return c;
   };
@@ -145,9 +177,25 @@ function continents(seed: number): Geography {
     const r = 1 - Math.abs(fbm(n3, w, 2.4, 3) * 2);
     ridge[n] = r * r * calm(v);
   }
-  // Sea level: about 52 % of the planet is ocean.
+  // Sea level: about 52 % of the planet is ocean (60 % in continents-2).
   const sorted = Float64Array.from(field).sort();
-  const sea = sorted[Math.floor(count * 0.52)];
+  const sea = sorted[Math.floor(count * (v2 ? 0.6 : 0.52))];
+  if (v2) {
+    // A face with under 5 % land gets one island at its highest point, so
+    // its region has a land site; the field (and coastline) includes it.
+    const perFace = size * size;
+    for (let f = 0; f < faces.length; f++) {
+      let land = 0,
+        top = f * perFace;
+      for (let n = f * perFace; n < (f + 1) * perFace; n++) {
+        if (field[n] > sea) land++;
+        if (field[n] > field[top]) top = n;
+      }
+      if (land < perFace * 0.05) islands.push([centres[top], sea - field[top] + 0.3]);
+    }
+    if (islands.length)
+      for (let n = 0; n < count; n++) field[n] = fieldAt(centres[n]);
+  }
   // Smooth land floor around every home so the patch cells are land in
   // both the cell classes and the continuous coastline.
   const ring = (2.8 * Math.PI) / 2 / size;
@@ -163,7 +211,7 @@ function continents(seed: number): Geography {
   const kinds: Kind[] = new Array(count);
   const height = new Float64Array(count);
   const isHome = new Set<number>();
-  for (const h of homes) {
+  if (!v2) for (const h of homes) {
     isHome.add(h);
     for (const m of adjacent(h)) {
       isHome.add(m);
@@ -276,9 +324,10 @@ function continents(seed: number): Geography {
     else if (hash(seed, n, 29) < 0.012) kinds[n] = "rock";
   }
   // Homes: founding actors and patches stand on open land (never ocean).
+  // continents-2 has no homes: sites are chosen from the geography below.
   for (const n of isHome)
     if (kinds[n] !== "grass" && kinds[n] !== "forest") kinds[n] = "grass";
-  for (const h of homes) kinds[h] = "grass";
+  if (!v2) for (const h of homes) kinds[h] = "grass";
   // River reaches: smooth curves through cell centres, joined at the middle
   // of each link, so channels meander instead of following the cell grid.
   const channels = new Map<number, Channel[]>();
@@ -326,9 +375,12 @@ function continents(seed: number): Geography {
       kinds[n] === "ocean"
         ? 0
         : Math.min(2.2, Math.max(0, (field[n] - sea) * 5));
+  const siteCells = v2 ? faces.map((f) => chooseSite(f, kinds, centres)) : [];
   return {
-    id: "continents-1",
+    id: v2 ? "continents-2" : "continents-1",
     seed,
+    site: v2 ? (f) => centres[siteCells[faces.indexOf(f)]] : centreSite,
+    siteCell: v2 ? (f) => siteCells[faces.indexOf(f)] : centreCell,
     kind: (n, tick) =>
       kinds[n] === "ford" && flooded(tick) ? "deep" : kinds[n],
     lift: (n) => lift[n],
@@ -358,6 +410,46 @@ function continents(seed: number): Geography {
   };
 }
 
+/**
+ * Resource site of a continents-2 region (deterministic). The open land
+ * cell of the face nearest its centre whose ring of `r` cells is all open
+ * land (grass or forest), trying r = 3, 2, 1, 0; ties by cell index. Rock
+ * cells (landmark boulders) are kept 3 cells away when possible, outside
+ * the 4.5 m resource clearing at R = 32. Patches
+ * (2–3 m from the site) and founders then stand on dry, walkable ground at
+ * R = 32 (cells 1.5 m) and larger radii. The face's land guarantee makes
+ * r = 0 always possible.
+ */
+function chooseSite(face: Face, kinds: Kind[], centres: V[]): number {
+  const open = (k: Kind) => k === "grass" || k === "forest";
+  const perFace = size * size,
+    first = faces.indexOf(face) * perFace;
+  const centre = axes[face];
+  // [open ring, rock-free ring]
+  const tiers: [number, number][] = [[3, 3], [2, 3], [2, 2], [1, 1], [0, 0]];
+  for (const [r, free] of tiers) {
+    let best = -1,
+      bestD = Infinity;
+    for (let n = first; n < first + perFace; n++) {
+      if (!open(kinds[n])) continue;
+      let ok = true;
+      for (let dy = -free; dy <= free && ok; dy++)
+        for (let dx = -free; dx <= free && ok; dx++) {
+          const k = kinds[locate(point(n, dx, dy))];
+          if (k === "rock" || (Math.abs(dx) <= r && Math.abs(dy) <= r && !open(k))) ok = false;
+        }
+      if (!ok) continue;
+      const d = Math.acos(Math.min(1, dot(centres[n], centre)));
+      if (d < bestD - 1e-12) {
+        best = n;
+        bestD = d;
+      }
+    }
+    if (best >= 0) return best;
+  }
+  throw Error("continents-2: no land site on face " + face);
+}
+
 export type Landmark = {
   name: "coast" | "river" | "bridge" | "pass" | "forest" | "ridge";
   /** Land cell to stand on, and the feature cell to look at. */
@@ -369,7 +461,7 @@ export type Landmark = {
  * over the cell graph (deterministic). Used by the demo and visual checks so
  * the same views exist in every geography version.
  */
-export function landmarks(g: Geography, start = cell(0, 0, "E")): Landmark[] {
+export function landmarks(g: Geography, start = g.siteCell("E")): Landmark[] {
   const want: Record<Landmark["name"], (k: Kind) => boolean> = {
     coast: (k) => k === "ocean",
     river: (k) => k === "deep" || k === "ford",

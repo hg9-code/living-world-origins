@@ -62,19 +62,50 @@ export { gradientNoise };
 
 // --------------------------------------------------------------- relief ----
 export type Relief = ReturnType<typeof buildRelief>;
+/**
+ * Relief rule versions. `relief-1` (and the presentation of `cells-1`
+ * worlds) is the original radius-independent relief: heights in metres
+ * tuned for R = 32 m, so larger planets are much flatter per cell.
+ * `relief-2` (OPT.4) is scale-aware: the same fields with heights scaled by
+ * `reliefScale(R)`, metric-scale hills and rock detail on land, and river
+ * channels narrowed in cell units on large planets. At R = 32 it equals
+ * relief-1 except for the narrower-channel rule (which is a no-op at 32).
+ */
+export type ReliefRule = "relief-1" | "relief-2";
+export const reliefRule = (terrain: string): ReliefRule =>
+  terrain === "relief-2" ? "relief-2" : "relief-1";
+/** Vertical scale of relief-2 at radius R (1 at R = 32). */
+export const reliefScale = (radius: number) => Math.pow(Math.max(32, radius) / 32, 0.6);
+/** Weight of the metric detail layer of relief-2 (0 at R = 32, 1 from 128). */
+export const detailWeight = (radius: number) =>
+  Math.min(1, Math.max(0, (radius - 32) / 96));
 const cache = new Map<string, Relief>();
-/** Shared deterministic relief for a world seed and geography version. */
-export function relief(seed: number, geo: GeographyId = "fixture-1"): Relief {
-  const key = geo + ":" + seed;
+/**
+ * Shared deterministic relief for a world seed, geography version and
+ * terrain rule (relief-2 also depends on the planet radius).
+ */
+export function relief(
+  seed: number,
+  geo: GeographyId = "fixture-1",
+  terrain: string = "relief-1",
+  radius = 32,
+): Relief {
+  const rule = reliefRule(terrain);
+  const key = rule === "relief-1" ? geo + ":" + seed : geo + ":" + seed + ":" + rule + ":" + radius;
   let r = cache.get(key);
   if (!r) {
-    r = buildRelief(seed, geo);
+    r = buildRelief(seed, geo, rule, radius);
     cache.set(key, r);
   }
   return r;
 }
 
-function buildRelief(seed: number, geo: GeographyId) {
+function buildRelief(seed: number, geo: GeographyId, rule: ReliefRule = "relief-1", worldRadius = 32) {
+  const v2 = rule === "relief-2";
+  const lift = v2 ? reliefScale(worldRadius) : 1;
+  const detail = v2 ? detailWeight(worldRadius) : 0;
+  // Channel width in cells shrinks on large planets (cells grow with R).
+  const channelScale = v2 ? Math.pow(32 / Math.max(32, worldRadius), 0.25) : 1;
   const g = geography(seed, geo);
   const centres = new Float64Array(count * 3);
   const kinds: Kind[] = [];
@@ -321,7 +352,7 @@ function buildRelief(seed: number, geo: GeographyId) {
             prev = q;
           }
           const d = best / cellAngle + meander;
-          const L = Math.max(-1, Math.min(1, (d - ch.half) / 0.32));
+          const L = Math.max(-1, Math.min(1, (d - ch.half * channelScale) / 0.32));
           if (L < river) {
             river = L;
             riverBed = waterBed[ch.bed] ?? -2;
@@ -347,16 +378,32 @@ function buildRelief(seed: number, geo: GeographyId) {
       : wLand
         ? sLand / wLand
         : land[centre];
-    const landH = Math.max(
-      0.14,
+    let landRaw =
       landBase +
-        hills * (1 - 0.6 * mountainField) +
-        0.55 * mountainField +
-        (shape ? shape.mountain * 0.75 : ws ? sR * inv : crag[centre]) *
-          1.2 *
-          rock,
-    );
-    const bedH =
+      hills * (1 - 0.6 * mountainField) +
+      0.55 * mountainField +
+      (shape ? shape.mountain * 0.75 : ws ? sR * inv : crag[centre]) *
+        1.2 *
+        rock;
+    if (v2) {
+      // Scale-aware relief: heights grow with the planet (cells grow with
+      // R, slopes stay steep enough to read), plus metric hills and rock
+      // detail so ground-level terrain is not flat inside a large cell.
+      landRaw *= lift;
+      if (detail > 0) {
+        const mx = u[0] * worldRadius,
+          my = u[1] * worldRadius,
+          mz = u[2] * worldRadius;
+        const rough = 0.35 + 0.65 * mountainField;
+        landRaw +=
+          detail *
+          (0.9 * fbm(n2, mx / 48, my / 48, mz / 48, 3) +
+            rough * 0.35 * fbm(n3, mx / 16, my / 16, mz / 16, 2) +
+            rough * 0.12 * fbm(n1, mx / 5, my / 5, mz / 5, 2));
+      }
+    }
+    const landH = Math.max(0.14, landRaw);
+    let bedH =
       river === L
         ? riverBed
         : sea === L && coastField
@@ -364,6 +411,9 @@ function buildRelief(seed: number, geo: GeographyId) {
           : wBed
             ? sBed / wBed
             : bed[centre];
+    // relief-2: deeper oceans and rivers on large planets; fords keep their
+    // wadeable authoritative depth.
+    if (v2 && bedH < waterBed.ford!) bedH *= Math.min(lift, 3);
     let height: number;
     if (L >= 0) {
       const s = smooth(0, 0.55 + 0.3 * mountainField, L);
@@ -413,6 +463,8 @@ function buildRelief(seed: number, geo: GeographyId) {
   return {
     seed,
     geography: geo,
+    rule,
+    radius: v2 ? worldRadius : undefined,
     sample,
     surfaceNormal,
     kinds,

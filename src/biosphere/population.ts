@@ -3,6 +3,7 @@ import type { Planet } from '../planet/state';
 import { seasonAt } from '../host/ecology';
 import { SphericalWorld, tangent, neighbours } from '../planet/geometry';
 import { journey, cell, type Journey } from './terrain';
+import { geography } from './geography';
 
 export function sample(seed: number, tick: number, id: string) {
   let n = seed ^ Math.imul(tick, 2654435761);
@@ -161,7 +162,10 @@ export function turnover(p: Planet) {
         const exit = neighbours(r.id)[
           Math.floor(sample(seed, tick, 'exit' + r.id) * 4)
         ];
-        l.trips[emigrant.id] = journey(cell(0, 0, exit));
+        // Towards the neighbouring region's resource site (its face centre
+        // except under continents-2, where the centre may be sea).
+        const geo = p.version === 2 && p.world ? p.world.geography : 'fixture-1';
+        l.trips[emigrant.id] = journey(geography(seed, geo).siteCell(exit));
       }
     }
     if (

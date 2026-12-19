@@ -1,26 +1,46 @@
 // Explicit world-model migration of a checkpoint file (Phase 12A.1R.2).
 // Never writes over its input: writes a verified backup, the migrated
 // checkpoint and a JSON report, and re-runs the migration to prove it is
-// deterministic. Rollback = keep using (or re-import) the untouched source
-// or its backup. Import the result into a NEW host directory with
+// deterministic. Outputs are written to `<name>.partial` and renamed into
+// place only after verification, so an interrupted run leaves no output
+// that could be mistaken for a finished one (a rerun removes its own stale
+// `.partial` files). Rollback: `--rollback <backup> --out <file>` verifies
+// a backup against the hash recorded in its name and its checkpoint
+// integrity, then restores it to a NEW path (never over the source).
+// Import the result into a NEW host directory with
 //   npm run sim:host -- fork --import <out> --dir <new dir>
 import { createServer } from "vite";
 import { parseArgs } from "node:util";
-import { readFileSync, writeFileSync, existsSync, statSync } from "node:fs";
+import {
+  readFileSync,
+  writeFileSync,
+  existsSync,
+  statSync,
+  renameSync,
+  unlinkSync,
+} from "node:fs";
+import { basename } from "node:path";
 import { createHash } from "node:crypto";
 
 const usage = `Usage: npm run world:migrate -- --import <checkpoint.json> --out <file>
-  --model compatible|natural   Target rules (fixture+relief+trunks, or natural continents)
+  --model compatible|natural|natural2
+                               Target rules (fixture+relief-1+trunks-1, continents-1,
+                               or OPT.4 continents-2+relief-2+trunks-2)
   [--radius 32|128|512]        Planet radius (default: keep)
-  [--stranded hold|nearest]    Actors that cannot stand under the new rules (default hold)
+  [--stranded hold|nearest|anchor]
+                               Actors that cannot stand under the new rules (default hold;
+                               anchor = nearest standable point around the region's site)
   [--max-metres <n>]           Search distance for --stranded nearest (default 6)
-  [--dry-run]                  Report only; write nothing`;
+  [--dry-run]                  Report only; write nothing
+       npm run world:migrate -- --rollback <checkpoint.backup-<sha12>.json> --out <file>
+                               Verify a migration backup and restore it to a new file`;
 let values;
 try {
   ({ values } = parseArgs({
     strict: true,
     options: {
       import: { type: "string" },
+      rollback: { type: "string" },
       out: { type: "string" },
       model: { type: "string" },
       radius: { type: "string" },
@@ -42,20 +62,45 @@ const fail = (m) => {
   console.error("world:migrate: " + m + "\n" + usage);
   process.exit(1);
 };
-if (!values.import || (!values.out && !values["dry-run"]))
-  fail("--import and --out are required");
-if (!["compatible", "natural"].includes(values.model))
-  fail("--model must be compatible or natural");
+if (values.rollback) {
+  if (values.import || values.model || values.radius || values.stranded)
+    fail("--rollback takes only --out");
+  if (!values.out) fail("--rollback requires --out");
+} else {
+  if (!values.import || (!values.out && !values["dry-run"]))
+    fail("--import and --out are required");
+  if (!["compatible", "natural", "natural2"].includes(values.model))
+    fail("--model must be compatible, natural or natural2");
+}
 if (values.radius && !["32", "128", "512"].includes(values.radius))
   fail("--radius must be 32, 128 or 512");
-if (values.stranded && !["hold", "nearest"].includes(values.stranded))
-  fail("--stranded must be hold or nearest");
+if (values.stranded && !["hold", "nearest", "anchor"].includes(values.stranded))
+  fail("--stranded must be hold, nearest or anchor");
 const maxMetres = Number(values["max-metres"] ?? 6);
 if (!(maxMetres > 0 && maxMetres <= 50))
   fail("--max-metres must be in (0, 50]");
 if (values.out && existsSync(values.out))
   fail("Refusing to overwrite " + values.out);
-if (statSync(values.import).size >= 128000) fail("Checkpoint too large");
+const partials = values.out
+  ? [values.out + ".partial", values.out + ".report.json.partial"]
+  : [];
+if (values.out && existsSync(values.out + ".report.json"))
+  fail("Refusing to overwrite " + values.out + ".report.json");
+// Recovery from an interrupted run: stale partial outputs are only ever
+// ours (the final names do not exist yet), so they are discarded.
+for (const f of partials)
+  if (existsSync(f)) {
+    console.error("world:migrate: removing stale " + f + " from an interrupted run");
+    unlinkSync(f);
+  }
+const input = values.rollback ?? values.import;
+if (statSync(input).size >= 128000) fail("Checkpoint too large");
+/** Write `data` to `path` atomically: exclusive partial file, then rename. */
+function commit(path, data) {
+  writeFileSync(path + ".partial", data, { flag: "wx", mode: 0o600 });
+  if (existsSync(path)) fail("Refusing to overwrite " + path);
+  renameSync(path + ".partial", path);
+}
 
 const loader = await createServer({
   configFile: false,
@@ -66,6 +111,25 @@ const { engine } = await loader.ssrLoadModule("/src/host/engine.ts");
 const { models } = await loader.ssrLoadModule("/src/biosphere/authority.ts");
 await loader.close();
 const sim = await engine(readFileSync("public/models/q1.json", "utf8"));
+const digest = (s) => createHash("sha256").update(s).digest("hex");
+if (values.rollback) {
+  const raw = readFileSync(values.rollback, "utf8");
+  const m = /\.backup-([0-9a-f]{12})\.json$/.exec(basename(values.rollback));
+  if (!m) fail("--rollback expects a <checkpoint>.backup-<sha12>.json file");
+  if (digest(raw).slice(0, 12) !== m[1])
+    fail("Backup content does not match the hash in its name");
+  await sim.restore(JSON.parse(raw)); // integrity + schema check
+  commit(values.out, raw);
+  if (readFileSync(values.out, "utf8") !== raw) fail("Restored copy differs");
+  console.log(
+    JSON.stringify(
+      { rollback: values.rollback, out: values.out, sha256: digest(raw), verified: true },
+      null,
+      2,
+    ),
+  );
+  process.exit(0);
+}
 const raw = readFileSync(values.import, "utf8");
 const source = JSON.parse(raw);
 await sim.restore(source); // integrity + schema check of the input
@@ -77,7 +141,6 @@ const policy = {
 const a = await sim.migrateWorld(source, models[values.model], policy);
 const b = await sim.migrateWorld(source, models[values.model], policy);
 if (a.snapshot.data !== b.snapshot.data) fail("Migration is not deterministic");
-const digest = (s) => createHash("sha256").update(s).digest("hex");
 const summary = {
   source: values.import,
   sourceHash: source.hash,
@@ -99,16 +162,12 @@ if (!values["dry-run"]) {
   if (!existsSync(backup))
     writeFileSync(backup, raw, { flag: "wx", mode: 0o600 });
   if (readFileSync(backup, "utf8") !== raw) fail("Backup verification failed");
-  writeFileSync(values.out, JSON.stringify(a.snapshot), {
-    flag: "wx",
-    mode: 0o600,
-  });
-  await sim.restore(JSON.parse(readFileSync(values.out, "utf8")));
-  writeFileSync(
-    values.out + ".report.json",
-    JSON.stringify(a.report, null, 2),
-    { flag: "wx", mode: 0o600 },
-  );
+  // Verify the migrated checkpoint before it gets its final name; the
+  // report is written last, so a report file implies a finished migration.
+  const data = JSON.stringify(a.snapshot);
+  await sim.restore(JSON.parse(data));
+  commit(values.out, data);
+  commit(values.out + ".report.json", JSON.stringify(a.report, null, 2));
   summary.backup = backup;
   summary.out = values.out;
   summary.report = values.out + ".report.json";

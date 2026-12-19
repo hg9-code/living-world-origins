@@ -1,5 +1,6 @@
 import { initialize, report, turnover } from '../biosphere/population';
-import { journey, cell } from '../biosphere/terrain';
+import { journey, cell, point, locate } from '../biosphere/terrain';
+import { geography } from '../biosphere/geography';
 import { seasonAt, census } from './ecology';
 import { id } from '../peer/fields';
 import { decode } from '../workers/models';
@@ -26,6 +27,31 @@ import {
 } from '../planet/state';
 
 const snapshots = new RegionSnapshotManager();
+function exploreTarget(seed: number, model: WorldModel) {
+  const g = geography(seed, model.geography);
+  const site = g.siteCell('E');
+  if (site === cell(0, 0, 'E')) return cell(6, 0);
+  // Breadth-first over open land from the site; the first cell at least six
+  // cells away (deterministic: fixed neighbour order).
+  const open = (n: number) => ['grass', 'forest'].includes(g.kind(n, 0));
+  const seen = new Set([site]);
+  let layer = [site];
+  for (let d = 0; layer.length; d++) {
+    if (d >= 6) return layer[0];
+    const next: number[] = [];
+    for (const n of layer)
+      for (const [x, y] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) {
+        const m = locate(point(n, x, y));
+        if (!seen.has(m) && open(m)) {
+          seen.add(m);
+          next.push(m);
+        }
+      }
+    if (!next.length) return layer[0];
+    layer = next;
+  }
+  return site;
+}
 export async function engine(checkpoint: string) {
   const model = await decode(checkpoint);
   check(model.id === pinned);
@@ -49,14 +75,17 @@ export async function engine(checkpoint: string) {
         ...(legacy ? {} : { world: world.model ?? models.legacy }),
         revision: 1,
         events: [],
-        regions: faces.map((f) => initial(w, f, owner)),
+        regions: faces.map((f) => initial(w, f, owner, world.model ?? models.legacy)),
       };
       upgradeMinds(p);
       if (ecology) {
         p.life = initialize(p.regions);
         for (const r of p.regions)
           if (r.id === 'S' || r.id === 'W') r.patches[0].stock = 1;
-        p.life.trips.Nova = journey(cell(6, 0));
+        // Nova's first exploration: six cells east of the E site (the
+        // original target on face-centre sites; continents-2 picks the
+        // nearest open land cell to that point instead of possible sea).
+        p.life.trips.Nova = journey(exploreTarget(seed, world.model ?? models.legacy));
         for (const r of p.regions)
           for (const a of r.actors)
             if (a.policy === 'grazer') a.vitals = { ...a.vitals, hunger: 0.7 };

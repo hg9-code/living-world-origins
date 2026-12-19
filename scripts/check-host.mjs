@@ -11,6 +11,30 @@ import { DatabaseSync } from 'node:sqlite';
 const root = mkdtempSync(join(tmpdir(), 'origins-')),
   keys = ['A', 'B', 'W'].map(() => randomBytes(24).toString('hex'));
 const port = Number(process.env.TEST_PORT ?? 18970);
+// OPT.4: optionally create the solo and coordinated worlds under other world
+// rules (e.g. --world natural2 --radius 128) and check every host agrees.
+const option = (name) => {
+  const i = process.argv.indexOf(name);
+  return i > 0 ? process.argv[i + 1] : undefined;
+};
+const worldName = option('--world'),
+  worldRadius = option('--radius');
+const worldArgs = [
+  ...(worldName ? ['--world', worldName] : []),
+  ...(worldRadius ? ['--radius', worldRadius] : []),
+];
+const expectedRules = {
+  compatible: { geography: 'fixture-1', terrain: 'relief-1', collision: 'trunks-1' },
+  natural: { geography: 'continents-1', terrain: 'relief-1', collision: 'trunks-1' },
+  natural2: { geography: 'continents-2', terrain: 'relief-2', collision: 'trunks-2' },
+}[worldName];
+/** The checkpoint carries the requested rules and radius everywhere. */
+function sameWorld(p, label) {
+  if (expectedRules) assert.deepEqual(p.world, expectedRules, label);
+  else assert.equal(p.world, undefined, label);
+  for (const r of p.regions)
+    assert.equal(r.radius, Number(worldRadius ?? 32), label + ' radius');
+}
 const url = (i) => 'http://127.0.0.1:' + (port + i);
 const children = new Set();
 process.env.HOST_VAULT = join(root, 'authority');
@@ -119,10 +143,11 @@ const minds = (p) =>
     .sort();
 const state = async (i) => (await fetch(url(i) + '/state')).json();
 try {
-  const solo = start(4);
+  const solo = start(4, ...worldArgs);
   const before = await wait(4, (x) => x.tick >= 0);
   await control(4, 'save');
   const initial = read(4);
+  sameWorld(initial, 'solo');
   await wait(4, (x) => x.tick > before.tick + 18);
   const paused = await control(4, 'pause');
   await control(4, 'save');
@@ -193,8 +218,8 @@ try {
     paused,
   );
   let c = process.argv.includes('--ecology')
-    ? start(0, '--model', 'ecology')
-    : start(0);
+    ? start(0, '--model', 'ecology', ...worldArgs)
+    : start(0, ...worldArgs);
   await wait(0, () => true);
   let a = start(1),
     w = start(3);
@@ -214,6 +239,14 @@ try {
   assert.equal(takeover.tick, checkpoint.tick);
   await control(2, 'save');
   assert.deepEqual(minds(read(2)), minds(old));
+  sameWorld(old, 'replica A');
+  sameWorld(read(2), 'replica B after authority transfer');
+  // Same resource identities and anchors on both replicas.
+  assert.deepEqual(
+    read(2).regions.map((r) => r.patches.map((p) => [p.kind, p.up])),
+    old.regions.map((r) => r.patches.map((p) => [p.kind, p.up])),
+  );
+  if (worldName) console.log('PASS world rules agree across replicas', worldName, worldRadius ?? 32);
   if (process.argv.includes('--ecology')) {
     assert.ok(old.life?.trips.Nova);
     assert.ok(old.life.births > 0);
@@ -242,6 +275,7 @@ try {
   b = start(2, '--import', dest);
   await wait(0, (x) => x.leader === 'B' && x.tick > manual.regions[0].tick);
   console.log('PASS manual', manual.regions[0].tick);
+  sameWorld(manual, 'manual transfer');
   a = start(1);
   await wait(1, (x) => x.leader === 'B');
   const point = await state(0),

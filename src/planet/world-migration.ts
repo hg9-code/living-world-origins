@@ -9,11 +9,17 @@
 //       'nearest' move them to the nearest standable point within
 //                 `maxMetres` along a deterministic search, reported with
 //                 from/to/metres; if none exists they are held.
+//       'anchor'  (OPT.4) move them to the nearest standable point around
+//                 their region's resource site (rings out to 40 m), for
+//                 geography changes where the old position is now sea;
+//                 reported like 'nearest'; held if none exists.
 //   - patches, which have canonical positions defined in metres from the
-//     face centre, are re-anchored only when the radius changes (reported).
+//     region's resource site, are re-anchored when the radius or the site
+//     rule (geography) changes (reported). Patch ids, kinds, amounts and
+//     regrowth state are kept: only `up` moves.
 // Positions are unit directions, so a radius change keeps every actor's
 // angular coordinates; metric distances scale by newRadius/oldRadius.
-import { SphericalWorld, mix, normal, cross, type V } from "./geometry";
+import { SphericalWorld, dot, mix, normal, cross, type V } from "./geometry";
 import {
   authority,
   worldOf,
@@ -23,11 +29,11 @@ import {
 import { characterShape } from "../biosphere/body";
 import { capabilities } from "../biosphere/navigation";
 import { locate as locateOf, walker } from "../biosphere/terrain";
-import { initial } from "./simulation";
+import { initial, siteFrame } from "./simulation";
 import { planetModel, validateWorld, type Planet } from "./state";
 
 export type MigrationPolicy = {
-  stranded?: "hold" | "nearest";
+  stranded?: "hold" | "nearest" | "anchor";
   maxMetres?: number;
   radius?: number;
 };
@@ -96,22 +102,20 @@ export function migrateWorld(
     invalidPatches: [],
     notes: [],
   };
-  if (P.radius !== oldRadius) {
+  if (P.radius !== oldRadius)
     report.notes.push(
       `Radius ${oldRadius} m → ${P.radius} m: unit directions kept; metric distances ×${(P.radius / oldRadius).toFixed(3)}. Odometers, trails and cognitive maps keep their recorded metres.`,
     );
+  {
     const plain = new SphericalWorld(P.radius, seed);
     for (const r of p.regions) {
       r.radius = P.radius;
-      const canonical = initial(plain, r.id, r.owner);
+      const canonical = initial(plain, r.id, r.owner, model);
       r.patches.forEach((patch, i) => {
-        report.patches.push({
-          region: r.id,
-          index: i,
-          from: patch.up,
-          to: canonical.patches[i].up,
-        });
-        patch.up = canonical.patches[i].up;
+        const to = canonical.patches[i].up;
+        if (to.every((x, k) => x === patch.up[k])) return;
+        report.patches.push({ region: r.id, index: i, from: patch.up, to });
+        patch.up = to;
       });
     }
   }
@@ -133,7 +137,24 @@ export function migrateWorld(
       }
       let to: V | undefined,
         metres = 0;
-      if (P.stranded === "nearest") {
+      if (P.stranded === "anchor") {
+        // Rings every 0.5 m around the region's site, 32 bearings each.
+        const site = siteFrame(seed, model, r.id);
+        const side = cross(site.up, site.forward);
+        search: for (let d = 0; d <= 40 + 1e-9; d += 0.5)
+          for (let k = 0; k < (d ? 32 : 1); k++) {
+            const t = (k * Math.PI) / 16;
+            const heading = normal(
+              mix(site.forward, Math.cos(t), side, Math.sin(t)),
+            );
+            const v = d ? w.travel({ up: site.up, forward: heading }, d).up : site.up;
+            if (A.standable(v, radius, cap)) {
+              to = v;
+              metres = Math.acos(Math.min(1, dot(a.up, v))) * P.radius;
+              break search;
+            }
+          }
+      } else if (P.stranded === "nearest") {
         // Rings every 0.5 m, 16 bearings each, starting from a.forward.
         const side = cross(a.up, a.forward);
         search: for (let d = 0.5; d <= P.maxMetres + 1e-9; d += 0.5)
@@ -163,6 +184,12 @@ export function migrateWorld(
     report.notes.push(
       "Geography changed: journeys keep their remembered cells; NPCs re-plan when the new terrain blocks a remembered route.",
     );
+  if (model.terrain !== from.terrain)
+    report.notes.push(
+      `Terrain rule ${from.terrain} → ${model.terrain}: heights and depths change; actors are re-validated above.`,
+    );
+  if (!["hold", "nearest", "anchor"].includes(P.stranded))
+    throw Error("Invalid stranded policy " + P.stranded);
   validateWorld(p);
   return { planet: p, report };
 }

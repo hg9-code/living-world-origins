@@ -85,7 +85,13 @@ export function validatePatch(p: Patch) {
       p.stock <= 3,
   );
 }
-export function validateRegion(r: Region, departures = false, ecology = false) {
+export function validateRegion(
+  r: Region,
+  departures = false,
+  ecology = false,
+  /** World rules: resource sites come from the geography (OPT.4). */
+  model: WorldModel = legacyModel,
+) {
   check(
     exact(r, 'id seed radius tick epoch owner ambient patches actors') &&
       faces.includes(r.id) &&
@@ -100,7 +106,7 @@ export function validateRegion(r: Region, departures = false, ecology = false) {
       r.patches.length === 2,
   );
   const w = new SphericalWorld(r.radius, r.seed);
-  const canonical = initial(w, r.id, r.owner);
+  const canonical = initial(w, r.id, r.owner, model);
   r.patches.forEach((p, i) => {
     validatePatch(p);
     check(
@@ -234,7 +240,7 @@ export function validateWorld(p: Planet) {
   const ids = new Set<string>(),
     first = p.regions[0];
   p.regions.forEach((r, i) => {
-    validateRegion(r, false, !!p.life);
+    validateRegion(r, false, !!p.life, planetModel(p));
     check(
       r.id === faces[i] &&
         r.tick === first.tick &&
@@ -396,7 +402,7 @@ export function migrate(next: Planet) {
     events: Migration[] = [];
   const incoming: { a: Actor; dest: Region }[] = [];
   for (const r of next.regions) {
-    validateRegion(r, true, !!next.life);
+    validateRegion(r, true, !!next.life, planetModel(next));
     r.actors = r.actors.filter((a) => {
       const to = region(a.up);
       if (to === r.id) return true;

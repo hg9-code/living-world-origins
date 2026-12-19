@@ -1,4 +1,5 @@
-import { worldOf, type WorldModel } from '../biosphere/authority';
+import { legacyModel, worldOf, type WorldModel } from '../biosphere/authority';
+import { geography } from '../biosphere/geography';
 import { authorize, guide } from '../biosphere/navigation';
 import { forage, type Life } from '../biosphere/population';
 import { think } from '../cognition/brain';
@@ -96,12 +97,28 @@ export function actor(
     meals: 0,
   };
 }
-export function initial(w: SphericalWorld, f: Face, owner: string): Region {
-  const up = axes[f],
-    forward: V = f === 'N' || f === 'S' ? [1, 0, 0] : [0, 1, 0];
+/**
+ * Canonical start of a region: founding actors and the two resource patches
+ * (2 m and −3 m along `forward`) around the region's resource site. The site
+ * is the face centre for legacy, compatible and continents-1 worlds (the
+ * original checkpoint coordinates, unchanged) and a land site chosen from
+ * the geography for continents-2 (OPT.4), whose face centres may be ocean.
+ * Resource identity is (region, index, kind); only the anchor differs.
+ */
+export function initial(
+  w: SphericalWorld,
+  f: Face,
+  owner: string,
+  model: WorldModel = legacyModel,
+): Region {
+  const { up, forward } = siteFrame(w.seed, model, f);
   const point = (d: number) => w.travel({ up, forward }, d).up;
   const actors: Actor[] = [];
-  if (f === 'E') actors.push(actor('Nova', 'orbit', up, [0, 0, 1]));
+  // Nova's heading: +z (tangent at the E face centre), projected onto the
+  // tangent plane of a geography site.
+  const novaForward: V =
+    up === axes[f] ? [0, 0, 1] : normal(mix([0, 0, 1], 1, up, -up[2]));
+  if (f === 'E') actors.push(actor('Nova', 'orbit', up, novaForward));
   if (f === 'F' || f === 'E') {
     actors.push(actor('Fern-' + f, pinned, up, forward));
     actors.push(
@@ -127,6 +144,16 @@ export function initial(w: SphericalWorld, f: Face, owner: string): Region {
       { up: point(-3), kind: 'water', stock: 3 },
     ],
   };
+}
+/** Anchor direction and tangent heading of a region's resource site. */
+export function siteFrame(seed: number, model: WorldModel, f: Face): { up: V; forward: V } {
+  const centre = axes[f];
+  const base: V = f === 'N' || f === 'S' ? [1, 0, 0] : [0, 1, 0];
+  const up = geography(seed, model.geography).site(f);
+  // Face-centre sites keep the original frame bit for bit.
+  if (up === centre) return { up, forward: base };
+  const along = dot(base, up);
+  return { up, forward: normal(mix(base, 1, up, -along)) };
 }
 function patchObject(w: SphericalWorld, a: Actor, p: Patch): ObjectState {
   const d = w.distance(a.up, p.up),

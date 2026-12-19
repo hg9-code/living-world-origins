@@ -13,8 +13,8 @@ import { geography, geographies, type GeographyId } from "./geography";
 import { relief } from "./relief";
 import { evaluate, locate, surface, walker, type Kind } from "./terrain";
 
-export const terrainRules = ["cells-1", "relief-1"] as const;
-export const collisionRules = ["cells-1", "trunks-1"] as const;
+export const terrainRules = ["cells-1", "relief-1", "relief-2"] as const;
+export const collisionRules = ["cells-1", "trunks-1", "trunks-2"] as const;
 export type WorldModel = {
   geography: GeographyId;
   terrain: (typeof terrainRules)[number];
@@ -37,10 +37,22 @@ export const naturalModel: WorldModel = Object.freeze({
   terrain: "relief-1",
   collision: "trunks-1",
 });
+/**
+ * OPT.4 natural geography at planetary scale: continents-2 (oceans and
+ * ocean-centred faces allowed; resource sites from the geography),
+ * scale-aware relief-2 and trunks-2 vegetation density. Recommended with
+ * R = 128 for new worlds; existing worlds change only by explicit migration.
+ */
+export const natural2Model: WorldModel = Object.freeze({
+  geography: "continents-2",
+  terrain: "relief-2",
+  collision: "trunks-2",
+});
 export const models = {
   legacy: legacyModel,
   compatible: compatibleModel,
   natural: naturalModel,
+  natural2: natural2Model,
 };
 
 export function validModel(m: unknown): m is WorldModel {
@@ -82,6 +94,18 @@ export function modelOf(w: SphericalWorld): WorldModel {
   return w instanceof ModelWorld ? w.model : legacyModel;
 }
 
+/** Presentation flora of a world under its rules (trunks-2 or trunks-1). */
+export function floraOf(w: SphericalWorld) {
+  const m = modelOf(w);
+  return sharedFlora(
+    w.seed,
+    w.radius,
+    m.geography,
+    m.terrain,
+    m.collision === "trunks-2" ? "trunks-2" : "trunks-1",
+  );
+}
+
 export type Blocker = {
   reason: "slope" | "step" | "depth" | "tree" | "rock" | "log";
   at: V;
@@ -92,10 +116,10 @@ export type Blocker = {
 export function authority(w: SphericalWorld) {
   const model = modelOf(w);
   const geo = geography(w.seed, model.geography);
-  const ground = relief(w.seed, model.geography);
+  const ground = relief(w.seed, model.geography, model.terrain, w.radius);
   const flora =
-    model.collision === "trunks-1"
-      ? sharedFlora(w.seed, w.radius, model.geography)
+    model.collision !== "cells-1"
+      ? floraOf(w)
       : undefined;
   const kind = (n: number, tick: number): Kind => geo.kind(n, tick);
   /** Water depth (m) at a point under the relief rule; 0 on land. */
@@ -115,7 +139,7 @@ export function authority(w: SphericalWorld) {
     const metres = w.distance(a, b);
     if (!metres) return;
     const steps = Math.max(1, Math.ceil(metres / 0.25));
-    let prev = model.terrain === "relief-1" ? ground.sample(a).height : 0;
+    let prev = model.terrain !== "cells-1" ? ground.sample(a).height : 0;
     for (let i = 1; i <= steps; i++) {
       const t = i / steps;
       const v = normal([
@@ -123,7 +147,7 @@ export function authority(w: SphericalWorld) {
         a[1] + (b[1] - a[1]) * t,
         a[2] + (b[2] - a[2]) * t,
       ]);
-      if (model.terrain === "relief-1") {
+      if (model.terrain !== "cells-1") {
         const h = ground.sample(v).height;
         const k = kind(locate(v), tick);
         // Bridges carry walkers over the channel at the deck.
@@ -159,7 +183,7 @@ export function authority(w: SphericalWorld) {
     const k = kind(locate(v), tick);
     // The cell rule first (same evaluation the legacy navigation uses).
     if (!evaluate(surface(k), cap).traversable) return false;
-    if (model.terrain === "relief-1" && k !== "bridge" && depth(v) > cap.wade)
+    if (model.terrain !== "cells-1" && k !== "bridge" && depth(v) > cap.wade)
       return false;
     if (flora)
       for (const o of flora.obstacles(v, radius + 1.5))
