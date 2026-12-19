@@ -43,6 +43,8 @@ export type PatchArrays = {
   splatB: Float32Array;
   index: Uint16Array;
   water?: WaterArrays;
+  /** OPT.3 render-only extension (patch-morph.ts); never set by buildPatch. */
+  geomorph?: { shadeNormal: Float32Array; morph: Float32Array; morphNormal: Float32Array };
   /** Terrain plus water triangles. */
   triangles: number;
   /** Relief samples taken (grid vertices). */
