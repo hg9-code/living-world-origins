@@ -23,7 +23,7 @@ import { basename } from "node:path";
 import { createHash } from "node:crypto";
 
 const usage = `Usage: npm run world:migrate -- --import <checkpoint.json> --out <file>
-  --model compatible|natural|natural2|natural3|natural4|natural5|natural6
+  --model compatible|natural|natural2|natural3|natural4|natural5|natural6|natural7
                                Target rules (fixture+relief-1+trunks-1, continents-1,
                                OPT.4 continents-2+relief-2+trunks-2, OPT.4R natural3
                                or natural4: continents-4 highlands, relief-3 water,
@@ -32,7 +32,11 @@ const usage = `Usage: npm run world:migrate -- --import <checkpoint.json> --out 
                                founders-1 continental founders, R >= 128);
                                natural6 (M2): natural5 plus vessels-1 and
                                cargo-1 transport (an empty fleet is added;
-                               leaving it is refused while anyone is aboard)
+                               leaving it is refused while anyone is aboard);
+                               natural7 (M2R): natural5 plus vessels-2 (asynchronous
+                               hull-aware planning, reservations) and cargo-1;
+                               natural6 <-> natural7 keeps the fleet (leaving
+                               natural7 is refused while a route is being planned)
   [--radius 32|128|512]        Planet radius (default: keep)
   [--stranded hold|nearest|anchor]
                                Actors that cannot stand under the new rules (default hold;
@@ -76,8 +80,8 @@ if (values.rollback) {
 } else {
   if (!values.import || (!values.out && !values["dry-run"]))
     fail("--import and --out are required");
-  if (!["compatible", "natural", "natural2", "natural3", "natural4", "natural5", "natural6"].includes(values.model))
-    fail("--model must be compatible, natural, natural2, natural3, natural4, natural5 or natural6");
+  if (!["compatible", "natural", "natural2", "natural3", "natural4", "natural5", "natural6", "natural7"].includes(values.model))
+    fail("--model must be compatible, natural, natural2, natural3, natural4, natural5, natural6 or natural7");
 }
 if (values.radius && !["32", "128", "512"].includes(values.radius))
   fail("--radius must be 32, 128 or 512");
@@ -145,8 +149,11 @@ const policy = {
   maxMetres,
   ...(values.radius ? { radius: Number(values.radius) } : {}),
 };
-const a = await sim.migrateWorld(source, models[values.model], policy);
-const b = await sim.migrateWorld(source, models[values.model], policy);
+// A refused migration (for example vessels aboard or routes being planned)
+// writes nothing and says why.
+const attempt = () => sim.migrateWorld(source, models[values.model], policy).catch((e) => fail("Migration refused: " + e.message));
+const a = await attempt();
+const b = await attempt();
 if (a.snapshot.data !== b.snapshot.data) fail("Migration is not deterministic");
 const summary = {
   source: values.import,

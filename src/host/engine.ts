@@ -22,11 +22,14 @@ import {
   applyCommand,
   commandRegions,
   heldIds,
+  resolvePlans,
   stepTransport,
+  type PlanOutcome,
   type Command,
   type CommandResult,
 } from '../transport/vessels';
 import { fenceVessels } from '../transport/check';
+import { InlinePlanner, type PlanExecutor } from '../transport/planner';
 import {
   migrate,
   RegionAuthorityManager,
@@ -67,10 +70,22 @@ function exploreTarget(seed: number, model: WorldModel) {
   }
   return site;
 }
-export async function engine(checkpoint: string) {
+export async function engine(checkpoint: string, options: { planner?: PlanExecutor } = {}) {
   const model = await decode(checkpoint);
   check(model.id === pinned);
+  // vessels-2 voyage planning runs in this executor, never inside a tick:
+  // `advance` only reads finished results (resolvePlans) and hands new
+  // requests over. Default: time-sliced on this thread; the Dedicated Host
+  // passes its worker-thread pool.
+  const planner: PlanExecutor = options.planner ?? new InlinePlanner();
+  /** Outcomes of planning requests resolved by the last ticks (bounded). */
+  const outcomes: PlanOutcome[] = [];
+  const handOver = (p: Planet) => {
+    for (const q of p.transport?.plans ?? []) planner.submit(q);
+  };
   return {
+    planner,
+    outcomes,
     async create(
       owner: string,
       seed = 73,
@@ -152,13 +167,21 @@ export async function engine(checkpoint: string) {
         const before = structuredClone({ regions: prior });
         const { seed, radius } = p.regions[0];
         const w = worldOf(radius, seed, planetModel(p));
+        // Finished routes become orders (or are rejected as stale) before
+        // the vessels move; nothing is searched here.
+        const resolved = resolvePlans(p, w, (id) => planner.result(id));
+        for (const o of resolved) planner.forget(o.id);
+        outcomes.push(...resolved);
+        if (outcomes.length > 256) outcomes.splice(0, outcomes.length - 256);
         stepTransport(p, w);
         // No teleport: every hull moved within its speed and current limits.
         fenceVessels(before, p, (a, b) => w.distance(a, b));
       }
       const events = migrate(p);
       if (p.life) p.life.migrations += events.length;
-      return snapshots.seal(p);
+      const sealed = await snapshots.seal(p);
+      handOver(p);
+      return sealed;
     },
     async transfer(s: Snapshot, owner: string) {
       const p = await snapshots.restore(s);
@@ -192,7 +215,7 @@ export async function engine(checkpoint: string) {
       };
     },
     /**
-     * One authoritative transport transaction (vessels-1 worlds, M2):
+     * One authoritative transport transaction (vessels-1 / vessels-2 worlds, M2 / M2R):
      * launch, provision, walk, board, disembark, load, unload, voyage or
      * stop. Authority fencing: `peer` must own every region the command
      * touches, at the epochs the issuer saw (`epochs`, by face). A rejected
@@ -217,7 +240,9 @@ export async function engine(checkpoint: string) {
       const result = applyCommand(p, worldOf(radius, seed, planetModel(p)), cmd);
       void faceOf;
       p.revision++;
-      return { snapshot: await snapshots.seal(p), result };
+      const snapshot = await snapshots.seal(p);
+      handOver(p);
+      return { snapshot, result };
     },
     restore: (s: Snapshot) => snapshots.restore(s),
   };

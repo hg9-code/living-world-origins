@@ -5,6 +5,7 @@
 // so they can be instanced, reuses materials, and keeps the skinned humanoid
 // with its clips. Nothing here is authoritative: placement comes from
 // flora.ts and the simulation.
+import { seatedClip } from '../planet/seated';
 import * as T from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
@@ -94,6 +95,9 @@ export async function loadLibrary(options: { humanoidLod?: Lod } = {}) {
   const clips = new Map(human.animations.map((c) => [c.name, c]));
   for (const required of ['IDLE', 'WALK', 'RUN', 'REST', 'LOOK_AROUND'])
     if (!clips.has(required)) throw Error('Humanoid thiếu clip ' + required);
+  // Seated passengers (M2R): derived from the rig's own IDLE and REST clips.
+  const seated = seatedClip(clips.get('IDLE')!, clips.get('REST')!);
+  if (seated) clips.set('SEATED', seated);
   const humanHeight = byId.get('humanoid-01')!.lod[humanoidLod].dimensions[1];
   // Wildlife rigs (high LOD: at most ~1.9k triangles each).
   const creatures = new Map(

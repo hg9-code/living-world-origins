@@ -299,12 +299,13 @@ export function addWildlife(p: Planet) {
 }
 
 /**
- * Empty vessel and cargo state of a world with the vessels-1 / cargo-1
- * rules (natural6, M2): no vessel, store or item exists until a command
+ * Empty vessel and cargo state of a world with transport rules
+ * (natural6: vessels-1, M2; natural7: vessels-2 with plans and
+ * reservations, M2R): no vessel, store or item exists until a command
  * creates it.
  */
 export function addTransport(p: Planet) {
-  p.transport = emptyTransport();
+  p.transport = emptyTransport(planetModel(p).transport);
   for (const r of p.regions) {
     r.vessels = [];
     r.stores = [];

@@ -44,7 +44,7 @@ export async function demo(exploration = false) {
   <label>Góc nhìn <select id="camera"><option value="planet">Hành tinh</option><option value="region">Khu vực</option>
   <option value="follow">Theo NPC</option><option value="first">Mắt NPC</option><option value="free">Tự do</option>${exploration ? '<option value="ground">Mặt đất</option>' : ''}</select></label>
   <label>NPC <select id="actor"><option>Nova</option><option>Fern-E</option><option>Fern-F</option>${founderIdsOf().map((id) => '<option>' + id + '</option>').join('')}</select></label>
-  ${exploration && (rules === 'natural3' || rules === 'natural4' || rules === 'natural5' || rules === 'natural6') ? '<label>Lớp chẩn đoán <select id="overlay"><option value="">Không</option><option value="continents">Lục địa</option><option value="species">Phân bố loài</option><option value="spawn">Độ phù hợp spawn</option>' + (rules === 'natural4' || rules === 'natural5' || rules === 'natural6' ? '<option value="landforms">Địa hình cao nguyên</option>' : '') + '</select></label><p id="legend"></p>' : ''}
+  ${exploration && (rules === 'natural3' || rules === 'natural4' || rules === 'natural5' || rules === 'natural6' || rules === 'natural7') ? '<label>Lớp chẩn đoán <select id="overlay"><option value="">Không</option><option value="continents">Lục địa</option><option value="species">Phân bố loài</option><option value="spawn">Độ phù hợp spawn</option>' + (rules === 'natural4' || rules === 'natural5' || rules === 'natural6' || rules === 'natural7' ? '<option value="landforms">Địa hình cao nguyên</option>' : '') + '</select></label><p id="legend"></p>' : ''}
   ${exploration ? '<label>Địa điểm <select id="landmark"><option value="">Gần NPC</option><option value="0,5">Rừng</option><option value="2,2">Bờ sông</option><option value="11,0">Bờ biển</option><option value="-3,-2">Đèo</option></select></label>' : ''}
   <button id="run">Chạy</button><button id="step">+1 tick</button>
   <p>Kéo để xoay hành tinh. Cuộn để thu phóng. ${exploration ? 'WASD để di chuyển, Q/E để hạ hoặc nâng độ cao khi bay.' : ''}</p>${exploration ? '<details><summary>Chẩn đoán địa hình</summary><output id="metrics"></output></details>' : ''}<pre id="state"></pre></section></article>`;
@@ -299,6 +299,17 @@ export async function demo(exploration = false) {
         show();
         return r.result;
       },
+      /**
+       * Reservations of the current world (M2R evidence): drawn as rings
+       * when `show` is set. Observer tooling only.
+       */
+      reservations: async (show = false) => {
+        const list = (await sim.restore(snapshot)).transport?.reservations ?? [];
+        screen.marks(show ? list.map((r) => ({ at: r.at, radius: r.radius, kind: r.kind })) : []);
+        return list;
+      },
+      /** Boarding / landing transition length in ms (evidence tooling, M2R). */
+      rideMs: (ms: number) => screen.rideMs(ms),
       /** Vessel views of the current frame and their rendered poses (M2). */
       vessels: () => ({ views: frame.regions.flatMap((r) => r.vessels ?? []), rendered: screen.vessels() }),
       overlay: (mode: OverlayMode | null) => showOverlay(mode),

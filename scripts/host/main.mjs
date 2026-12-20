@@ -11,6 +11,7 @@ import { join } from 'node:path';
 import { createServer as viteServer } from 'vite';
 import { HostElectionIntegration, members } from './election.mjs';
 import { StandbySimulationHost } from './member.mjs';
+import { WorkerPlanner } from './planner-pool.mjs';
 import {
   HostRecoveryManager,
   WorldSnapshotTransfer,
@@ -53,10 +54,14 @@ Options:
   --seed <number>      Initial world seed (default 73)
   --model ecology      Opt in when creating a solo or coordinator world.
                        Omit to keep existing model or create a legacy world.
-  --world <rules>      legacy (default), compatible, natural, natural2, natural3, natural4, natural5 or natural6: authoritative
+  --world <rules>      legacy (default), compatible, natural, natural2, natural3, natural4, natural5, natural6 or natural7: authoritative
                        geography/terrain/collision rules of a NEW world.
                        Existing worlds keep theirs; see npm run world:migrate.
   --radius <metres>    32 (default), 128 or 512 for a NEW world.
+  --planner-workers <n>
+                       Worker threads for vessels-2 voyage planning (natural7):
+                       1 (default) to 4, or 0 to plan in time slices on the
+                       host thread. Never inside a tick.
   --coordinator <url>  Required for standby and witness, optional for start
   --id <seat>          Coordinated host identity (start A, standby B, witness W)
   --import <file>      Verify restore or supply fork or coordinated transfer
@@ -92,6 +97,7 @@ function parseCli() {
           'radius',
           'import',
           'from',
+          'planner-workers',
         ].map((name) => [name, { type: 'string' }]),
       ),
     },
@@ -120,8 +126,13 @@ function parseCli() {
       );
   if (values.world !== undefined)
     requireOk(
-      ['legacy', 'compatible', 'natural', 'natural2', 'natural3', 'natural4', 'natural5', 'natural6'].includes(values.world),
-      '--world must be legacy, compatible, natural, natural2, natural3, natural4, natural5 or natural6',
+      ['legacy', 'compatible', 'natural', 'natural2', 'natural3', 'natural4', 'natural5', 'natural6', 'natural7'].includes(values.world),
+      '--world must be legacy, compatible, natural, natural2, natural3, natural4, natural5, natural6 or natural7',
+    );
+  if (values['planner-workers'] !== undefined)
+    requireOk(
+      ['0', '1', '2', '3', '4'].includes(values['planner-workers']),
+      '--planner-workers must be 0, 1, 2, 3 or 4',
     );
   if (values.radius !== undefined)
     requireOk(
@@ -240,7 +251,10 @@ async function launch() {
   const { engine } = await vite.ssrLoadModule('/src/host/engine.ts');
   const { models } = await vite.ssrLoadModule('/src/biosphere/authority.ts');
   const worldModels = async () => models;
-  const sim = await engine(readFileSync('public/models/q1.json', 'utf8'));
+  // vessels-2 route searches run off the tick: worker threads by default.
+  const plannerWorkers = Number(opts['planner-workers'] ?? 1);
+  const planner = plannerWorkers > 0 ? new WorkerPlanner({ workers: plannerWorkers }) : undefined;
+  const sim = await engine(readFileSync('public/models/q1.json', 'utf8'), { planner });
   await vite.close();
   const store =
     cmd === 'witness'
@@ -509,6 +523,7 @@ async function launch() {
       throw e;
     } finally {
       store?.close();
+      void sim.planner.close();
       setImmediate(() => server.close());
     }
   }

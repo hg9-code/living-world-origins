@@ -245,8 +245,27 @@ export function render(
     g.userData.glb = true;
     mixers.set(id, h.mixer);
     let current: T.AnimationAction | undefined,
-      currentName = '';
+      currentName = '',
+      held = '';
+    const play = (name: string, timeScale = 1) => {
+      if (name === currentName) return;
+      const clip = h.clips.get(name) ?? h.clips.get('IDLE')!;
+      const next = h.mixer.clipAction(clip);
+      next.reset().play();
+      next.timeScale = timeScale;
+      if (current) current.crossFadeTo(next, 0.25, false);
+      current = next;
+      currentName = name;
+    };
+    // Riding a vessel (M2R): the vessel presentation holds a clip
+    // (STEP_OVER while boarding or leaving, SEATED aboard) over the actor's
+    // own action until it lets go ('').
+    g.userData.hold = (name: string) => {
+      held = name;
+      if (name) play(name);
+    };
     g.userData.animate = (action: string) => {
+      if (held) return;
       const name =
         action === 'move'
           ? 'WALK'
@@ -261,14 +280,7 @@ export function render(
                   : action === 'interact' || action === 'look'
                     ? 'LOOK_AROUND'
                     : 'IDLE';
-      if (name === currentName) return;
-      const clip = h.clips.get(name) ?? h.clips.get('IDLE')!;
-      const next = h.mixer.clipAction(clip);
-      next.reset().play();
-      next.timeScale = action === 'left' || action === 'right' ? 0.6 : 1;
-      if (current) current.crossFadeTo(next, 0.25, false);
-      current = next;
-      currentName = name;
+      play(name, action === 'left' || action === 'right' ? 0.6 : 1);
     };
     scene.add(g);
     actors.set(id, g);
@@ -406,6 +418,8 @@ export function render(
     loadKey: string;
   };
   const hulls = new Map<string, Hull>();
+  const marks = new T.Group();
+  scene.add(marks);
   const aboard = new Map<string, { hull: string; point: HullPoint }>();
   const riders = new Map<string, T.Group>();
   const visualOf = (type: string) => (cargoCatalog.items[type]?.visual ?? 'crate-01') as Parameters<Library['parts']>[0];
@@ -441,7 +455,10 @@ export function render(
         const q = frameOf(v.up, v.forward).multiply(heel);
         let e = hulls.get(v.id);
         if (!e || e.lod !== lod) {
-          if (e) scene.remove(e.g);
+          if (e) {
+            disposeLoad(e.load);
+            scene.remove(e.g);
+          }
           const g = new T.Group();
           g.add(staticModel(p.asset as Parameters<Library['parts']>[0], lod));
           const load = new T.Group();
@@ -464,19 +481,21 @@ export function render(
         const k = Math.min(1, (time - e.changed) / 900);
         e.g.position.copy(e.old).lerp(e.now, k);
         e.g.quaternion.copy(e.oldQ).slerp(e.nowQ, k);
-        // Cargo: one container per entry at its slot, stacked when shared.
+        // Cargo (M2R): quantity-aware stacks, one instanced mesh per model
+        // part; never more models than the authoritative quantities give
+        // nor than a slot holds.
         const key = v.cargo.map((c) => c.type + c.slot + ':' + c.qty).join(',') + lod;
         if (key !== e.loadKey) {
-          e.load.clear();
-          const stack = new Map<number, number>();
-          for (const c of v.cargo) {
-            const level = stack.get(c.slot) ?? 0;
-            stack.set(c.slot, level + 1);
-            const m = staticModel(visualOf(c.type), lod === 'high' ? 'high' : 'low');
-            const at = p.cargoSlots[c.slot];
-            m.position.copy(local([at[0], at[1] + level * 0.32, at[2]]));
-            if (visualOf(c.type) === 'log-01') m.scale.setScalar(0.5 / w.radius);
-            e.load.add(m);
+          disposeLoad(e.load);
+          for (const [visual, matrices] of cargoLayout(p, v.cargo)) {
+            for (const part of library!.parts(visual, lod === 'high' ? 'high' : 'low')) {
+              const mesh = new T.InstancedMesh(part.geometry, part.material, matrices.length);
+              matrices.forEach((m, i) => mesh.setMatrixAt(i, m));
+              mesh.castShadow = true;
+              mesh.receiveShadow = true;
+              mesh.userData.visual = visual;
+              e.load.add(mesh);
+            }
           }
           e.loadKey = key;
         }
@@ -500,6 +519,7 @@ export function render(
       }
     for (const [id, e] of hulls)
       if (!seen.has(id)) {
+        disposeLoad(e.load);
         scene.remove(e.g);
         hulls.delete(id);
       }
@@ -511,18 +531,187 @@ export function render(
         riders.delete(id);
       }
     // Passengers sit at their seats (their authoritative pose is the hull's).
+    // Boarding and leaving are presentation transitions only: 0.7 s from
+    // where the actor was drawn to the seat (or back to its authoritative
+    // landing), with a small step-over arc; the authority already moved it.
+    const seatOf = (id: string, a: { hull: string; point: HullPoint }) => {
+      const e = hulls.get(a.hull)!;
+      return { at: local(a.point).applyQuaternion(e.g.quaternion).add(e.g.position), q: e.g.quaternion.clone() };
+    };
     for (const [id, a] of aboard) {
       if (id.startsWith('animal:')) continue;
       const g = actors.get(id);
-      const e = hulls.get(a.hull);
-      if (!g || !e) continue;
-      g.position.copy(local(a.point)).applyQuaternion(e.g.quaternion).add(e.g.position);
-      g.quaternion.copy(e.g.quaternion);
+      if (!g || !hulls.has(a.hull)) continue;
+      const seat = seatOf(id, a);
+      let r = rides.get(id);
+      if (!r || r.mode === 'leave') {
+        r = { mode: 'board', t0: time, from: g.position.clone(), fromQ: g.quaternion.clone(), last: seat.at.clone(), lastQ: seat.q.clone() };
+        rides.set(id, r);
+        g.userData.hold?.('STEP_OVER');
+      }
+      const k = Math.min(1, (time - r.t0) / rideMs);
+      if (r.mode === 'board' && k >= 1) {
+        r.mode = 'seated';
+        g.userData.hold?.('SEATED');
+      }
+      if (r.mode === 'board') step(g, r.from, seat.at, r.fromQ, seat.q, k);
+      else {
+        g.position.copy(seat.at);
+        g.quaternion.copy(seat.q);
+      }
+      r.last.copy(seat.at);
+      r.lastQ.copy(seat.q);
     }
+    for (const [id, r] of rides) {
+      if (aboard.has(id)) continue;
+      const g = actors.get(id);
+      if (!g) {
+        rides.delete(id);
+        continue;
+      }
+      if (r.mode !== 'leave') {
+        r.mode = 'leave';
+        r.t0 = time;
+        r.from = r.last.clone();
+        r.fromQ = r.lastQ.clone();
+        g.userData.hold?.('STEP_OVER');
+      }
+      const k = Math.min(1, (time - r.t0) / rideMs);
+      // g.position / quaternion hold the actor's authoritative landing pose.
+      if (k < 1) step(g, r.from, g.position.clone(), r.fromQ, g.quaternion.clone(), k);
+      else {
+        rides.delete(id);
+        g.userData.hold?.('');
+      }
+    }
+  }
+  let rideMs = 700;
+  type Ride = { mode: 'board' | 'seated' | 'leave'; t0: number; from: T.Vector3; fromQ: T.Quaternion; last: T.Vector3; lastQ: T.Quaternion };
+  const rides = new Map<string, Ride>();
+  /** An eased step from → to with a 0.3 m arc (presentation only). */
+  function step(g: T.Object3D, from: T.Vector3, to: T.Vector3, fromQ: T.Quaternion, toQ: T.Quaternion, k: number) {
+    const e = k * k * (3 - 2 * k);
+    g.position.copy(from).lerp(to, e);
+    g.position.addScaledVector(g.position.clone().normalize(), (0.3 * Math.sin(Math.PI * k)) / w.radius);
+    g.quaternion.copy(fromQ).slerp(toQ, e);
+  }
+  /**
+   * Cargo models per visual (hull-group matrices): one model per
+   * `visualKg` of an entry (at least one), stacked two wide and up to
+   * `levels` high at its slot; a full slot shows no more. Presentation
+   * only: the quantities are the authority's.
+   */
+  const visualKg: Record<string, number> = { 'crate-01': 10, 'sack-01': 15, 'basket-01': 4, 'log-01': 22, 'branch-01': 8, 'stone-01': 9 };
+  function cargoLayout(p: ReturnType<typeof vesselProfile>, cargo: { type: string; qty: number; slot: number; kg: number }[]) {
+    const out = new Map<Parameters<Library['parts']>[0], T.Matrix4[]>();
+    const turn = new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), Math.PI);
+    // Long models (logs, branches: length along the model's x) lie fore and aft.
+    const along = new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), Math.PI / 2);
+    const entries = [...cargo]
+      .sort((a, b) => a.slot - b.slot || a.type.localeCompare(b.type))
+      .map((c) => {
+        const visual = visualOf(c.type);
+        const unit = cargoCatalog.items[c.type]?.kg ?? 1;
+        return { c, visual, want: Math.max(1, Math.ceil((c.qty * unit) / (visualKg[visual] ?? 10))), got: 0 };
+      });
+    // A slot holds six places (three across, two high); every entry shows
+    // at least one model, then the rest fill in by quantity.
+    const used = new Map<number, number>();
+    const take = (slot: number) => {
+      const k = used.get(slot) ?? 0;
+      if (k >= 6) return -1;
+      used.set(slot, k + 1);
+      return k;
+    };
+    const place = (e: (typeof entries)[number], k: number) => {
+      const at = p.cargoSlots[e.c.slot];
+      const log = e.visual === 'log-01';
+      const across = ((k % 3) - 1) * (log ? 0.2 : 0.22);
+      const level = Math.floor(k / 3) * (log ? 0.2 : 0.3);
+      const scale = (log ? 0.5 : 0.75) / w.radius;
+      const list = out.get(e.visual) ?? [];
+      const long = log || e.visual === 'branch-01';
+      list.push(new T.Matrix4().compose(local([at[0] + across, at[1] + level, at[2]]), long ? along : turn, new T.Vector3(scale, scale, scale)));
+      out.set(e.visual, list);
+      e.got++;
+    };
+    for (const e of entries) {
+      const k = take(e.c.slot);
+      if (k >= 0) place(e, k);
+    }
+    for (let more = true; more; ) {
+      more = false;
+      for (const e of entries) {
+        if (e.got >= e.want || e.got === 0) continue;
+        const k = take(e.c.slot);
+        if (k < 0) continue;
+        place(e, k);
+        more = true;
+      }
+    }
+    return out;
+  }
+  /**
+   * Ground stores (cargo piles ashore, M2R): the same quantity-aware
+   * instanced layout as a hull's cargo, four places around the pile's
+   * point on the authoritative ground. Presentation only.
+   */
+  const piles = new Map<string, { g: T.Group; key: string }>();
+  const pileSlots: HullPoint[] = [
+    [0, 0, 0],
+    [0.7, 0, 0],
+    [-0.7, 0, 0],
+    [0, 0, 0.7],
+  ];
+  function drawStores(all: View[]) {
+    const seen = new Set<string>();
+    for (const r of all)
+      for (const st of r.stores ?? []) {
+        seen.add(st.id);
+        const key = st.items.map((x) => x.type + ':' + x.qty).join(',');
+        let e = piles.get(st.id);
+        if (!e) {
+          e = { g: new T.Group(), key: '' };
+          scene.add(e.g);
+          piles.set(st.id, e);
+        }
+        e.g.position.copy(terrain(st.up));
+        e.g.quaternion.copy(frameOf(st.up, tangent(st.up, Math.abs(st.up[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0])));
+        if (key === e.key) continue;
+        disposeLoad(e.g);
+        const cargo = st.items.map((x, i) => ({ type: x.type, qty: x.qty, slot: i % pileSlots.length, kg: 0 }));
+        for (const [visual, matrices] of cargoLayout({ cargoSlots: pileSlots } as unknown as ReturnType<typeof vesselProfile>, cargo))
+          for (const part of library!.parts(visual, 'high')) {
+            const mesh = new T.InstancedMesh(part.geometry, part.material, matrices.length);
+            matrices.forEach((m, i) => mesh.setMatrixAt(i, m));
+            mesh.castShadow = true;
+            mesh.receiveShadow = true;
+            mesh.userData.visual = visual;
+            e.g.add(mesh);
+          }
+        e.key = key;
+      }
+    for (const [id, e] of piles)
+      if (!seen.has(id)) {
+        disposeLoad(e.g);
+        scene.remove(e.g);
+        piles.delete(id);
+      }
+  }
+  function disposeLoad(load: T.Group) {
+    for (const m of load.children) (m as T.InstancedMesh).dispose?.();
+    load.clear();
   }
   /** Vessel presentation poses (evidence tooling). */
   const vesselPoses = () =>
-    [...hulls.entries()].map(([id, e]) => ({ id, lod: e.lod, position: e.g.position.toArray(), cargo: e.load.children.length }));
+    [...hulls.entries()].map(([id, e]) => ({
+      id,
+      lod: e.lod,
+      position: e.g.position.toArray(),
+      cargo: e.load.children.length,
+      cargoModels: Object.fromEntries((e.load.children as T.InstancedMesh[]).filter((m, i, all) => all.findIndex((x) => x.userData.visual === m.userData.visual) === i).map((m) => [m.userData.visual, m.count])),
+      riders: [...rides.entries()].filter(([, r]) => r.mode !== 'leave').map(([id, r]) => ({ id, mode: r.mode })),
+    }));
   /** Wildlife presentation poses (evidence tooling). */
   const wildPoses = () =>
     [...wild.entries()].map(([id, e]) => ({ id, position: e.g.position.toArray(), visible: e.g.visible }));
@@ -737,6 +926,7 @@ export function render(
       }
     if (library && exploration) drawWildlife(all, time);
     if (library && exploration) drawVessels(all, time);
+    if (library && exploration) drawStores(all);
     const g = actors.get(name);
     shadow.visible = false;
     if (embodied) {
@@ -1081,6 +1271,27 @@ export function render(
     wildlife: () => wildPoses(),
     /** Vessel presentation poses (evidence tooling). */
     vessels: () => vesselPoses(),
+    /** Boarding / landing transition length (ms; evidence tooling slows it to capture it). */
+    rideMs: (ms: number) => (rideMs = Math.max(100, Math.min(10000, ms))),
+    /**
+     * Evidence overlay (M2R): rings at landing, berth and cargo
+     * reservations (authoritative records passed in by the page; drawn
+     * for the observer only, never part of any NPC observation).
+     */
+    marks: (list: { at: V; radius: number; kind: string }[]) => {
+      for (const m of marks.children) (m as T.Mesh).geometry.dispose();
+      marks.clear();
+      const colour: Record<string, number> = { berth: 0x3fa7ff, landing: 0xffc23d, cargo: 0x6fe07a };
+      for (const r of list) {
+        const ring = new T.Mesh(new T.RingGeometry((r.radius - 0.08) / w.radius, r.radius / w.radius, 48), new T.MeshBasicMaterial({ color: colour[r.kind] ?? 0xffffff, side: T.DoubleSide, transparent: true, opacity: 0.95, polygonOffset: true, polygonOffsetFactor: -4 }));
+        const ground = Math.max(1, terrain(r.at).length());
+        ring.position.copy(vec(r.at).multiplyScalar(ground + 0.15 / w.radius));
+        ring.quaternion.setFromUnitVectors(new T.Vector3(0, 0, 1), vec(r.at).normalize());
+        ring.renderOrder = 10;
+        marks.add(ring);
+      }
+      return marks.children.length;
+    },
     actorUp: (id: string) => actors.get(id)?.position.clone().normalize().toArray(),
     /** Repeatable ground viewpoint for visual evidence (presentation only). */
     stand: (up: V, forward: V, lookPitch = 0.1, height = 1.65) => {
