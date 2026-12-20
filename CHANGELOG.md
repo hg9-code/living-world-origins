@@ -1,5 +1,17 @@
 # Changelog
 
+## Phase 12A.1R.2-OPT.4R.4-M2R · Asynchronous maritime planning, hull-aware navigation, landing reservations (natural7)
+
+- **natural7 world** = natural5 + `vessels-2` + `cargo-1` (`transportRules` gains `vessels-2`; `vessels-1` and natural6 behave exactly as in M2). `sim:host --world natural7`, `world:migrate --model natural7` (back to natural6 refused while a route is being planned), `check-host.mjs --world natural7`.
+- **Asynchronous planning** (`src/transport/plan.ts`, `planner.ts`, `vessels.ts` `resolvePlans`, `src/host/engine.ts`): a voyage command files a `PlanRequest` (ids, vessel, type, start / goal / berth, payload, draft, range, world rules, region, epoch, due, deadline) and reserves the berth; an executor computes it off the tick; the engine accepts it only at the due tick and only for the vessel state it was planned for (epoch, rules, payload, draft, position, range, crew), re-requesting stale results (≤ 2) and releasing the berth on failure or timeout. The tick never waits for a search.
+- **Worker pool** (`scripts/host/planner-pool.mjs`, `planner-worker.mjs`): worker threads for the Dedicated Host (`--planner-workers 0–4`, default 1); priority queue, idempotent submission, cancellation, timeout with thread termination, crash replacement with one retry, CPU and queue statistics.
+- **Hull-aware planner**: hull-scaled grid, disc depth test with loaded draft + clearance + 0.15 m, oriented 11-point hull sweep at ± cross-track tolerance, corner swings, bounded repairs; deterministic and slice-independent. Clearer failure reasons (water types, hull length, draft, range).
+- **Helm v2**: pure pursuit of the swept run, corner speed limit from the yaw rate, stop-and-turn at sharp corners, replanning after 6 held ticks (≤ 3 per voyage).
+- **Reservations** (`transport.reservations`): berth, landing and cargo; validation of ids, holders, regions, duplicates and overlaps; disembark and unload refuse occupied or reserved spots and fall back to a free one.
+- **Renderer**: quantity-aware instanced cargo stacks (bounded per slot), ground store piles (not drawn before), SEATED pose derived from the humanoid rig's clips with balance sway (`src/planet/seated.ts`), boarding and landing transitions, evidence hooks `reservations`, `rideMs`.
+- **Tools**: `scripts/m2r-scenarios.mjs` (`npm run m2r:scenarios`), `scripts/check-m2r-host.mjs` (`npm run test:m2r-host`), `scripts/check-m2r-visual.py`; `check-world-migration.mjs natural7`; `world-migrate.mjs` reports a refused migration as a one-line error instead of a stack trace.
+- **Tests**: `tests/m2r.test.ts` (9 tests).
+
 ## Phase 12A.1R.2-OPT.4R.4-M2 · Maritime vehicles, passengers, animals and cargo (natural6)
 
 - **Catalogs** (`src/transport/catalog.ts`): `vessels-1` (RAFT, BOAT, SAILBOAT with the M2 seats, pens, payload, cargo, speed, range, depth and waters) and `cargo-1` (8 categories, plant-only food). Frozen; changes need new ids.

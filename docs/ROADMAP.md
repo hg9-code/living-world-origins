@@ -105,6 +105,14 @@ Since then, the performance and LOD work has added:
   - Open: synchronous voyage planning, hull-outline planning, landing reservation, no NPC vehicle decisions (no vehicle RL).
   - Not started: OPT.5, Phase 12A.2.
 
+- OPT.4R.4-M2R ([report](performance/PHASE_12A_OPT4R4_M2R_REPORT.md)):
+  - the `natural7` world (`vessels-2`): voyage routes planned off the tick (worker threads on the Dedicated Host, time slices in the browser), accepted only for the vessel state they were planned for;
+  - hull-aware planning and route following (the physics hull outline, loaded draft and clearance); the sailboat A → B → C → A runs with 0 held moves (M2: 26);
+  - berth, landing and cargo reservations; quantity-aware cargo, store piles, seated passengers and boarding transitions;
+  - natural6 ⇄ natural7 migration, pending plans in checkpoints, host SIGKILL mid-search and recovery.
+  - Open: worker memory (~230 MB per worker with its module loader), inline slices up to ~65 ms in the browser, no vehicle RL, no physical GPU or device measurements.
+  - Not started: OPT.5, Phase 12A.2.
+
 R = 128 is the primary candidate scale for new worlds and R = 512 stays experimental. Existing worlds change only through an explicit migration.
 
 The gate remains open: there are no physical GPU or mobile measurements and no texture maps, and R = 512 performance is unproven on real hardware. **OPT.5 and Phase 12A.2 have not started.**

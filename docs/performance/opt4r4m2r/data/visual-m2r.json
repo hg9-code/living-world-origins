@@ -1,0 +1,1071 @@
+{
+ "quality": "DESKTOP_HIGH",
+ "renderer": "Chromium SwiftShader (software), 1200x800",
+ "errors": [],
+ "views": {
+  "r01-shoal-avoidance": {
+   "fps": 7,
+   "triangles": 170055,
+   "heapMB": 48.065185546875,
+   "convergedS": 4.418199999988079,
+   "tick": 258,
+   "vessel": {
+    "id": "Vessel-1",
+    "type": "SAILBOAT",
+    "status": "underway",
+    "passengers": [
+     {
+      "id": "Kin-A1",
+      "seat": 6
+     },
+     {
+      "id": "Kin-A2",
+      "seat": 7
+     }
+    ],
+    "animals": [],
+    "cargo": [
+     {
+      "type": "stone-axe",
+      "qty": 4,
+      "slot": 4,
+      "kg": 4.8
+     },
+     {
+      "type": "log",
+      "qty": 3,
+      "slot": 4,
+      "kg": 66
+     },
+     {
+      "type": "berries",
+      "qty": 10,
+      "slot": 4,
+      "kg": 10
+     },
+     {
+      "type": "grain",
+      "qty": 6,
+      "slot": 4,
+      "kg": 30
+     }
+    ]
+   },
+   "rendered": [
+    {
+     "id": "Vessel-1",
+     "lod": "high",
+     "position": [
+      0.8929269626571023,
+      0.39527244223820795,
+      0.2149469739344878
+     ],
+     "cargo": 8,
+     "cargoModels": {
+      "basket-01": 2,
+      "sack-01": 2,
+      "log-01": 1,
+      "crate-01": 1
+     },
+     "riders": [
+      {
+       "id": "Kin-A1",
+       "mode": "seated"
+      },
+      {
+       "id": "Kin-A2",
+       "mode": "seated"
+      }
+     ]
+    }
+   ],
+   "reservations": [
+    {
+     "id": "Res-8",
+     "region": "N",
+     "kind": "berth",
+     "holder": "Vessel-1",
+     "vessel": "Vessel-1",
+     "at": [
+      0.5152159,
+      0.6711071,
+      -0.533074
+     ],
+     "radius": 5,
+     "tick": 17,
+     "until": null,
+     "state": "pending"
+    }
+   ]
+  },
+  "r03-harbour-approach": {
+   "fps": 7,
+   "triangles": 354811,
+   "heapMB": 48.065185546875,
+   "convergedS": 43.02140000000596,
+   "tick": 755,
+   "vessel": {
+    "id": "Vessel-1",
+    "type": "SAILBOAT",
+    "status": "underway",
+    "passengers": [
+     {
+      "id": "Kin-A1",
+      "seat": 6
+     }
+    ],
+    "animals": [],
+    "cargo": [
+     {
+      "type": "stone-axe",
+      "qty": 4,
+      "slot": 4,
+      "kg": 4.8
+     },
+     {
+      "type": "log",
+      "qty": 1,
+      "slot": 4,
+      "kg": 22
+     },
+     {
+      "type": "berries",
+      "qty": 10,
+      "slot": 4,
+      "kg": 10
+     },
+     {
+      "type": "grain",
+      "qty": 6,
+      "slot": 4,
+      "kg": 30
+     }
+    ]
+   },
+   "rendered": [
+    {
+     "id": "Vessel-1",
+     "lod": "high",
+     "position": [
+      0.7132716840440795,
+      -0.25308225161516756,
+      0.6535002272131846
+     ],
+     "cargo": 8,
+     "cargoModels": {
+      "basket-01": 2,
+      "sack-01": 2,
+      "log-01": 1,
+      "crate-01": 1
+     },
+     "riders": [
+      {
+       "id": "Kin-A1",
+       "mode": "seated"
+      }
+     ]
+    }
+   ],
+   "reservations": [
+    {
+     "id": "Res-14",
+     "region": "E",
+     "kind": "berth",
+     "holder": "Vessel-1",
+     "vessel": "Vessel-1",
+     "at": [
+      0.7305474,
+      -0.1504206,
+      0.6660887
+     ],
+     "radius": 5,
+     "tick": 445,
+     "until": null,
+     "state": "pending"
+    }
+   ]
+  },
+  "r06-npc-seated": {
+   "fps": 1,
+   "triangles": 167465,
+   "heapMB": 48.065185546875,
+   "convergedS": null,
+   "tick": 17,
+   "vessel": {
+    "id": "Vessel-1",
+    "type": "SAILBOAT",
+    "status": "moored",
+    "passengers": [
+     {
+      "id": "Kin-A1",
+      "seat": 6
+     },
+     {
+      "id": "Kin-A2",
+      "seat": 7
+     }
+    ],
+    "animals": [],
+    "cargo": [
+     {
+      "type": "stone-axe",
+      "qty": 4,
+      "slot": 4,
+      "kg": 4.8
+     },
+     {
+      "type": "log",
+      "qty": 3,
+      "slot": 4,
+      "kg": 66
+     },
+     {
+      "type": "berries",
+      "qty": 10,
+      "slot": 4,
+      "kg": 10
+     },
+     {
+      "type": "grain",
+      "qty": 6,
+      "slot": 4,
+      "kg": 30
+     }
+    ]
+   },
+   "rendered": [
+    {
+     "id": "Vessel-1",
+     "lod": "high",
+     "position": [
+      -0.6968100090071702,
+      -0.3439087130386714,
+      0.6292405535882929
+     ],
+     "cargo": 8,
+     "cargoModels": {
+      "basket-01": 2,
+      "sack-01": 2,
+      "log-01": 1,
+      "crate-01": 1
+     },
+     "riders": [
+      {
+       "id": "Kin-A1",
+       "mode": "seated"
+      },
+      {
+       "id": "Kin-A2",
+       "mode": "seated"
+      }
+     ]
+    }
+   ],
+   "reservations": []
+  },
+  "r04-reserved-landing": {
+   "fps": 10,
+   "triangles": 184627,
+   "heapMB": 51.021575927734375,
+   "convergedS": 45.53379999998212,
+   "tick": 445,
+   "vessel": {
+    "id": "Vessel-1",
+    "type": "SAILBOAT",
+    "status": "moored",
+    "passengers": [
+     {
+      "id": "Kin-A1",
+      "seat": 6
+     }
+    ],
+    "animals": [],
+    "cargo": [
+     {
+      "type": "stone-axe",
+      "qty": 4,
+      "slot": 4,
+      "kg": 4.8
+     },
+     {
+      "type": "log",
+      "qty": 1,
+      "slot": 4,
+      "kg": 22
+     },
+     {
+      "type": "berries",
+      "qty": 10,
+      "slot": 4,
+      "kg": 10
+     },
+     {
+      "type": "grain",
+      "qty": 6,
+      "slot": 4,
+      "kg": 30
+     }
+    ]
+   },
+   "rendered": [
+    {
+     "id": "Vessel-1",
+     "lod": "high",
+     "position": [
+      0.5143410278191902,
+      0.6745698551714185,
+      -0.5294133412611308
+     ],
+     "cargo": 8,
+     "cargoModels": {
+      "basket-01": 2,
+      "sack-01": 2,
+      "log-01": 1,
+      "crate-01": 1
+     },
+     "riders": [
+      {
+       "id": "Kin-A1",
+       "mode": "seated"
+      }
+     ]
+    }
+   ],
+   "reservations": [
+    {
+     "id": "Res-8",
+     "region": "N",
+     "kind": "berth",
+     "holder": "Vessel-1",
+     "vessel": "Vessel-1",
+     "at": [
+      0.5152159,
+      0.6711071,
+      -0.533074
+     ],
+     "radius": 5,
+     "tick": 17,
+     "until": null,
+     "state": "held"
+    },
+    {
+     "id": "Res-9",
+     "region": "N",
+     "kind": "landing",
+     "holder": "Kin-A2",
+     "vessel": "Vessel-1",
+     "at": [
+      0.4971834,
+      0.6857883,
+      -0.5315102
+     ],
+     "radius": 0.275,
+     "tick": 445,
+     "until": 465,
+     "state": "held"
+    },
+    {
+     "id": "Res-12",
+     "region": "N",
+     "kind": "cargo",
+     "holder": "Item-11",
+     "vessel": "Vessel-1",
+     "at": [
+      0.4938203,
+      0.6842107,
+      -0.5366538
+     ],
+     "radius": 0.4,
+     "tick": 445,
+     "until": 450,
+     "state": "held"
+    }
+   ]
+  },
+  "r09-cargo-unloading": {
+   "fps": 10,
+   "triangles": 178036,
+   "heapMB": 51.021575927734375,
+   "convergedS": 0.0019000000059604645,
+   "tick": 445,
+   "vessel": {
+    "id": "Vessel-1",
+    "type": "SAILBOAT",
+    "status": "moored",
+    "passengers": [
+     {
+      "id": "Kin-A1",
+      "seat": 6
+     }
+    ],
+    "animals": [],
+    "cargo": [
+     {
+      "type": "stone-axe",
+      "qty": 4,
+      "slot": 4,
+      "kg": 4.8
+     },
+     {
+      "type": "log",
+      "qty": 1,
+      "slot": 4,
+      "kg": 22
+     },
+     {
+      "type": "berries",
+      "qty": 10,
+      "slot": 4,
+      "kg": 10
+     },
+     {
+      "type": "grain",
+      "qty": 6,
+      "slot": 4,
+      "kg": 30
+     }
+    ]
+   },
+   "rendered": [
+    {
+     "id": "Vessel-1",
+     "lod": "high",
+     "position": [
+      0.5143410278191902,
+      0.6745698551714185,
+      -0.5294133412611308
+     ],
+     "cargo": 8,
+     "cargoModels": {
+      "basket-01": 2,
+      "sack-01": 2,
+      "log-01": 1,
+      "crate-01": 1
+     },
+     "riders": [
+      {
+       "id": "Kin-A1",
+       "mode": "seated"
+      }
+     ]
+    }
+   ],
+   "reservations": [
+    {
+     "id": "Res-8",
+     "region": "N",
+     "kind": "berth",
+     "holder": "Vessel-1",
+     "vessel": "Vessel-1",
+     "at": [
+      0.5152159,
+      0.6711071,
+      -0.533074
+     ],
+     "radius": 5,
+     "tick": 17,
+     "until": null,
+     "state": "held"
+    },
+    {
+     "id": "Res-9",
+     "region": "N",
+     "kind": "landing",
+     "holder": "Kin-A2",
+     "vessel": "Vessel-1",
+     "at": [
+      0.4971834,
+      0.6857883,
+      -0.5315102
+     ],
+     "radius": 0.275,
+     "tick": 445,
+     "until": 465,
+     "state": "held"
+    },
+    {
+     "id": "Res-12",
+     "region": "N",
+     "kind": "cargo",
+     "holder": "Item-11",
+     "vessel": "Vessel-1",
+     "at": [
+      0.4938203,
+      0.6842107,
+      -0.5366538
+     ],
+     "radius": 0.4,
+     "tick": 445,
+     "until": 450,
+     "state": "held"
+    }
+   ]
+  },
+  "r10-ocean-voyage": {
+   "fps": 8,
+   "triangles": 277049,
+   "heapMB": 48.065185546875,
+   "convergedS": 111.79989999997616,
+   "tick": 260,
+   "vessel": {
+    "id": "Vessel-1",
+    "type": "SAILBOAT",
+    "status": "underway",
+    "passengers": [
+     {
+      "id": "Kin-A1",
+      "seat": 6
+     },
+     {
+      "id": "Kin-A2",
+      "seat": 7
+     }
+    ],
+    "animals": [],
+    "cargo": [
+     {
+      "type": "stone-axe",
+      "qty": 4,
+      "slot": 4,
+      "kg": 4.8
+     },
+     {
+      "type": "log",
+      "qty": 3,
+      "slot": 4,
+      "kg": 66
+     },
+     {
+      "type": "berries",
+      "qty": 10,
+      "slot": 4,
+      "kg": 10
+     },
+     {
+      "type": "grain",
+      "qty": 6,
+      "slot": 4,
+      "kg": 30
+     }
+    ]
+   },
+   "rendered": [
+    {
+     "id": "Vessel-1",
+     "lod": "high",
+     "position": [
+      0.8993811199858274,
+      0.39905195226833295,
+      0.1778544524054989
+     ],
+     "cargo": 8,
+     "cargoModels": {
+      "basket-01": 2,
+      "sack-01": 2,
+      "log-01": 1,
+      "crate-01": 1
+     },
+     "riders": [
+      {
+       "id": "Kin-A1",
+       "mode": "seated"
+      },
+      {
+       "id": "Kin-A2",
+       "mode": "seated"
+      }
+     ]
+    }
+   ],
+   "reservations": [
+    {
+     "id": "Res-8",
+     "region": "N",
+     "kind": "berth",
+     "holder": "Vessel-1",
+     "vessel": "Vessel-1",
+     "at": [
+      0.5152159,
+      0.6711071,
+      -0.533074
+     ],
+     "radius": 5,
+     "tick": 17,
+     "until": null,
+     "state": "pending"
+    }
+   ]
+  },
+  "r11-cross-region": {
+   "fps": 4,
+   "triangles": 152319,
+   "heapMB": 48.065185546875,
+   "convergedS": 91.14789999997616,
+   "tick": 235,
+   "vessel": {
+    "id": "Vessel-1",
+    "type": "SAILBOAT",
+    "status": "underway",
+    "passengers": [
+     {
+      "id": "Kin-A1",
+      "seat": 6
+     },
+     {
+      "id": "Kin-A2",
+      "seat": 7
+     }
+    ],
+    "animals": [],
+    "cargo": [
+     {
+      "type": "stone-axe",
+      "qty": 4,
+      "slot": 4,
+      "kg": 4.8
+     },
+     {
+      "type": "log",
+      "qty": 3,
+      "slot": 4,
+      "kg": 66
+     },
+     {
+      "type": "berries",
+      "qty": 10,
+      "slot": 4,
+      "kg": 10
+     },
+     {
+      "type": "grain",
+      "qty": 6,
+      "slot": 4,
+      "kg": 30
+     }
+    ]
+   },
+   "rendered": [
+    {
+     "id": "Vessel-1",
+     "lod": "high",
+     "position": [
+      0.6895188517027206,
+      0.24457793684444887,
+      0.6815471016680087
+     ],
+     "cargo": 8,
+     "cargoModels": {
+      "basket-01": 2,
+      "sack-01": 2,
+      "log-01": 1,
+      "crate-01": 1
+     },
+     "riders": [
+      {
+       "id": "Kin-A1",
+       "mode": "seated"
+      },
+      {
+       "id": "Kin-A2",
+       "mode": "seated"
+      }
+     ]
+    }
+   ],
+   "reservations": [
+    {
+     "id": "Res-8",
+     "region": "N",
+     "kind": "berth",
+     "holder": "Vessel-1",
+     "vessel": "Vessel-1",
+     "at": [
+      0.5152159,
+      0.6711071,
+      -0.533074
+     ],
+     "radius": 5,
+     "tick": 17,
+     "until": null,
+     "state": "pending"
+    }
+   ]
+  },
+  "r12-mid-voyage-restore": {
+   "fps": 10,
+   "triangles": 233011,
+   "heapMB": 48.065185546875,
+   "convergedS": null,
+   "tick": 79,
+   "vessel": {
+    "id": "Vessel-1",
+    "type": "SAILBOAT",
+    "status": "underway",
+    "passengers": [
+     {
+      "id": "Kin-A1",
+      "seat": 6
+     },
+     {
+      "id": "Kin-A2",
+      "seat": 7
+     }
+    ],
+    "animals": [],
+    "cargo": [
+     {
+      "type": "stone-axe",
+      "qty": 4,
+      "slot": 4,
+      "kg": 4.8
+     },
+     {
+      "type": "log",
+      "qty": 3,
+      "slot": 4,
+      "kg": 66
+     },
+     {
+      "type": "berries",
+      "qty": 10,
+      "slot": 4,
+      "kg": 10
+     },
+     {
+      "type": "grain",
+      "qty": 6,
+      "slot": 4,
+      "kg": 30
+     }
+    ]
+   },
+   "rendered": [
+    {
+     "id": "Vessel-1",
+     "lod": "high",
+     "position": [
+      -0.6446820631801142,
+      -0.34314676302879304,
+      0.6829322091344657
+     ],
+     "cargo": 8,
+     "cargoModels": {
+      "basket-01": 2,
+      "sack-01": 2,
+      "log-01": 1,
+      "crate-01": 1
+     },
+     "riders": [
+      {
+       "id": "Kin-A1",
+       "mode": "seated"
+      },
+      {
+       "id": "Kin-A2",
+       "mode": "seated"
+      }
+     ]
+    }
+   ],
+   "reservations": [
+    {
+     "id": "Res-8",
+     "region": "N",
+     "kind": "berth",
+     "holder": "Vessel-1",
+     "vessel": "Vessel-1",
+     "at": [
+      0.5152159,
+      0.6711071,
+      -0.533074
+     ],
+     "radius": 5,
+     "tick": 17,
+     "until": null,
+     "state": "pending"
+    }
+   ],
+   "restored": {
+    "tickRestored": 79,
+    "tickAfter": 84,
+    "before": [
+     -0.6447728002623645,
+     -0.34316601432902183,
+     0.683011802717466
+    ],
+    "after": [
+     -0.6447590952693035,
+     -0.3431877651189152,
+     0.6830138116760112
+    ],
+    "status": "underway"
+   }
+  },
+  "r07-animal-transport": {
+   "fps": 8,
+   "triangles": 108565,
+   "heapMB": 48.065185546875,
+   "convergedS": null,
+   "tick": 73,
+   "vessel": {
+    "id": "Vessel-1",
+    "type": "BOAT",
+    "status": "moored",
+    "passengers": [
+     {
+      "id": "Kin-B1",
+      "seat": 0
+     }
+    ],
+    "animals": [
+     {
+      "id": "Hare-10",
+      "kind": "hare",
+      "pen": 1
+     }
+    ],
+    "cargo": []
+   },
+   "rendered": [
+    {
+     "id": "Vessel-1",
+     "lod": "high",
+     "position": [
+      0.45381612467081767,
+      0.058579263594146336,
+      -0.8890653018680005
+     ],
+     "cargo": 0,
+     "cargoModels": {},
+     "riders": [
+      {
+       "id": "Kin-B1",
+       "mode": "seated"
+      }
+     ]
+    }
+   ],
+   "reservations": []
+  },
+  "r02-narrow-water": {
+   "fps": 16,
+   "triangles": 179300,
+   "heapMB": 61.03515625,
+   "convergedS": 28.97639999997616,
+   "tick": 80,
+   "vessel": {
+    "id": "Vessel-1",
+    "type": "RAFT",
+    "status": "underway",
+    "passengers": [
+     {
+      "id": "Kin-B1",
+      "seat": 0
+     },
+     {
+      "id": "Kin-B2",
+      "seat": 1
+     }
+    ],
+    "animals": [],
+    "cargo": []
+   },
+   "rendered": [
+    {
+     "id": "Vessel-1",
+     "lod": "high",
+     "position": [
+      0.44075684800015336,
+      0.5152651234633916,
+      -0.7527753101777611
+     ],
+     "cargo": 0,
+     "cargoModels": {},
+     "riders": [
+      {
+       "id": "Kin-B1",
+       "mode": "seated"
+      },
+      {
+       "id": "Kin-B2",
+       "mode": "seated"
+      }
+     ]
+    }
+   ],
+   "reservations": [
+    {
+     "id": "Res-5",
+     "region": "B",
+     "kind": "berth",
+     "holder": "Vessel-1",
+     "vessel": "Vessel-1",
+     "at": [
+      0.4376824,
+      0.4809103,
+      -0.7597101
+     ],
+     "radius": 2,
+     "tick": 73,
+     "until": null,
+     "state": "pending"
+    }
+   ]
+  },
+  "r05-npc-boarding": {
+   "fps": 16,
+   "triangles": 262591,
+   "heapMB": 48.065185546875,
+   "convergedS": 45.68319999998808,
+   "tick": 5,
+   "vessel": {
+    "id": "Vessel-1",
+    "type": "BOAT",
+    "status": "moored",
+    "passengers": [
+     {
+      "id": "Kin-C1",
+      "seat": 0
+     }
+    ],
+    "animals": [],
+    "cargo": []
+   },
+   "rendered": [
+    {
+     "id": "Vessel-1",
+     "lod": "high",
+     "position": [
+      0.7361226399492679,
+      -0.13615205760338872,
+      0.663012877827033
+     ],
+     "cargo": 0,
+     "cargoModels": {},
+     "riders": [
+      {
+       "id": "Kin-C1",
+       "mode": "seated"
+      }
+     ]
+    }
+   ],
+   "reservations": [],
+   "board": {
+    "ok": true,
+    "detail": {
+     "index": 0,
+     "payload": 70
+    }
+   },
+   "transition": [
+    {
+     "id": "Vessel-1",
+     "lod": "high",
+     "position": [
+      0.7361226399492679,
+      -0.13615205760338872,
+      0.663012877827033
+     ],
+     "cargo": 0,
+     "cargoModels": {},
+     "riders": [
+      {
+       "id": "Kin-C1",
+       "mode": "board"
+      }
+     ]
+    }
+   ],
+   "after": [
+    {
+     "id": "Vessel-1",
+     "lod": "high",
+     "position": [
+      0.7361226399492679,
+      -0.13615205760338872,
+      0.663012877827033
+     ],
+     "cargo": 0,
+     "cargoModels": {},
+     "riders": [
+      {
+       "id": "Kin-C1",
+       "mode": "seated"
+      }
+     ]
+    }
+   ]
+  },
+  "r08-cargo-quantities": {
+   "fps": 5,
+   "triangles": 361346,
+   "heapMB": 48.065185546875,
+   "convergedS": 54.92080000001192,
+   "tick": 5,
+   "vessel": {
+    "id": "Vessel-1",
+    "type": "BOAT",
+    "status": "moored",
+    "passengers": [
+     {
+      "id": "Kin-C1",
+      "seat": 0
+     }
+    ],
+    "animals": [],
+    "cargo": [
+     {
+      "type": "log",
+      "qty": 10,
+      "slot": 2,
+      "kg": 220
+     },
+     {
+      "type": "grain",
+      "qty": 6,
+      "slot": 1,
+      "kg": 30
+     },
+     {
+      "type": "berries",
+      "qty": 12,
+      "slot": 1,
+      "kg": 12
+     },
+     {
+      "type": "stone",
+      "qty": 4,
+      "slot": 1,
+      "kg": 36
+     }
+    ]
+   },
+   "rendered": [
+    {
+     "id": "Vessel-1",
+     "lod": "high",
+     "position": [
+      0.7361226399492679,
+      -0.13615205760338872,
+      0.663012877827033
+     ],
+     "cargo": 8,
+     "cargoModels": {
+      "basket-01": 2,
+      "sack-01": 2,
+      "stone-01": 2,
+      "log-01": 6
+     },
+     "riders": [
+      {
+       "id": "Kin-C1",
+       "mode": "seated"
+      }
+     ]
+    }
+   ],
+   "reservations": []
+  }
+ }
+}
