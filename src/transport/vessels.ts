@@ -48,6 +48,7 @@ import {
 } from "./catalog";
 import { along, hullWater, turning, walkRoute, waterRoute } from "./route";
 import { waters, windAt } from "./water";
+import { readyTick, routeDigest, type PlanRequest, type PlanResult } from "./plan";
 
 
 export type CargoEntry = {
@@ -65,7 +66,20 @@ export type Passenger = { id: string; seat: number };
 /** An animal aboard: a wildlife walker carried with its full record, or a deer actor (held in its region). */
 export type Aboard = { id: string; kind: AnimalKind; pen: number; wild: Wild | null };
 /** `astern`: the first leg is backed off astern (leaving a bow-in berth). */
-export type Order = { waypoints: V[]; index: number; planned: number; dest: string; held: number; astern: boolean };
+export type Order = {
+  waypoints: V[];
+  index: number;
+  planned: number;
+  dest: string;
+  held: number;
+  astern: boolean;
+  /** vessels-2 only: where the route starts, the berth (final point and heading), replans so far and the pending replan request. */
+  origin?: V;
+  to?: V;
+  berth?: V | null;
+  replans?: number;
+  waiting?: string;
+};
 export const vesselStatuses = ["moored", "underway", "drifting", "exhausted", "disabled"] as const;
 export type VesselStatus = (typeof vesselStatuses)[number];
 export type Vessel = {
@@ -92,6 +106,27 @@ export type Vessel = {
 export type Store = { id: string; up: V; owner: string; items: CargoEntry[] };
 export type Walk = { entity: string; kind: "actor" | "wild"; path: V[]; index: number; speed: number; purpose: string; replans: number };
 export type TransportEvent = { tick: number; kind: string; vessel: string; entity: string; detail: string };
+/**
+ * A reservation (vessels-2): a berth a voyage is bound for or a vessel lies
+ * at, a landing a body stepped onto, or a cargo drop being handled. Only
+ * its holder may use the spot until it is released.
+ */
+export type Reservation = {
+  id: string;
+  kind: "berth" | "landing" | "cargo";
+  /** A vessel (berth), a body (landing) or an item (cargo). */
+  holder: string;
+  vessel: string;
+  /** Region holding the spot: its owner arbitrates the reservation. */
+  region: Face;
+  at: V;
+  radius: number;
+  tick: number;
+  /** Expiry tick (landing, cargo) or null (berth: released by the voyage or when the hull leaves). */
+  until: number | null;
+  /** berth: "pending" while the voyage is under way, "held" while the hull lies there. */
+  state: "pending" | "held";
+};
 export type TransportRecord = {
   version: TransportRule;
   cargo: CargoRule;
@@ -113,6 +148,9 @@ export type TransportRecord = {
   };
   walks: Walk[];
   log: TransportEvent[];
+  /** vessels-2 only: pending planning requests and active reservations. */
+  plans?: PlanRequest[];
+  reservations?: Reservation[];
 };
 /** Region state the transport rules use (a subset of `Region`). */
 export type TRegion = {
@@ -134,8 +172,8 @@ export type TPlanet = {
   populations?: { continent: string; founders: string[] }[];
 };
 
-export const emptyTransport = (): TransportRecord => ({
-  version: "vessels-1",
+export const emptyTransport = (version: TransportRule = "vessels-1"): TransportRecord => ({
+  version,
   cargo: "cargo-1",
   next: 0,
   totals: {},
@@ -154,6 +192,7 @@ export const emptyTransport = (): TransportRecord => ({
   },
   walks: [],
   log: [],
+  ...(version === "vessels-2" ? { plans: [], reservations: [] } : {}),
 });
 
 // ------------------------------------------------------------ helpers ----
@@ -307,7 +346,10 @@ export function capacity(v: Vessel, add: Addition): { reason: string } | { reaso
 }
 
 // ------------------------------------------------------------- physics ----
-type Ctx = { w: ModelWorld; tick: number; t: TransportRecord; all: Vessel[] };
+type Ctx = { w: ModelWorld; tick: number; t: TransportRecord; all: Vessel[]; p?: TPlanet };
+const isV2 = (t: TransportRecord) => t.version === "vessels-2";
+/** Cross-track tolerance (m) the vessels-2 planner sweeps (as `crossTrack` in plan.ts). */
+const crossTrackOf = (p: VesselProfile) => Math.min(0.8, 0.25 + 0.05 * p.length);
 
 /**
  * Hull outline at the waterline (11 points): the centre, the stem and the
@@ -315,7 +357,7 @@ type Ctx = { w: ModelWorld; tick: number; t: TransportRecord; all: Vessel[] };
  * is still 0.8 of its beam a third of the length from the middle, as the
  * GLB hulls are), so no part of the waterplane overhangs land unchecked.
  */
-const hullPoints = (p: VesselProfile): HullPoint[] => {
+export const hullPoints = (p: VesselProfile): HullPoint[] => {
   const b = p.beam / 2,
     l = p.length / 2;
   return [
@@ -408,13 +450,23 @@ function polar(theta: number) {
 function helm(ctx: Ctx, v: Vessel, p: VesselProfile, payload: number) {
   const o = v.order!;
   const w = ctx.w;
+  const v2 = isV2(ctx.t);
+  // vessels-2: waiting for a replanned route: hold position (brake).
+  if (v2 && o.waiting) {
+    const u0 = dot(v.velocity, v.forward);
+    return { heading: v.forward, throttle: u0 > 0.05 ? -0.5 : u0 < -0.05 ? 0.5 : 0, arrived: false };
+  }
   let wp = o.waypoints[o.index];
   let dist = w.distance(v.up, wp);
   let last = o.index === o.waypoints.length - 1;
   // Waypoints are passed within a hull length; the berth approach point
   // (the one before the berth) must be reached closely: it is where the
   // hull has room to turn onto the final leg.
-  const passRadius = () => (o.index === o.waypoints.length - 2 ? Math.max(1, 0.15 * p.length) : Math.max(3, p.length));
+  // vessels-2 follows the validated route closely (the planner swept the
+  // hull along each run and swung it at each corner): waypoints are passed
+  // within a fifth of a hull length, never cut by a hull length.
+  const passRadius = () =>
+    o.index === o.waypoints.length - 2 ? Math.max(1, 0.15 * p.length) : v2 ? Math.max(1.5, 0.2 * p.length) : Math.max(3, p.length);
   const uf = dot(v.velocity, v.forward);
   // Backing off a bow-in berth: straight astern, no turn, slowly.
   if (o.astern && o.index === 0) {
@@ -443,10 +495,14 @@ function helm(ctx: Ctx, v: Vessel, p: VesselProfile, payload: number) {
     return { heading: v.forward, throttle: uf > 0.05 ? -0.5 : 0, arrived: speedOf(v) < 0.15 };
   // Wedged for several ticks: back straight off astern before trying again.
   const bearing = dist > 1e-6 ? tangent(v.up, wp) : v.forward;
+  if (v2 && !last && o.held < 3) return followRoute(ctx, v, p, payload, o, wp, dist);
   // Far off the bearing with room to turn where the hull lies (a berth's
   // departure point, open water): stop and turn before making way.
   const turnInPlace = { heading: bearing, throttle: uf > 0.05 ? -0.5 : uf < -0.05 ? 0.5 : 0, arrived: false };
-  if (!last && Math.abs(angleTo(v.up, v.forward, bearing)) > 0.6 && speedOf(v) < 0.5 && hullWater(w, p, payload, v.up)) return turnInPlace;
+  // vessels-2: also at the corner just passed (within 2.5 m), where the
+  // planner checked the swing with the hull outline.
+  const atCorner = v2 && o.index > 0 && w.distance(v.up, o.waypoints[o.index - 1]) < 2.5;
+  if (!last && Math.abs(angleTo(v.up, v.forward, bearing)) > 0.6 && speedOf(v) < 0.5 && (atCorner || hullWater(w, p, payload, v.up))) return turnInPlace;
   // Held: work free, alternately astern and ahead toward the waypoint side.
   if (o.held >= 3 && o.held % 12 < 4) return { heading: v.forward, throttle: -0.5, arrived: false };
   if (o.held >= 3 && o.held % 12 >= 8) return { heading: rotate(v.up, v.forward, Math.sign(angleTo(v.up, v.forward, bearing)) * 0.6), throttle: 0.4, arrived: false };
@@ -528,6 +584,75 @@ function helm(ctx: Ctx, v: Vessel, p: VesselProfile, payload: number) {
   return { heading: rotate(v.up, v.forward, left || !right ? 0.6 : -0.6), throttle: -0.4, arrived: false };
 }
 
+/**
+ * Yaw rate (rad/s) at a forward speed: full steerage at half the top speed,
+ * a slow pivot at rest (as the physics step applies it).
+ */
+const yawRate = (p: VesselProfile, u: number) => p.turnRate * (p.pivot + (1 - p.pivot) * Math.min(1, Math.abs(u) / (0.5 * p.maxSpeed)));
+/**
+ * The fastest speed (m/s) at which a corner of angle θ swings the hull out
+ * no more than the cross-track tolerance the planner swept: the hull turns
+ * on a circle of radius u / yawRate(u) and overshoots r (1 / cos(θ/2) − 1).
+ * 0 when only a stop and a turn in place keeps it inside.
+ */
+function cornerSpeed(p: VesselProfile, theta: number) {
+  if (theta < 0.03) return p.maxSpeed;
+  const k = 1 / Math.cos(Math.min(theta, 3) / 2) - 1;
+  for (let u = p.maxSpeed; u >= 0.3 - 1e-9; u -= 0.1) if ((u / yawRate(p, u)) * k <= crossTrackOf(p)) return u;
+  return 0;
+}
+/**
+ * vessels-2 route following between waypoints (not the berth's final leg):
+ * pure pursuit of the current run (the planner swept the hull along it,
+ * ± the cross-track tolerance), speed limited for the corner ahead and
+ * for the remaining route, sharp corners stopped and turned in place where
+ * the planner swung the hull, and a short look one move ahead along the
+ * hull's actual heading: if that pose would not float, stop and turn
+ * toward the route. No detours of its own: a blocked route is replanned.
+ */
+function followRoute(ctx: Ctx, v: Vessel, p: VesselProfile, payload: number, o: Order, wp: V, dist: number) {
+  const w = ctx.w;
+  const uf = dot(v.velocity, v.forward);
+  const a = o.index > 0 ? o.waypoints[o.index - 1] : o.origin ?? v.up;
+  let aim = dist > 1e-6 ? tangent(v.up, wp) : v.forward;
+  const total = w.distance(a, wp);
+  if (total > 0.5) {
+    const lineDir = tangent(a, wp);
+    const off = w.distance(a, v.up);
+    const along = off > 1e-6 ? off * Math.cos(Math.abs(angleTo(a, lineDir, tangent(a, v.up)))) : 0;
+    const ahead = Math.min(total, Math.max(0, along) + Math.max(3, 0.5 * p.length));
+    const target = ahead >= total ? wp : w.travel({ up: a, forward: lineDir }, ahead).up;
+    if (w.distance(v.up, target) > 1e-3) aim = tangent(v.up, target);
+  }
+  const err = Math.abs(angleTo(v.up, v.forward, aim));
+  const brakeTo = { heading: aim, throttle: uf > 0.05 ? -0.5 : uf < -0.05 ? 0.5 : 0, arrived: false };
+  // Off the heading: stop, then turn (in place when slow).
+  if (err > 0.3) return brakeTo;
+  // Speed: the corner at this waypoint, then the rest of the route to the
+  // berth approach (braking distance), and the alignment error.
+  const mass = p.hullKg + payload;
+  const decel = (0.6 * 0.5 * thrustOf(p)) / mass;
+  const next = o.waypoints[o.index + 1];
+  const theta = next ? Math.abs(angleTo(wp, tangent(wp, mix(wp, 2, a, -1)), tangent(wp, next))) : 0;
+  const pass = Math.max(1.5, 0.2 * p.length);
+  const vc = o.index + 1 < o.waypoints.length - 1 ? cornerSpeed(p, theta) : 0.6;
+  let toEnd = dist;
+  for (let k = o.index; k < o.waypoints.length - 2; k++) toEnd += w.distance(o.waypoints[k], o.waypoints[k + 1]);
+  const want = Math.min(
+    p.maxSpeed,
+    Math.sqrt(vc * vc + 2 * decel * Math.max(0, dist - pass)),
+    Math.sqrt(0.36 + 2 * decel * Math.max(0, toEnd - pass)),
+    p.maxSpeed * Math.max(0.3, Math.cos(err * 2)),
+  );
+  // One move ahead along the hull's actual heading must float.
+  const probe = Math.max(0.5, 1.5 * Math.max(0, uf));
+  for (let d = 0.5; d <= probe + 1e-9; d += 0.5) {
+    const q = w.travel({ up: v.up, forward: v.forward }, d);
+    if (hullClear(ctx, v, p, q.up, q.forward, payload)) return brakeTo;
+  }
+  return { heading: aim, throttle: Math.max(-0.5, Math.min(1, (want - uf) / (0.3 * p.maxSpeed))), arrived: false };
+}
+
 /** Near land? (a dry point within the boarding reach of the hull side) */
 function ashore(w: ModelWorld, v: Vessel, p: VesselProfile) {
   const W = waters(w);
@@ -551,6 +676,7 @@ function stepVessel(ctx: Ctx, v: Vessel) {
   const propel = !!v.order && crew && v.energy > 0 && v.durability > 0;
   if (propel) steer = helm(ctx, v, p, payload);
   if (steer.arrived && v.order) {
+    if (isV2(t)) for (const r of t.reservations!) if (r.kind === "berth" && r.holder === v.id && r.state === "pending") r.state = "held";
     log(t, { tick, kind: "arrived", vessel: v.id, entity: "", detail: v.order.dest });
     t.stats.arrivals++;
     v.order = null;
@@ -660,11 +786,22 @@ function stepVessel(ctx: Ctx, v: Vessel) {
     v.odometer += step;
   }
   if (v.order) v.order.held = hit ? Math.min(v.order.held + 1, 1000) : 0;
+  // vessels-2: held for 6 ticks: ask for a new route from where the hull
+  // lies (at most 3 per voyage); the helm holds position until it comes.
+  if (v.order && isV2(t) && ctx.p && v.order.held >= 6 && !v.order.waiting && (v.order.replans ?? 0) < 3) {
+    const req = requestFor(ctx.p, w, v, { purpose: "replan", from: v.up, forward: v.forward, start: v.up, astern: false, goal: v.order.berth ? v.order.waypoints[v.order.waypoints.length - 2] ?? v.order.to! : v.order.to!, to: v.order.to!, berth: v.order.berth ?? null, dest: v.order.dest, attempt: 0 });
+    t.plans!.push(req);
+    v.order.waiting = req.id;
+    v.order.replans = (v.order.replans ?? 0) + 1;
+    v.order.held = 0;
+    log(t, { tick, kind: "replan", vessel: v.id, entity: "", detail: `${req.id}: held (${hit})` });
+  }
   // Held for 40 ticks in a row: the helm gives the voyage up where the hull
   // is (it anchors there; nothing is moved) rather than keep bumping.
   if (v.order && v.order.held >= 40) {
     log(t, { tick, kind: "aborted", vessel: v.id, entity: "", detail: `${v.order.dest}: held (${hit})` });
     v.order = null;
+    if (isV2(t)) releaseBerth(t, v.id, "pending");
   }
   if (hit) {
     t.stats.collisions++;
@@ -729,7 +866,8 @@ export function stepTransport(p: TPlanet, w: ModelWorld) {
     });
   }
   const all = allVessels(p).map((x) => x.v);
-  const ctx: Ctx = { w, tick, t, all };
+  const ctx: Ctx = { w, tick, t, all, p };
+  if (isV2(t)) pruneReservations(p, w, tick);
   for (const v of all) stepVessel(ctx, v);
   // Everyone aboard rides with the hull (same direction, same region).
   for (const { v, r } of allVessels(p)) {
@@ -855,6 +993,8 @@ export function commandRegions(p: TPlanet, c: Command): Face[] {
   }
   if ((c.kind === "launch" || c.kind === "provision") && c.at) out.add(region(normal(c.at)));
   if ((c.kind === "disembark" || c.kind === "unload") && c.to) out.add(region(normal(c.to)));
+  // vessels-2: a voyage reserves its berth, arbitrated by the berth's region owner.
+  if (c.kind === "voyage" && p.transport?.version === "vessels-2" && unitV(c.to)) out.add(region(normal(c.to)));
   return [...out];
 }
 
@@ -985,6 +1125,7 @@ function run(p: TPlanet, w: ModelWorld, t: TransportRecord, c: Command): Command
       if (path) return fail("boarding path blocked: " + path);
       const cap = capacity(v, add);
       if (cap.reason !== null) return fail(cap.reason);
+      if (isV2(t)) t.reservations = t.reservations!.filter((x) => !(x.kind === "landing" && x.holder === c.entity));
       if (add.npc) v.passengers.push({ id: c.entity, seat: cap.index });
       else if (wild) {
         // The animal leaves its region list and rides in the hold with its full record.
@@ -1011,7 +1152,10 @@ function run(p: TPlanet, w: ModelWorld, t: TransportRecord, c: Command): Command
       const animal = ai >= 0 ? v.animals[ai] : null;
       const radius = animal?.wild ? walkerOf(c.entity, animal.wild.species).radius : characterShape(c.entity).radius;
       const cap = animal?.wild ? walkerOf(c.entity, animal.wild.species).cap : walker;
-      const landing = c.to ? safeLanding(w, v, prof, normal(c.to), radius, cap) : findLanding(w, v, prof, radius, cap);
+      // vessels-2: the landing must be free (no other body standing or
+      // reserved there, no cargo pile); it is then reserved for this body.
+      const free = isV2(t) ? (q: V) => occupied(p, w, q, radius, c.entity) : undefined;
+      const landing = c.to ? safeLanding(w, v, prof, normal(c.to), radius, cap, free) : findLanding(w, v, prof, radius, cap, free);
       if (typeof landing === "string") return fail(landing);
       if (pi >= 0) v.passengers.splice(pi, 1);
       else v.animals.splice(ai, 1);
@@ -1030,6 +1174,7 @@ function run(p: TPlanet, w: ModelWorld, t: TransportRecord, c: Command): Command
         }
       }
       t.stats.landed++;
+      if (isV2(t)) reserve(t, { kind: "landing", holder: c.entity, vessel: v.id, at: to, radius, tick, until: tick + 20, state: "held" });
       log(t, { tick, kind: "landed", vessel: v.id, entity: c.entity, detail: `${landing.metres.toFixed(2)} m` });
       return { ok: true, detail: { at: to, metres: round(landing.metres) } };
     }
@@ -1073,7 +1218,9 @@ function run(p: TPlanet, w: ModelWorld, t: TransportRecord, c: Command): Command
       if (!entry) return fail("item not aboard");
       if (!posInt(c.qty) || c.qty > entry.qty) return fail("invalid quantity");
       if (speedOf(v) >= vesselCatalog.still) return fail("vessel is moving");
-      const landing = c.to ? safeLanding(w, v, prof, normal(c.to), 0.3, walker) : findLanding(w, v, prof, 0.3, walker);
+      // vessels-2: never onto a spot another body or drop holds.
+      const drop = isV2(t) ? (q: V) => occupied(p, w, q, 0.3, c.by, entry.owner, v.id) : undefined;
+      const landing = c.to ? safeLanding(w, v, prof, normal(c.to), 0.3, walker, drop) : findLanding(w, v, prof, 0.3, walker, drop);
       if (typeof landing === "string") return fail(landing);
       const own = ownership(p, w, c.by, entry.owner, v, landing.at);
       if (own) return fail(own);
@@ -1095,6 +1242,13 @@ function run(p: TPlanet, w: ModelWorld, t: TransportRecord, c: Command): Command
       }
       s.items.push(moved);
       t.stats.unloaded++;
+      if (isV2(t)) {
+        // The drop spot is held while the goods are handled (5 ticks); more
+        // goods to the same spot extend the same reservation.
+        const same = t.reservations!.find((x) => x.kind === "cargo" && x.vessel === v.id && w.distance(x.at, to) < 0.8);
+        if (same) same.until = tick + 5;
+        else reserve(t, { kind: "cargo", holder: moved.id, vessel: v.id, at: to, radius: 0.4, tick, until: tick + 5, state: "held" });
+      }
       log(t, { tick, kind: "unloaded", vessel: v.id, entity: moved.id, detail: `${c.qty} ${entry.type} → ${s.id}` });
       return { ok: true, detail: { item: moved.id, store: s.id, at: to } };
     }
@@ -1129,6 +1283,23 @@ function run(p: TPlanet, w: ModelWorld, t: TransportRecord, c: Command): Command
         start = out;
       }
       const per = consumption(prof, payload, null);
+      if (isV2(t)) {
+        // vessels-2: the route is searched off the tick. The command only
+        // checks what is cheap, reserves the berth and files a planning
+        // request; the host accepts the route later, and only for the
+        // vessel state it was planned for (see `resolvePlans`).
+        if (t.plans!.some((x) => x.vessel === v.id)) return fail("a route is already being planned for this vessel");
+        if (v.order) return fail("under way: stop first");
+        if (c.berth !== undefined) {
+          const clash = t.reservations!.find((x) => x.kind === "berth" && x.holder !== v.id && w.distance(x.at, c.to) < x.radius + prof.length / 2 + 0.5);
+          if (clash) return fail(`berth reserved by ${clash.holder} (${clash.id})`);
+        }
+        const req = requestFor(p, w, v, { purpose: "voyage", from: v.up, forward: v.forward, start, astern: start !== v.up, goal, to: normal(c.to), berth: c.berth !== undefined ? tangent(normal(c.to), c.berth) : null, dest: String(c.dest ?? "").slice(0, 24), attempt: 0 });
+        t.plans!.push(req);
+        if (c.berth !== undefined) reserve(t, { kind: "berth", holder: v.id, vessel: v.id, at: normal(c.to), radius: prof.length / 2 + 0.5, tick, until: null, state: "pending" });
+        log(t, { tick, kind: "planning", vessel: v.id, entity: "", detail: `${req.id} to ${req.dest}` });
+        return { ok: true, detail: { request: req.id, due: req.due, deadline: req.deadline } };
+      }
       const r = waterRoute(w, prof, payload, start, goal, Math.min(v.energy / per, prof.range * 2));
       if (!r.ok) return fail(r.reason === "no route" ? `no ${prof.waters.join("/")} route at ${requiredDepth(prof, payload).toFixed(2)} m draft within the remaining range` : r.reason);
       if (start !== v.up) {
@@ -1149,6 +1320,11 @@ function run(p: TPlanet, w: ModelWorld, t: TransportRecord, c: Command): Command
       const found = findVessel(p, c.vessel);
       if (!found) return fail("unknown vessel");
       found.v.order = null;
+      if (isV2(t)) {
+        // Cancels a pending plan and frees the berth it was bound for.
+        t.plans = t.plans!.filter((x) => x.vessel !== found.v.id);
+        releaseBerth(t, found.v.id, "pending");
+      }
       log(t, { tick, kind: "stopped", vessel: found.v.id, entity: "", detail: "" });
       return { ok: true };
     }
@@ -1199,7 +1375,7 @@ function ownership(p: TPlanet, w: ModelWorld, by: string, owner: string, v: Vess
   return "";
 }
 type Landing = { at: V; metres: number; facing: V };
-function safeLanding(w: ModelWorld, v: Vessel, p: VesselProfile, to: V, radius: number, cap: typeof walker): Landing | string {
+function safeLanding(w: ModelWorld, v: Vessel, p: VesselProfile, to: V, radius: number, cap: typeof walker, free?: (q: V) => string): Landing | string {
   const A = authority(w);
   const anchor = nearestAnchor(w, v, p, to);
   if (anchor.metres > p.reach) return `landing ${anchor.metres.toFixed(2)} m from the boarding point (reach ${p.reach} m)`;
@@ -1223,9 +1399,11 @@ function safeLanding(w: ModelWorld, v: Vessel, p: VesselProfile, to: V, radius: 
     if (!A.blocked(to, q, radius, cap)) open++;
   }
   if (open < 4) return "landing enclosed";
+  const taken = free?.(to);
+  if (taken) return "landing occupied: " + taken;
   return { at: to, metres: anchor.metres, facing: tangent(to, mix(to, 1, anchor.at, -1)) };
 }
-function findLanding(w: ModelWorld, v: Vessel, p: VesselProfile, radius: number, cap: typeof walker): Landing | string {
+function findLanding(w: ModelWorld, v: Vessel, p: VesselProfile, radius: number, cap: typeof walker, free?: (q: V) => string): Landing | string {
   let reason = "no safe landing within reach";
   for (const h of p.boarding) {
     const at = hullAt(w, v.up, v.forward, h);
@@ -1234,7 +1412,7 @@ function findLanding(w: ModelWorld, v: Vessel, p: VesselProfile, radius: number,
     for (let d = 0.4; d <= p.reach + 1e-9; d += 0.2)
       for (const off of [0, 0.4, -0.4, 0.8, -0.8]) {
         const q = w.travel({ up: at, forward: rotate(at, tangent(at, side), off) }, d).up;
-        const l = safeLanding(w, v, p, q, radius, cap);
+        const l = safeLanding(w, v, p, q, radius, cap, free);
         if (typeof l !== "string") return l;
         reason = l;
       }
@@ -1316,7 +1494,244 @@ export type StoreView = ReturnType<typeof storeView>;
 export const environmentAt = (w: ModelWorld, v: V): WaterEnv | null => waters(w).at(v).env;
 
 /** The helm decision a vessel would take now (tests and diagnostics; no state change). */
-export function helmFor(w: ModelWorld, v: Vessel, all: Vessel[]) {
+export function helmFor(w: ModelWorld, v: Vessel, all: Vessel[], version: TransportRule = "vessels-1") {
   const copy = structuredClone(v);
-  return helm({ w, tick: 0, t: emptyTransport(), all: all.map((x) => (x.id === v.id ? copy : x)) }, copy, vesselProfile(v.type), payloadOf(v));
+  return helm({ w, tick: 0, t: emptyTransport(version), all: all.map((x) => (x.id === v.id ? copy : x)) }, copy, vesselProfile(v.type), payloadOf(v));
 }
+
+// ------------------------------------------------- vessels-2 (M2R) ----
+/** Ticks between a planning request and its earliest acceptance, and until it is given up. */
+export const planningTicks = Object.freeze({ due: 2, deadline: 240, staleAttempts: 2 });
+
+/** A planning request for a vessel's current state (vessels-2). */
+function requestFor(
+  p: TPlanet,
+  w: ModelWorld,
+  v: Vessel,
+  o: Pick<PlanRequest, "purpose" | "from" | "forward" | "start" | "astern" | "goal" | "to" | "berth" | "dest" | "attempt">,
+): PlanRequest {
+  const t = p.transport!;
+  const prof = vesselProfile(v.type);
+  const payload = payloadOf(v);
+  const per = consumption(prof, payload, null);
+  const r = p.regions.find((x) => x.id === region(v.up))!;
+  const tick = p.regions[0].tick;
+  return {
+    id: "Plan-" + ++t.next,
+    vessel: v.id,
+    type: v.type,
+    purpose: o.purpose,
+    world: { seed: w.seed, radius: w.radius, model: { ...w.model } },
+    region: r.id,
+    epoch: r.epoch,
+    tick,
+    due: tick + planningTicks.due,
+    deadline: tick + planningTicks.deadline,
+    attempt: o.attempt,
+    from: o.from,
+    forward: o.forward,
+    start: o.start,
+    astern: o.astern,
+    goal: o.goal,
+    to: o.to,
+    berth: o.berth,
+    dest: o.dest,
+    payloadKg: round(payload),
+    draft: round(requiredDepth(prof, payload)),
+    energy: round(v.energy),
+    maxMetres: round(Math.min(v.energy / per, prof.range * 2)),
+    schedule: "work-1",
+  };
+}
+
+function reserve(t: TransportRecord, r: Omit<Reservation, "id" | "region">) {
+  const x: Reservation = { id: "Res-" + ++t.next, region: region(r.at), ...r, at: roundV(r.at) };
+  t.reservations!.push(x);
+  return x;
+}
+function releaseBerth(t: TransportRecord, vessel: string, state: Reservation["state"]) {
+  t.reservations = t.reservations!.filter((x) => !(x.kind === "berth" && x.holder === vessel && x.state === state));
+}
+
+/**
+ * Who else holds or stands on a spot (vessels-2): another body's landing
+ * reservation or a cargo drop being handled (`radius` + theirs), a body
+ * standing there, or a cargo pile of another owner. "" when free.
+ */
+function occupied(p: TPlanet, w: ModelWorld, at: V, radius: number, self: string, owner?: string, vessel?: string) {
+  const t = p.transport!;
+  for (const x of t.reservations!) {
+    if (x.kind === "berth" || x.holder === self) continue;
+    // The same vessel's own drop spot takes more of its own cargo.
+    if (x.kind === "cargo" && vessel && x.vessel === vessel) continue;
+    if (w.distance(x.at, at) < x.radius + radius + 0.1) return `${x.kind} reserved by ${x.holder} (${x.id})`;
+  }
+  const aboard = new Set(allVessels(p).flatMap(({ v }) => [...v.passengers.map((x) => x.id), ...v.animals.map((x) => x.id)]));
+  for (const r of p.regions) {
+    for (const a of r.actors) if (a.id !== self && !aboard.has(a.id) && w.distance(a.up, at) < radius + 0.3) return "occupied by " + a.id;
+    for (const x of r.wildlife ?? []) if (x.id !== self && w.distance(x.up, at) < radius + 0.3) return "occupied by " + x.id;
+    for (const s of r.stores ?? []) if (s.owner !== owner && w.distance(s.up, at) < radius + 0.4) return "cargo pile " + s.id;
+  }
+  return "";
+}
+
+/**
+ * Release what no longer needs holding (once per tick, before the step):
+ * expired landing and cargo reservations, a landing whose body walked off
+ * or boarded again, a held berth whose hull left it, and anything whose
+ * holder no longer exists.
+ */
+function pruneReservations(p: TPlanet, w: ModelWorld, tick: number) {
+  const t = p.transport!;
+  t.reservations = t.reservations!.filter((x) => {
+    if (x.until !== null && tick > x.until) return false;
+    if (x.kind === "berth") {
+      const f = findVessel(p, x.holder);
+      if (!f) return false;
+      if (x.state === "held") return w.distance(f.v.up, x.at) <= vesselProfile(f.v.type).length;
+      return true;
+    }
+    if (x.kind === "landing") {
+      if (aboardOf(p, x.holder)) return false;
+      const body = findActor(p, x.holder)?.a ?? findWild(p, x.holder)?.x;
+      return !!body && w.distance(body.up, x.at) <= x.radius + 0.5;
+    }
+    return true;
+  });
+}
+
+export type PlanOutcome = {
+  id: string;
+  vessel: string;
+  outcome: "accepted" | "failed" | "stale" | "timeout" | "dropped";
+  detail: string;
+  tick: number;
+  /** Route digest of the result this outcome judged (M2R.1; absent without a result). */
+  digest?: string;
+  /** "work-1": the scheduled acceptance tick and how many ticks later the result actually arrived. */
+  ready?: number;
+  late?: number;
+};
+
+/**
+ * Accept or reject finished planning requests (vessels-2), once per tick
+ * before the vessels move. `result(id)` gives a finished result, if any;
+ * nothing here searches. A result becomes an order only if its request
+ * still describes the vessel: same region epoch (authority), same world
+ * rules, same payload and draft, the hull still where it was planned
+ * from, enough range for the route. A stale result is replaced by a new
+ * request for the current state (bounded); a failed or timed-out request
+ * frees the berth it reserved. Deterministic given which results exist.
+ */
+export function resolvePlans(p: TPlanet, w: ModelWorld, result: (id: string) => PlanResult | undefined): PlanOutcome[] {
+  const t = p.transport;
+  if (!t || !isV2(t)) return [];
+  const tick = p.regions[0].tick;
+  const out: PlanOutcome[] = [];
+  const keep: PlanRequest[] = [];
+  let judged: Pick<PlanOutcome, "digest" | "ready" | "late"> = {};
+  const note = (q: PlanRequest, outcome: PlanOutcome["outcome"], detail: string) => {
+    out.push({ id: q.id, vessel: q.vessel, outcome, detail, tick, ...judged });
+    log(t, { tick, kind: "plan-" + outcome, vessel: q.vessel, entity: q.id, detail: detail.slice(0, 64) });
+  };
+  for (const q of t.plans!) {
+    judged = {};
+    const f = findVessel(p, q.vessel);
+    if (!f) {
+      note(q, "dropped", "vessel gone");
+      continue;
+    }
+    const v = f.v,
+      prof = vesselProfile(v.type);
+    const order = q.purpose === "replan" ? v.order : null;
+    const giveUp = (outcome: PlanOutcome["outcome"], detail: string) => {
+      note(q, outcome, detail);
+      if (q.purpose === "replan" && v.order?.waiting === q.id) {
+        // No new route: the voyage ends where the hull lies.
+        log(t, { tick, kind: "aborted", vessel: v.id, entity: "", detail: `${v.order.dest}: ${detail}`.slice(0, 64) });
+        v.order = null;
+      }
+      releaseBerth(t, v.id, "pending");
+    };
+    if (q.purpose === "replan" && (!order || order.waiting !== q.id)) {
+      note(q, "dropped", "voyage ended");
+      continue;
+    }
+    if (tick < q.due) {
+      keep.push(q);
+      continue;
+    }
+    const r = result(q.id);
+    if (!r) {
+      if (tick > q.deadline) giveUp("timeout", `no route after ${q.deadline - q.tick} ticks`);
+      else keep.push(q);
+      continue;
+    }
+    // "work-1" (M2R.1): the result counts from the tick its own work
+    // count allows, whenever the executor finished; a result that arrives
+    // after that tick is accepted now and logged as late.
+    if (q.schedule === "work-1") {
+      const ready = readyTick(q, r);
+      if (tick < ready) {
+        keep.push(q);
+        continue;
+      }
+      judged = { digest: routeDigest(r), ready, late: tick - ready };
+    } else judged = { digest: routeDigest(r) };
+    if (!r.ok) {
+      giveUp("failed", r.reason);
+      continue;
+    }
+    const here = p.regions.find((x) => x.id === region(v.up))!;
+    const payload = round(payloadOf(v));
+    const per = consumption(prof, payload, null);
+    const stale =
+      here.id !== q.region || here.epoch !== q.epoch
+        ? "authority epoch changed"
+        : !sameRules(w, q)
+          ? "world rules changed"
+          : payload !== q.payloadKg || round(requiredDepth(prof, payload)) !== q.draft
+            ? "payload changed"
+            : w.distance(v.up, q.from) > 1
+              ? "hull moved"
+              : r.metres * per * 1.1 > v.energy
+                ? "range"
+                : v.durability <= 0
+                  ? "disabled"
+                  : v.passengers.length < prof.crew
+                    ? "no crew"
+                    : "";
+    if (stale) {
+      if (q.attempt + 1 > planningTicks.staleAttempts || stale === "range" || stale === "disabled" || stale === "no crew") {
+        giveUp("stale", stale);
+        continue;
+      }
+      // Plan again for the vessel as it is now (same goal).
+      note(q, "stale", stale + ": replanning");
+      const again = requestFor(p, w, v, { purpose: q.purpose, from: v.up, forward: v.forward, start: q.astern ? q.start : v.up, astern: q.astern, goal: q.goal, to: q.to, berth: q.berth, dest: q.dest, attempt: q.attempt + 1 });
+      if (order) order.waiting = again.id;
+      keep.push(again);
+      continue;
+    }
+    const route = r.waypoints;
+    if (q.purpose === "voyage") {
+      v.order = { waypoints: route.slice(1), index: 0, planned: round(r.metres), dest: q.dest, held: 0, astern: q.astern, origin: route[0], to: q.to, berth: q.berth, replans: 0, waiting: "" };
+      v.status = "underway";
+      log(t, { tick, kind: "voyage", vessel: v.id, entity: q.id, detail: `${Math.round(r.metres)} m to ${q.dest}` });
+    } else {
+      order!.waypoints = route.slice(1);
+      order!.index = 0;
+      order!.origin = route[0];
+      order!.astern = false;
+      order!.held = 0;
+      order!.waiting = "";
+      order!.planned = round(order!.planned + r.metres);
+      log(t, { tick, kind: "replanned", vessel: v.id, entity: q.id, detail: `${Math.round(r.metres)} m` });
+    }
+    note(q, "accepted", `${Math.round(r.metres)} m, ${r.expanded} nodes, ${r.repairs} repairs #${judged.digest}${judged.late ? " late " + judged.late : ""}`);
+  }
+  t.plans = keep;
+  return out;
+}
+const sameRules = (w: ModelWorld, q: PlanRequest) =>
+  q.world.seed === w.seed && q.world.radius === w.radius && JSON.stringify(q.world.model) === JSON.stringify({ ...w.model });

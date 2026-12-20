@@ -19,3 +19,5 @@ certs/
 *.pfx
 # Local M2 evidence (screenshots, checkpoints); summaries live in docs/performance/opt4r4m2
 /m2-evidence/
+/m2r-evidence/
+/dist-host/

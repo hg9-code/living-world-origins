@@ -392,6 +392,34 @@ The embodiment suite exercises patch allocation, repeat coarsening, geometry dis
   - `npm run m2:scenarios -- m2-evidence/checkpoints`: scenario checkpoints and benchmarks.
   - `python scripts/check-m2-visual.py`: the 13 browser views.
 
+### Planner runtime and LAN 3D demo (OPT.4R.4-M2R.1)
+
+- **`tests/m2r1.test.ts`** (5 tests): route digest and ready tick; the same acceptance tick and digest with results available 0, 3 ticks or exactly at the ready tick; a result late by 5 ticks is accepted on arrival and logged; a pre-M2R.1 request (no schedule) is accepted at `due`, an unknown schedule is refused; browser worker executor with a fake Worker (same digest as inline, cancel/ignore, crash retry, fallback after repeated crashes, hang timeout, no-Worker fallback, full queue).
+- **`npm run test:m2r1-host`**: the bundle has no imports and no Vite; digest equality TS inline = bundle in-process = bundled worker; per-process memory of bundled vs Vite workers (2 fresh processes each); two hosts (worker vs inline executor) forked from the same pending-plan checkpoint make identical decisions to the same tick.
+- **`npm run test:lan-demo`**: strict CLI (public bind, wildcard, bad port refused before any host starts), startup and printed URL, Host-header spoof 421, traversal and dotfiles, read-only endpoints, host port loopback-only, two viewers with identical frame bytes, telemetry limits, reconnect with Last-Event-ID, second launcher reuses the host, second host on the same directory refused, shutdown and resume of the same world.
+- **Manual.**
+  - `python scripts/check-m2r1-browser.py` (BASE = a localhost preview): Web Worker vs main-thread planning in the page: long tasks, rAF gaps, acceptance tick and digest.
+  - `python scripts/check-lan-demo-visual.py` (LAN_URL = a running `demo:lan`): three browser viewers (desktop MEDIUM, phone MOBILE_LOW, desktop HIGH), sync delay, independent cameras, reconnect, read-only, insecure-origin behaviour, PHASE_12A_LAN_3D_DEMO views.
+  - Physical devices (second computer, Android, iPhone, GPU): not automated; record device, browser and results by hand.
+
+### Asynchronous maritime planning and reservations, natural7 (OPT.4R.4-M2R)
+
+- **`tests/m2r.test.ts`** (9 tests, seed 73):
+  1. natural7 rules (`vessels-2`), natural6 unchanged;
+  2. a voyage files a request with every field; the order appears only at the due tick; berth pending → held;
+  3. stale results (epoch, payload, hull moved, too many attempts), worker failure and timeout: no order, berth released;
+  4. hull-aware routes: deterministic, slice-independent, pass the sweep, the physics outline floats at every waypoint;
+  5. natural7 sailboat A → B → C → A: 3 arrivals, 0 held moves, conservation, landing reservation, mid-voyage restore = uninterrupted;
+  6. a checkpoint with a pending plan: a new engine re-submits it and reaches the same world; stop cancels it;
+  7. reservations: refused shared landing, berth clash, tampered records refused;
+  8. river raft on the hull-scaled grid;
+  9. natural6 ⇄ natural7 migration (refused with a pending plan).
+- **`npm run test:m2r-host`**: worker route = inline route; worker crash (retry, then failed), hang (timeout, thread terminated), cancellation; `fork --import` of a pending-plan world (epoch bump → stale → replanned); SIGKILL mid-search; recovery re-submits and accepts; same vessel, crew and cargo; no teleport.
+- **`node scripts/check-world-migration.mjs natural7`** (legacy → natural7, natural6 ⇄ natural7 through the CLI, pending plan refused) and **`node scripts/check-host.mjs --ecology --world natural7 --radius 128`**.
+- **Manual.**
+  - `npm run m2r:scenarios -- m2r-evidence/checkpoints`: natural7 scenarios, natural6 comparison, host tick blocking (inline vs worker), hull check cost.
+  - `python scripts/check-m2r-visual.py`: the 12 browser views.
+
 ### Wildlife performance, continental populations and natural5 (OPT.4R.4-M1)
 
 - **`tests/m1.test.ts`** (8 tests, seed 73, R 128):

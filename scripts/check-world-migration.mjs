@@ -8,7 +8,7 @@
 // M1: natural5 (founders-1) additionally migrates a natural4 checkpoint
 // (wildlife, NPC identity and memory preserved; founders added on all three
 // continents, reported) and checks that founders exist exactly once.
-//   node scripts/check-world-migration.mjs [natural2|natural3|natural4|natural5|natural6]
+//   node scripts/check-world-migration.mjs [natural2|natural3|natural4|natural5|natural6|natural7]
 // M2: natural6 (vessels-1, cargo-1) adds an empty fleet and migrates a
 // natural5 checkpoint to natural6 and back.
 import { createServer } from "vite";
@@ -33,8 +33,8 @@ const results = [];
 // Target preset: natural2 (OPT.4, default) or natural3 (OPT.4R), e.g.
 //   node scripts/check-world-migration.mjs natural3
 const target = process.argv[2] ?? "natural2";
-if (!["natural2", "natural3", "natural4", "natural5", "natural6"].includes(target)) throw new Error("target must be natural2, natural3, natural4, natural5 or natural6");
-const founders5 = target === "natural5" || target === "natural6";
+if (!["natural2", "natural3", "natural4", "natural5", "natural6", "natural7"].includes(target)) throw new Error("target must be natural2, natural3, natural4, natural5, natural6 or natural7");
+const founders5 = target === "natural5" || target === "natural6" || target === "natural7";
 const founder = (id) => /^Kin-[ABC][1-3]$/.test(id);
 const pass = (n, name, detail = "") => {
   results.push({ n, name, result: "PASS", detail });
@@ -55,6 +55,8 @@ const loader = await createServer({
 });
 const { engine } = await loader.ssrLoadModule("/src/host/engine.ts");
 const { models } = await loader.ssrLoadModule("/src/biosphere/authority.ts");
+const { Run } = await loader.ssrLoadModule("/src/transport/scenarios.ts");
+const { harbours } = await loader.ssrLoadModule("/src/transport/harbours.ts");
 await loader.close();
 const sim = await engine(readFileSync("public/models/q1.json", "utf8"));
 let s = await sim.create("11111111-2222-4333-8444-555555555555", 73, true);
@@ -77,7 +79,7 @@ assert.equal(readFileSync(summary.backup, "utf8"), raw, "backup equals source");
 assert.equal((statSync(summary.backup).mode & 0o777).toString(8), "600");
 const migrated = await sim.restore(JSON.parse(readFileSync(out, "utf8")));
 assert.deepEqual(migrated.world, models[target]);
-if (["natural3", "natural4", "natural5", "natural6"].includes(target))
+if (["natural3", "natural4", "natural5", "natural6", "natural7"].includes(target))
   assert.deepEqual(migrated.continents.map((c) => c.id), ["CONTINENT_A", "CONTINENT_B", "CONTINENT_C"]);
 if (target === "natural4" || founders5) assert.ok(migrated.fauna && migrated.regions.some((r) => r.wildlife.length), target + " wildlife founders");
 assert.ok(migrated.regions.every((r) => r.radius === 128));
@@ -246,6 +248,57 @@ if (target === "natural6") {
   assert.deepEqual([...differs.filter((k) => k !== "regions"), ...regionDiffs], [], "natural6 → natural5 restores the natural5 world");
   assert.ok(altMax < 1e-3, "wildlife heights within 1 mm");
   pass("14", "natural5 → natural6 → natural5", `${all(before).length} NPCs and ${wild(before).length} wildlife kept; empty fleet added, then removed with nothing aboard; wildlife heights re-sampled within ${(altMax * 1000).toFixed(3)} mm`);
+}
+
+// M2R: natural6 ⇄ natural7 through the CLI. A natural6 world with a boat,
+// a founder aboard and an accepted voyage: up to natural7 the order gains
+// the vessels-2 fields (no pending plans, no reservations); down again it
+// is the natural6 fleet exactly. A natural7 world with a pending planning
+// request is refused going down (its route is not decided yet).
+if (target === "natural7") {
+  assert.equal(migrated.transport.version, "vessels-2");
+  const fleet = async (world) => {
+    const run = await new Run(sim, 128, false, world).start();
+    const hb = harbours(run.w, "BOAT", run.wild("Hare-10").up, 60, 400, 1)[0];
+    await run.cmd({ kind: "launch", type: "BOAT", at: hb.up, forward: hb.forward, owner: "community:CONTINENT_B" });
+    await run.cmd({ kind: "walk", entity: "Kin-B1", to: hb.landing });
+    await run.walks();
+    await run.cmd({ kind: "board", vessel: "Vessel-1", entity: "Kin-B1" });
+    const dest = harbours(run.w, "BOAT", hb.up, 200, 400, 12).find((h) => h.metres >= 15 && h.metres <= 60);
+    return { run, dest };
+  };
+  const six = await fleet("natural6");
+  assert.ok((await six.run.cmd({ kind: "voyage", vessel: "Vessel-1", to: six.dest.up, dest: "coast", berth: six.dest.forward })).ok);
+  await six.run.advance(5);
+  const f6 = join(root, "n6-voyage.json");
+  writeFileSync(f6, JSON.stringify(six.run.s), { mode: 0o600 });
+  const up = migrate("--import", f6, "--out", join(root, "n6-to-n7.json"), "--model", "natural7");
+  assert.equal(up.status, 0, up.stderr);
+  const n7 = await sim.restore(JSON.parse(readFileSync(join(root, "n6-to-n7.json"), "utf8")));
+  const v6 = six.run.vessel();
+  const v7 = n7.regions.flatMap((r) => r.vessels)[0];
+  assert.equal(n7.transport.version, "vessels-2");
+  assert.deepEqual(n7.transport.plans, []);
+  assert.deepEqual(n7.transport.reservations, []);
+  assert.deepEqual(v7.order.waypoints, v6.order.waypoints, "same route");
+  assert.equal(v7.order.waiting, "");
+  assert.deepEqual(v7.passengers, v6.passengers);
+  const down = migrate("--import", join(root, "n6-to-n7.json"), "--out", join(root, "n7-to-n6.json"), "--model", "natural6");
+  assert.equal(down.status, 0, down.stderr);
+  const n6 = await sim.restore(JSON.parse(readFileSync(join(root, "n7-to-n6.json"), "utf8")));
+  const before6 = await sim.restore(six.run.s);
+  assert.equal(JSON.stringify(n6.regions.map((r) => r.vessels)), JSON.stringify(before6.regions.map((r) => r.vessels)), "natural6 fleet restored exactly");
+  // A pending planning request: refused, the source untouched.
+  const seven = await fleet("natural7");
+  assert.ok((await seven.run.cmd({ kind: "voyage", vessel: "Vessel-1", to: seven.dest.up, dest: "coast", berth: seven.dest.forward })).ok);
+  const f7 = join(root, "n7-pending.json");
+  const raw7 = JSON.stringify(seven.run.s);
+  writeFileSync(f7, raw7, { mode: 0o600 });
+  const refused = migrate("--import", f7, "--out", join(root, "n7-pending-to-n6.json"), "--model", "natural6");
+  assert.notEqual(refused.status, 0);
+  assert.match(refused.stderr, /^world:migrate: Migration refused: Cannot drop vessels-2 while routes are being planned/);
+  assert.equal(readFileSync(f7, "utf8"), raw7, "source untouched");
+  pass("15", "natural6 ⇄ natural7 (CLI)", `voyage order kept (${v6.order.waypoints.length} waypoints), v2 fields added then removed exactly; pending plan refused: ${refused.stderr.split("\n")[0].slice(0, 140)}`);
 }
 
 // Adoption: a fresh host imports the migrated checkpoint (fork --import).

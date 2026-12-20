@@ -28,7 +28,7 @@ export type FaunaRule = (typeof faunaRules)[number];
 export const populationRules = ["founders-1"] as const;
 export type PopulationRule = (typeof populationRules)[number];
 /** Maritime vehicle and cargo rules (M2): vessels-1 vehicles, cargo-1 items. */
-export const transportRules = ["vessels-1"] as const;
+export const transportRules = ["vessels-1", "vessels-2"] as const;
 export type TransportRule = (typeof transportRules)[number];
 export const cargoRules = ["cargo-1"] as const;
 export type CargoRule = (typeof cargoRules)[number];
@@ -46,7 +46,7 @@ export type WorldModel = {
   fauna?: FaunaRule;
   /** Continental founder populations (natural5 and natural6, M1). */
   population?: PopulationRule;
-  /** Maritime vehicles and their cargo (natural6 only, M2). */
+  /** Maritime vehicles and their cargo (natural6: vessels-1, M2; natural7: vessels-2, M2R). */
   transport?: TransportRule;
   cargo?: CargoRule;
 };
@@ -135,6 +135,20 @@ export const natural6Model: WorldModel = Object.freeze({
   transport: "vessels-1",
   cargo: "cargo-1",
 });
+/**
+ * Phase 12A.1R.2-OPT.4R.4-M2R, the successor of natural6: the same vessel
+ * types, limits and physics with vessels-2 rules: voyages are planned
+ * asynchronously off the tick (a persistent planning request, accepted only
+ * for the vessel state it was computed for), routes are validated with the
+ * physics hull outline, stalled voyages are replanned, and landings, berths
+ * and cargo drops are reserved. natural6 worlds keep vessels-1 exactly and
+ * change only by explicit migration.
+ */
+export const natural7Model: WorldModel = Object.freeze({
+  ...natural5Model,
+  transport: "vessels-2",
+  cargo: "cargo-1",
+});
 export const models = {
   legacy: legacyModel,
   compatible: compatibleModel,
@@ -144,16 +158,17 @@ export const models = {
   natural4: natural4Model,
   natural5: natural5Model,
   natural6: natural6Model,
+  natural7: natural7Model,
 };
 
 export function validModel(m: unknown): m is WorldModel {
   if (!m || typeof m !== "object") return false;
   const o = m as Record<string, unknown>;
-  // vessels-1 / cargo-1 exist only as natural6 (M2).
+  // vessels-1 / cargo-1 exist only as natural6 (M2), vessels-2 only as natural7 (M2R).
   if ("transport" in o || "cargo" in o)
     return (
       Object.keys(o).sort().join() === "cargo,collision,ecosystem,fauna,geography,population,species,terrain,transport" &&
-      sameModel(o as WorldModel, natural6Model)
+      (sameModel(o as WorldModel, natural6Model) || sameModel(o as WorldModel, natural7Model))
     );
   // continents-5 / trunks-4 / founders-1 exist only as natural5 (M1).
   if (o.geography === "continents-5" || o.collision === "trunks-4" || "population" in o)

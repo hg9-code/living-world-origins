@@ -1,0 +1,520 @@
+{
+ "base": "http://192.168.2.179:4190/",
+ "checks": [
+  {
+   "name": "three viewers, one world",
+   "detail": "session 1d47bd97 seed 73 R512 v2; 11 NPCs, 30 wild, 3 vessels; revisions [1061, 1061, 1061]; identical vessels/owners where revisions match"
+  },
+  {
+   "name": "sync delay (server stamp \u2192 viewer accepted frame)",
+   "detail": "{\"A desktop MEDIUM\": 310, \"B phone MOBILE_LOW\": 405, \"C desktop HIGH\": 198}"
+  },
+  {
+   "name": "independent cameras",
+   "detail": "viewer A camera moved 0.0930 (drag + zoom), viewer B 0.000000; world still one session, tick 1819 \u2192 2003"
+  },
+  {
+   "name": "per-viewer render quality",
+   "detail": "A desktop MEDIUM: 1.1 fps, p50 800 ms, 190 draws, 152,945 tris, 156 patches, 2 terrain workers; B phone MOBILE_LOW: 1.2 fps, p50 683 ms, 133 draws, 74,570 tris, 6 patches, 1 terrain workers; C desktop HIGH: 0.6 fps, p50 1367 ms, 117 draws, 76,529 tris, 15 patches, 0 terrain workers"
+  },
+  {
+   "name": "no page errors",
+   "detail": "3 viewers, before the deliberate failures below"
+  },
+  {
+   "name": "reconnect after network loss",
+   "detail": "offline 5 s \u2192 state 'reconnecting', frozen at tick 2024; online again \u2192 same world in 0.3 s at tick 2058; rejected stale frames 0"
+  },
+  {
+   "name": "read-only observer",
+   "detail": "POST /api/state, /control, /api/command \u2192 [404, 405, 404]; the page has no command controls"
+  },
+  {
+   "name": "insecure LAN HTTP",
+   "detail": "observer runs without a secure context (no Web Crypto, no SharedArrayBuffer); ?ecosystem stops with the HTTPS explanation before any worker"
+  }
+ ],
+ "views": {
+  "v12-animal-passenger-raft": {
+   "camera": "stand 5 m from Vessel-1, eye 3.5 m, bearing 160\u00b0",
+   "fps": 0.6,
+   "frameMs": 1316.6,
+   "draws": 145,
+   "triangles": 108478,
+   "patches": 24,
+   "tick": 1116,
+   "quality": "DESKTOP_HIGH"
+  },
+  "v08-raft-river": {
+   "camera": "stand 12 m from Vessel-1, eye 5.0 m, bearing 150\u00b0",
+   "fps": 0.6,
+   "frameMs": 1566.6,
+   "draws": 138,
+   "triangles": 96586,
+   "patches": 24,
+   "tick": 1268,
+   "quality": "DESKTOP_HIGH"
+  },
+  "v13-cargo-sailboat": {
+   "camera": "stand 7 m from Vessel-2, eye 4.5 m, bearing 100\u00b0",
+   "fps": 0.6,
+   "frameMs": 1483.3,
+   "draws": 138,
+   "triangles": 89579,
+   "patches": 24,
+   "tick": 1423,
+   "quality": "DESKTOP_HIGH"
+  },
+  "v11-npc-passengers": {
+   "camera": "stand 5.5 m from Vessel-2, eye 2.8 m, bearing 115\u00b0",
+   "fps": 0.6,
+   "frameMs": 1483.3,
+   "draws": 128,
+   "triangles": 80633,
+   "patches": 24,
+   "tick": 1566,
+   "quality": "DESKTOP_HIGH"
+  },
+  "v10-sailboat-sea": {
+   "camera": "stand 20 m from Vessel-2, eye 6.0 m, bearing 135\u00b0",
+   "fps": 0.6,
+   "frameMs": 1383.4,
+   "draws": 128,
+   "triangles": 79779,
+   "patches": 24,
+   "tick": 1694,
+   "quality": "DESKTOP_HIGH"
+  },
+  "v09-boat-coast": {
+   "camera": "stand 12 m from Vessel-8, eye 5.0 m, bearing 140\u00b0",
+   "fps": 0.6,
+   "frameMs": 1366.6,
+   "draws": 117,
+   "triangles": 76529,
+   "patches": 15,
+   "tick": 1801,
+   "quality": "DESKTOP_HIGH"
+  },
+  "v01-planet-space": {
+   "camera": "planet",
+   "fps": 0.7,
+   "frameMs": 1333.2,
+   "draws": 143,
+   "triangles": 90448,
+   "patches": 9,
+   "tick": 2138,
+   "quality": "DESKTOP_HIGH"
+  },
+  "v02-continent-A-Kin-A1": {
+   "camera": "region Kin-A1",
+   "fps": 0.7,
+   "frameMs": 1366.6,
+   "draws": 161,
+   "triangles": 113732,
+   "patches": 21,
+   "tick": 2236,
+   "quality": "DESKTOP_HIGH"
+  },
+  "v02-continent-B-Kin-B1": {
+   "camera": "region Kin-B1",
+   "fps": 0.7,
+   "frameMs": 1366.6,
+   "draws": 176,
+   "triangles": 136757,
+   "patches": 33,
+   "tick": 2340,
+   "quality": "DESKTOP_HIGH"
+  },
+  "v02-continent-C-Kin-C1": {
+   "camera": "region Kin-C1",
+   "fps": 0.7,
+   "frameMs": 1400,
+   "draws": 147,
+   "triangles": 97788,
+   "patches": 27,
+   "tick": 2469,
+   "quality": "DESKTOP_HIGH"
+  },
+  "v03-mountains-ibex": {
+   "camera": "stand 14 m from Ibex-30, eye 5.0 m, bearing 150\u00b0",
+   "fps": 0.6,
+   "frameMs": 1466.6,
+   "draws": 146,
+   "triangles": 109118,
+   "patches": 36,
+   "tick": 2607,
+   "quality": "DESKTOP_HIGH"
+  },
+  "v05-forest-ground": {
+   "camera": "stand in the nearest forest cell to Fern-E, eye 1.7 m (ground 3.1 m)",
+   "fps": 0.7,
+   "frameMs": 1400,
+   "draws": 109,
+   "triangles": 68812,
+   "patches": 36,
+   "tick": 2720,
+   "quality": "DESKTOP_HIGH"
+  },
+  "v06-flying-gull": {
+   "camera": "stand 9 m from Bird-28, eye 2.0 m, bearing 140\u00b0",
+   "fps": 0.7,
+   "frameMs": 1383.4,
+   "draws": 110,
+   "triangles": 72968,
+   "patches": 39,
+   "tick": 2798,
+   "quality": "DESKTOP_HIGH"
+  }
+ },
+ "world": {
+  "session": "1d47bd97-a5c2-4d17-a8a3-09bfacc9b952",
+  "seed": 73,
+  "version": 2,
+  "radius": 512,
+  "tick": 1819
+ },
+ "lagMs": {
+  "A desktop MEDIUM": 310.25,
+  "B phone MOBILE_LOW": 405.050048828125,
+  "C desktop HIGH": 197.5
+ },
+ "telemetry": {
+  "A desktop MEDIUM": {
+   "fps": 1.1306983664235353,
+   "frameMs": 800,
+   "frameP95": 2133.2999999999884,
+   "draws": 190,
+   "triangles": 152945,
+   "patches": 156,
+   "queue": 43,
+   "ready": 0.8478260869565217,
+   "rttMs": 2782,
+   "lagMs": 1.75,
+   "tick": 2004,
+   "rejected": 0,
+   "heapMB": 18.405914306640625,
+   "terrainWorkers": 2,
+   "assetsMs": 366,
+   "state": "connected",
+   "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+   "streaming": "workers",
+   "assets": "ready",
+   "camera": "follow",
+   "follow": "Vessel-2",
+   "secure": "false"
+  },
+  "B phone MOBILE_LOW": {
+   "fps": 1.203659123736158,
+   "frameMs": 683.3999999999942,
+   "frameP95": 2299.7999999999884,
+   "draws": 133,
+   "triangles": 74570,
+   "patches": 6,
+   "queue": 0,
+   "ready": 1,
+   "rttMs": 1204,
+   "lagMs": 193.699951171875,
+   "tick": 2012,
+   "rejected": 0,
+   "heapMB": 19.550323486328125,
+   "terrainWorkers": 1,
+   "assetsMs": 677.5,
+   "state": "connected",
+   "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+   "streaming": "workers",
+   "assets": "ready",
+   "camera": "planet",
+   "follow": "Fern-E",
+   "secure": "false"
+  },
+  "C desktop HIGH": {
+   "fps": 0.6287261003245663,
+   "frameMs": 1366.6000000000058,
+   "frameP95": 3283.2000000000116,
+   "draws": 117,
+   "triangles": 76529,
+   "patches": 15,
+   "queue": 242,
+   "ready": 0.06944444444444442,
+   "rttMs": 5681,
+   "lagMs": -570.60009765625,
+   "tick": 2018,
+   "rejected": 0,
+   "heapMB": 48.065185546875,
+   "terrainWorkers": 0,
+   "assetsMs": 883.2000000178814,
+   "state": "connected",
+   "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+   "streaming": "main",
+   "assets": "ready",
+   "camera": "region",
+   "follow": "Kin-C1",
+   "secure": "false"
+  }
+ },
+ "metrics": {
+  "at": 1797784081001,
+  "server": {
+   "url": "http://192.168.2.179:4190/",
+   "secure": false,
+   "uptimeMs": 626109,
+   "clients": 3,
+   "maxClients": 32,
+   "framesSent": 5163,
+   "bytesSent": 51395253,
+   "disconnects": 3,
+   "reconnects": 0,
+   "rejectedPeers": 0,
+   "rejectedHosts": 0,
+   "rss": 116805632
+  },
+  "host": {
+   "up": true,
+   "error": "",
+   "session": "1d47bd97-a5c2-4d17-a8a3-09bfacc9b952",
+   "revision": 2499,
+   "tick": 3257,
+   "lastFrameAgeMs": 242,
+   "frameBytes": 8640,
+   "pollMs": {
+    "p50": 47.3,
+    "max": 115.5
+   },
+   "metrics": {
+    "at": 1797784080117,
+    "tick": 3254,
+    "revision": 2496,
+    "session": "1d47bd97-a5c2-4d17-a8a3-09bfacc9b952",
+    "tickMs": 250,
+    "step": {
+     "last": 74.3,
+     "p50": 73.4,
+     "p95": 134.5,
+     "max": 154.4,
+     "samples": 240
+    },
+    "skipped": 1,
+    "queueDepth": 0,
+    "paused": false,
+    "term": 1,
+    "leader": "solo",
+    "uptimeMs": 625519,
+    "memory": {
+     "rss": 506241024,
+     "heapUsed": 112832520,
+     "external": 9414072
+    },
+    "regions": [
+     {
+      "id": "E",
+      "owner": "e85284cf-dda8-45dc-bc71-7bcdb74b3fc6",
+      "epoch": 2,
+      "actors": 2,
+      "wildlife": 6,
+      "vessels": 0
+     },
+     {
+      "id": "W",
+      "owner": "e85284cf-dda8-45dc-bc71-7bcdb74b3fc6",
+      "epoch": 2,
+      "actors": 2,
+      "wildlife": 2,
+      "vessels": 1
+     },
+     {
+      "id": "N",
+      "owner": "e85284cf-dda8-45dc-bc71-7bcdb74b3fc6",
+      "epoch": 2,
+      "actors": 0,
+      "wildlife": 5,
+      "vessels": 0
+     },
+     {
+      "id": "S",
+      "owner": "e85284cf-dda8-45dc-bc71-7bcdb74b3fc6",
+      "epoch": 2,
+      "actors": 2,
+      "wildlife": 3,
+      "vessels": 1
+     },
+     {
+      "id": "F",
+      "owner": "e85284cf-dda8-45dc-bc71-7bcdb74b3fc6",
+      "epoch": 2,
+      "actors": 3,
+      "wildlife": 3,
+      "vessels": 0
+     },
+     {
+      "id": "B",
+      "owner": "e85284cf-dda8-45dc-bc71-7bcdb74b3fc6",
+      "epoch": 2,
+      "actors": 2,
+      "wildlife": 2,
+      "vessels": 1
+     }
+    ],
+    "planner": {
+     "kind": "workers",
+     "threads": 1,
+     "submitted": 1,
+     "finished": 1,
+     "failed": 1,
+     "timeouts": 0,
+     "cancelled": 0,
+     "crashes": 0,
+     "queued": 0,
+     "running": 0,
+     "pending": 0,
+     "searchMs": {
+      "n": 1,
+      "p50": 1479.5,
+      "max": 1479.5
+     },
+     "queueMs": {
+      "n": 1,
+      "p50": 47.7,
+      "max": 47.7
+     },
+     "cpuMs": {
+      "n": 1,
+      "p50": 1422,
+      "max": 1422
+     },
+     "maxSliceMs": null,
+     "workers": [
+      {
+       "id": 1,
+       "ready": true,
+       "jobs": 1,
+       "job": null,
+       "runningMs": 0,
+       "uptimeMs": 622152
+      }
+     ],
+     "memory": [
+      {
+       "id": 1,
+       "usedHeap": 12452376,
+       "totalHeap": 14741504,
+       "external": 4545676,
+       "malloced": 286792
+      }
+     ]
+    },
+    "error": "",
+    "fetchedAt": 1797784080117
+   }
+  },
+  "clients": [
+   {
+    "id": "v-e3567e0ff2192192",
+    "address": "192.168.2.179",
+    "quality": "MOBILE_LOW",
+    "rate": 2,
+    "connectedMs": 300389,
+    "frames": 540,
+    "bytes": 5147029,
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/161.0.8219.4 Safari/537.36",
+    "reconnect": false,
+    "telemetry": {
+     "fps": 1.97,
+     "frameMs": 366.6,
+     "frameP95": 1483.2,
+     "draws": 117,
+     "triangles": 57578,
+     "patches": 6,
+     "queue": 0,
+     "ready": 1,
+     "rttMs": 1276,
+     "lagMs": 283.35,
+     "tick": 3243,
+     "rejected": 0,
+     "heapMB": 19.55,
+     "terrainWorkers": 1,
+     "assetsMs": 677.5,
+     "state": "connected",
+     "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+     "streaming": "workers",
+     "assets": "ready",
+     "camera": "planet",
+     "follow": "Fern-E",
+     "secure": "false"
+    },
+    "telemetryAgeMs": 85
+   },
+   {
+    "id": "v-b27d9b4e365a613c",
+    "address": "192.168.2.179",
+    "quality": "DESKTOP_MEDIUM",
+    "rate": 4,
+    "connectedMs": 100868,
+    "frames": 304,
+    "bytes": 2729757,
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/161.0.8219.4 Safari/537.36",
+    "reconnect": false,
+    "telemetry": {
+     "fps": 1.47,
+     "frameMs": 416.7,
+     "frameP95": 1883.3,
+     "draws": 121,
+     "triangles": 65330,
+     "patches": 6,
+     "queue": 0,
+     "ready": 1,
+     "rttMs": 1289,
+     "lagMs": -6.15,
+     "tick": 3245,
+     "rejected": 0,
+     "heapMB": 18.41,
+     "terrainWorkers": 2,
+     "assetsMs": 1961.9,
+     "state": "connected",
+     "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+     "streaming": "workers",
+     "assets": "ready",
+     "camera": "planet",
+     "follow": "Fern-E",
+     "secure": "false"
+    },
+    "telemetryAgeMs": 25
+   },
+   {
+    "id": "v-a77fd65c9bca1fe8",
+    "address": "192.168.2.179",
+    "quality": "DESKTOP_HIGH",
+    "rate": 4,
+    "connectedMs": 51137,
+    "frames": 149,
+    "bytes": 1325098,
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/161.0.8219.4 Safari/537.36",
+    "reconnect": false,
+    "telemetry": {
+     "fps": 0.67,
+     "frameMs": 1133.3,
+     "frameP95": 5649.8,
+     "draws": 177,
+     "triangles": 130602,
+     "patches": 48,
+     "queue": 0,
+     "ready": 1,
+     "rttMs": 31,
+     "lagMs": 22.1,
+     "tick": 3244,
+     "rejected": 0,
+     "heapMB": 48.07,
+     "terrainWorkers": 2,
+     "assetsMs": 860.4,
+     "state": "connected",
+     "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+     "streaming": "workers",
+     "assets": "ready",
+     "camera": "region",
+     "follow": "Kin-C1",
+     "secure": "false"
+    },
+    "telemetryAgeMs": 94
+   }
+  ]
+ }
+}

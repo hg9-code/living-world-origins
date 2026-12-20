@@ -12,12 +12,16 @@ import { locate, point } from './terrain';
 import { normal as normalV, tangent, type V } from '../planet/geometry';
 import { faceCoordinates, treeShape, type LayerName } from './flora';
 import { loadLibrary, type Library } from './library';
+import { pagePlanner } from '../transport/browser-planner';
 import { terrainProfiler } from './terrain-profiler';
 
 export async function demo(exploration = false) {
   const response = await fetch(import.meta.env.BASE_URL + 'models/q1.json');
   if (!response.ok) throw Error('Không tải được mô hình Q1');
-  const sim = await engine(await response.text());
+  // vessels-2 voyage searches (M2R.1): a module Web Worker; ?planner=inline
+  // keeps them in main-thread time slices (the M2R behaviour, for A/B).
+  const planner = pagePlanner(new URLSearchParams(location.search).get('planner'));
+  const sim = await engine(await response.text(), { planner });
   // ?world=legacy|compatible|natural and ?radius=32|128|512 select the
   // authoritative world model of this local demo world (default: legacy).
   const query = new URLSearchParams(location.search);
@@ -44,7 +48,7 @@ export async function demo(exploration = false) {
   <label>Góc nhìn <select id="camera"><option value="planet">Hành tinh</option><option value="region">Khu vực</option>
   <option value="follow">Theo NPC</option><option value="first">Mắt NPC</option><option value="free">Tự do</option>${exploration ? '<option value="ground">Mặt đất</option>' : ''}</select></label>
   <label>NPC <select id="actor"><option>Nova</option><option>Fern-E</option><option>Fern-F</option>${founderIdsOf().map((id) => '<option>' + id + '</option>').join('')}</select></label>
-  ${exploration && (rules === 'natural3' || rules === 'natural4' || rules === 'natural5' || rules === 'natural6') ? '<label>Lớp chẩn đoán <select id="overlay"><option value="">Không</option><option value="continents">Lục địa</option><option value="species">Phân bố loài</option><option value="spawn">Độ phù hợp spawn</option>' + (rules === 'natural4' || rules === 'natural5' || rules === 'natural6' ? '<option value="landforms">Địa hình cao nguyên</option>' : '') + '</select></label><p id="legend"></p>' : ''}
+  ${exploration && (rules === 'natural3' || rules === 'natural4' || rules === 'natural5' || rules === 'natural6' || rules === 'natural7') ? '<label>Lớp chẩn đoán <select id="overlay"><option value="">Không</option><option value="continents">Lục địa</option><option value="species">Phân bố loài</option><option value="spawn">Độ phù hợp spawn</option>' + (rules === 'natural4' || rules === 'natural5' || rules === 'natural6' || rules === 'natural7' ? '<option value="landforms">Địa hình cao nguyên</option>' : '') + '</select></label><p id="legend"></p>' : ''}
   ${exploration ? '<label>Địa điểm <select id="landmark"><option value="">Gần NPC</option><option value="0,5">Rừng</option><option value="2,2">Bờ sông</option><option value="11,0">Bờ biển</option><option value="-3,-2">Đèo</option></select></label>' : ''}
   <button id="run">Chạy</button><button id="step">+1 tick</button>
   <p>Kéo để xoay hành tinh. Cuộn để thu phóng. ${exploration ? 'WASD để di chuyển, Q/E để hạ hoặc nâng độ cao khi bay.' : ''}</p>${exploration ? '<details><summary>Chẩn đoán địa hình</summary><output id="metrics"></output></details>' : ''}<pre id="state"></pre></section></article>`;
@@ -299,6 +303,20 @@ export async function demo(exploration = false) {
         show();
         return r.result;
       },
+      /**
+       * Reservations of the current world (M2R evidence): drawn as rings
+       * when `show` is set. Observer tooling only.
+       */
+      reservations: async (show = false) => {
+        const list = (await sim.restore(snapshot)).transport?.reservations ?? [];
+        screen.marks(show ? list.map((r) => ({ at: r.at, radius: r.radius, kind: r.kind })) : []);
+        return list;
+      },
+      /** Boarding / landing transition length in ms (evidence tooling, M2R). */
+      rideMs: (ms: number) => screen.rideMs(ms),
+      /** Voyage planner executor statistics and planning outcomes (M2R.1 evidence). */
+      planner: () => sim.planner.stats(),
+      outcomes: () => sim.outcomes,
       /** Vessel views of the current frame and their rendered poses (M2). */
       vessels: () => ({ views: frame.regions.flatMap((r) => r.vessels ?? []), rendered: screen.vessels() }),
       overlay: (mode: OverlayMode | null) => showOverlay(mode),

@@ -80,7 +80,7 @@ export function grid(k: number) {
 }
 
 /** Min-heap of (score, node). */
-class Heap {
+export class Heap {
   private s: number[] = [];
   private n: number[] = [];
   get size() {

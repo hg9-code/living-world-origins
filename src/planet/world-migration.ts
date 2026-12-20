@@ -331,6 +331,37 @@ export function migrateWorld(
       report.notes.push(`Transport rules removed: ${tr.removedVessels.length} vessels, ${tr.removedStores.length} stores and ${tr.removedUnits} item units listed as removed (kept in the verified backup).`);
     } else if (P.radius !== oldRadius && p.regions.some((r) => r.vessels!.length))
       throw Error("Cannot change the radius of a world with vessels afloat (their water would change); restore the backup instead");
+    else if (from.transport !== model.transport) {
+      const t = p.transport!;
+      if (model.transport === "vessels-2") {
+        // vessels-1 → vessels-2 (M2R): same vessels, manifests and stores;
+        // no request is pending, nothing is reserved, and an order under
+        // way keeps its route (its berth is unknown: none is reserved).
+        t.version = "vessels-2";
+        t.plans = [];
+        t.reservations = [];
+        for (const r of p.regions)
+          for (const v of r.vessels!)
+            if (v.order)
+              Object.assign(v.order, { origin: v.up, to: v.order.waypoints[v.order.waypoints.length - 1], berth: null, replans: 0, waiting: "" });
+        report.notes.push("Transport vessels-1 → vessels-2: asynchronous hull-aware planning and reservations; vessels, manifests, stores and orders kept.");
+      } else {
+        // vessels-2 → vessels-1: only without pending planning requests.
+        if (t.plans!.length)
+          throw Error("Cannot drop vessels-2 while routes are being planned (" + t.plans!.map((q) => q.id).join(", ") + "); wait or stop the vessels first, or restore the backup");
+        const dropped = t.reservations!.map((x) => x.id);
+        delete t.plans;
+        delete t.reservations;
+        t.version = "vessels-1";
+        for (const r of p.regions)
+          for (const v of r.vessels!)
+            if (v.order) {
+              const o = v.order as unknown as Record<string, unknown>;
+              for (const k of ["origin", "to", "berth", "replans", "waiting"]) delete o[k];
+            }
+        report.notes.push(`Transport vessels-2 → vessels-1: ${dropped.length} reservations released (${dropped.join(", ") || "none"}).`);
+      }
+    }
     report.transport = tr;
   }
   validateWorld(p);
