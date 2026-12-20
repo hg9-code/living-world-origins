@@ -1,0 +1,64 @@
+{
+ "ticks": 1500,
+ "msPerTick": 37.38862625266667,
+ "firsts": {
+  "eat": {
+   "tick": 3,
+   "id": "Kin-A1"
+  },
+  "bare": {
+   "tick": 150,
+   "id": "B:shrub:129:163"
+  },
+  "harvest": {
+   "tick": 228,
+   "id": "Kin-B1"
+  },
+  "ibex": {
+   "tick": 241,
+   "id": "Ibex-6"
+  },
+  "hare": {
+   "tick": 241,
+   "id": "Hare-9"
+  },
+  "regrow": {
+   "tick": 265,
+   "id": "B:shrub:129:163"
+  },
+  "bird": {
+   "tick": 277,
+   "id": "Bird-27"
+  },
+  "drink": {
+   "tick": 381,
+   "id": "Kin-B1"
+  },
+  "deer": {
+   "tick": 508,
+   "id": "Deer-F"
+  }
+ },
+ "voyage": {
+  "results": {
+   "launch": "ok",
+   "walk Kin-B1": "ok",
+   "provision": "ok",
+   "load berries": "ok",
+   "load grain": "ok",
+   "board": "ok",
+   "voyage": "ok",
+   "disembark": "ok",
+   "unload": "ok",
+   "ration": "ok"
+  },
+  "ticks": 48,
+  "waited": 1,
+  "ate": true,
+  "totals": {
+   "nuts": 3,
+   "berries": 3,
+   "grain": 2
+  }
+ }
+}

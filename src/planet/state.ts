@@ -43,6 +43,14 @@ import { founderIds, founderSites } from '../biosphere/founders';
 import { pinned } from '../workers/protocol';
 import { emptyTransport, type TransportRecord } from '../transport/vessels';
 import { animalsAboard, validateTransport } from '../transport/check';
+import {
+  emptySurvival,
+  validDeltas,
+  validRecord,
+  validSurvivor,
+  type SurvivalRecord,
+} from '../survival/record';
+import { emptyMemory } from '../survival/forage';
 
 export function check(ok: unknown): asserts ok {
   if (!ok) throw Error('Invalid or stale region transition');
@@ -67,7 +75,11 @@ function pose(a: View['actors'][number]) {
 }
 export function validateView(v: View, ecology = false) {
   check(
-    exact(v, 'id tick epoch owner ambient stock actors' + (v.wildlife ? ' wildlife' : '') + (v.vessels ? ' vessels stores' : '')) &&
+    exact(v, 'id tick epoch owner ambient stock actors' + (v.wildlife ? ' wildlife' : '') + (v.vessels ? ' vessels stores' : '') + (v.food ? ' food' : '')) &&
+      (!v.food ||
+        (Array.isArray(v.food) &&
+          v.food.length <= 160 &&
+          v.food.every((x) => Array.isArray(x) && x.length === 2 && typeof x[0] === 'string' && x[0].length <= 24 && nat(x[1])))) &&
       faces.includes(v.id) &&
       nat(v.tick) &&
       nat(v.epoch) &&
@@ -131,7 +143,7 @@ export function validateRegion(
 ) {
   const wild = !!model.fauna;
   check(
-    exact(r, 'id seed radius tick epoch owner ambient patches actors' + (wild ? ' wildlife' : '') + (model.transport ? ' vessels stores' : '')) &&
+    exact(r, 'id seed radius tick epoch owner ambient patches actors' + (wild ? ' wildlife' : '') + (model.transport ? ' vessels stores' : '') + (model.survival ? ' food biomass' : '')) &&
       faces.includes(r.id) &&
       nat(r.tick) &&
       nat(r.epoch) &&
@@ -145,6 +157,9 @@ export function validateRegion(
   );
   const w = new SphericalWorld(r.radius, r.seed);
   const canonical = initial(w, r.id, r.owner, model);
+  // survival-1 (natural8): food and biomass deltas name real flora of this
+  // region and stay within their sources' stock.
+  if (model.survival) check(validDeltas(worldOf(r.radius, r.seed, model), r));
   r.patches.forEach((p, i) => {
     validatePatch(p);
     check(
@@ -158,6 +173,7 @@ export function validateRegion(
     for (const x of r.wildlife!)
       check(
         validWild(x) &&
+          (x.hunger !== undefined) === !!model.diet &&
           !seen.has(x.id) &&
           (seen.add(x.id), true) &&
           (region(x.up) === r.id || (departures && neighbours(r.id).includes(region(x.up)))),
@@ -174,8 +190,10 @@ export function validateRegion(
         a,
         'id policy up forward body vitals contacts action distance age memory previous meals' +
           (a.policy === 'survey' ? ' trail' : '') +
-          (a.brain ? ' brain' : ''),
+          (a.brain ? ' brain' : '') +
+          (model.survival ? ' carry forage' : ''),
       ) &&
+        (!model.survival || validSurvivor(a)) &&
         !ids.has(a.id) &&
         (region(a.up) === r.id ||
           (departures && neighbours(r.id).includes(region(a.up)))),
@@ -274,6 +292,8 @@ export type Planet = {
   populations?: import('../biosphere/populations').PopulationRecord[];
   /** Maritime vehicles and cargo record (vessels-1 / cargo-1 worlds, M2). */
   transport?: TransportRecord;
+  /** Survival record of a survival-1 world (natural8, S2): rule ids, counters and recent events. */
+  survival?: SurvivalRecord;
   session: string;
   revision: number;
   regions: Region[];
@@ -313,6 +333,29 @@ export function addTransport(p: Planet) {
 }
 
 /**
+ * Grounded survival state of a new survival-1 world (natural8, S2): no
+ * food or biomass delta (every plant is full), empty carries and foraging
+ * memories, wildlife hunger and thirst, and the survival record. Vitals,
+ * ids and minds are untouched.
+ */
+export function addSurvival(p: Planet) {
+  for (const r of p.regions) {
+    r.food = [];
+    r.biomass = [];
+    for (const a of r.actors) {
+      a.carry = [];
+      a.forage = emptyMemory();
+    }
+    for (const x of r.wildlife ?? []) {
+      x.hunger = 0.2;
+      x.thirst = 0.2;
+    }
+  }
+  for (const v of p.regions.flatMap((r) => r.vessels ?? []))
+    for (const x of v.animals) if (x.wild) Object.assign(x.wild, { hunger: 0.2, thirst: 0.2 });
+  p.survival = emptySurvival();
+}
+/**
  * Continental populations a natural4 world must carry: spawn regions from
  * the geography and the founders of the world's initial regions.
  */
@@ -349,6 +392,7 @@ export function validateWorld(p: Planet) {
   const continental = geo === 'continents-3' || geo === 'continents-4' || geo === 'continents-5';
   const wild = p.version === 2 && !!(p.world as WorldModel | undefined)?.fauna;
   const shipping = p.version === 2 && !!(p.world as WorldModel | undefined)?.transport;
+  const grounded = p.version === 2 && !!(p.world as WorldModel | undefined)?.survival;
   check(
     exact(
       p,
@@ -357,8 +401,10 @@ export function validateWorld(p: Planet) {
         (p.version === 2 ? ' world' : '') +
         (continental ? ' continents' : '') +
         (wild ? ' fauna populations' : '') +
-        (shipping ? ' transport' : ''),
+        (shipping ? ' transport' : '') +
+        (grounded ? ' survival' : ''),
     ) &&
+      (!grounded || validRecord(p.survival!)) &&
       (p.version === 1 || (p.version === 2 && validModel(p.world))) &&
       (p.version === 1 ||
         Object.values(scales).includes(

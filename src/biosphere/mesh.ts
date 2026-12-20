@@ -108,6 +108,8 @@ type Node = {
   mesh: T.Mesh;
   water?: T.Mesh;
   props?: T.Group;
+  /** Fruit parts of edible bushes with their built matrices (S2 depleted-state display). */
+  fruit?: { mesh: T.InstancedMesh; matrices: Float32Array }[];
   built: string;
   propsKey: string;
   children?: Node[];
@@ -624,6 +626,7 @@ export function terrainTiles(world: SphericalWorld, options: TileOptions = {}) {
     n.water = undefined;
   }
   function releaseProps(n: Node) {
+    n.fruit = undefined;
     if (!n.props) return;
     for (const item of n.props.children) (item as T.InstancedMesh).dispose();
     n.mesh.remove(n.props);
@@ -693,6 +696,31 @@ export function terrainTiles(world: SphericalWorld, options: TileOptions = {}) {
    * Main-thread half of props: one InstancedMesh per GLB part over shared
    * library geometry and materials, matrices copied from the packed arrays.
    */
+  /**
+   * Natural8 (S2): positions (unit vectors) of edible bushes the host
+   * reports as harvested bare. Presentation only: the fruit part of those
+   * instances is drawn with a zero matrix; quantities, collisions and LOD
+   * selection are untouched, and a rebuilt patch applies the same state.
+   */
+  let bare: number[][] = [];
+  function hideFruit(mesh: T.InstancedMesh, built: Float32Array) {
+    const out = mesh.instanceMatrix.array as Float32Array;
+    out.set(built);
+    if (!bare.length) return;
+    for (let i = 0; i < mesh.count; i++) {
+      const o = i * 16,
+        x = built[o + 12],
+        y = built[o + 13],
+        z = built[o + 14],
+        l = Math.hypot(x, y, z);
+      for (const b of bare)
+        if (Math.abs(x / l - b[0]) < 2e-6 && Math.abs(y / l - b[1]) < 2e-6 && Math.abs(z / l - b[2]) < 2e-6) {
+          out.fill(0, o, o + 15);
+          out[o + 15] = 1;
+          break;
+        }
+    }
+  }
   function commitProps(n: Node, key: string, built: PropArrays) {
     const t0 = P.enabled ? performance.now() : 0;
     releaseProps(n);
@@ -704,6 +732,10 @@ export function terrainTiles(world: SphericalWorld, options: TileOptions = {}) {
       for (const part of library.parts(g.asset, g.lod)) {
         const mesh = new T.InstancedMesh(part.geometry, part.material, g.count);
         (mesh.instanceMatrix.array as Float32Array).set(matrices);
+        if (g.asset === 'berry-01' && part.material.name === 'Fruit') {
+          (n.fruit ??= []).push({ mesh, matrices });
+          hideFruit(mesh, matrices);
+        }
         mesh.instanceMatrix.needsUpdate = true;
         mesh.computeBoundingSphere();
         // Grass, flowers and cushion plants are too low to cast useful shadows.
@@ -1367,6 +1399,29 @@ export function terrainTiles(world: SphericalWorld, options: TileOptions = {}) {
     materials: { terrain: material as T.Material, water: water.material as T.Material },
     setLibrary(next: Library) {
       library = next;
+    },
+    /** Fruit instances currently drawn hidden (zero matrix) on shown patches. */
+    hiddenFruit() {
+      let n = 0;
+      for (const node of nodes())
+        if (node.mesh.parent)
+          for (const f of node.fruit ?? []) {
+            const m = f.mesh.instanceMatrix.array as Float32Array;
+            for (let i = 0; i < f.mesh.count; i++) if (m[i * 16] === 0 && m[i * 16 + 5] === 0 && m[i * 16 + 10] === 0) n++;
+          }
+      return n;
+    },
+    /** Bare edible bushes (unit positions) from the public world view; render only. */
+    setBare(points: readonly (readonly number[])[]) {
+      bare = points.map((v) => [...v]);
+      let hidden = 0;
+      for (const n of nodes())
+        for (const f of n.fruit ?? []) {
+          hideFruit(f.mesh, f.matrices);
+          f.mesh.instanceMatrix.needsUpdate = true;
+          hidden++;
+        }
+      return hidden;
     },
     /**
      * Screen-space LOD: scales split distances to the viewport so a patch

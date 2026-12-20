@@ -35,6 +35,10 @@ import { cellHabitats, species2Config, suitability, type Species } from "./ecosy
 import { treeShape } from "./flora";
 import { geography } from "./geography";
 import { adjacent, locate, point, size } from "./terrain";
+import { faunaDiet1 } from "../survival/rules";
+import { foodNear, graze, poolAt, take, unitsOf, type BiomassDelta, type FoodDelta, type Pool } from "../survival/resources";
+import { canDrink, drinkNear } from "../survival/water";
+import type { Ledger } from "../survival/step";
 
 export const wildSpecies = ["ibex", "hare", "finch", "chough", "gull"] as const;
 export type WildSpecies = (typeof wildSpecies)[number];
@@ -80,7 +84,12 @@ export type Wild = {
   home: V;
   homeAlt: number;
   target: WildTarget | null;
+  /** fauna-diet-1 worlds (natural8): hunger and thirst (0–1). */
+  hunger?: number;
+  thirst?: number;
 };
+/** A region's food state and survival ledger for fauna-diet-1 (natural8). */
+export type DietContext = { food: FoodDelta[]; biomass: BiomassDelta[]; ledger: Ledger; region: Face };
 /** Planet-level wildlife record: id counter and event counts. */
 export type Fauna = {
   version: "wildlife-1";
@@ -260,19 +269,180 @@ function spawnSpot(
 
 // -------------------------------------------------------------- step ----
 /** One tick of every wildlife entity of a region (the region owner's step). */
-export function stepWildlife(list: Wild[], w: ModelWorld, tick: number, fauna?: Fauna, held?: ReadonlySet<string>) {
+export function stepWildlife(list: Wild[], w: ModelWorld, tick: number, fauna?: Fauna, held?: ReadonlySet<string>, diet?: DietContext) {
   const A = authority(w);
   for (const x of list) {
     x.age++;
+    // fauna-diet-1: needs rise every tick, also while carried or guided.
+    if (diet) needs(x);
     // Led by a host-guided approach walk (vessels-1 worlds, M2): the walk moves it.
     if (held?.has(x.id)) {
       Object.assign(x, clean(x));
       continue;
     }
-    if (isBird(x.species)) stepBird(x, A, w, tick, fauna);
+    if (isBird(x.species)) stepBird(x, A, w, tick, fauna, diet);
+    else if (diet) stepGrazer(x, A, w, tick, diet);
     else stepWalker(x, A, w, tick);
     Object.assign(x, clean(x));
   }
+}
+
+// --------------------------------------------------- fauna-diet-1 ----
+const dietOf = (sid: WildSpecies) => faunaDiet1.species[sid];
+/** Hunger and thirst rise; an unmet need drains energy (starvation, dehydration). */
+function needs(x: Wild) {
+  const d = dietOf(x.species);
+  x.hunger = Math.min(1, (x.hunger ?? 0) + d.hunger);
+  x.thirst = Math.min(1, (x.thirst ?? 0) + d.thirst);
+  if (x.hunger >= 1 || x.thirst >= 1) x.energy = Math.max(0, x.energy - faunaDiet1.starve);
+}
+const tally = (c: DietContext, k: string) => (c.ledger.counts[k] = (c.ledger.counts[k] ?? 0) + 1);
+const note = (c: DietContext, tick: number, kind: string, x: Wild, target: string, detail: string) => {
+  c.ledger.events.push({ tick, kind, entity: x.id, target, detail });
+  if (c.ledger.events.length > 64) c.ledger.events.splice(0, c.ledger.events.length - 64);
+};
+/** Drink fresh (gull: also salt) water within reach; true when it drank. */
+function tryDrink(x: Wild, w: ModelWorld, tick: number, c: DietContext) {
+  if ((x.thirst ?? 0) < faunaDiet1.need) return false;
+  const salt = x.species === "gull";
+  const p = drinkNear(w, x.up, faunaDiet1.reach, salt).find((q) => canDrink(w, x.up, q, faunaDiet1.reach, salt).ok);
+  if (!p) return false;
+  x.thirst = Math.max(0, x.thirst! - dietOf(x.species).drink);
+  tally(c, "animalDrinks");
+  note(c, tick, "animal-drink", x, p.id, p.fresh ? "fresh" : "salt");
+  return true;
+}
+/**
+ * Eat from what is within reach: a cell pool (grass, browse, seed, shore)
+ * or one unit of a berry bush of this region. Returns the hunger relieved.
+ */
+function tryEat(x: Wild, w: ModelWorld, tick: number, c: DietContext) {
+  const d = dietOf(x.species);
+  for (const food of d.food) {
+    if (food === "berry") {
+      // A bird takes a berry every 20 ticks at most; a hare every 10.
+      if (tick % (isBird(x.species) ? 20 : 10)) continue;
+      const bush = foodNear(w, x.up, faunaDiet1.reach).find((s) => s.kind === "berry-bush" && region(s.position) === c.region && unitsOf(c.food, s) > 0);
+      if (!bush || !take(c.food, bush, 1, tick)) continue;
+      tally(c, isBird(x.species) ? "birdFeeds" : "browsed");
+      note(c, tick, isBird(x.species) ? "bird-feed" : "browse", x, bush.id, "1 berries");
+      return d.relief * (isBird(x.species) ? 1 : 6);
+    }
+    const pool = food as Pool;
+    const here = poolAt(w, c.biomass, x.up, pool);
+    if (here.amount <= 0.05) continue;
+    const eaten = graze(c.biomass, here.cell, pool, d.bite, tick);
+    if (eaten <= 0) continue;
+    tally(c, isBird(x.species) ? "birdFeeds" : "grazed");
+    if (tick % 10 === 0) note(c, tick, isBird(x.species) ? "bird-feed" : "graze", x, "cell:" + here.cell, pool + " " + eaten.toFixed(3));
+    return d.relief * (eaten / d.bite);
+  }
+  return 0;
+}
+/** Water taken in with fresh forage (fauna-diet-1 `moisture` × hunger relief). */
+function moisten(x: Wild, relief: number) {
+  x.thirst = Math.max(0, x.thirst! - relief * dietOf(x.species).moisture);
+}
+/** Food available to a species at a point (pools only; for heading choices). */
+function foodScore(w: ModelWorld, c: DietContext, x: Wild, v: V) {
+  let best = 0;
+  for (const food of dietOf(x.species).food) if (food !== "berry") best = Math.max(best, poolAt(w, c.biomass, v, food as Pool).amount);
+  return best;
+}
+/**
+ * fauna-diet-1 walker (ibex, hare): grazes only where its food is, drinks
+ * at fresh water it perceives, rests without free energy while starving.
+ */
+function stepGrazer(x: Wild, A: ReturnType<typeof authority>, w: ModelWorld, tick: number, c: DietContext) {
+  const s = spec(x.species);
+  const cap = capsOf(s);
+  const r = (k: number) => random(w.seed, tick, x.id, k);
+  const starving = x.hunger! >= 1 || x.thirst! >= 1;
+  if (tryDrink(x, w, tick, c)) {
+    x.state = "rest";
+    x.speed = 0;
+    return;
+  }
+  if (x.state === "graze") {
+    const relief = tryEat(x, w, tick, c);
+    if (relief > 0) {
+      x.hunger = Math.max(0, x.hunger! - relief);
+      moisten(x, relief);
+      x.energy = Math.min(1, x.energy + 0.003);
+      if (x.hunger < 0.1 && x.energy > 0.6) x.state = "walk";
+    } else x.state = "walk";
+    x.forward = turn(x.up, x.forward, (r(1) - 0.5) * 0.3);
+    x.speed = 0;
+    return;
+  }
+  if (x.state === "rest") {
+    if (!starving && x.hunger! < 0.9 && x.thirst! < 0.9) x.energy = Math.min(1, x.energy + 0.002);
+    if (r(2) < 0.04 || x.hunger! >= faunaDiet1.need || x.thirst! >= faunaDiet1.need) x.state = "walk";
+    x.speed = 0;
+    return;
+  }
+  x.energy = Math.max(0, x.energy - 0.004);
+  // Hungry, or thirsty with forage underfoot (moisture): graze here.
+  if ((x.hunger! >= faunaDiet1.need || x.thirst! >= faunaDiet1.need) && foodScore(w, c, x, x.up) > 0.05) {
+    x.state = "graze";
+    return;
+  }
+  if (x.energy < 0.3 && !starving && r(3) < 0.2) {
+    x.state = "rest";
+    return;
+  }
+  // Water the animal perceives (fresh shore points within its senses).
+  const water = x.thirst! >= faunaDiet1.need ? drinkNear(w, x.up, wildlifeConfig.perception[x.species])[0] : undefined;
+  const step = cap.speed * wildlifeConfig.dt;
+  const home = w.distance(x.up, x.home);
+  let best: { f: V; score: number } | undefined;
+  for (const [k, angle] of [0, -0.7, 0.7, -1.4, 1.4].entries()) {
+    const f = turn(x.up, x.forward, angle + (r(10 + k) - 0.5) * 0.3);
+    const ahead = w.travel({ up: x.up, forward: f }, Math.min(3, wildlifeConfig.perception[x.species])).up;
+    let score = foodScore(w, c, x, ahead) - Math.abs(angle) * 0.05 + r(20 + k) * 0.2;
+    if (water) score += 2 * dot(f, tangent(x.up, water.bank));
+    else if (home > wildlifeConfig.range[x.species]) score += dot(f, tangent(x.up, x.home));
+    if (!best || score > best.score) best = { f, score };
+  }
+  x.forward = best!.f;
+  const to = w.travel({ up: x.up, forward: x.forward }, step);
+  if (A.blocked(x.up, to.up, bodyRadius(x.species), cap, tick)) {
+    x.forward = turn(x.up, x.forward, 0.9 + r(4));
+    x.speed = 0;
+    return;
+  }
+  x.up = to.up;
+  x.forward = to.forward;
+  x.speed = step / wildlifeConfig.dt;
+  x.alt = A.relief.sample(x.up).height;
+}
+/** A landing a hungry or thirsty bird can perceive: water's edge or food (fauna-diet-1). */
+function dietLanding(x: Wild, A: ReturnType<typeof authority>, w: ModelWorld, tick: number, c: DietContext): WildTarget | null {
+  const sid = x.species as "finch" | "chough" | "gull";
+  const range = Math.min(30, wildlifeConfig.perception[sid]);
+  if (x.thirst! >= faunaDiet1.need) {
+    const p = drinkNear(w, x.up, range, sid === "gull").find((q) => openSky(A, q.bank));
+    if (p) return { up: p.bank, alt: A.relief.sample(p.bank).height, kind: "ground", ref: "" };
+  }
+  if (x.hunger! >= faunaDiet1.need && sid === "chough") {
+    // A berry bush with fruit within sight: land beside it.
+    for (const [k, d] of [8, 16, 24].entries())
+      for (let j = 0; j < 8; j++) {
+        const f = turn(x.up, x.forward, (j / 8) * Math.PI * 2 + random(w.seed, tick, x.id, 60 + k) * 0.5);
+        const v = w.travel({ up: x.up, forward: f }, d).up;
+        const bush = foodNear(w, v, 6).find((s) => s.kind === "berry-bush" && region(s.position) === c.region && unitsOf(c.food, s) > 0);
+        if (!bush) continue;
+        const spot = w.travel({ up: bush.position, forward: tangent(bush.position, x.up) }, 0.8).up;
+        if (A.depth(spot) > 0 || !A.standable(spot, 0.1) || !openSky(A, spot)) continue;
+        return { up: spot, alt: A.relief.sample(spot).height, kind: "ground", ref: "" };
+      }
+  }
+  if (x.hunger! >= faunaDiet1.need && sid === "finch") {
+    const here = A.relief.sample(x.up);
+    if (here.land > 0.2 && here.forest < 0.3 && A.standable(x.up, 0.1) && openSky(A, x.up) && foodScore(w, c, x, x.up) > 0.05)
+      return { up: x.up, alt: here.height, kind: "ground", ref: "" };
+  }
+  return null;
 }
 
 function habitatScore(w: ModelWorld, s: Species, v: V) {
@@ -405,11 +575,34 @@ function treesAround(A: ReturnType<typeof authority>, v: V, metres: number): Tre
 const trunkRadius = 0.24;
 const treeShapeHeight = 6.27469;
 
-function stepBird(x: Wild, A: ReturnType<typeof authority>, w: ModelWorld, tick: number, fauna?: Fauna) {
+function stepBird(x: Wild, A: ReturnType<typeof authority>, w: ModelWorld, tick: number, fauna?: Fauna, diet?: DietContext) {
   const f = flightOf(x.species);
   const r = (k: number) => random(w.seed, tick, x.id, k);
   const sid = x.species as "finch" | "chough" | "gull";
   // ---- on the ground or a perch ----
+  if (!airborne(x.state) && diet) {
+    // fauna-diet-1: drink or feed where it stands; resting restores energy
+    // only while fed and watered (no free energy).
+    x.speed = 0;
+    x.climb = 0;
+    const drank = tryDrink(x, w, tick, diet);
+    const relief = drank ? 0 : tryEat(x, w, tick, diet);
+    if (relief > 0) {
+      x.hunger = Math.max(0, x.hunger! - relief);
+      moisten(x, relief);
+      x.energy = Math.min(1, x.energy + 0.01);
+    } else if (x.hunger! < 0.8 && x.thirst! < 0.8) x.energy = Math.min(1, x.energy + 0.004);
+    const needy = x.hunger! >= faunaDiet1.need || x.thirst! >= faunaDiet1.need;
+    // Leave when rested and fed, or to search when nothing here helps.
+    if ((x.energy >= 0.95 && !needy) || (x.energy > 0.65 && r(1) < 0.03) || (needy && !relief && !drank && x.energy > 0.3 && r(5) < 0.1)) {
+      x.state = "takeoff";
+      x.target = null;
+      x.forward = turn(x.up, x.forward, (r(2) - 0.5) * Math.PI);
+      x.speed = 0.4 * f.speed;
+      x.climb = wildlifeConfig.climb;
+    }
+    return;
+  }
   if (!airborne(x.state)) {
     x.energy = Math.min(1, x.energy + (x.state === "graze" ? 0.012 : 0.008));
     x.speed = 0;
@@ -426,6 +619,13 @@ function stepBird(x: Wild, A: ReturnType<typeof authority>, w: ModelWorld, tick:
   // ---- decisions (once per tick, local perception only) ----
   const cost = { takeoff: 0.01, flap: 0.005, glide: 0.0015, soar: 0.0005, land: 0.003 } as Record<string, number>;
   x.energy = Math.max(0.05, x.energy - (cost[x.state] ?? 0.003));
+  if (diet && x.state !== "land" && x.state !== "takeoff" && !x.target && (x.hunger! >= faunaDiet1.need || x.thirst! >= faunaDiet1.need) && x.age % 5 === 0) {
+    const target = dietLanding(x, A, w, tick, diet);
+    if (target) {
+      x.target = target;
+      x.state = "land";
+    }
+  }
   if (x.state !== "land" && x.state !== "takeoff" && (x.energy < 0.45 || x.age % 600 === 599)) {
     const target = chooseLanding(x, A, w, tick);
     if (target) {
@@ -591,6 +791,7 @@ export function clean(x: Wild): Wild {
       kind: x.target.kind,
       ref: x.target.ref,
     },
+    ...(x.hunger !== undefined ? { hunger: round(Math.max(0, Math.min(1, x.hunger))), thirst: round(Math.max(0, Math.min(1, x.thirst ?? 0))) } : {}),
   };
 }
 const unitV = (v: unknown) =>
@@ -601,7 +802,9 @@ export function validWild(x: Wild) {
   return (
     !!x &&
     typeof x === "object" &&
-    exactKeys(x, "id species up forward alt speed climb energy state age home homeAlt target") &&
+    (exactKeys(x, "id species up forward alt speed climb energy state age home homeAlt target") ||
+      (exactKeys(x, "id species up forward alt speed climb energy state age home homeAlt target hunger thirst") &&
+        [x.hunger!, x.thirst!].every((n) => Number.isFinite(n) && n >= 0 && n <= 1))) &&
     /^(Ibex|Hare|Bird)-[1-9]\d*$/.test(x.id) &&
     wildSpecies.includes(x.species) &&
     (x.id.startsWith("Bird") === isBird(x.species)) &&
@@ -658,12 +861,21 @@ export function wildlifeTurnover(regions: { id: Face; tick: number; seed: number
         fauna.deaths++;
         return false;
       }
+      // fauna-diet-1: an animal whose energy ran out while starving or
+      // dehydrated dies (counted with the other deaths).
+      if (x.hunger !== undefined && x.energy <= 0 && (x.hunger >= 1 || (x.thirst ?? 0) >= 1)) {
+        fauna.deaths++;
+        return false;
+      }
       return true;
     });
     for (const sid of ["ibex", "hare"] as const) {
       const rep = spec(sid).reproduction;
       if (rep.model !== "sexual-lottery" || r.tick % rep.intervalTicks) continue;
-      const adults = r.wildlife.filter((x) => x.species === sid && x.age >= rep.adultAgeTicks && x.energy > 0.7);
+      // wildlife-1: rested adults (energy > 0.7). fauna-diet-1: energy no
+      // longer regenerates for free, so a well-fed, watered adult qualifies.
+      const fit = (x: Wild) => (x.hunger === undefined ? x.energy > 0.7 : x.energy > 0.3 && x.hunger < 0.3 && (x.thirst ?? 0) < 0.3);
+      const adults = r.wildlife.filter((x) => x.species === sid && x.age >= rep.adultAgeTicks && fit(x));
       const total = regions.reduce((n, q) => n + (q.wildlife?.filter((x) => x.species === sid).length ?? 0), 0);
       if (adults.length < 2 || total >= spec(sid).populationLimit || r.wildlife.length >= wildlifeConfig.perRegion) continue;
       if (random(r.seed, r.tick, r.id + sid, 9) > 0.5) continue;

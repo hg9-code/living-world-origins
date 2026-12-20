@@ -18,6 +18,7 @@ import {
   type SpeciesRule,
 } from "./ecosystems";
 import { evaluate, locate, surface, walker, type Kind } from "./terrain";
+import type { DietRule, ForageRule, SurvivalRule } from "../survival/rules";
 
 export const terrainRules = ["cells-1", "relief-1", "relief-2", "relief-3"] as const;
 export const collisionRules = ["cells-1", "trunks-1", "trunks-2", "trunks-3", "trunks-4"] as const;
@@ -49,6 +50,13 @@ export type WorldModel = {
   /** Maritime vehicles and their cargo (natural6: vessels-1, M2; natural7: vessels-2, M2R). */
   transport?: TransportRule;
   cargo?: CargoRule;
+  /**
+   * Grounded survival (natural8, Phase 12A-S2): survival-1 physiology and
+   * food/water actions, forage-1 local foraging, fauna-diet-1 animal diets.
+   */
+  survival?: SurvivalRule;
+  forage?: ForageRule;
+  diet?: DietRule;
 };
 export const legacyModel: WorldModel = Object.freeze({
   geography: "fixture-1",
@@ -149,6 +157,21 @@ export const natural7Model: WorldModel = Object.freeze({
   transport: "vessels-2",
   cargo: "cargo-1",
 });
+/**
+ * Phase 12A-S2, the successor of natural7: every natural7 rule unchanged
+ * plus survival-1 (versioned physiology rates; food from edible flora
+ * placements; drinking from fresh terrain water; harvest, carry and eat;
+ * every policy evolves and every move is validated), forage-1 (local food
+ * and water goals over the base policy) and fauna-diet-1 (animal hunger,
+ * thirst, grazing biomass, bird feeding). natural7 worlds change only by
+ * explicit migration.
+ */
+export const natural8Model: WorldModel = Object.freeze({
+  ...natural7Model,
+  survival: "survival-1",
+  forage: "forage-1",
+  diet: "fauna-diet-1",
+});
 export const models = {
   legacy: legacyModel,
   compatible: compatibleModel,
@@ -159,11 +182,18 @@ export const models = {
   natural5: natural5Model,
   natural6: natural6Model,
   natural7: natural7Model,
+  natural8: natural8Model,
 };
 
 export function validModel(m: unknown): m is WorldModel {
   if (!m || typeof m !== "object") return false;
   const o = m as Record<string, unknown>;
+  // survival-1 / forage-1 / fauna-diet-1 exist only as natural8 (S2).
+  if ("survival" in o || "forage" in o || "diet" in o)
+    return (
+      Object.keys(o).sort().join() === "cargo,collision,diet,ecosystem,fauna,forage,geography,population,species,survival,terrain,transport" &&
+      sameModel(o as WorldModel, natural8Model)
+    );
   // vessels-1 / cargo-1 exist only as natural6 (M2), vessels-2 only as natural7 (M2R).
   if ("transport" in o || "cargo" in o)
     return (
@@ -205,7 +235,10 @@ export const sameModel = (a: WorldModel, b: WorldModel) =>
   a.fauna === b.fauna &&
   a.population === b.population &&
   a.transport === b.transport &&
-  a.cargo === b.cargo;
+  a.cargo === b.cargo &&
+  a.survival === b.survival &&
+  a.forage === b.forage &&
+  a.diet === b.diet;
 
 /** Planetary scale presets. Cells stay 33×33 per face, so cells grow with R. */
 export const scales = {

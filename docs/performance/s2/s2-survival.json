@@ -1,0 +1,1739 @@
+{
+ "seed": 73,
+ "ticks": 2400,
+ "node": "v24.24.0",
+ "world": "natural8",
+ "scenarios": {
+  "long": {
+   "ticks": 2400,
+   "tickMs": {
+    "n": 2400,
+    "p50": 25.717,
+    "p95": 46.674,
+    "max": 2496.05
+   },
+   "snapshotBytes": {
+    "start": 21994,
+    "end": 30726,
+    "max": 36841,
+    "limit": 64000
+   },
+   "heapGrowthMB": 90.125,
+   "rssMB": 461.211,
+   "stats": {
+    "harvests": 54,
+    "meals": 47,
+    "drinks": 224,
+    "refused": 38,
+    "regrown": 85,
+    "poolsRegrown": 10123,
+    "grazed": 2843,
+    "browsed": 0,
+    "birdFeeds": 4838,
+    "animalDrinks": 11
+   },
+   "deaths": {
+    "Nova": {
+     "tick": 1329,
+     "cause": "thirst",
+     "hunger": 0.838,
+     "thirst": 1
+    },
+    "Fern-E": {
+     "tick": 1329,
+     "cause": "thirst",
+     "hunger": 0.088,
+     "thirst": 1
+    },
+    "Deer-E": {
+     "tick": 1329,
+     "cause": "thirst",
+     "hunger": 0.838,
+     "thirst": 1
+    },
+    "Kin-C1": {
+     "tick": 1329,
+     "cause": "thirst",
+     "hunger": 0.168,
+     "thirst": 1
+    },
+    "Kin-C2": {
+     "tick": 1329,
+     "cause": "thirst",
+     "hunger": 0.768,
+     "thirst": 1
+    },
+    "Kin-A2": {
+     "tick": 1329,
+     "cause": "thirst",
+     "hunger": 0.708,
+     "thirst": 1
+    },
+    "Kin-B2": {
+     "tick": 1674,
+     "cause": "thirst",
+     "hunger": 1,
+     "thirst": 1
+    }
+   },
+   "survivors": [
+    "Fern-F",
+    "Deer-F",
+    "Kin-A1",
+    "Kin-B1"
+   ],
+   "actorStepsInDeepWater": 0,
+   "vitals": {
+    "Nova": [
+     {
+      "t": 1,
+      "hunger": 0.101,
+      "thirst": 0.101,
+      "energy": 1,
+      "health": 1,
+      "carry": "",
+      "moved": 0.1
+     },
+     {
+      "t": 300,
+      "hunger": 0.267,
+      "thirst": 0.35,
+      "energy": 0.865,
+      "health": 1,
+      "carry": "",
+      "moved": 23.6
+     },
+     {
+      "t": 600,
+      "hunger": 0.433,
+      "thirst": 0.6,
+      "energy": 0.758,
+      "health": 1,
+      "carry": "",
+      "moved": 37.9
+     },
+     {
+      "t": 900,
+      "hunger": 0.6,
+      "thirst": 0.85,
+      "energy": 0.634,
+      "health": 1,
+      "carry": "",
+      "moved": 59.6
+     },
+     {
+      "t": 1200,
+      "hunger": 0.767,
+      "thirst": 1,
+      "energy": 0.523,
+      "health": 0.516,
+      "carry": "",
+      "moved": 76.7
+     },
+     {
+      "t": 1500,
+      "hunger": 0.838,
+      "thirst": 1,
+      "energy": 0.476,
+      "health": 0,
+      "carry": "",
+      "moved": 84.2
+     },
+     {
+      "t": 1800,
+      "hunger": 0.838,
+      "thirst": 1,
+      "energy": 0.476,
+      "health": 0,
+      "carry": "",
+      "moved": 84.2
+     },
+     {
+      "t": 2100,
+      "hunger": 0.838,
+      "thirst": 1,
+      "energy": 0.476,
+      "health": 0,
+      "carry": "",
+      "moved": 84.2
+     },
+     {
+      "t": 2400,
+      "hunger": 0.838,
+      "thirst": 1,
+      "energy": 0.476,
+      "health": 0,
+      "carry": "",
+      "moved": 84.2
+     }
+    ],
+    "Fern-E": [
+     {
+      "t": 1,
+      "hunger": 0.851,
+      "thirst": 0.101,
+      "energy": 1,
+      "health": 1,
+      "carry": "",
+      "moved": 0
+     },
+     {
+      "t": 300,
+      "hunger": 0.117,
+      "thirst": 0.35,
+      "energy": 0.943,
+      "health": 1,
+      "carry": "2 nuts",
+      "moved": 7.8
+     },
+     {
+      "t": 600,
+      "hunger": 0.283,
+      "thirst": 0.6,
+      "energy": 0.823,
+      "health": 1,
+      "carry": "2 nuts",
+      "moved": 26
+     },
+     {
+      "t": 900,
+      "hunger": 0.15,
+      "thirst": 0.85,
+      "energy": 0.724,
+      "health": 1,
+      "carry": "1 nuts",
+      "moved": 36.5
+     },
+     {
+      "t": 1200,
+      "hunger": 0.017,
+      "thirst": 1,
+      "energy": 0.628,
+      "health": 0.516,
+      "carry": "",
+      "moved": 45.2
+     },
+     {
+      "t": 1500,
+      "hunger": 0.088,
+      "thirst": 1,
+      "energy": 0.586,
+      "health": 0,
+      "carry": "",
+      "moved": 49
+     },
+     {
+      "t": 1800,
+      "hunger": 0.088,
+      "thirst": 1,
+      "energy": 0.586,
+      "health": 0,
+      "carry": "",
+      "moved": 49
+     },
+     {
+      "t": 2100,
+      "hunger": 0.088,
+      "thirst": 1,
+      "energy": 0.586,
+      "health": 0,
+      "carry": "",
+      "moved": 49
+     },
+     {
+      "t": 2400,
+      "hunger": 0.088,
+      "thirst": 1,
+      "energy": 0.586,
+      "health": 0,
+      "carry": "",
+      "moved": 49
+     }
+    ],
+    "Deer-E": [
+     {
+      "t": 1,
+      "hunger": 0.101,
+      "thirst": 0.101,
+      "energy": 1,
+      "health": 1,
+      "carry": "",
+      "moved": 0.1
+     },
+     {
+      "t": 300,
+      "hunger": 0.267,
+      "thirst": 0.35,
+      "energy": 0.862,
+      "health": 1,
+      "carry": "",
+      "moved": 25.8
+     },
+     {
+      "t": 600,
+      "hunger": 0.433,
+      "thirst": 0.6,
+      "energy": 0.742,
+      "health": 1,
+      "carry": "",
+      "moved": 46.5
+     },
+     {
+      "t": 900,
+      "hunger": 0.6,
+      "thirst": 0.85,
+      "energy": 0.627,
+      "health": 1,
+      "carry": "",
+      "moved": 65.4
+     },
+     {
+      "t": 1200,
+      "hunger": 0.767,
+      "thirst": 1,
+      "energy": 0.525,
+      "health": 0.516,
+      "carry": "",
+      "moved": 76.8
+     },
+     {
+      "t": 1500,
+      "hunger": 0.838,
+      "thirst": 1,
+      "energy": 0.481,
+      "health": 0,
+      "carry": "",
+      "moved": 81.9
+     },
+     {
+      "t": 1800,
+      "hunger": 0.838,
+      "thirst": 1,
+      "energy": 0.481,
+      "health": 0,
+      "carry": "",
+      "moved": 81.9
+     },
+     {
+      "t": 2100,
+      "hunger": 0.838,
+      "thirst": 1,
+      "energy": 0.481,
+      "health": 0,
+      "carry": "",
+      "moved": 81.9
+     },
+     {
+      "t": 2400,
+      "hunger": 0.838,
+      "thirst": 1,
+      "energy": 0.481,
+      "health": 0,
+      "carry": "",
+      "moved": 81.9
+     }
+    ],
+    "Kin-C1": [
+     {
+      "t": 1,
+      "hunger": 0.851,
+      "thirst": 0.101,
+      "energy": 1,
+      "health": 1,
+      "carry": "",
+      "moved": 0
+     },
+     {
+      "t": 300,
+      "hunger": 0.117,
+      "thirst": 0.35,
+      "energy": 0.913,
+      "health": 1,
+      "carry": "1 nuts, 2 berries",
+      "moved": 13.4
+     },
+     {
+      "t": 600,
+      "hunger": 0.283,
+      "thirst": 0.6,
+      "energy": 0.806,
+      "health": 1,
+      "carry": "1 nuts, 2 berries",
+      "moved": 28
+     },
+     {
+      "t": 900,
+      "hunger": 0.15,
+      "thirst": 0.85,
+      "energy": 0.69,
+      "health": 1,
+      "carry": "2 berries",
+      "moved": 46.1
+     },
+     {
+      "t": 1200,
+      "hunger": 0.097,
+      "thirst": 1,
+      "energy": 0.584,
+      "health": 0.516,
+      "carry": "1 berries",
+      "moved": 61
+     },
+     {
+      "t": 1500,
+      "hunger": 0.168,
+      "thirst": 1,
+      "energy": 0.536,
+      "health": 0,
+      "carry": "1 berries",
+      "moved": 68.1
+     },
+     {
+      "t": 1800,
+      "hunger": 0.168,
+      "thirst": 1,
+      "energy": 0.536,
+      "health": 0,
+      "carry": "1 berries",
+      "moved": 68.1
+     },
+     {
+      "t": 2100,
+      "hunger": 0.168,
+      "thirst": 1,
+      "energy": 0.536,
+      "health": 0,
+      "carry": "1 berries",
+      "moved": 68.1
+     },
+     {
+      "t": 2400,
+      "hunger": 0.168,
+      "thirst": 1,
+      "energy": 0.536,
+      "health": 0,
+      "carry": "1 berries",
+      "moved": 68.1
+     }
+    ],
+    "Kin-C2": [
+     {
+      "t": 1,
+      "hunger": 0.851,
+      "thirst": 0.101,
+      "energy": 1,
+      "health": 1,
+      "carry": "",
+      "moved": 0
+     },
+     {
+      "t": 300,
+      "hunger": 0.417,
+      "thirst": 0.35,
+      "energy": 0.902,
+      "health": 1,
+      "carry": "",
+      "moved": 11.5
+     },
+     {
+      "t": 600,
+      "hunger": 0.363,
+      "thirst": 0.6,
+      "energy": 0.774,
+      "health": 1,
+      "carry": "",
+      "moved": 34.5
+     },
+     {
+      "t": 900,
+      "hunger": 0.53,
+      "thirst": 0.85,
+      "energy": 0.673,
+      "health": 1,
+      "carry": "",
+      "moved": 45.2
+     },
+     {
+      "t": 1200,
+      "hunger": 0.697,
+      "thirst": 1,
+      "energy": 0.58,
+      "health": 0.516,
+      "carry": "",
+      "moved": 52.3
+     },
+     {
+      "t": 1500,
+      "hunger": 0.768,
+      "thirst": 1,
+      "energy": 0.54,
+      "health": 0,
+      "carry": "",
+      "moved": 55.3
+     },
+     {
+      "t": 1800,
+      "hunger": 0.768,
+      "thirst": 1,
+      "energy": 0.54,
+      "health": 0,
+      "carry": "",
+      "moved": 55.3
+     },
+     {
+      "t": 2100,
+      "hunger": 0.768,
+      "thirst": 1,
+      "energy": 0.54,
+      "health": 0,
+      "carry": "",
+      "moved": 55.3
+     },
+     {
+      "t": 2400,
+      "hunger": 0.768,
+      "thirst": 1,
+      "energy": 0.54,
+      "health": 0,
+      "carry": "",
+      "moved": 55.3
+     }
+    ],
+    "Kin-A1": [
+     {
+      "t": 1,
+      "hunger": 0.851,
+      "thirst": 0.101,
+      "energy": 1,
+      "health": 1,
+      "carry": "",
+      "moved": 0
+     },
+     {
+      "t": 300,
+      "hunger": 0.137,
+      "thirst": 0.35,
+      "energy": 0.956,
+      "health": 1,
+      "carry": "",
+      "moved": 4.3
+     },
+     {
+      "t": 600,
+      "hunger": 0.303,
+      "thirst": 0.6,
+      "energy": 0.845,
+      "health": 1,
+      "carry": "",
+      "moved": 21.2
+     },
+     {
+      "t": 900,
+      "hunger": 0.47,
+      "thirst": 0.4,
+      "energy": 0.74,
+      "health": 1,
+      "carry": "",
+      "moved": 35.4
+     },
+     {
+      "t": 1200,
+      "hunger": 0.637,
+      "thirst": 0.2,
+      "energy": 0.637,
+      "health": 1,
+      "carry": "",
+      "moved": 47.1
+     },
+     {
+      "t": 1500,
+      "hunger": 0.143,
+      "thirst": 0.093,
+      "energy": 0.561,
+      "health": 1,
+      "carry": "1 berries",
+      "moved": 62.3
+     },
+     {
+      "t": 1800,
+      "hunger": 0.09,
+      "thirst": 0.343,
+      "energy": 0.536,
+      "health": 1,
+      "carry": "",
+      "moved": 66.7
+     },
+     {
+      "t": 2100,
+      "hunger": 0.257,
+      "thirst": 0.054,
+      "energy": 0.45,
+      "health": 1,
+      "carry": "3 berries",
+      "moved": 76.3
+     },
+     {
+      "t": 2400,
+      "hunger": 0.203,
+      "thirst": 0.304,
+      "energy": 0.419,
+      "health": 1,
+      "carry": "3 berries",
+      "moved": 79.4
+     }
+    ],
+    "Kin-A2": [
+     {
+      "t": 1,
+      "hunger": 0.851,
+      "thirst": 0.101,
+      "energy": 1,
+      "health": 1,
+      "carry": "",
+      "moved": 0
+     },
+     {
+      "t": 300,
+      "hunger": 0.137,
+      "thirst": 0.35,
+      "energy": 0.893,
+      "health": 1,
+      "carry": "",
+      "moved": 16.1
+     },
+     {
+      "t": 600,
+      "hunger": 0.303,
+      "thirst": 0.6,
+      "energy": 0.786,
+      "health": 1,
+      "carry": "",
+      "moved": 31.3
+     },
+     {
+      "t": 900,
+      "hunger": 0.47,
+      "thirst": 0.85,
+      "energy": 0.672,
+      "health": 1,
+      "carry": "",
+      "moved": 49.1
+     },
+     {
+      "t": 1200,
+      "hunger": 0.637,
+      "thirst": 1,
+      "energy": 0.572,
+      "health": 0.516,
+      "carry": "",
+      "moved": 60.4
+     },
+     {
+      "t": 1500,
+      "hunger": 0.708,
+      "thirst": 1,
+      "energy": 0.528,
+      "health": 0,
+      "carry": "",
+      "moved": 65.6
+     },
+     {
+      "t": 1800,
+      "hunger": 0.708,
+      "thirst": 1,
+      "energy": 0.528,
+      "health": 0,
+      "carry": "",
+      "moved": 65.6
+     },
+     {
+      "t": 2100,
+      "hunger": 0.708,
+      "thirst": 1,
+      "energy": 0.528,
+      "health": 0,
+      "carry": "",
+      "moved": 65.6
+     },
+     {
+      "t": 2400,
+      "hunger": 0.708,
+      "thirst": 1,
+      "energy": 0.528,
+      "health": 0,
+      "carry": "",
+      "moved": 65.6
+     }
+    ],
+    "Fern-F": [
+     {
+      "t": 1,
+      "hunger": 0.851,
+      "thirst": 0.101,
+      "energy": 1,
+      "health": 1,
+      "carry": "",
+      "moved": 0.1
+     },
+     {
+      "t": 300,
+      "hunger": 0.343,
+      "thirst": 0.35,
+      "energy": 0.897,
+      "health": 0.9,
+      "carry": "",
+      "moved": 12.6
+     },
+     {
+      "t": 600,
+      "hunger": 0.289,
+      "thirst": 0.15,
+      "energy": 0.772,
+      "health": 0.9,
+      "carry": "3 berries",
+      "moved": 36.3
+     },
+     {
+      "t": 900,
+      "hunger": 0.236,
+      "thirst": 0.025,
+      "energy": 0.754,
+      "health": 0.9,
+      "carry": "2 berries",
+      "moved": 43.4
+     },
+     {
+      "t": 1200,
+      "hunger": 0.183,
+      "thirst": 0.107,
+      "energy": 0.73,
+      "health": 0.9,
+      "carry": "1 berries",
+      "moved": 47.6
+     },
+     {
+      "t": 1500,
+      "hunger": 0.129,
+      "thirst": 0.072,
+      "energy": 0.721,
+      "health": 0.9,
+      "carry": "",
+      "moved": 51.5
+     },
+     {
+      "t": 1800,
+      "hunger": 0.296,
+      "thirst": 0.212,
+      "energy": 0.732,
+      "health": 0.9,
+      "carry": "",
+      "moved": 54.9
+     },
+     {
+      "t": 2100,
+      "hunger": 0.243,
+      "thirst": 0.463,
+      "energy": 0.62,
+      "health": 0.9,
+      "carry": "3 berries",
+      "moved": 71.9
+     },
+     {
+      "t": 2400,
+      "hunger": 0.189,
+      "thirst": 0.116,
+      "energy": 0.592,
+      "health": 0.9,
+      "carry": "2 berries",
+      "moved": 82.2
+     }
+    ],
+    "Deer-F": [
+     {
+      "t": 1,
+      "hunger": 0.101,
+      "thirst": 0.101,
+      "energy": 1,
+      "health": 1,
+      "carry": "",
+      "moved": 0.1
+     },
+     {
+      "t": 300,
+      "hunger": 0.267,
+      "thirst": 0.35,
+      "energy": 0.857,
+      "health": 1,
+      "carry": "",
+      "moved": 28
+     },
+     {
+      "t": 600,
+      "hunger": 0.283,
+      "thirst": 0.15,
+      "energy": 0.728,
+      "health": 1,
+      "carry": "",
+      "moved": 50.8
+     },
+     {
+      "t": 900,
+      "hunger": 0.3,
+      "thirst": 0.046,
+      "energy": 0.594,
+      "health": 1,
+      "carry": "",
+      "moved": 76.3
+     },
+     {
+      "t": 1200,
+      "hunger": 0.287,
+      "thirst": 0.296,
+      "energy": 0.455,
+      "health": 1,
+      "carry": "",
+      "moved": 102.8
+     },
+     {
+      "t": 1500,
+      "hunger": 0.273,
+      "thirst": 0.244,
+      "energy": 0.314,
+      "health": 1,
+      "carry": "",
+      "moved": 130.1
+     },
+     {
+      "t": 1800,
+      "hunger": 0.29,
+      "thirst": 0.09,
+      "energy": 0.653,
+      "health": 1,
+      "carry": "",
+      "moved": 142.4
+     },
+     {
+      "t": 2100,
+      "hunger": 0.277,
+      "thirst": 0.039,
+      "energy": 0.513,
+      "health": 1,
+      "carry": "",
+      "moved": 169.4
+     },
+     {
+      "t": 2400,
+      "hunger": 0.293,
+      "thirst": 0.289,
+      "energy": 0.379,
+      "health": 1,
+      "carry": "",
+      "moved": 192.9
+     }
+    ],
+    "Kin-B1": [
+     {
+      "t": 1,
+      "hunger": 0.851,
+      "thirst": 0.101,
+      "energy": 1,
+      "health": 1,
+      "carry": "",
+      "moved": 0.1
+     },
+     {
+      "t": 300,
+      "hunger": 0.137,
+      "thirst": 0.35,
+      "energy": 0.871,
+      "health": 1,
+      "carry": "",
+      "moved": 25.3
+     },
+     {
+      "t": 600,
+      "hunger": 0.083,
+      "thirst": 0.161,
+      "energy": 0.809,
+      "health": 1,
+      "carry": "",
+      "moved": 38.5
+     },
+     {
+      "t": 900,
+      "hunger": 0.25,
+      "thirst": 0.001,
+      "energy": 0.786,
+      "health": 1,
+      "carry": "2 berries",
+      "moved": 47.1
+     },
+     {
+      "t": 1200,
+      "hunger": 0.197,
+      "thirst": 0.022,
+      "energy": 0.779,
+      "health": 1,
+      "carry": "1 berries",
+      "moved": 51.8
+     },
+     {
+      "t": 1500,
+      "hunger": 0.143,
+      "thirst": 0.272,
+      "energy": 0.682,
+      "health": 1,
+      "carry": "1 berries",
+      "moved": 71.2
+     },
+     {
+      "t": 1800,
+      "hunger": 0.09,
+      "thirst": 0.013,
+      "energy": 0.627,
+      "health": 1,
+      "carry": "1 berries",
+      "moved": 79.9
+     },
+     {
+      "t": 2100,
+      "hunger": 0.257,
+      "thirst": 0.094,
+      "energy": 0.606,
+      "health": 1,
+      "carry": "2 berries",
+      "moved": 90.8
+     },
+     {
+      "t": 2400,
+      "hunger": 0.203,
+      "thirst": 0.042,
+      "energy": 0.587,
+      "health": 1,
+      "carry": "1 berries",
+      "moved": 94.5
+     }
+    ],
+    "Kin-B2": [
+     {
+      "t": 1,
+      "hunger": 0.851,
+      "thirst": 0.101,
+      "energy": 1,
+      "health": 1,
+      "carry": "",
+      "moved": 0
+     },
+     {
+      "t": 300,
+      "hunger": 0.357,
+      "thirst": 0.35,
+      "energy": 0.896,
+      "health": 1,
+      "carry": "",
+      "moved": 17.2
+     },
+     {
+      "t": 600,
+      "hunger": 0.523,
+      "thirst": 0.6,
+      "energy": 0.789,
+      "health": 1,
+      "carry": "",
+      "moved": 32.1
+     },
+     {
+      "t": 900,
+      "hunger": 0.69,
+      "thirst": 0.85,
+      "energy": 0.681,
+      "health": 1,
+      "carry": "",
+      "moved": 47.4
+     },
+     {
+      "t": 1200,
+      "hunger": 0.857,
+      "thirst": 0.623,
+      "energy": 0.566,
+      "health": 0.864,
+      "carry": "",
+      "moved": 65.4
+     },
+     {
+      "t": 1500,
+      "hunger": 1,
+      "thirst": 0.873,
+      "energy": 0.465,
+      "health": 0.696,
+      "carry": "",
+      "moved": 77
+     },
+     {
+      "t": 1800,
+      "hunger": 1,
+      "thirst": 1,
+      "energy": 0.406,
+      "health": 0,
+      "carry": "",
+      "moved": 84
+     },
+     {
+      "t": 2100,
+      "hunger": 1,
+      "thirst": 1,
+      "energy": 0.406,
+      "health": 0,
+      "carry": "",
+      "moved": 84
+     },
+     {
+      "t": 2400,
+      "hunger": 1,
+      "thirst": 1,
+      "energy": 0.406,
+      "health": 0,
+      "carry": "",
+      "moved": 84
+     }
+    ]
+   },
+   "actions": {
+    "Nova": {
+     "move": 2050,
+     "right": 188,
+     "left": 162
+    },
+    "Fern-E": {
+     "right": 276,
+     "move": 1779,
+     "interact": 14,
+     "consume": 5,
+     "left": 289,
+     "stop": 28,
+     "retreat": 7,
+     "rest": 2
+    },
+    "Deer-E": {
+     "move": 2036,
+     "right": 204,
+     "left": 160
+    },
+    "Kin-C1": {
+     "right": 224,
+     "move": 1906,
+     "left": 230,
+     "interact": 15,
+     "consume": 5,
+     "stop": 11,
+     "retreat": 7,
+     "rest": 2
+    },
+    "Kin-C2": {
+     "right": 251,
+     "move": 1890,
+     "interact": 3,
+     "consume": 3,
+     "left": 251,
+     "stop": 2
+    },
+    "Kin-A1": {
+     "right": 521,
+     "interact": 59,
+     "consume": 9,
+     "left": 609,
+     "rest": 42,
+     "stop": 39,
+     "move": 1083,
+     "retreat": 33,
+     "drink": 5
+    },
+    "Kin-A2": {
+     "right": 222,
+     "move": 848,
+     "left": 1320,
+     "stop": 2,
+     "interact": 4,
+     "consume": 4
+    },
+    "Fern-F": {
+     "move": 884,
+     "left": 611,
+     "right": 420,
+     "interact": 112,
+     "consume": 9,
+     "drink": 90,
+     "stop": 94,
+     "retreat": 94,
+     "rest": 86
+    },
+    "Deer-F": {
+     "move": 1999,
+     "right": 163,
+     "left": 34,
+     "drink": 5,
+     "consume": 38,
+     "rest": 161
+    },
+    "Kin-B1": {
+     "move": 842,
+     "left": 612,
+     "right": 403,
+     "interact": 119,
+     "consume": 9,
+     "stop": 109,
+     "rest": 79,
+     "drink": 123,
+     "retreat": 104
+    },
+    "Kin-B2": {
+     "right": 280,
+     "move": 1796,
+     "left": 302,
+     "interact": 8,
+     "consume": 3,
+     "retreat": 4,
+     "stop": 5,
+     "rest": 1,
+     "drink": 1
+    }
+   },
+   "learnedCues": {
+    "Nova": [],
+    "Fern-E": [
+     [
+      12,
+      5,
+      5
+     ]
+    ],
+    "Deer-E": [],
+    "Kin-C1": [
+     [
+      12,
+      4,
+      4
+     ],
+     [
+      18,
+      2,
+      0
+     ],
+     [
+      32,
+      2,
+      2
+     ]
+    ],
+    "Kin-C2": [
+     [
+      12,
+      2,
+      2
+     ],
+     [
+      18,
+      2,
+      0
+     ],
+     [
+      32,
+      1,
+      1
+     ]
+    ],
+    "Fern-F": [
+     [
+      32,
+      11,
+      11
+     ]
+    ],
+    "Deer-F": [],
+    "Kin-A1": [
+     [
+      22,
+      2,
+      0
+     ],
+     [
+      32,
+      12,
+      12
+     ]
+    ],
+    "Kin-A2": [
+     [
+      22,
+      2,
+      0
+     ],
+     [
+      32,
+      4,
+      4
+     ]
+    ],
+    "Kin-B1": [
+     [
+      22,
+      2,
+      0
+     ],
+     [
+      32,
+      10,
+      10
+     ]
+    ],
+    "Kin-B2": [
+     [
+      32,
+      3,
+      3
+     ],
+     [
+      22,
+      2,
+      0
+     ]
+    ]
+   },
+   "wildlife": {
+    "start": 29,
+    "end": 20,
+    "removed": [
+     "Ibex-3:ibex",
+     "Ibex-6:ibex",
+     "Ibex-1:ibex",
+     "Ibex-2:ibex",
+     "Hare-7:hare",
+     "Hare-8:hare",
+     "Hare-9:hare",
+     "Ibex-4:ibex",
+     "Ibex-5:ibex",
+     "Hare-10:hare",
+     "Hare-11:hare",
+     "Hare-12:hare",
+     "Hare-13:hare"
+    ],
+    "hunger": {
+     "n": 20,
+     "p50": 0.11,
+     "p95": 0.363,
+     "max": 0.363
+    },
+    "thirst": {
+     "n": 20,
+     "p50": 0.076,
+     "p95": 0.322,
+     "max": 0.322
+    },
+    "energy": {
+     "n": 20,
+     "p50": 0.593,
+     "p95": 0.771,
+     "max": 0.771
+    }
+   },
+   "foodDeltas": "E:6 W:0 N:0 S:0 F:2 B:1",
+   "biomassDeltas": "E:12 W:6 N:1 S:9 F:0 B:1"
+  },
+  "competition": {
+   "setup": "Kin-A1 and Kin-A2 at W:shrub:0:65 with 1 unit left, hunger 0.9",
+   "seq": [
+    {
+     "t": 1,
+     "units": 0,
+     "carry": [
+      "Kin-A1:",
+      "Kin-A2:1berries"
+     ],
+     "harvests": [
+      "Kin-A2@1"
+     ]
+    },
+    {
+     "t": 2,
+     "units": 0,
+     "carry": [
+      "Kin-A1:",
+      "Kin-A2:"
+     ],
+     "harvests": [
+      "Kin-A2@1"
+     ]
+    },
+    {
+     "t": 3,
+     "units": 0,
+     "carry": [
+      "Kin-A1:",
+      "Kin-A2:"
+     ],
+     "harvests": [
+      "Kin-A2@1"
+     ]
+    },
+    {
+     "t": 4,
+     "units": 0,
+     "carry": [
+      "Kin-A1:",
+      "Kin-A2:"
+     ],
+     "harvests": [
+      "Kin-A2@1"
+     ]
+    }
+   ]
+  },
+  "regrowth": {
+   "source": "W:shrub:0:65",
+   "kind": "berry-bush",
+   "max": 4,
+   "regrowTicks": 150,
+   "habitat": "forest",
+   "changes": [
+    {
+     "tick": 135,
+     "units": 1
+    },
+    {
+     "tick": 269,
+     "units": 2
+    },
+    {
+     "tick": 403,
+     "units": 3
+    }
+   ]
+  },
+  "transport": {
+   "results": {
+    "launch": "ok",
+    "walk Kin-B1": "ok",
+    "provision": "ok",
+    "load berries": "ok",
+    "load grain": "ok",
+    "board": "ok",
+    "voyage": "ok",
+    "disembark": "ok",
+    "unload": "ok",
+    "ration": "ok"
+   },
+   "sailTicks": 48,
+   "ticksUntilEaten": 1,
+   "ate": true,
+   "totals": {
+    "nuts": 3,
+    "berries": 3,
+    "grain": 2
+   },
+   "wallS": 8.931
+  }
+ },
+ "continents": {
+  "Nova": {
+   "region": "E",
+   "food40m": {
+    "total": 117,
+    "berry": 59,
+    "nut": 58,
+    "nearestM": 1.387
+   },
+   "nearestBerryRoute": {
+    "metres": 2.207,
+    "ok": true,
+    "expanded": 11,
+    "ms": 4.123
+   },
+   "freshWater60m": 20,
+   "nearestFresh": {
+    "metres": 50.984,
+    "depth": 1.436,
+    "current": 0,
+    "route": {
+     "ok": true,
+     "metres": 63.743,
+     "expanded": 2942,
+     "ms": 749.323
+    }
+   },
+   "nearestSaltM": 5.254,
+   "queryMs": {
+    "food40": 9.986,
+    "drink60": 123.759
+   }
+  },
+  "Fern-E": {
+   "region": "E",
+   "food40m": {
+    "total": 117,
+    "berry": 59,
+    "nut": 58,
+    "nearestM": 1.387
+   },
+   "nearestBerryRoute": {
+    "metres": 2.207,
+    "ok": true,
+    "expanded": 11,
+    "ms": 3.544
+   },
+   "freshWater60m": 20,
+   "nearestFresh": {
+    "metres": 50.984,
+    "depth": 1.436,
+    "current": 0,
+    "route": {
+     "ok": true,
+     "metres": 63.743,
+     "expanded": 2942,
+     "ms": 742.785
+    }
+   },
+   "nearestSaltM": 5.254,
+   "queryMs": {
+    "food40": 2.436,
+    "drink60": 0.028
+   }
+  },
+  "Deer-E": {
+   "region": "E",
+   "food40m": {
+    "total": 122,
+    "berry": 64,
+    "nut": 58,
+    "nearestM": 0.884
+   },
+   "nearestBerryRoute": {
+    "metres": 4.207,
+    "ok": true,
+    "expanded": 22,
+    "ms": 6.391
+   },
+   "freshWater60m": 20,
+   "nearestFresh": {
+    "metres": 49.828,
+    "depth": 1.436,
+    "current": 0,
+    "route": {
+     "ok": true,
+     "metres": 63.753,
+     "expanded": 2875,
+     "ms": 720.781
+    }
+   },
+   "nearestSaltM": 3.979,
+   "queryMs": {
+    "food40": 3.114,
+    "drink60": 0.027
+   }
+  },
+  "Kin-C1": {
+   "region": "E",
+   "food40m": {
+    "total": 116,
+    "berry": 59,
+    "nut": 57,
+    "nearestM": 2.239
+   },
+   "nearestBerryRoute": {
+    "metres": 2.207,
+    "ok": true,
+    "expanded": 10,
+    "ms": 3.117
+   },
+   "freshWater60m": 19,
+   "nearestFresh": {
+    "metres": 52.283,
+    "depth": 1.436,
+    "current": 0,
+    "route": {
+     "ok": true,
+     "metres": 65.114,
+     "expanded": 3010,
+     "ms": 759.101
+    }
+   },
+   "nearestSaltM": 4.103,
+   "queryMs": {
+    "food40": 2.506,
+    "drink60": 0.028
+   }
+  },
+  "Kin-C2": {
+   "region": "E",
+   "food40m": {
+    "total": 117,
+    "berry": 59,
+    "nut": 58,
+    "nearestM": 1.324
+   },
+   "nearestBerryRoute": {
+    "metres": 3.414,
+    "ok": true,
+    "expanded": 12,
+    "ms": 3.612
+   },
+   "freshWater60m": 20,
+   "nearestFresh": {
+    "metres": 50.835,
+    "depth": 1.436,
+    "current": 0,
+    "route": {
+     "ok": false,
+     "metres": null,
+     "expanded": 4000,
+     "ms": 1002.111
+    }
+   },
+   "nearestSaltM": 3.699,
+   "queryMs": {
+    "food40": 2.412,
+    "drink60": 0.028
+   }
+  },
+  "Kin-A1": {
+   "region": "W",
+   "food40m": {
+    "total": 111,
+    "berry": 66,
+    "nut": 45,
+    "nearestM": 0.671
+   },
+   "nearestBerryRoute": {
+    "metres": 0.5,
+    "ok": true,
+    "expanded": 2,
+    "ms": 1.013
+   },
+   "freshWater60m": 82,
+   "nearestFresh": {
+    "metres": 10.783,
+    "depth": 1.347,
+    "current": 0.475,
+    "route": {
+     "ok": true,
+     "metres": 11.277,
+     "expanded": 124,
+     "ms": 41.767
+    }
+   },
+   "nearestSaltM": 12.069,
+   "queryMs": {
+    "food40": 116.418,
+    "drink60": 103.442
+   }
+  },
+  "Kin-A2": {
+   "region": "W",
+   "food40m": {
+    "total": 108,
+    "berry": 64,
+    "nut": 44,
+    "nearestM": 1.197
+   },
+   "nearestBerryRoute": {
+    "metres": 0.707,
+    "ok": true,
+    "expanded": 2,
+    "ms": 0.825
+   },
+   "freshWater60m": 82,
+   "nearestFresh": {
+    "metres": 9.183,
+    "depth": 1.347,
+    "current": 0.475,
+    "route": {
+     "ok": true,
+     "metres": 10.57,
+     "expanded": 137,
+     "ms": 47.675
+    }
+   },
+   "nearestSaltM": 11.689,
+   "queryMs": {
+    "food40": 7.397,
+    "drink60": 0.095
+   }
+  },
+  "Fern-F": {
+   "region": "F",
+   "food40m": {
+    "total": 96,
+    "berry": 83,
+    "nut": 13,
+    "nearestM": 3.44
+   },
+   "nearestBerryRoute": {
+    "metres": 4.207,
+    "ok": true,
+    "expanded": 28,
+    "ms": 7.527
+   },
+   "freshWater60m": 139,
+   "nearestFresh": {
+    "metres": 19.786,
+    "depth": 0.07,
+    "current": 0.4,
+    "route": {
+     "ok": true,
+     "metres": 19.238,
+     "expanded": 242,
+     "ms": 48.822
+    }
+   },
+   "nearestSaltM": 32.457,
+   "queryMs": {
+    "food40": 8.907,
+    "drink60": 152.735
+   }
+  },
+  "Deer-F": {
+   "region": "F",
+   "food40m": {
+    "total": 92,
+    "berry": 80,
+    "nut": 12,
+    "nearestM": 2.401
+   },
+   "nearestBerryRoute": {
+    "metres": 2.207,
+    "ok": true,
+    "expanded": 10,
+    "ms": 2.935
+   },
+   "freshWater60m": 136,
+   "nearestFresh": {
+    "metres": 19.566,
+    "depth": 0.07,
+    "current": 0.4,
+    "route": {
+     "ok": true,
+     "metres": 18.825,
+     "expanded": 208,
+     "ms": 42.737
+    }
+   },
+   "nearestSaltM": 30.473,
+   "queryMs": {
+    "food40": 2.128,
+    "drink60": 0.144
+   }
+  },
+  "Kin-B1": {
+   "region": "B",
+   "food40m": {
+    "total": 72,
+    "berry": 72,
+    "nut": 0,
+    "nearestM": 7.828
+   },
+   "nearestBerryRoute": {
+    "metres": 14.189,
+    "ok": true,
+    "expanded": 210,
+    "ms": 54.519
+   },
+   "freshWater60m": 262,
+   "nearestFresh": {
+    "metres": 15.691,
+    "depth": 0.648,
+    "current": 0.634,
+    "route": {
+     "ok": true,
+     "metres": 30.217,
+     "expanded": 503,
+     "ms": 117.059
+    }
+   },
+   "nearestSaltM": 42.304,
+   "queryMs": {
+    "food40": 141.847,
+    "drink60": 364.837
+   }
+  },
+  "Kin-B2": {
+   "region": "B",
+   "food40m": {
+    "total": 72,
+    "berry": 72,
+    "nut": 0,
+    "nearestM": 7.791
+   },
+   "nearestBerryRoute": {
+    "metres": 8.035,
+    "ok": true,
+    "expanded": 80,
+    "ms": 22.535
+   },
+   "freshWater60m": 265,
+   "nearestFresh": {
+    "metres": 16.583,
+    "depth": 1.091,
+    "current": 0.634,
+    "route": {
+     "ok": true,
+     "metres": 31.453,
+     "expanded": 545,
+     "ms": 143.357
+    }
+   },
+   "nearestSaltM": 43.733,
+   "queryMs": {
+    "food40": 4.741,
+    "drink60": 7.879
+   }
+  }
+ },
+ "latency": {
+  "foodNear9mCold": {
+   "n": 400,
+   "p50": 0.276,
+   "p95": 9.75,
+   "max": 73.72
+  },
+  "foodNear9mWarm": {
+   "n": 400,
+   "p50": 0.011,
+   "p95": 0.039,
+   "max": 0.105
+  },
+  "drinkNear40mCold": {
+   "n": 400,
+   "p50": 3.27,
+   "p95": 15.013,
+   "max": 185.854
+  },
+  "drinkNear40mWarm": {
+   "n": 400,
+   "p50": 0.022,
+   "p95": 0.111,
+   "max": 0.171
+  },
+  "sourceById": {
+   "n": 400,
+   "p50": 0.012,
+   "p95": 0.04,
+   "max": 0.144
+  },
+  "s1Reference": {
+   "floraScanMs": 6300,
+   "walkRouteAStarMs": 13000,
+   "note": "S1 worst cases (docs/FOOD_SURVIVAL_AUDIT.md)"
+  }
+ },
+ "perf": {
+  "rssMB": 462.52,
+  "heapMB": 87.364
+ },
+ "checkpoint": {
+  "uninterruptedHash": "b39a8b22dfb5feb5f28c757cca5427a6019e97e86f75e0b2f85069fe6ec57200",
+  "restoredHash": "b39a8b22dfb5feb5f28c757cca5427a6019e97e86f75e0b2f85069fe6ec57200",
+  "identical": true,
+  "bytes": 35620,
+  "survivalBytes": 4060,
+  "restoreMs": 2.044
+ }
+}

@@ -11,6 +11,8 @@ import { actors as humanoids, forest, profileName, quality } from './art';
 import * as T from 'three';
 import { SphericalWorld, normal, tangent, type V } from './geometry';
 import type { View } from './simulation';
+import { ModelWorld } from '../biosphere/authority';
+import { sourceById } from '../survival/resources';
 import { cargoCatalog, vesselProfile, type HullPoint, type VesselType } from '../transport/catalog';
 const palette: Record<string, number> = {
   mountain: 0xd9cab3,
@@ -663,6 +665,23 @@ export function render(
     [-0.7, 0, 0],
     [0, 0, 0.7],
   ];
+  // natural8 (S2): harvested-bare berry bushes lose their fruit on screen.
+  // The view carries [placement id, units] for depleted sources only.
+  let foodKey = '';
+  let bareShown = 0;
+  function drawFood(all: View[]) {
+    const food = all.flatMap((r) => r.food ?? []);
+    const key = food.filter(([, u]) => u === 0).map(([id]) => id).join(',');
+    if (key === foodKey) return;
+    foodKey = key;
+    const bare = food
+      .filter(([, u]) => u === 0)
+      .map(([id]) => (w instanceof ModelWorld ? sourceById(w, id) : undefined))
+      .filter((x) => x && x.kind === 'berry-bush')
+      .map((x) => x!.position);
+    bareShown = bare.length;
+    tiles!.setBare(bare);
+  }
   function drawStores(all: View[]) {
     const seen = new Set<string>();
     for (const r of all)
@@ -927,6 +946,7 @@ export function render(
     if (library && exploration) drawWildlife(all, time);
     if (library && exploration) drawVessels(all, time);
     if (library && exploration) drawStores(all);
+    if (tiles && exploration) drawFood(all);
     // Camera target: an NPC, or (M2R.1 observers) a wild animal or a vessel.
     const g = actors.get(name) ?? wild.get(name)?.g ?? hulls.get(name)?.g;
     shadow.visible = false;
@@ -1270,6 +1290,8 @@ export function render(
     /** Rendered direction of an actor (presentation, for evidence tooling). */
     /** Wildlife presentation poses (evidence tooling). */
     wildlife: () => wildPoses(),
+    /** natural8: berry bushes drawn bare (from the public food view). */
+    food: () => ({ bare: bareShown, hiddenFruitInstances: tiles?.hiddenFruit() ?? 0 }),
     /** Vessel presentation poses (evidence tooling). */
     vessels: () => vesselPoses(),
     /** Boarding / landing transition length (ms; evidence tooling slows it to capture it). */

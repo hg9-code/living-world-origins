@@ -1,5 +1,30 @@
 # Changelog
 
+## Phase 12A-S2 · Grounded food, water and survival (natural8)
+
+- **natural8** = natural7 + `survival-1` + `forage-1` + `fauna-diet-1` (`src/biosphere/authority.ts`). natural5, natural6 and natural7 are unchanged: their state digests after 100–150 ticks are identical to main (`docs/performance/s2/legacy-digests.json`, pinned in a test). Host (`--world natural8`), migration CLI (`--model natural8`), host check and the browser demo accept it.
+- **Rules** (`src/survival/rules.ts`): frozen tables. Hunger 0 → 1 in 1800 ticks, thirst in 1200; per-item nutrition; drinking relief 0.45; reach 1 m (harvest) and 1.2 m (drink); carry ≤ 3 kg; walking energy recalibrated to about 200 m per charge. Legacy rates are kept for reference.
+- **Food resources** (`src/survival/resources.ts`): `berry-01` bushes (berries) and `oak-01`/`oak-02` (nuts) are food sources keyed by flora placement id.
+  - Lazy per-cell lookup; depletion and regrowth deltas only; exclusive `take`.
+  - Regrowth depends on season, temperature, rainfall, fresh water and soil.
+  - Per-cell grazing pools (grass, browse, seed, shore).
+- **Water** (`src/survival/water.ts`): drink points on standable banks of fresh terrain water (depth > 0.05 m, safe current); the sea is refused; water within arm's reach; bounded A* `reach` for reports.
+- **Actions**: `harvest` and `eat` in `ProposedAction` and the safety gate (plant food only).
+  - Harvest is validated (exists, edible, perceived, within reach, units > 0, own region, carry limit, terrain); so are eat and drink.
+  - Every NPC policy (pinned, grazer, orbit, survey, directed) evolves vitals; this fixes Nova's frozen vitals.
+  - Every move is checked against `authority.blocked`.
+- **Inventory** (`src/survival/inventory.ts`): `Actor.carry` with cargo-1 entries. Transport commands `stow` and `ration`; conservation counts carries; units leave the totals only when eaten (`foodVoyageScenario`).
+- **Observation v2 and forage-1** (`src/survival/forage.ts`, `step.ts`): plants and drinkable banks by hue within sight, fresh water heard within 60 m (hydrology river and lake cells, not bank samples), carry summary, recalled drink and harvest places; cue values learned per hue; obstacle following by touch. No coordinates, ids or stocks reach the policy.
+- **Animals** (`fauna-diet-1`, `src/biosphere/wildlife.ts`): hunger and thirst per species, grazing biomass, berries for hares, deer and choughs, seeds for finches, shore food and brackish water for gulls; water from fresh forage (moisture); feeding only on the ground; no energy from resting while starving; dehydrated or starved animals die (natural cause); births require a well-fed adult.
+- **Authority** (`src/survival/record.ts`): per-region fence on food, biomass, carry, need changes and movement; settlement of item ids and totals; the 16-entry event log.
+- **Migration**: natural7 → natural8 (reported; identities, minds, memory, vitals, wildlife and fleet unchanged). natural8 → natural7 only when nothing was harvested, grazed, carried or learned.
+- **Rewards** (`src/survival/reward.ts`): `survival-reward-1` and a reproducible episode descriptor; the legacy reward is unchanged; no training.
+- **Rendering**: bare berry bushes drawn without their fruit, from the public food view (presentation only; re-applied after LOD rebuilds).
+- **Tools**: `scripts/audit/s2-survival.mjs`, `scripts/s2-scenarios.mjs`, `scripts/check-s2-visual.py`; `check-world-migration.mjs natural8`; `check-host.mjs --world natural8`.
+- **Tests**: `tests/s2-survival.test.ts` (15 tests).
+- **Distributed host**: the natural8 host check (`check-host.mjs --world natural8 --radius 128`) first failed at live migration: a newly promoted leader spent about 8 s on its first tick (cold 60 m bank scans) and lost its 2.2 s lease. Heard water now comes from the hydrology, and fresh-only bank queries skip cells far from rivers and lakes (same points). The cold first tick in a fresh process is about 2.3 s (natural7: 0.7 s). The host check passes 12/12, twice in a row.
+- **Known pre-existing limitation found**: on vessels-2, `unload` without a target fails at sealing while the unloader's own landing reservation (20 ticks) covers the default spot. The scenario waits for the reservation to expire.
+
 ## Phase 12A-S1 · Food, water, foraging and survival audit (no rule changes)
 
 - Audit of NPC and animal survival on natural5/6/7: [docs/FOOD_SURVIVAL_AUDIT.md](docs/FOOD_SURVIVAL_AUDIT.md), [test matrix](docs/FOOD_SURVIVAL_TEST_MATRIX.md), [S2 plan](docs/FOOD_SURVIVAL_S2_PLAN.md).

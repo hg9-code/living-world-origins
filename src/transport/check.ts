@@ -181,6 +181,9 @@ export function validateTransport(p: TPlanet, neighbours: (f: TRegion["id"]) => 
       for (const e of s.items) entry(e, false, units, itemIds);
     }
   }
+  // survival-1 (natural8, S2): food an actor carries is part of the same
+  // conservation (harvests add units, eating removes them).
+  for (const r of p.regions) for (const a of r.actors) for (const e of a.carry ?? []) entry(e, false, units, itemIds);
   for (const id of itemIds) top = Math.max(top, Number(id.split("-")[1]));
   ok(t.next >= top, "id counter behind ids");
   // Conservation: every unit of every type is in exactly one store or hold.

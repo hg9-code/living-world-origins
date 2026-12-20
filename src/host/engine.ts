@@ -14,7 +14,9 @@ import {
   type WorldModel,
 } from '../biosphere/authority';
 import { migrateWorld, type MigrationPolicy } from '../planet/world-migration';
-import { initial, borders, simulate, publicView } from '../planet/simulation';
+import { initial, borders, simulate, publicView, ledgers } from '../planet/simulation';
+import { fenceSurvival, settle } from '../survival/record';
+import { emptyMemory } from '../survival/forage';
 import { wildlifeTurnover } from '../biosphere/wildlife';
 import { worldOf } from '../biosphere/authority';
 import { region as faceOf } from '../planet/geometry';
@@ -38,6 +40,7 @@ import {
   expectedContinents,
   addWildlife,
   addTransport,
+  addSurvival,
   planetModel,
   RegionSnapshotManager,
   type Planet,
@@ -112,6 +115,7 @@ export async function engine(checkpoint: string, options: { planner?: PlanExecut
       if (world.model?.fauna) addWildlife(p);
       if (world.model?.transport) addTransport(p);
       upgradeMinds(p);
+      if (world.model?.survival) addSurvival(p);
       if (ecology) {
         p.life = initialize(p.regions);
         for (const r of p.regions)
@@ -161,7 +165,22 @@ export async function engine(checkpoint: string, options: { planner?: PlanExecut
         p.regions.forEach((r, i) =>
           RegionAuthorityManager.fence(prior[i], r, r.owner),
         );
+      if (p.survival) {
+        // survival-1 (S2): bounded food, biomass, carry and need changes per
+        // region, then item ids, unit totals and counters at planet level.
+        const { seed, radius } = p.regions[0];
+        const w = worldOf(radius, seed, planetModel(p));
+        p.regions.forEach((r, i) => fenceSurvival(prior[i], r, w));
+        settle(p.regions, p.regions.map((r) => ledgers.get(r)), p.transport!, p.survival);
+      }
       if (p.life) turnover(p);
+      if (p.survival)
+        for (const r of p.regions)
+          for (const a of r.actors) {
+            // Ecology births (deer) join with an empty carry and memory.
+            a.carry ??= [];
+            a.forage ??= emptyMemory();
+          }
       if (p.fauna) wildlifeTurnover(p.regions, p.fauna);
       if (p.transport) {
         const before = structuredClone({ regions: prior });
@@ -211,6 +230,7 @@ export async function engine(checkpoint: string, options: { planner?: PlanExecut
         regions: p.regions.map(publicView),
         census: census(p),
         ...(p.life ? { ecology: report(p) } : {}),
+        ...(p.survival ? { survival: { stats: p.survival.stats, log: p.survival.log } } : {}),
         seasons: p.regions.map((r) => seasonAt(r.tick, r.seed, r.id).season),
       };
     },

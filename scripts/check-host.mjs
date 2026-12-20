@@ -73,6 +73,20 @@ const expectedRules = {
     transport: 'vessels-2',
     cargo: 'cargo-1',
   },
+  natural8: {
+    geography: 'continents-5',
+    terrain: 'relief-3',
+    collision: 'trunks-4',
+    ecosystem: 'ecosystems-2',
+    species: 'species-2',
+    fauna: 'wildlife-1',
+    population: 'founders-1',
+    transport: 'vessels-2',
+    cargo: 'cargo-1',
+    survival: 'survival-1',
+    forage: 'forage-1',
+    diet: 'fauna-diet-1',
+  },
 }[worldName];
 /** Continent records seen on the first host (continents-3 worlds). */
 let continentsSeen;

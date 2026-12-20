@@ -1,0 +1,2794 @@
+{
+ "quality": "DESKTOP_HIGH",
+ "errors": [],
+ "views": {
+  "v01-npc-sees-bush": {
+   "tick": 199,
+   "label": "NPC sees a berry bush (\u224830 ticks before harvest)",
+   "focus": "Kin-B1",
+   "target": "B:shrub:136:172",
+   "event": {
+    "tick": 228,
+    "kind": "harvest",
+    "entity": "Kin-B1",
+    "target": "B:shrub:136:172",
+    "detail": "1 berries"
+   },
+   "food": {
+    "depleted": [
+     [
+      "E:shrub:187:89",
+      2
+     ],
+     [
+      "E:tree:89:45",
+      0
+     ],
+     [
+      "E:tree:90:43",
+      0
+     ],
+     [
+      "W:shrub:11:70",
+      0
+     ],
+     [
+      "W:shrub:8:72",
+      0
+     ],
+     [
+      "B:shrub:129:163",
+      0
+     ]
+    ],
+    "survival": {
+     "stats": {
+      "harvests": 24,
+      "meals": 18,
+      "drinks": 0,
+      "refused": 33,
+      "regrown": 1,
+      "poolsRegrown": 102,
+      "grazed": 0,
+      "browsed": 0,
+      "birdFeeds": 190,
+      "animalDrinks": 0
+     },
+     "log": [
+      {
+       "tick": 97,
+       "kind": "harvest",
+       "entity": "Kin-B1",
+       "target": "B:shrub:129:163",
+       "detail": "1 berries"
+      },
+      {
+       "tick": 98,
+       "kind": "eat",
+       "entity": "Kin-A2",
+       "target": "Item-17",
+       "detail": "1 berries"
+      },
+      {
+       "tick": 98,
+       "kind": "eat",
+       "entity": "Kin-B1",
+       "target": "Item-18",
+       "detail": "1 berries"
+      },
+      {
+       "tick": 99,
+       "kind": "refused:harvest",
+       "entity": "Kin-B1",
+       "target": "",
+       "detail": "no food left on B:shrub:129:163"
+      },
+      {
+       "tick": 100,
+       "kind": "refused:harvest",
+       "entity": "Kin-B1",
+       "target": "",
+       "detail": "no food left on B:shrub:129:163"
+      },
+      {
+       "tick": 112,
+       "kind": "refused:harvest",
+       "entity": "Kin-B2",
+       "target": "",
+       "detail": "no food left on B:shrub:129:163"
+      },
+      {
+       "tick": 113,
+       "kind": "refused:harvest",
+       "entity": "Kin-B2",
+       "target": "",
+       "detail": "no food left on B:shrub:129:163"
+      },
+      {
+       "tick": 147,
+       "kind": "harvest",
+       "entity": "Kin-A2",
+       "target": "W:shrub:11:70",
+       "detail": "1 berries"
+      },
+      {
+       "tick": 154,
+       "kind": "harvest",
+       "entity": "Kin-A1",
+       "target": "W:shrub:8:72",
+       "detail": "1 berries"
+      },
+      {
+       "tick": 160,
+       "kind": "bird-feed",
+       "entity": "Bird-16",
+       "target": "cell:2412",
+       "detail": "seed 0.010"
+      },
+      {
+       "tick": 170,
+       "kind": "bird-feed",
+       "entity": "Bird-16",
+       "target": "cell:2412",
+       "detail": "seed 0.010"
+      },
+      {
+       "tick": 180,
+       "kind": "bird-feed",
+       "entity": "Bird-16",
+       "target": "cell:2412",
+       "detail": "seed 0.010"
+      },
+      {
+       "tick": 184,
+       "kind": "refused:harvest",
+       "entity": "Kin-C2",
+       "target": "",
+       "detail": "no food left on E:tree:90:43"
+      },
+      {
+       "tick": 185,
+       "kind": "refused:harvest",
+       "entity": "Kin-C2",
+       "target": "",
+       "detail": "no food left on E:tree:90:43"
+      },
+      {
+       "tick": 190,
+       "kind": "bird-feed",
+       "entity": "Bird-16",
+       "target": "cell:2412",
+       "detail": "seed 0.010"
+      },
+      {
+       "tick": 199,
+       "kind": "harvest",
+       "entity": "Kin-C1",
+       "target": "E:shrub:187:89",
+       "detail": "1 berries"
+      }
+     ]
+    },
+    "rendered": {
+     "bare": 3,
+     "hiddenFruitInstances": 1
+    }
+   },
+   "convergedS": 60.96669999998808,
+   "summary": "DESKTOP_HIGH \u00b7 1.40\u00d7 \u00b7 298 draws \u00b7 RAF p50/p95 850.0/1716.6 ms",
+   "fps": 9,
+   "triangles": 178648,
+   "heapMB": 54.168701171875
+  },
+  "v02-npc-approaches": {
+   "tick": 221,
+   "label": "NPC approaches (\u22488 ticks before harvest)",
+   "focus": "Kin-B1",
+   "target": "B:shrub:136:172",
+   "event": {
+    "tick": 228,
+    "kind": "harvest",
+    "entity": "Kin-B1",
+    "target": "B:shrub:136:172",
+    "detail": "1 berries"
+   },
+   "food": {
+    "depleted": [
+     [
+      "E:shrub:187:89",
+      1
+     ],
+     [
+      "E:tree:89:45",
+      0
+     ],
+     [
+      "E:tree:90:43",
+      0
+     ],
+     [
+      "W:shrub:11:70",
+      0
+     ],
+     [
+      "W:shrub:8:72",
+      0
+     ],
+     [
+      "B:shrub:129:163",
+      0
+     ]
+    ],
+    "survival": {
+     "stats": {
+      "harvests": 25,
+      "meals": 20,
+      "drinks": 0,
+      "refused": 35,
+      "regrown": 1,
+      "poolsRegrown": 111,
+      "grazed": 0,
+      "browsed": 0,
+      "birdFeeds": 247,
+      "animalDrinks": 0
+     },
+     "log": [
+      {
+       "tick": 184,
+       "kind": "refused:harvest",
+       "entity": "Kin-C2",
+       "target": "",
+       "detail": "no food left on E:tree:90:43"
+      },
+      {
+       "tick": 185,
+       "kind": "refused:harvest",
+       "entity": "Kin-C2",
+       "target": "",
+       "detail": "no food left on E:tree:90:43"
+      },
+      {
+       "tick": 190,
+       "kind": "bird-feed",
+       "entity": "Bird-16",
+       "target": "cell:2412",
+       "detail": "seed 0.010"
+      },
+      {
+       "tick": 199,
+       "kind": "harvest",
+       "entity": "Kin-C1",
+       "target": "E:shrub:187:89",
+       "detail": "1 berries"
+      },
+      {
+       "tick": 200,
+       "kind": "harvest",
+       "entity": "Kin-C1",
+       "target": "E:shrub:187:89",
+       "detail": "1 berries"
+      },
+      {
+       "tick": 200,
+       "kind": "eat",
+       "entity": "Kin-A1",
+       "target": "Item-20",
+       "detail": "1 berries"
+      },
+      {
+       "tick": 200,
+       "kind": "eat",
+       "entity": "Kin-A2",
+       "target": "Item-19",
+       "detail": "1 berries"
+      },
+      {
+       "tick": 200,
+       "kind": "bird-feed",
+       "entity": "Bird-16",
+       "target": "cell:2412",
+       "detail": "seed 0.010"
+      },
+      {
+       "tick": 201,
+       "kind": "refused:harvest",
+       "entity": "Kin-C1",
+       "target": "",
+       "detail": "carry limit 3 kg"
+      },
+      {
+       "tick": 203,
+       "kind": "refused:harvest",
+       "entity": "Kin-C1",
+       "target": "",
+       "detail": "carry limit 3 kg"
+      },
+      {
+       "tick": 210,
+       "kind": "bird-feed",
+       "entity": "Bird-17",
+       "target": "cell:2109",
+       "detail": "seed 0.010"
+      },
+      {
+       "tick": 210,
+       "kind": "bird-feed",
+       "entity": "Bird-16",
+       "target": "cell:2412",
+       "detail": "seed 0.010"
+      },
+      {
+       "tick": 210,
+       "kind": "bird-feed",
+       "entity": "Bird-18",
+       "target": "cell:6233",
+       "detail": "seed 0.010"
+      },
+      {
+       "tick": 220,
+       "kind": "bird-feed",
+       "entity": "Bird-19",
+       "target": "cell:50",
+       "detail": "seed 0.010"
+      },
+      {
+       "tick": 220,
+       "kind": "bird-feed",
+       "entity": "Bird-17",
+       "target": "cell:2109",
+       "detail": "seed 0.010"
+      },
+      {
+       "tick": 220,
+       "kind": "bird-feed",
+       "entity": "Bird-18",
+       "target": "cell:6233",
+       "detail": "seed 0.010"
+      }
+     ]
+    },
+    "rendered": {
+     "bare": 3,
+     "hiddenFruitInstances": 1
+    }
+   },
+   "convergedS": 3.289600000023842,
+   "summary": "DESKTOP_HIGH \u00b7 1.40\u00d7 \u00b7 293 draws \u00b7 RAF p50/p95 866.6/1850.0 ms",
+   "fps": 14,
+   "triangles": 178220,
+   "heapMB": 54.168701171875
+  },
+  "v03-npc-harvests": {
+   "tick": 228,
+   "label": "NPC harvests one unit",
+   "focus": "Kin-B1",
+   "target": "B:shrub:136:172",
+   "event": {
+    "tick": 228,
+    "kind": "harvest",
+    "entity": "Kin-B1",
+    "target": "B:shrub:136:172",
+    "detail": "1 berries"
+   },
+   "food": {
+    "depleted": [
+     [
+      "E:shrub:187:89",
+      1
+     ],
+     [
+      "E:tree:89:45",
+      0
+     ],
+     [
+      "E:tree:90:43",
+      0
+     ],
+     [
+      "W:shrub:11:70",
+      0
+     ],
+     [
+      "W:shrub:8:72",
+      0
+     ],
+     [
+      "B:shrub:129:163",
+      0
+     ],
+     [
+      "B:shrub:136:172",
+      2
+     ]
+    ],
+    "survival": {
+     "stats": {
+      "harvests": 26,
+      "meals": 20,
+      "drinks": 0,
+      "refused": 35,
+      "regrown": 1,
+      "poolsRegrown": 111,
+      "grazed": 0,
+      "browsed": 0,
+      "birdFeeds": 265,
+      "animalDrinks": 0
+     },
+     "log": [
+      {
+       "tick": 185,
+       "kind": "refused:harvest",
+       "entity": "Kin-C2",
+       "target": "",
+       "detail": "no food left on E:tree:90:43"
+      },
+      {
+       "tick": 190,
+       "kind": "bird-feed",
+       "entity": "Bird-16",
+       "target": "cell:2412",
+       "detail": "seed 0.010"
+      },
+      {
+       "tick": 199,
+       "kind": "harvest",
+       "entity": "Kin-C1",
+       "target": "E:shrub:187:89",
+       "detail": "1 berries"
+      },
+      {
+       "tick": 200,
+       "kind": "harvest",
+       "entity": "Kin-C1",
+       "target": "E:shrub:187:89",
+       "detail": "1 berries"
+      },
+      {
+       "tick": 200,
+       "kind": "eat",
+       "entity": "Kin-A1",
+       "target": "Item-20",
+       "detail": "1 berries"
+      },
+      {
+       "tick": 200,
+       "kind": "eat",
+       "entity": "Kin-A2",
+       "target": "Item-19",
+       "detail": "1 berries"
+      },
+      {
+       "tick": 200,
+       "kind": "bird-feed",
+       "entity": "Bird-16",
+       "target": "cell:2412",
+       "detail": "seed 0.010"
+      },
+      {
+       "tick": 201,
+       "kind": "refused:harvest",
+       "entity": "Kin-C1",
+       "target": "",
+       "detail": "carry limit 3 kg"
+      },
+      {
+       "tick": 203,
+       "kind": "refused:harvest",
+       "entity": "Kin-C1",
+       "target": "",
+       "detail": "carry limit 3 kg"
+      },
+      {
+       "tick": 210,
+       "kind": "bird-feed",
+       "entity": "Bird-17",
+       "target": "cell:2109",
+       "detail": "seed 0.010"
+      },
+      {
+       "tick": 210,
+       "kind": "bird-feed",
+       "entity": "Bird-16",
+       "target": "cell:2412",
+       "detail": "seed 0.010"
+      },
+      {
+       "tick": 210,
+       "kind": "bird-feed",
+       "entity": "Bird-18",
+       "target": "cell:6233",
+       "detail": "seed 0.010"
+      },
+      {
+       "tick": 220,
+       "kind": "bird-feed",
+       "entity": "Bird-19",
+       "target": "cell:50",
+       "detail": "seed 0.010"
+      },
+      {
+       "tick": 220,
+       "kind": "bird-feed",
+       "entity": "Bird-17",
+       "target": "cell:2109",
+       "detail": "seed 0.010"
+      },
+      {
+       "tick": 220,
+       "kind": "bird-feed",
+       "entity": "Bird-18",
+       "target": "cell:6233",
+       "detail": "seed 0.010"
+      },
+      {
+       "tick": 228,
+       "kind": "harvest",
+       "entity": "Kin-B1",
+       "target": "B:shrub:136:172",
+       "detail": "1 berries"
+      }
+     ]
+    },
+    "rendered": {
+     "bare": 3,
+     "hiddenFruitInstances": 1
+    }
+   },
+   "convergedS": 0.006099999994039536,
+   "summary": "DESKTOP_HIGH \u00b7 1.40\u00d7 \u00b7 284 draws \u00b7 RAF p50/p95 883.3/1899.9 ms",
+   "fps": 15,
+   "triangles": 178798,
+   "heapMB": 54.168701171875
+  },
+  "v04-bush-depleted": {
+   "tick": 150,
+   "label": "Berry bush harvested bare (units 0)",
+   "focus": null,
+   "target": "B:shrub:129:163",
+   "event": null,
+   "food": {
+    "depleted": [
+     [
+      "E:tree:89:45",
+      0
+     ],
+     [
+      "E:tree:90:43",
+      0
+     ],
+     [
+      "W:shrub:11:70",
+      0
+     ],
+     [
+      "W:shrub:8:72",
+      0
+     ],
+     [
+      "B:shrub:129:163",
+      0
+     ]
+    ],
+    "survival": {
+     "stats": {
+      "harvests": 22,
+      "meals": 18,
+      "drinks": 0,
+      "refused": 31,
+      "regrown": 0,
+      "poolsRegrown": 93,
+      "grazed": 0,
+      "browsed": 0,
+      "birdFeeds": 149,
+      "animalDrinks": 0
+     },
+     "log": [
+      {
+       "tick": 91,
+       "kind": "refused:harvest",
+       "entity": "Fern-E",
+       "target": "",
+       "detail": "carry limit 3 kg"
+      },
+      {
+       "tick": 92,
+       "kind": "eat",
+       "entity": "Fern-E",
+       "target": "Item-8",
+       "detail": "1 nuts"
+      },
+      {
+       "tick": 92,
+       "kind": "eat",
+       "entity": "Kin-C1",
+       "target": "Item-11",
+       "detail": "1 nuts"
+      },
+      {
+       "tick": 93,
+       "kind": "harvest",
+       "entity": "Kin-A2",
+       "target": "W:shrub:11:70",
+       "detail": "1 berries"
+      },
+      {
+       "tick": 94,
+       "kind": "eat",
+       "entity": "Kin-A2",
+       "target": "Item-15",
+       "detail": "1 berries"
+      },
+      {
+       "tick": 95,
+       "kind": "harvest",
+       "entity": "Kin-A2",
+       "target": "W:shrub:11:70",
+       "detail": "1 berries"
+      },
+      {
+       "tick": 96,
+       "kind": "eat",
+       "entity": "Kin-A2",
+       "target": "Item-16",
+       "detail": "1 berries"
+      },
+      {
+       "tick": 97,
+       "kind": "harvest",
+       "entity": "Kin-A2",
+       "target": "W:shrub:11:70",
+       "detail": "1 berries"
+      },
+      {
+       "tick": 97,
+       "kind": "harvest",
+       "entity": "Kin-B1",
+       "target": "B:shrub:129:163",
+       "detail": "1 berries"
+      },
+      {
+       "tick": 98,
+       "kind": "eat",
+       "entity": "Kin-A2",
+       "target": "Item-17",
+       "detail": "1 berries"
+      },
+      {
+       "tick": 98,
+       "kind": "eat",
+       "entity": "Kin-B1",
+       "target": "Item-18",
+       "detail": "1 berries"
+      },
+      {
+       "tick": 99,
+       "kind": "refused:harvest",
+       "entity": "Kin-B1",
+       "target": "",
+       "detail": "no food left on B:shrub:129:163"
+      },
+      {
+       "tick": 100,
+       "kind": "refused:harvest",
+       "entity": "Kin-B1",
+       "target": "",
+       "detail": "no food left on B:shrub:129:163"
+      },
+      {
+       "tick": 112,
+       "kind": "refused:harvest",
+       "entity": "Kin-B2",
+       "target": "",
+       "detail": "no food left on B:shrub:129:163"
+      },
+      {
+       "tick": 113,
+       "kind": "refused:harvest",
+       "entity": "Kin-B2",
+       "target": "",
+       "detail": "no food left on B:shrub:129:163"
+      },
+      {
+       "tick": 147,
+       "kind": "harvest",
+       "entity": "Kin-A2",
+       "target": "W:shrub:11:70",
+       "detail": "1 berries"
+      }
+     ]
+    },
+    "rendered": {
+     "bare": 3,
+     "hiddenFruitInstances": 1
+    }
+   },
+   "convergedS": 17.12559999999404,
+   "summary": "DESKTOP_HIGH \u00b7 1.40\u00d7 \u00b7 300 draws \u00b7 RAF p50/p95 899.9/1899.9 ms",
+   "fps": 7,
+   "triangles": 183429,
+   "heapMB": 54.168701171875
+  },
+  "v05-npc-eats": {
+   "tick": 3,
+   "label": "NPC eats harvested berries",
+   "focus": "Kin-A1",
+   "target": null,
+   "event": {
+    "tick": 3,
+    "kind": "eat",
+    "entity": "Kin-A1",
+    "target": "Item-1",
+    "detail": "1 berries"
+   },
+   "food": {
+    "depleted": [
+     [
+      "W:shrub:8:72",
+      2
+     ]
+    ],
+    "survival": {
+     "stats": {
+      "harvests": 1,
+      "meals": 1,
+      "drinks": 0,
+      "refused": 0,
+      "regrown": 0,
+      "poolsRegrown": 0,
+      "grazed": 0,
+      "browsed": 0,
+      "birdFeeds": 34,
+      "animalDrinks": 0
+     },
+     "log": [
+      {
+       "tick": 2,
+       "kind": "harvest",
+       "entity": "Kin-A1",
+       "target": "W:shrub:8:72",
+       "detail": "1 berries"
+      },
+      {
+       "tick": 3,
+       "kind": "eat",
+       "entity": "Kin-A1",
+       "target": "Item-1",
+       "detail": "1 berries"
+      }
+     ]
+    },
+    "rendered": {
+     "bare": 0,
+     "hiddenFruitInstances": 0
+    }
+   },
+   "convergedS": null,
+   "summary": "DESKTOP_HIGH \u00b7 1.40\u00d7 \u00b7 389 draws \u00b7 RAF p50/p95 600.0/1616.6 ms",
+   "fps": 5,
+   "triangles": 620770,
+   "heapMB": 54.168701171875
+  },
+  "v06-npc-drinks-river": {
+   "tick": 381,
+   "label": "NPC drinks at fresh water",
+   "focus": "Kin-B1",
+   "target": null,
+   "event": {
+    "tick": 381,
+    "kind": "drink",
+    "entity": "Kin-B1",
+    "target": "6458:33",
+    "detail": "0.06 m"
+   },
+   "food": {
+    "depleted": [
+     [
+      "E:shrub:187:89",
+      1
+     ],
+     [
+      "E:tree:89:45",
+      0
+     ],
+     [
+      "E:tree:90:43",
+      0
+     ],
+     [
+      "W:shrub:11:70",
+      1
+     ],
+     [
+      "W:shrub:8:72",
+      1
+     ],
+     [
+      "N:shrub:184:146",
+      0
+     ],
+     [
+      "F:shrub:98:113",
+      1
+     ],
+     [
+      "B:shrub:129:163",
+      1
+     ],
+     [
+      "B:shrub:136:172",
+      0
+     ]
+    ],
+    "survival": {
+     "stats": {
+      "harvests": 32,
+      "meals": 27,
+      "drinks": 1,
+      "refused": 35,
+      "regrown": 5,
+      "poolsRegrown": 491,
+      "grazed": 679,
+      "browsed": 0,
+      "birdFeeds": 676,
+      "animalDrinks": 2
+     },
+     "log": [
+      {
+       "tick": 340,
+       "kind": "bird-feed",
+       "entity": "Bird-28",
+       "target": "cell:4863",
+       "detail": "shore 0.020"
+      },
+      {
+       "tick": 340,
+       "kind": "bird-feed",
+       "entity": "Bird-29",
+       "target": "cell:5569",
+       "detail": "shore 0.020"
+      },
+      {
+       "tick": 350,
+       "kind": "bird-feed",
+       "entity": "Bird-19",
+       "target": "cell:4143",
+       "detail": "seed 0.010"
+      },
+      {
+       "tick": 350,
+       "kind": "bird-feed",
+       "entity": "Bird-26",
+       "target": "cell:4834",
+       "detail": "shore 0.020"
+      },
+      {
+       "tick": 350,
+       "kind": "bird-feed",
+       "entity": "Bird-28",
+       "target": "cell:4863",
+       "detail": "shore 0.020"
+      },
+      {
+       "tick": 350,
+       "kind": "bird-feed",
+       "entity": "Bird-29",
+       "target": "cell:5569",
+       "detail": "shore 0.020"
+      },
+      {
+       "tick": 360,
+       "kind": "bird-feed",
+       "entity": "Bird-23",
+       "target": "N:shrub:184:146",
+       "detail": "1 berries"
+      },
+      {
+       "tick": 360,
+       "kind": "bird-feed",
+       "entity": "Bird-19",
+       "target": "cell:4143",
+       "detail": "seed 0.010"
+      },
+      {
+       "tick": 360,
+       "kind": "bird-feed",
+       "entity": "Bird-26",
+       "target": "cell:4834",
+       "detail": "shore 0.020"
+      },
+      {
+       "tick": 370,
+       "kind": "bird-feed",
+       "entity": "Bird-19",
+       "target": "cell:4143",
+       "detail": "seed 0.010"
+      },
+      {
+       "tick": 379,
+       "kind": "harvest",
+       "entity": "Kin-C2",
+       "target": "E:shrub:187:89",
+       "detail": "1 berries"
+      },
+      {
+       "tick": 380,
+       "kind": "bird-feed",
+       "entity": "Bird-15",
+       "target": "cell:558",
+       "detail": "seed 0.010"
+      },
+      {
+       "tick": 380,
+       "kind": "eat",
+       "entity": "Kin-C2",
+       "target": "Item-28",
+       "detail": "1 berries"
+      },
+      {
+       "tick": 380,
+       "kind": "bird-feed",
+       "entity": "Bird-23",
+       "target": "N:shrub:184:146",
+       "detail": "1 berries"
+      },
+      {
+       "tick": 380,
+       "kind": "bird-feed",
+       "entity": "Bird-19",
+       "target": "cell:4143",
+       "detail": "seed 0.010"
+      },
+      {
+       "tick": 381,
+       "kind": "drink",
+       "entity": "Kin-B1",
+       "target": "6458:33",
+       "detail": "0.06 m"
+      }
+     ]
+    },
+    "rendered": {
+     "bare": 2,
+     "hiddenFruitInstances": 0
+    }
+   },
+   "convergedS": null,
+   "summary": "DESKTOP_HIGH \u00b7 1.40\u00d7 \u00b7 145 draws \u00b7 RAF p50/p95 800.0/1616.6 ms",
+   "fps": 21,
+   "triangles": 109358,
+   "heapMB": 54.168701171875
+  },
+  "v07-deer-grazes": {
+   "tick": 508,
+   "label": "Deer grazes",
+   "focus": "Deer-F",
+   "target": null,
+   "event": null,
+   "food": {
+    "depleted": [
+     [
+      "E:shrub:187:89",
+      1
+     ],
+     [
+      "E:tree:89:45",
+      0
+     ],
+     [
+      "E:tree:90:43",
+      0
+     ],
+     [
+      "W:shrub:11:70",
+      2
+     ],
+     [
+      "W:shrub:8:72",
+      2
+     ],
+     [
+      "N:shrub:184:146",
+      0
+     ],
+     [
+      "F:shrub:98:113",
+      2
+     ],
+     [
+      "B:shrub:129:163",
+      2
+     ],
+     [
+      "B:shrub:136:172",
+      1
+     ],
+     [
+      "B:shrub:141:179",
+      3
+     ]
+    ],
+    "survival": {
+     "stats": {
+      "harvests": 33,
+      "meals": 27,
+      "drinks": 3,
+      "refused": 35,
+      "regrown": 10,
+      "poolsRegrown": 832,
+      "grazed": 680,
+      "browsed": 0,
+      "birdFeeds": 884,
+      "animalDrinks": 2
+     },
+     "log": [
+      {
+       "tick": 440,
+       "kind": "bird-feed",
+       "entity": "Bird-14",
+       "target": "cell:1624",
+       "detail": "seed 0.010"
+      },
+      {
+       "tick": 450,
+       "kind": "bird-feed",
+       "entity": "Bird-14",
+       "target": "cell:1624",
+       "detail": "seed 0.010"
+      },
+      {
+       "tick": 460,
+       "kind": "bird-feed",
+       "entity": "Bird-14",
+       "target": "cell:1624",
+       "detail": "seed 0.010"
+      },
+      {
+       "tick": 460,
+       "kind": "bird-feed",
+       "entity": "Bird-28",
+       "target": "cell:3264",
+       "detail": "shore 0.020"
+      },
+      {
+       "tick": 470,
+       "kind": "bird-feed",
+       "entity": "Bird-14",
+       "target": "cell:1624",
+       "detail": "seed 0.010"
+      },
+      {
+       "tick": 470,
+       "kind": "bird-feed",
+       "entity": "Bird-28",
+       "target": "cell:3264",
+       "detail": "shore 0.020"
+      },
+      {
+       "tick": 480,
+       "kind": "bird-feed",
+       "entity": "Bird-14",
+       "target": "cell:1624",
+       "detail": "seed 0.010"
+      },
+      {
+       "tick": 480,
+       "kind": "bird-feed",
+       "entity": "Bird-28",
+       "target": "cell:3264",
+       "detail": "shore 0.020"
+      },
+      {
+       "tick": 480,
+       "kind": "bird-feed",
+       "entity": "Bird-17",
+       "target": "cell:6439",
+       "detail": "seed 0.010"
+      },
+      {
+       "tick": 486,
+       "kind": "harvest",
+       "entity": "Kin-B1",
+       "target": "B:shrub:141:179",
+       "detail": "1 berries"
+      },
+      {
+       "tick": 490,
+       "kind": "bird-feed",
+       "entity": "Bird-18",
+       "target": "cell:6233",
+       "detail": "seed 0.010"
+      },
+      {
+       "tick": 490,
+       "kind": "bird-feed",
+       "entity": "Bird-17",
+       "target": "cell:6439",
+       "detail": "seed 0.010"
+      },
+      {
+       "tick": 500,
+       "kind": "bird-feed",
+       "entity": "Bird-18",
+       "target": "cell:6233",
+       "detail": "seed 0.010"
+      },
+      {
+       "tick": 500,
+       "kind": "bird-feed",
+       "entity": "Bird-17",
+       "target": "cell:6439",
+       "detail": "seed 0.010"
+      },
+      {
+       "tick": 507,
+       "kind": "drink",
+       "entity": "Deer-F",
+       "target": "4963:here",
+       "detail": "0.08 m"
+      },
+      {
+       "tick": 508,
+       "kind": "graze",
+       "entity": "Deer-F",
+       "target": "cell:4963",
+       "detail": "grass 0.040"
+      }
+     ]
+    },
+    "rendered": {
+     "bare": 1,
+     "hiddenFruitInstances": 0
+    }
+   },
+   "convergedS": 106.28470000001788,
+   "summary": "DESKTOP_HIGH \u00b7 1.40\u00d7 \u00b7 364 draws \u00b7 RAF p50/p95 400.0/1616.5 ms",
+   "fps": 1,
+   "triangles": 535831,
+   "heapMB": 54.168701171875
+  },
+  "v08-ibex-feeds": {
+   "tick": 241,
+   "label": "Ibex feeds",
+   "focus": "Ibex-6",
+   "target": null,
+   "event": null,
+   "food": {
+    "depleted": [
+     [
+      "E:shrub:187:89",
+      1
+     ],
+     [
+      "E:tree:89:45",
+      0
+     ],
+     [
+      "E:tree:90:43",
+      0
+     ],
+     [
+      "W:shrub:11:70",
+      0
+     ],
+     [
+      "W:shrub:8:72",
+      0
+     ],
+     [
+      "B:shrub:129:163",
+      0
+     ],
+     [
+      "B:shrub:136:172",
+      0
+     ]
+    ],
+    "survival": {
+     "stats": {
+      "harvests": 28,
+      "meals": 23,
+      "drinks": 0,
+      "refused": 35,
+      "regrown": 1,
+      "poolsRegrown": 119,
+      "grazed": 4,
+      "browsed": 0,
+      "birdFeeds": 284,
+      "animalDrinks": 0
+     },
+     "log": [
+      {
+       "tick": 203,
+       "kind": "refused:harvest",
+       "entity": "Kin-C1",
+       "target": "",
+       "detail": "carry limit 3 kg"
+      },
+      {
+       "tick": 210,
+       "kind": "bird-feed",
+       "entity": "Bird-17",
+       "target": "cell:2109",
+       "detail": "seed 0.010"
+      },
+      {
+       "tick": 210,
+       "kind": "bird-feed",
+       "entity": "Bird-16",
+       "target": "cell:2412",
+       "detail": "seed 0.010"
+      },
+      {
+       "tick": 210,
+       "kind": "bird-feed",
+       "entity": "Bird-18",
+       "target": "cell:6233",
+       "detail": "seed 0.010"
+      },
+      {
+       "tick": 220,
+       "kind": "bird-feed",
+       "entity": "Bird-19",
+       "target": "cell:50",
+       "detail": "seed 0.010"
+      },
+      {
+       "tick": 220,
+       "kind": "bird-feed",
+       "entity": "Bird-17",
+       "target": "cell:2109",
+       "detail": "seed 0.010"
+      },
+      {
+       "tick": 220,
+       "kind": "bird-feed",
+       "entity": "Bird-18",
+       "target": "cell:6233",
+       "detail": "seed 0.010"
+      },
+      {
+       "tick": 228,
+       "kind": "harvest",
+       "entity": "Kin-B1",
+       "target": "B:shrub:136:172",
+       "detail": "1 berries"
+      },
+      {
+       "tick": 229,
+       "kind": "eat",
+       "entity": "Kin-B1",
+       "target": "Item-22",
+       "detail": "1 berries"
+      },
+      {
+       "tick": 230,
+       "kind": "bird-feed",
+       "entity": "Bird-19",
+       "target": "cell:50",
+       "detail": "seed 0.010"
+      },
+      {
+       "tick": 230,
+       "kind": "bird-feed",
+       "entity": "Bird-18",
+       "target": "cell:6233",
+       "detail": "seed 0.010"
+      },
+      {
+       "tick": 230,
+       "kind": "harvest",
+       "entity": "Kin-B1",
+       "target": "B:shrub:136:172",
+       "detail": "1 berries"
+      },
+      {
+       "tick": 231,
+       "kind": "eat",
+       "entity": "Kin-B1",
+       "target": "Item-23",
+       "detail": "1 berries"
+      },
+      {
+       "tick": 232,
+       "kind": "harvest",
+       "entity": "Kin-B1",
+       "target": "B:shrub:136:172",
+       "detail": "1 berries"
+      },
+      {
+       "tick": 233,
+       "kind": "eat",
+       "entity": "Kin-B1",
+       "target": "Item-24",
+       "detail": "1 berries"
+      },
+      {
+       "tick": 240,
+       "kind": "bird-feed",
+       "entity": "Bird-18",
+       "target": "cell:6233",
+       "detail": "seed 0.010"
+      }
+     ]
+    },
+    "rendered": {
+     "bare": 4,
+     "hiddenFruitInstances": 0
+    }
+   },
+   "convergedS": null,
+   "summary": "DESKTOP_HIGH \u00b7 1.40\u00d7 \u00b7 335 draws \u00b7 RAF p50/p95 766.7/2066.6 ms",
+   "fps": 8,
+   "triangles": 185455,
+   "heapMB": 54.168701171875
+  },
+  "v09-hare-forages": {
+   "tick": 241,
+   "label": "Hare forages",
+   "focus": "Hare-9",
+   "target": null,
+   "event": null,
+   "food": {
+    "depleted": [
+     [
+      "E:shrub:187:89",
+      1
+     ],
+     [
+      "E:tree:89:45",
+      0
+     ],
+     [
+      "E:tree:90:43",
+      0
+     ],
+     [
+      "W:shrub:11:70",
+      0
+     ],
+     [
+      "W:shrub:8:72",
+      0
+     ],
+     [
+      "B:shrub:129:163",
+      0
+     ],
+     [
+      "B:shrub:136:172",
+      0
+     ]
+    ],
+    "survival": {
+     "stats": {
+      "harvests": 28,
+      "meals": 23,
+      "drinks": 0,
+      "refused": 35,
+      "regrown": 1,
+      "poolsRegrown": 119,
+      "grazed": 4,
+      "browsed": 0,
+      "birdFeeds": 284,
+      "animalDrinks": 0
+     },
+     "log": [
+      {
+       "tick": 203,
+       "kind": "refused:harvest",
+       "entity": "Kin-C1",
+       "target": "",
+       "detail": "carry limit 3 kg"
+      },
+      {
+       "tick": 210,
+       "kind": "bird-feed",
+       "entity": "Bird-17",
+       "target": "cell:2109",
+       "detail": "seed 0.010"
+      },
+      {
+       "tick": 210,
+       "kind": "bird-feed",
+       "entity": "Bird-16",
+       "target": "cell:2412",
+       "detail": "seed 0.010"
+      },
+      {
+       "tick": 210,
+       "kind": "bird-feed",
+       "entity": "Bird-18",
+       "target": "cell:6233",
+       "detail": "seed 0.010"
+      },
+      {
+       "tick": 220,
+       "kind": "bird-feed",
+       "entity": "Bird-19",
+       "target": "cell:50",
+       "detail": "seed 0.010"
+      },
+      {
+       "tick": 220,
+       "kind": "bird-feed",
+       "entity": "Bird-17",
+       "target": "cell:2109",
+       "detail": "seed 0.010"
+      },
+      {
+       "tick": 220,
+       "kind": "bird-feed",
+       "entity": "Bird-18",
+       "target": "cell:6233",
+       "detail": "seed 0.010"
+      },
+      {
+       "tick": 228,
+       "kind": "harvest",
+       "entity": "Kin-B1",
+       "target": "B:shrub:136:172",
+       "detail": "1 berries"
+      },
+      {
+       "tick": 229,
+       "kind": "eat",
+       "entity": "Kin-B1",
+       "target": "Item-22",
+       "detail": "1 berries"
+      },
+      {
+       "tick": 230,
+       "kind": "bird-feed",
+       "entity": "Bird-19",
+       "target": "cell:50",
+       "detail": "seed 0.010"
+      },
+      {
+       "tick": 230,
+       "kind": "bird-feed",
+       "entity": "Bird-18",
+       "target": "cell:6233",
+       "detail": "seed 0.010"
+      },
+      {
+       "tick": 230,
+       "kind": "harvest",
+       "entity": "Kin-B1",
+       "target": "B:shrub:136:172",
+       "detail": "1 berries"
+      },
+      {
+       "tick": 231,
+       "kind": "eat",
+       "entity": "Kin-B1",
+       "target": "Item-23",
+       "detail": "1 berries"
+      },
+      {
+       "tick": 232,
+       "kind": "harvest",
+       "entity": "Kin-B1",
+       "target": "B:shrub:136:172",
+       "detail": "1 berries"
+      },
+      {
+       "tick": 233,
+       "kind": "eat",
+       "entity": "Kin-B1",
+       "target": "Item-24",
+       "detail": "1 berries"
+      },
+      {
+       "tick": 240,
+       "kind": "bird-feed",
+       "entity": "Bird-18",
+       "target": "cell:6233",
+       "detail": "seed 0.010"
+      }
+     ]
+    },
+    "rendered": {
+     "bare": 4,
+     "hiddenFruitInstances": 1
+    }
+   },
+   "convergedS": 102.36830000001193,
+   "summary": "DESKTOP_HIGH \u00b7 1.40\u00d7 \u00b7 279 draws \u00b7 RAF p50/p95 400.0/983.3 ms",
+   "fps": 8,
+   "triangles": 207638,
+   "heapMB": 54.168701171875
+  },
+  "v10-bird-feeds": {
+   "tick": 277,
+   "label": "Bird lands and feeds",
+   "focus": "Bird-27",
+   "target": null,
+   "event": null,
+   "food": {
+    "depleted": [
+     [
+      "E:shrub:187:89",
+      1
+     ],
+     [
+      "E:tree:89:45",
+      0
+     ],
+     [
+      "E:tree:90:43",
+      0
+     ],
+     [
+      "W:shrub:11:70",
+      0
+     ],
+     [
+      "W:shrub:8:72",
+      0
+     ],
+     [
+      "B:shrub:129:163",
+      1
+     ],
+     [
+      "B:shrub:136:172",
+      0
+     ]
+    ],
+    "survival": {
+     "stats": {
+      "harvests": 28,
+      "meals": 23,
+      "drinks": 0,
+      "refused": 35,
+      "regrown": 2,
+      "poolsRegrown": 185,
+      "grazed": 472,
+      "browsed": 0,
+      "birdFeeds": 393,
+      "animalDrinks": 1
+     },
+     "log": [
+      {
+       "tick": 270,
+       "kind": "graze",
+       "entity": "Ibex-6",
+       "target": "cell:407",
+       "detail": "browse 0.040"
+      },
+      {
+       "tick": 270,
+       "kind": "graze",
+       "entity": "Ibex-5",
+       "target": "cell:3",
+       "detail": "browse 0.040"
+      },
+      {
+       "tick": 270,
+       "kind": "bird-feed",
+       "entity": "Bird-20",
+       "target": "cell:577",
+       "detail": "seed 0.010"
+      },
+      {
+       "tick": 270,
+       "kind": "graze",
+       "entity": "Ibex-4",
+       "target": "cell:12",
+       "detail": "browse 0.040"
+      },
+      {
+       "tick": 270,
+       "kind": "graze",
+       "entity": "Ibex-1",
+       "target": "cell:1685",
+       "detail": "browse 0.040"
+      },
+      {
+       "tick": 270,
+       "kind": "graze",
+       "entity": "Ibex-2",
+       "target": "cell:1952",
+       "detail": "browse 0.040"
+      },
+      {
+       "tick": 270,
+       "kind": "graze",
+       "entity": "Hare-7",
+       "target": "cell:1458",
+       "detail": "grass 0.020"
+      },
+      {
+       "tick": 270,
+       "kind": "bird-feed",
+       "entity": "Bird-14",
+       "target": "cell:1326",
+       "detail": "seed 0.010"
+      },
+      {
+       "tick": 270,
+       "kind": "graze",
+       "entity": "Hare-8",
+       "target": "cell:2678",
+       "detail": "grass 0.020"
+      },
+      {
+       "tick": 270,
+       "kind": "graze",
+       "entity": "Hare-9",
+       "target": "cell:3002",
+       "detail": "grass 0.020"
+      },
+      {
+       "tick": 270,
+       "kind": "bird-feed",
+       "entity": "Bird-15",
+       "target": "cell:5127",
+       "detail": "seed 0.010"
+      },
+      {
+       "tick": 270,
+       "kind": "graze",
+       "entity": "Hare-10",
+       "target": "cell:6095",
+       "detail": "grass 0.020"
+      },
+      {
+       "tick": 270,
+       "kind": "graze",
+       "entity": "Hare-11",
+       "target": "cell:6416",
+       "detail": "grass 0.020"
+      },
+      {
+       "tick": 270,
+       "kind": "graze",
+       "entity": "Hare-12",
+       "target": "cell:6182",
+       "detail": "grass 0.020"
+      },
+      {
+       "tick": 270,
+       "kind": "graze",
+       "entity": "Hare-13",
+       "target": "cell:6267",
+       "detail": "grass 0.020"
+      },
+      {
+       "tick": 275,
+       "kind": "animal-drink",
+       "entity": "Bird-23",
+       "target": "2962:1",
+       "detail": "fresh"
+      }
+     ]
+    },
+    "rendered": {
+     "bare": 3,
+     "hiddenFruitInstances": 0
+    }
+   },
+   "convergedS": 59.98820000001788,
+   "summary": "DESKTOP_HIGH \u00b7 1.40\u00d7 \u00b7 226 draws \u00b7 RAF p50/p95 300.1/583.4 ms",
+   "fps": 7,
+   "triangles": 188326,
+   "heapMB": 54.168701171875
+  },
+  "v11-food-regrows": {
+   "tick": 265,
+   "label": "The same bush regrown",
+   "focus": null,
+   "target": "B:shrub:129:163",
+   "event": null,
+   "food": {
+    "depleted": [
+     [
+      "E:shrub:187:89",
+      1
+     ],
+     [
+      "E:tree:89:45",
+      0
+     ],
+     [
+      "E:tree:90:43",
+      0
+     ],
+     [
+      "W:shrub:11:70",
+      0
+     ],
+     [
+      "W:shrub:8:72",
+      0
+     ],
+     [
+      "B:shrub:129:163",
+      1
+     ],
+     [
+      "B:shrub:136:172",
+      0
+     ]
+    ],
+    "survival": {
+     "stats": {
+      "harvests": 28,
+      "meals": 23,
+      "drinks": 0,
+      "refused": 35,
+      "regrown": 2,
+      "poolsRegrown": 159,
+      "grazed": 316,
+      "browsed": 0,
+      "birdFeeds": 356,
+      "animalDrinks": 0
+     },
+     "log": [
+      {
+       "tick": 260,
+       "kind": "graze",
+       "entity": "Ibex-3",
+       "target": "cell:607",
+       "detail": "grass 0.040"
+      },
+      {
+       "tick": 260,
+       "kind": "graze",
+       "entity": "Ibex-6",
+       "target": "cell:407",
+       "detail": "browse 0.040"
+      },
+      {
+       "tick": 260,
+       "kind": "graze",
+       "entity": "Ibex-5",
+       "target": "cell:3",
+       "detail": "grass 0.040"
+      },
+      {
+       "tick": 260,
+       "kind": "bird-feed",
+       "entity": "Bird-20",
+       "target": "cell:577",
+       "detail": "seed 0.010"
+      },
+      {
+       "tick": 260,
+       "kind": "graze",
+       "entity": "Ibex-4",
+       "target": "cell:12",
+       "detail": "grass 0.040"
+      },
+      {
+       "tick": 260,
+       "kind": "graze",
+       "entity": "Ibex-1",
+       "target": "cell:1685",
+       "detail": "grass 0.040"
+      },
+      {
+       "tick": 260,
+       "kind": "graze",
+       "entity": "Ibex-2",
+       "target": "cell:1952",
+       "detail": "grass 0.040"
+      },
+      {
+       "tick": 260,
+       "kind": "graze",
+       "entity": "Hare-7",
+       "target": "cell:1458",
+       "detail": "grass 0.020"
+      },
+      {
+       "tick": 260,
+       "kind": "bird-feed",
+       "entity": "Bird-14",
+       "target": "cell:1326",
+       "detail": "seed 0.010"
+      },
+      {
+       "tick": 260,
+       "kind": "graze",
+       "entity": "Hare-8",
+       "target": "cell:2678",
+       "detail": "grass 0.020"
+      },
+      {
+       "tick": 260,
+       "kind": "graze",
+       "entity": "Hare-9",
+       "target": "cell:3002",
+       "detail": "grass 0.020"
+      },
+      {
+       "tick": 260,
+       "kind": "bird-feed",
+       "entity": "Bird-15",
+       "target": "cell:5127",
+       "detail": "seed 0.010"
+      },
+      {
+       "tick": 260,
+       "kind": "graze",
+       "entity": "Hare-10",
+       "target": "cell:6095",
+       "detail": "grass 0.020"
+      },
+      {
+       "tick": 260,
+       "kind": "graze",
+       "entity": "Hare-11",
+       "target": "cell:6416",
+       "detail": "grass 0.020"
+      },
+      {
+       "tick": 260,
+       "kind": "graze",
+       "entity": "Hare-12",
+       "target": "cell:6182",
+       "detail": "grass 0.020"
+      },
+      {
+       "tick": 260,
+       "kind": "graze",
+       "entity": "Hare-13",
+       "target": "cell:6267",
+       "detail": "grass 0.020"
+      }
+     ]
+    },
+    "rendered": {
+     "bare": 3,
+     "hiddenFruitInstances": 1
+    }
+   },
+   "convergedS": 54.73459999999404,
+   "summary": "DESKTOP_HIGH \u00b7 1.40\u00d7 \u00b7 300 draws \u00b7 RAF p50/p95 433.4/1149.9 ms",
+   "fps": 16,
+   "triangles": 182859,
+   "heapMB": 54.168701171875
+  },
+  "v12-food-loaded": {
+   "tick": 69,
+   "label": "Food loaded onto a boat",
+   "focus": "Kin-B1",
+   "target": null,
+   "event": null,
+   "food": {
+    "depleted": [
+     [
+      "E:tree:89:45",
+      0
+     ],
+     [
+      "E:tree:90:43",
+      0
+     ],
+     [
+      "W:shrub:8:72",
+      0
+     ]
+    ],
+    "survival": {
+     "stats": {
+      "harvests": 14,
+      "meals": 9,
+      "drinks": 0,
+      "refused": 19,
+      "regrown": 0,
+      "poolsRegrown": 60,
+      "grazed": 0,
+      "browsed": 0,
+      "birdFeeds": 149,
+      "animalDrinks": 0
+     },
+     "log": [
+      {
+       "tick": 46,
+       "kind": "eat",
+       "entity": "Kin-C1",
+       "target": "Item-10",
+       "detail": "1 nuts"
+      },
+      {
+       "tick": 47,
+       "kind": "harvest",
+       "entity": "Kin-C1",
+       "target": "E:tree:90:43",
+       "detail": "1 nuts"
+      },
+      {
+       "tick": 48,
+       "kind": "eat",
+       "entity": "Kin-C1",
+       "target": "Item-11",
+       "detail": "1 nuts"
+      },
+      {
+       "tick": 49,
+       "kind": "harvest",
+       "entity": "Kin-C1",
+       "target": "E:tree:90:43",
+       "detail": "1 nuts"
+      },
+      {
+       "tick": 50,
+       "kind": "harvest",
+       "entity": "Kin-C1",
+       "target": "E:tree:90:43",
+       "detail": "1 nuts"
+      },
+      {
+       "tick": 51,
+       "kind": "refused:harvest",
+       "entity": "Fern-E",
+       "target": "",
+       "detail": "carry limit 3 kg"
+      },
+      {
+       "tick": 51,
+       "kind": "refused:harvest",
+       "entity": "Kin-C1",
+       "target": "",
+       "detail": "no food left on E:tree:90:43"
+      },
+      {
+       "tick": 53,
+       "kind": "refused:harvest",
+       "entity": "Kin-C1",
+       "target": "",
+       "detail": "no food left on E:tree:90:43"
+      },
+      {
+       "tick": 54,
+       "kind": "refused:harvest",
+       "entity": "Fern-E",
+       "target": "",
+       "detail": "carry limit 3 kg"
+      },
+      {
+       "tick": 57,
+       "kind": "refused:harvest",
+       "entity": "Fern-E",
+       "target": "",
+       "detail": "carry limit 3 kg"
+      },
+      {
+       "tick": 57,
+       "kind": "refused:harvest",
+       "entity": "Kin-A2",
+       "target": "",
+       "detail": "no food left on W:shrub:8:72"
+      },
+      {
+       "tick": 58,
+       "kind": "refused:harvest",
+       "entity": "Kin-A2",
+       "target": "",
+       "detail": "no food left on W:shrub:8:72"
+      },
+      {
+       "tick": 60,
+       "kind": "refused:harvest",
+       "entity": "Fern-E",
+       "target": "",
+       "detail": "carry limit 3 kg"
+      },
+      {
+       "tick": 61,
+       "kind": "refused:harvest",
+       "entity": "Fern-E",
+       "target": "",
+       "detail": "carry limit 3 kg"
+      },
+      {
+       "tick": 66,
+       "kind": "refused:harvest",
+       "entity": "Fern-E",
+       "target": "",
+       "detail": "carry limit 3 kg"
+      },
+      {
+       "tick": 67,
+       "kind": "refused:harvest",
+       "entity": "Fern-E",
+       "target": "",
+       "detail": "carry limit 3 kg"
+      }
+     ]
+    },
+    "rendered": {
+     "bare": 1,
+     "hiddenFruitInstances": 0
+    }
+   },
+   "convergedS": 115.76760000002385,
+   "summary": "DESKTOP_HIGH \u00b7 1.40\u00d7 \u00b7 223 draws \u00b7 RAF p50/p95 816.6/1433.3 ms",
+   "fps": 5,
+   "triangles": 181935,
+   "heapMB": 73.05145263671875
+  },
+  "v13-npc-eats-transported": {
+   "tick": 128,
+   "label": "NPC eats transported food",
+   "focus": "Kin-B1",
+   "target": null,
+   "event": null,
+   "food": {
+    "depleted": [
+     [
+      "E:tree:89:45",
+      0
+     ],
+     [
+      "E:tree:90:43",
+      0
+     ],
+     [
+      "W:shrub:11:70",
+      1
+     ],
+     [
+      "W:shrub:8:72",
+      0
+     ],
+     [
+      "B:shrub:129:163",
+      0
+     ]
+    ],
+    "survival": {
+     "stats": {
+      "harvests": 21,
+      "meals": 18,
+      "drinks": 0,
+      "refused": 28,
+      "regrown": 0,
+      "poolsRegrown": 87,
+      "grazed": 0,
+      "browsed": 0,
+      "birdFeeds": 149,
+      "animalDrinks": 0
+     },
+     "log": [
+      {
+       "tick": 89,
+       "kind": "refused:harvest",
+       "entity": "Fern-E",
+       "target": "",
+       "detail": "carry limit 3 kg"
+      },
+      {
+       "tick": 89,
+       "kind": "harvest",
+       "entity": "Kin-B2",
+       "target": "B:shrub:129:163",
+       "detail": "1 berries"
+      },
+      {
+       "tick": 90,
+       "kind": "refused:harvest",
+       "entity": "Fern-E",
+       "target": "",
+       "detail": "carry limit 3 kg"
+      },
+      {
+       "tick": 90,
+       "kind": "eat",
+       "entity": "Kin-B2",
+       "target": "Item-20",
+       "detail": "1 berries"
+      },
+      {
+       "tick": 91,
+       "kind": "refused:harvest",
+       "entity": "Fern-E",
+       "target": "",
+       "detail": "carry limit 3 kg"
+      },
+      {
+       "tick": 92,
+       "kind": "eat",
+       "entity": "Fern-E",
+       "target": "Item-9",
+       "detail": "1 nuts"
+      },
+      {
+       "tick": 92,
+       "kind": "eat",
+       "entity": "Kin-C1",
+       "target": "Item-12",
+       "detail": "1 nuts"
+      },
+      {
+       "tick": 93,
+       "kind": "harvest",
+       "entity": "Kin-A2",
+       "target": "W:shrub:11:70",
+       "detail": "1 berries"
+      },
+      {
+       "tick": 94,
+       "kind": "eat",
+       "entity": "Kin-A2",
+       "target": "Item-21",
+       "detail": "1 berries"
+      },
+      {
+       "tick": 95,
+       "kind": "harvest",
+       "entity": "Kin-A2",
+       "target": "W:shrub:11:70",
+       "detail": "1 berries"
+      },
+      {
+       "tick": 96,
+       "kind": "eat",
+       "entity": "Kin-A2",
+       "target": "Item-22",
+       "detail": "1 berries"
+      },
+      {
+       "tick": 97,
+       "kind": "harvest",
+       "entity": "Kin-A2",
+       "target": "W:shrub:11:70",
+       "detail": "1 berries"
+      },
+      {
+       "tick": 98,
+       "kind": "eat",
+       "entity": "Kin-A2",
+       "target": "Item-23",
+       "detail": "1 berries"
+      },
+      {
+       "tick": 113,
+       "kind": "harvest",
+       "entity": "Kin-B2",
+       "target": "B:shrub:129:163",
+       "detail": "1 berries"
+      },
+      {
+       "tick": 116,
+       "kind": "refused:harvest",
+       "entity": "Kin-B2",
+       "target": "",
+       "detail": "no food left on B:shrub:129:163"
+      },
+      {
+       "tick": 128,
+       "kind": "eat",
+       "entity": "Kin-B1",
+       "target": "Item-28",
+       "detail": "1 berries"
+      }
+     ]
+    },
+    "rendered": {
+     "bare": 2,
+     "hiddenFruitInstances": 0
+    }
+   },
+   "convergedS": 28.8875,
+   "summary": "DESKTOP_HIGH \u00b7 1.40\u00d7 \u00b7 196 draws \u00b7 RAF p50/p95 833.3/1933.3 ms",
+   "fps": 20,
+   "triangles": 164200,
+   "heapMB": 73.05145263671875
+  },
+  "v14-continent-A-food": {
+   "tick": 1500,
+   "label": "Food resources on continent A",
+   "focus": null,
+   "target": "F:shrub:196:72",
+   "event": null,
+   "food": {
+    "depleted": [
+     [
+      "E:shrub:117:31",
+      2
+     ],
+     [
+      "E:tree:89:45",
+      3
+     ],
+     [
+      "E:tree:90:43",
+      3
+     ],
+     [
+      "W:shrub:124:140",
+      2
+     ],
+     [
+      "N:shrub:184:146",
+      3
+     ],
+     [
+      "N:shrub:31:172",
+      2
+     ],
+     [
+      "N:shrub:39:167",
+      2
+     ],
+     [
+      "S:shrub:121:188",
+      2
+     ],
+     [
+      "S:shrub:121:189",
+      2
+     ],
+     [
+      "F:shrub:149:76",
+      1
+     ],
+     [
+      "F:shrub:164:95",
+      0
+     ],
+     [
+      "F:shrub:196:72",
+      1
+     ],
+     [
+      "F:shrub:197:80",
+      2
+     ],
+     [
+      "B:shrub:141:179",
+      1
+     ]
+    ],
+    "survival": {
+     "stats": {
+      "harvests": 44,
+      "meals": 41,
+      "drinks": 153,
+      "refused": 37,
+      "regrown": 45,
+      "poolsRegrown": 4939,
+      "grazed": 2020,
+      "browsed": 0,
+      "birdFeeds": 3042,
+      "animalDrinks": 6
+     },
+     "log": [
+      {
+       "tick": 1490,
+       "kind": "bird-feed",
+       "entity": "Bird-27",
+       "target": "cell:6054",
+       "detail": "shore 0.020"
+      },
+      {
+       "tick": 1496,
+       "kind": "graze",
+       "entity": "Deer-F",
+       "target": "cell:4963",
+       "detail": "grass 0.040"
+      },
+      {
+       "tick": 1500,
+       "kind": "graze",
+       "entity": "Ibex-30",
+       "target": "cell:573",
+       "detail": "browse 0.040"
+      },
+      {
+       "tick": 1500,
+       "kind": "graze",
+       "entity": "Ibex-5",
+       "target": "cell:3",
+       "detail": "browse 0.040"
+      },
+      {
+       "tick": 1500,
+       "kind": "graze",
+       "entity": "Ibex-4",
+       "target": "cell:11",
+       "detail": "browse 0.040"
+      },
+      {
+       "tick": 1500,
+       "kind": "bird-feed",
+       "entity": "Bird-23",
+       "target": "E:shrub:117:31",
+       "detail": "1 berries"
+      },
+      {
+       "tick": 1500,
+       "kind": "bird-feed",
+       "entity": "Bird-26",
+       "target": "cell:927",
+       "detail": "shore 0.020"
+      },
+      {
+       "tick": 1500,
+       "kind": "graze",
+       "entity": "Ibex-2",
+       "target": "cell:2016",
+       "detail": "browse 0.040"
+      },
+      {
+       "tick": 1500,
+       "kind": "graze",
+       "entity": "Ibex-31",
+       "target": "cell:1950",
+       "detail": "browse 0.040"
+      },
+      {
+       "tick": 1500,
+       "kind": "graze",
+       "entity": "Ibex-1",
+       "target": "cell:2046",
+       "detail": "browse 0.040"
+      },
+      {
+       "tick": 1500,
+       "kind": "graze",
+       "entity": "Hare-33",
+       "target": "cell:3032",
+       "detail": "grass 0.020"
+      },
+      {
+       "tick": 1500,
+       "kind": "graze",
+       "entity": "Hare-37",
+       "target": "cell:2995",
+       "detail": "grass 0.020"
+      },
+      {
+       "tick": 1500,
+       "kind": "bird-feed",
+       "entity": "Bird-18",
+       "target": "cell:3132",
+       "detail": "seed 0.010"
+      },
+      {
+       "tick": 1500,
+       "kind": "graze",
+       "entity": "Ibex-32",
+       "target": "cell:4299",
+       "detail": "browse 0.040"
+      },
+      {
+       "tick": 1500,
+       "kind": "bird-feed",
+       "entity": "Bird-15",
+       "target": "cell:5260",
+       "detail": "seed 0.010"
+      },
+      {
+       "tick": 1500,
+       "kind": "graze",
+       "entity": "Hare-35",
+       "target": "cell:6095",
+       "detail": "grass 0.020"
+      }
+     ]
+    },
+    "rendered": {
+     "bare": 1,
+     "hiddenFruitInstances": 0
+    }
+   },
+   "convergedS": 114.57819999998807,
+   "summary": "DESKTOP_HIGH \u00b7 1.40\u00d7 \u00b7 272 draws \u00b7 RAF p50/p95 483.3/2716.6 ms",
+   "fps": 10,
+   "triangles": 309570,
+   "heapMB": 54.168701171875
+  },
+  "v15-continent-B-food": {
+   "tick": 1500,
+   "label": "Food resources on continent B",
+   "focus": null,
+   "target": "B:shrub:141:179",
+   "event": null,
+   "food": {
+    "depleted": [
+     [
+      "E:shrub:117:31",
+      2
+     ],
+     [
+      "E:tree:89:45",
+      3
+     ],
+     [
+      "E:tree:90:43",
+      3
+     ],
+     [
+      "W:shrub:124:140",
+      2
+     ],
+     [
+      "N:shrub:184:146",
+      3
+     ],
+     [
+      "N:shrub:31:172",
+      2
+     ],
+     [
+      "N:shrub:39:167",
+      2
+     ],
+     [
+      "S:shrub:121:188",
+      2
+     ],
+     [
+      "S:shrub:121:189",
+      2
+     ],
+     [
+      "F:shrub:149:76",
+      1
+     ],
+     [
+      "F:shrub:164:95",
+      0
+     ],
+     [
+      "F:shrub:196:72",
+      1
+     ],
+     [
+      "F:shrub:197:80",
+      2
+     ],
+     [
+      "B:shrub:141:179",
+      1
+     ]
+    ],
+    "survival": {
+     "stats": {
+      "harvests": 44,
+      "meals": 41,
+      "drinks": 153,
+      "refused": 37,
+      "regrown": 45,
+      "poolsRegrown": 4939,
+      "grazed": 2020,
+      "browsed": 0,
+      "birdFeeds": 3042,
+      "animalDrinks": 6
+     },
+     "log": [
+      {
+       "tick": 1490,
+       "kind": "bird-feed",
+       "entity": "Bird-27",
+       "target": "cell:6054",
+       "detail": "shore 0.020"
+      },
+      {
+       "tick": 1496,
+       "kind": "graze",
+       "entity": "Deer-F",
+       "target": "cell:4963",
+       "detail": "grass 0.040"
+      },
+      {
+       "tick": 1500,
+       "kind": "graze",
+       "entity": "Ibex-30",
+       "target": "cell:573",
+       "detail": "browse 0.040"
+      },
+      {
+       "tick": 1500,
+       "kind": "graze",
+       "entity": "Ibex-5",
+       "target": "cell:3",
+       "detail": "browse 0.040"
+      },
+      {
+       "tick": 1500,
+       "kind": "graze",
+       "entity": "Ibex-4",
+       "target": "cell:11",
+       "detail": "browse 0.040"
+      },
+      {
+       "tick": 1500,
+       "kind": "bird-feed",
+       "entity": "Bird-23",
+       "target": "E:shrub:117:31",
+       "detail": "1 berries"
+      },
+      {
+       "tick": 1500,
+       "kind": "bird-feed",
+       "entity": "Bird-26",
+       "target": "cell:927",
+       "detail": "shore 0.020"
+      },
+      {
+       "tick": 1500,
+       "kind": "graze",
+       "entity": "Ibex-2",
+       "target": "cell:2016",
+       "detail": "browse 0.040"
+      },
+      {
+       "tick": 1500,
+       "kind": "graze",
+       "entity": "Ibex-31",
+       "target": "cell:1950",
+       "detail": "browse 0.040"
+      },
+      {
+       "tick": 1500,
+       "kind": "graze",
+       "entity": "Ibex-1",
+       "target": "cell:2046",
+       "detail": "browse 0.040"
+      },
+      {
+       "tick": 1500,
+       "kind": "graze",
+       "entity": "Hare-33",
+       "target": "cell:3032",
+       "detail": "grass 0.020"
+      },
+      {
+       "tick": 1500,
+       "kind": "graze",
+       "entity": "Hare-37",
+       "target": "cell:2995",
+       "detail": "grass 0.020"
+      },
+      {
+       "tick": 1500,
+       "kind": "bird-feed",
+       "entity": "Bird-18",
+       "target": "cell:3132",
+       "detail": "seed 0.010"
+      },
+      {
+       "tick": 1500,
+       "kind": "graze",
+       "entity": "Ibex-32",
+       "target": "cell:4299",
+       "detail": "browse 0.040"
+      },
+      {
+       "tick": 1500,
+       "kind": "bird-feed",
+       "entity": "Bird-15",
+       "target": "cell:5260",
+       "detail": "seed 0.010"
+      },
+      {
+       "tick": 1500,
+       "kind": "graze",
+       "entity": "Hare-35",
+       "target": "cell:6095",
+       "detail": "grass 0.020"
+      }
+     ]
+    },
+    "rendered": {
+     "bare": 1,
+     "hiddenFruitInstances": 0
+    }
+   },
+   "convergedS": 93.0965,
+   "summary": "DESKTOP_HIGH \u00b7 1.40\u00d7 \u00b7 308 draws \u00b7 RAF p50/p95 416.7/950.0 ms",
+   "fps": 9,
+   "triangles": 179244,
+   "heapMB": 54.168701171875
+  },
+  "v16-continent-C-food": {
+   "tick": 1500,
+   "label": "Food resources on continent C",
+   "focus": null,
+   "target": "E:shrub:169:95",
+   "event": null,
+   "food": {
+    "depleted": [
+     [
+      "E:shrub:117:31",
+      2
+     ],
+     [
+      "E:tree:89:45",
+      3
+     ],
+     [
+      "E:tree:90:43",
+      3
+     ],
+     [
+      "W:shrub:124:140",
+      2
+     ],
+     [
+      "N:shrub:184:146",
+      3
+     ],
+     [
+      "N:shrub:31:172",
+      2
+     ],
+     [
+      "N:shrub:39:167",
+      2
+     ],
+     [
+      "S:shrub:121:188",
+      2
+     ],
+     [
+      "S:shrub:121:189",
+      2
+     ],
+     [
+      "F:shrub:149:76",
+      1
+     ],
+     [
+      "F:shrub:164:95",
+      0
+     ],
+     [
+      "F:shrub:196:72",
+      1
+     ],
+     [
+      "F:shrub:197:80",
+      2
+     ],
+     [
+      "B:shrub:141:179",
+      1
+     ]
+    ],
+    "survival": {
+     "stats": {
+      "harvests": 44,
+      "meals": 41,
+      "drinks": 153,
+      "refused": 37,
+      "regrown": 45,
+      "poolsRegrown": 4939,
+      "grazed": 2020,
+      "browsed": 0,
+      "birdFeeds": 3042,
+      "animalDrinks": 6
+     },
+     "log": [
+      {
+       "tick": 1490,
+       "kind": "bird-feed",
+       "entity": "Bird-27",
+       "target": "cell:6054",
+       "detail": "shore 0.020"
+      },
+      {
+       "tick": 1496,
+       "kind": "graze",
+       "entity": "Deer-F",
+       "target": "cell:4963",
+       "detail": "grass 0.040"
+      },
+      {
+       "tick": 1500,
+       "kind": "graze",
+       "entity": "Ibex-30",
+       "target": "cell:573",
+       "detail": "browse 0.040"
+      },
+      {
+       "tick": 1500,
+       "kind": "graze",
+       "entity": "Ibex-5",
+       "target": "cell:3",
+       "detail": "browse 0.040"
+      },
+      {
+       "tick": 1500,
+       "kind": "graze",
+       "entity": "Ibex-4",
+       "target": "cell:11",
+       "detail": "browse 0.040"
+      },
+      {
+       "tick": 1500,
+       "kind": "bird-feed",
+       "entity": "Bird-23",
+       "target": "E:shrub:117:31",
+       "detail": "1 berries"
+      },
+      {
+       "tick": 1500,
+       "kind": "bird-feed",
+       "entity": "Bird-26",
+       "target": "cell:927",
+       "detail": "shore 0.020"
+      },
+      {
+       "tick": 1500,
+       "kind": "graze",
+       "entity": "Ibex-2",
+       "target": "cell:2016",
+       "detail": "browse 0.040"
+      },
+      {
+       "tick": 1500,
+       "kind": "graze",
+       "entity": "Ibex-31",
+       "target": "cell:1950",
+       "detail": "browse 0.040"
+      },
+      {
+       "tick": 1500,
+       "kind": "graze",
+       "entity": "Ibex-1",
+       "target": "cell:2046",
+       "detail": "browse 0.040"
+      },
+      {
+       "tick": 1500,
+       "kind": "graze",
+       "entity": "Hare-33",
+       "target": "cell:3032",
+       "detail": "grass 0.020"
+      },
+      {
+       "tick": 1500,
+       "kind": "graze",
+       "entity": "Hare-37",
+       "target": "cell:2995",
+       "detail": "grass 0.020"
+      },
+      {
+       "tick": 1500,
+       "kind": "bird-feed",
+       "entity": "Bird-18",
+       "target": "cell:3132",
+       "detail": "seed 0.010"
+      },
+      {
+       "tick": 1500,
+       "kind": "graze",
+       "entity": "Ibex-32",
+       "target": "cell:4299",
+       "detail": "browse 0.040"
+      },
+      {
+       "tick": 1500,
+       "kind": "bird-feed",
+       "entity": "Bird-15",
+       "target": "cell:5260",
+       "detail": "seed 0.010"
+      },
+      {
+       "tick": 1500,
+       "kind": "graze",
+       "entity": "Hare-35",
+       "target": "cell:6095",
+       "detail": "grass 0.020"
+      }
+     ]
+    },
+    "rendered": {
+     "bare": 1,
+     "hiddenFruitInstances": 0
+    }
+   },
+   "convergedS": 109.67019999998809,
+   "summary": "DESKTOP_HIGH \u00b7 1.40\u00d7 \u00b7 279 draws \u00b7 RAF p50/p95 483.4/1850.0 ms",
+   "fps": 13,
+   "triangles": 281517,
+   "heapMB": 73.05145263671875
+  }
+ }
+}

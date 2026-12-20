@@ -47,6 +47,7 @@ import { createMind } from "../cognition/memory";
 import { pinned } from "../workers/protocol";
 import { airborne } from "../biosphere/wildlife";
 import {
+  addSurvival,
   addTransport,
   addWildlife,
   expectedContinents,
@@ -86,6 +87,14 @@ export type MigrationReport = {
     removedVessels: string[];
     removedStores: string[];
     removedUnits: number;
+  };
+  /** Present when the source or the target has survival-1 (natural8, S2). */
+  survival?: {
+    added: boolean;
+    removed: boolean;
+    /** Actors and wildlife given empty carries / needs (added) or whose survival fields were dropped (removed). */
+    actors: string[];
+    wildlife: string[];
   };
   /** Present when the source or the target has a fauna rule. */
   wildlife?: {
@@ -363,6 +372,60 @@ export function migrateWorld(
       }
     }
     report.transport = tr;
+  }
+  if (model.survival || from.survival) {
+    const sv = { added: false, removed: false, actors: [] as string[], wildlife: [] as string[] };
+    if (!from.survival) {
+      // natural7 → natural8: every plant is full (no delta), carries and
+      // foraging memories start empty, wildlife gets hunger and thirst.
+      // Vitals, identities, minds, memories, vessels and cargo are kept.
+      addSurvival(p);
+      sv.added = true;
+      sv.actors = p.regions.flatMap((r) => r.actors.map((a) => a.id));
+      sv.wildlife = p.regions.flatMap((r) => (r.wildlife ?? []).map((x) => x.id));
+      report.notes.push(
+        `Survival ${model.survival} / ${model.forage} / ${model.diet}: food from edible flora (no harvest yet), drinking from fresh terrain water, empty carries for ${sv.actors.length} actors, hunger and thirst 0.2 for ${sv.wildlife.length} animals; vitals, minds and memories unchanged.`,
+      );
+    } else if (!model.survival) {
+      // natural8 → older rules: refused while anything would be lost
+      // (harvested or grazed plants, carried food, learned foraging).
+      const lost: string[] = [];
+      for (const r of p.regions) {
+        if (r.food!.length) lost.push(`${r.food!.length} harvested sources in ${r.id}`);
+        if (r.biomass!.length) lost.push(`${r.biomass!.length} grazed pools in ${r.id}`);
+        for (const a of r.actors) {
+          if (a.carry!.length) lost.push(`carried food of ${a.id}`);
+          const m = a.forage!;
+          if (m.cues.length || m.water || m.food) lost.push(`foraging memory of ${a.id}`);
+        }
+      }
+      if (lost.length)
+        throw Error("Cannot drop survival-1: " + lost.slice(0, 6).join(", ") + (lost.length > 6 ? ", …" : "") + " would be lost; restore the backup instead");
+      for (const r of p.regions) {
+        delete r.food;
+        delete r.biomass;
+        for (const a of r.actors) {
+          delete a.carry;
+          delete a.forage;
+          sv.actors.push(a.id);
+        }
+        for (const x of r.wildlife ?? []) {
+          delete x.hunger;
+          delete x.thirst;
+          sv.wildlife.push(x.id);
+        }
+      }
+      for (const v of p.regions.flatMap((r) => r.vessels ?? []))
+        for (const x of v.animals)
+          if (x.wild) {
+            delete x.wild.hunger;
+            delete x.wild.thirst;
+          }
+      delete p.survival;
+      sv.removed = true;
+      report.notes.push(`Survival rules removed: no harvest, carry or foraging memory existed; animal hunger and thirst dropped for ${sv.wildlife.length} animals.`);
+    }
+    report.survival = sv;
   }
   validateWorld(p);
   return { planet: p, report };
