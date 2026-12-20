@@ -8,9 +8,9 @@
 //
 // Headless: used by the simulation, the Dedicated Host and the renderer.
 import { SphericalWorld, normal, type V } from "../planet/geometry";
-import { sharedFlora } from "./flora";
+import { floraRuleOf, sharedFlora } from "./flora";
 import { geography, geographies, type GeographyId } from "./geography";
-import { relief } from "./relief";
+import { relief, type ReliefSample } from "./relief";
 import {
   ecosystemRules,
   speciesRules,
@@ -20,10 +20,18 @@ import {
 import { evaluate, locate, surface, walker, type Kind } from "./terrain";
 
 export const terrainRules = ["cells-1", "relief-1", "relief-2", "relief-3"] as const;
-export const collisionRules = ["cells-1", "trunks-1", "trunks-2", "trunks-3"] as const;
+export const collisionRules = ["cells-1", "trunks-1", "trunks-2", "trunks-3", "trunks-4"] as const;
 /** Wildlife rules (OPT.4R highlands): birds, ibex and hare as region entities. */
 export const faunaRules = ["wildlife-1"] as const;
 export type FaunaRule = (typeof faunaRules)[number];
+/** Population rules (M1): founders-1 continental founder groups. */
+export const populationRules = ["founders-1"] as const;
+export type PopulationRule = (typeof populationRules)[number];
+/** Maritime vehicle and cargo rules (M2): vessels-1 vehicles, cargo-1 items. */
+export const transportRules = ["vessels-1"] as const;
+export type TransportRule = (typeof transportRules)[number];
+export const cargoRules = ["cargo-1"] as const;
+export type CargoRule = (typeof cargoRules)[number];
 export type WorldModel = {
   geography: GeographyId;
   terrain: (typeof terrainRules)[number];
@@ -34,8 +42,13 @@ export type WorldModel = {
    */
   ecosystem?: EcosystemRule;
   species?: SpeciesRule;
-  /** Wildlife entities (continents-4 worlds only). */
+  /** Wildlife entities (continents-4/5 worlds only). */
   fauna?: FaunaRule;
+  /** Continental founder populations (natural5 and natural6, M1). */
+  population?: PopulationRule;
+  /** Maritime vehicles and their cargo (natural6 only, M2). */
+  transport?: TransportRule;
+  cargo?: CargoRule;
 };
 export const legacyModel: WorldModel = Object.freeze({
   geography: "fixture-1",
@@ -93,6 +106,35 @@ export const natural4Model: WorldModel = Object.freeze({
   species: "species-2",
   fauna: "wildlife-1",
 });
+/**
+ * Phase 12A.1R.2-OPT.4R.4-M1, the successor of natural4: continents-5
+ * (broader CONTINENT_B grassland plateaus, more table mountains and access
+ * ramps; same continents and 60 / 20 / 20 split), relief-3, trunks-4
+ * (trunks-3 plus alpine flowers, mountain shrubs and low plants), the
+ * natural4 ecosystem, species and wildlife rules, and founders-1 founder
+ * groups on all three continents. natural4 worlds change only by explicit
+ * migration.
+ */
+export const natural5Model: WorldModel = Object.freeze({
+  geography: "continents-5",
+  terrain: "relief-3",
+  collision: "trunks-4",
+  ecosystem: "ecosystems-2",
+  species: "species-2",
+  fauna: "wildlife-1",
+  population: "founders-1",
+});
+/**
+ * Phase 12A.1R.2-OPT.4R.4-M2, the successor of natural5: every natural5 rule
+ * unchanged plus vessels-1 maritime vehicles (raft, boat, sailboat with fixed
+ * capacity, payload, speed, depth, water and range limits) and cargo-1 item
+ * types. natural5 worlds change only by explicit migration.
+ */
+export const natural6Model: WorldModel = Object.freeze({
+  ...natural5Model,
+  transport: "vessels-1",
+  cargo: "cargo-1",
+});
 export const models = {
   legacy: legacyModel,
   compatible: compatibleModel,
@@ -100,11 +142,25 @@ export const models = {
   natural2: natural2Model,
   natural3: natural3Model,
   natural4: natural4Model,
+  natural5: natural5Model,
+  natural6: natural6Model,
 };
 
 export function validModel(m: unknown): m is WorldModel {
   if (!m || typeof m !== "object") return false;
   const o = m as Record<string, unknown>;
+  // vessels-1 / cargo-1 exist only as natural6 (M2).
+  if ("transport" in o || "cargo" in o)
+    return (
+      Object.keys(o).sort().join() === "cargo,collision,ecosystem,fauna,geography,population,species,terrain,transport" &&
+      sameModel(o as WorldModel, natural6Model)
+    );
+  // continents-5 / trunks-4 / founders-1 exist only as natural5 (M1).
+  if (o.geography === "continents-5" || o.collision === "trunks-4" || "population" in o)
+    return (
+      Object.keys(o).sort().join() === "collision,ecosystem,fauna,geography,population,species,terrain" &&
+      sameModel(o as WorldModel, natural5Model)
+    );
   // continents-4 has exactly one rule set (its rules exist only together).
   if (o.geography === "continents-4" || Object.values(o).some((x) => ["relief-3", "trunks-3", "ecosystems-2", "species-2"].includes(x as string)) || "fauna" in o)
     return (
@@ -131,7 +187,10 @@ export const sameModel = (a: WorldModel, b: WorldModel) =>
   a.collision === b.collision &&
   a.ecosystem === b.ecosystem &&
   a.species === b.species &&
-  a.fauna === b.fauna;
+  a.fauna === b.fauna &&
+  a.population === b.population &&
+  a.transport === b.transport &&
+  a.cargo === b.cargo;
 
 /** Planetary scale presets. Cells stay 33×33 per face, so cells grow with R. */
 export const scales = {
@@ -165,7 +224,7 @@ export function floraOf(w: SphericalWorld) {
     w.radius,
     m.geography,
     m.terrain,
-    m.collision === "trunks-3" ? "trunks-3" : m.collision === "trunks-2" ? "trunks-2" : "trunks-1",
+    floraRuleOf(m.collision),
   );
 }
 
@@ -175,6 +234,13 @@ export type Blocker = {
   obstacle?: string;
 };
 
+/**
+ * Farthest placement base (m beyond a body's radius) whose collision proxy
+ * can touch the body: the largest proxy (cliff block, 1.755 m × 0.95) or a
+ * log end circle (1.1 m × 0.9 off its base, 0.27 m × 0.9), with margin.
+ * Collision queries use the exact disc (`flora.solids`), M1.
+ */
+const reach = 2;
 /** Authoritative queries for one world (cached per seed, radius and model). */
 export function authority(w: SphericalWorld) {
   const model = modelOf(w);
@@ -192,7 +258,10 @@ export function authority(w: SphericalWorld) {
    * lakes above sea level; older rules have the sea-level plane only.
    */
   function water(v: V) {
-    const s = ground.sample(v);
+    return waterOf(ground.sample(v));
+  }
+  /** `water` from an existing sample of the same point (no second sample). */
+  function waterOf(s: ReliefSample) {
     if (!surfaceWater) {
       const d = Math.max(0, -s.height);
       return { surface: 0, depth: d, current: 0, fall: 0, wet: d > 0 };
@@ -232,12 +301,13 @@ export function authority(w: SphericalWorld) {
         a[2] + (b[2] - a[2]) * t,
       ]);
       if (model.terrain !== "cells-1") {
-        const h = ground.sample(v).height;
+        const s = ground.sample(v);
+        const h = s.height;
         const k = kind(locate(v), tick);
         // Bridges carry walkers over the channel at the deck.
         if (k !== "bridge") {
           if (surfaceWater) {
-            const wv = water(v);
+            const wv = waterOf(s);
             if (wv.depth > cap.wade) return { reason: "depth", at: v };
             // Dangerous currents (rapids, the lip of a waterfall).
             if (wv.wet && wv.current > cap.current) return { reason: "current", at: v };
@@ -251,7 +321,7 @@ export function authority(w: SphericalWorld) {
         prev = k === "bridge" ? 0.12 : h;
       }
       if (flora) {
-        for (const o of flora.obstacles(v, radius + 1.5)) {
+        for (const o of flora.solids(v, radius + reach)) {
           if (w.distance(o.up, v) < o.radius + radius)
             return {
               reason:
@@ -279,7 +349,7 @@ export function authority(w: SphericalWorld) {
       if (wv.wet && wv.current > cap.current) return false;
     }
     if (flora)
-      for (const o of flora.obstacles(v, radius + 1.5))
+      for (const o of flora.solids(v, radius + reach))
         if (w.distance(o.up, v) < o.radius + radius) return false;
     return true;
   }

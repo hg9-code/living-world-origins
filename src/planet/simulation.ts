@@ -43,6 +43,13 @@ import {
 } from '../rl/policy';
 import { validateAction } from '../safety';
 import { stepWildlife, type Fauna, type Wild } from '../biosphere/wildlife';
+import {
+  storeView,
+  vesselView,
+  type Store,
+  type Vessel,
+} from '../transport/vessels';
+import { founderSites } from '../biosphere/founders';
 import { pinned } from '../workers/protocol';
 import type { NPCObservation } from '../agent/protocol';
 
@@ -78,6 +85,12 @@ export type Region = {
    * OPT.4R highlands). Simulated by the region owner like its actors.
    */
   wildlife?: Wild[];
+  /**
+   * Maritime vehicles and ground stores inside this region (worlds with the
+   * vessels-1 / cargo-1 rules only, M2). Simulated by the region owner.
+   */
+  vessels?: Vessel[];
+  stores?: Store[];
 };
 export type Border = Patch[];
 export function actor(
@@ -117,9 +130,13 @@ export function initial(
   owner: string,
   model: WorldModel = legacyModel,
 ): Region {
-  const { up, forward } = siteFrame(w.seed, model, f);
+  const { up, forward } = siteFrame(w.seed, model, f, w.radius);
   const point = (d: number) => w.travel({ up, forward }, d).up;
   const actors: Actor[] = [];
+  // founders-1 (M1): this region's continental founders, placed once.
+  const founders = model.population
+    ? founderSites(w.seed, w.radius, model).find((s) => s.face === f)?.founders ?? []
+    : [];
   // Nova's heading: +z (tangent at the E face centre), projected onto the
   // tangent plane of a geography site.
   const novaForward: V =
@@ -136,6 +153,7 @@ export function initial(
       ),
     );
   }
+  for (const x of founders) actors.push(actor(x.id, pinned, x.up, x.forward));
   return {
     id: f,
     radius: w.radius,
@@ -150,10 +168,20 @@ export function initial(
       { up: point(-3), kind: 'water', stock: 3 },
     ],
     ...(model.fauna ? { wildlife: [] } : {}),
+    ...(model.transport ? { vessels: [], stores: [] } : {}),
   };
 }
-/** Anchor direction and tangent heading of a region's resource site. */
-export function siteFrame(seed: number, model: WorldModel, f: Face): { up: V; forward: V } {
+/**
+ * Anchor direction and tangent heading of a region's resource site. In a
+ * founders-1 world (M1) a region hosting a continent's founders uses that
+ * founder site (which depends on the radius); other regions are unchanged.
+ */
+export function siteFrame(seed: number, model: WorldModel, f: Face, radius?: number): { up: V; forward: V } {
+  if (model.population) {
+    if (radius === undefined) throw Error('siteFrame: founders-1 sites need the radius');
+    const s = founderSites(seed, radius, model).find((x) => x.face === f);
+    if (s) return { up: s.up, forward: s.forward };
+  }
   const centre = axes[f];
   const base: V = f === 'N' || f === 'S' ? [1, 0, 0] : [0, 1, 0];
   const up = geography(seed, model.geography).site(f);
@@ -201,13 +229,20 @@ export function simulate(
   life?: Life,
   model?: WorldModel,
   fauna?: Fauna,
+  /**
+   * Entities the transport rules move this tick (M2): passengers aboard a
+   * vessel and walkers on a host-guided approach. Their own policy does not
+   * move them; they age and their physiology evolves (resting aboard,
+   * walking ashore). Memories, minds and policies are left untouched.
+   */
+  held?: ReadonlySet<string>,
 ): Region {
   const next = structuredClone(r),
     w = worldOf(r.radius, r.seed, model);
   next.tick++;
   // Wildlife (fauna rule): every entity's move is validated by the
   // authoritative relief, water and flora of this world.
-  if (next.wildlife) stepWildlife(next.wildlife, w, next.tick, fauna);
+  if (next.wildlife) stepWildlife(next.wildlife, w, next.tick, fauna, held);
   next.ambient =
     22 -
     10 * Math.abs(axes[r.id][1]) +
@@ -229,6 +264,11 @@ export function simulate(
   for (const a of next.actors) {
     if (a.vitals.health <= 0) continue;
     a.age++;
+    if (held?.has(a.id)) {
+      a.action = 'rest';
+      a.vitals = evolve(a.vitals, config, a.action);
+      continue;
+    }
     let distance = 0;
     const trip = life?.trips[a.id];
     const directed =
@@ -431,6 +471,8 @@ export function publicView(r: Region) {
           })),
         }
       : {}),
+    // Maritime vehicles and ground stores (vessels-1 worlds only).
+    ...(r.vessels ? { vessels: r.vessels.map(vesselView), stores: (r.stores ?? []).map(storeView) } : {}),
   };
 }
 export type View = ReturnType<typeof publicView>;

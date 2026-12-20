@@ -260,10 +260,15 @@ function spawnSpot(
 
 // -------------------------------------------------------------- step ----
 /** One tick of every wildlife entity of a region (the region owner's step). */
-export function stepWildlife(list: Wild[], w: ModelWorld, tick: number, fauna?: Fauna) {
+export function stepWildlife(list: Wild[], w: ModelWorld, tick: number, fauna?: Fauna, held?: ReadonlySet<string>) {
   const A = authority(w);
   for (const x of list) {
     x.age++;
+    // Led by a host-guided approach walk (vessels-1 worlds, M2): the walk moves it.
+    if (held?.has(x.id)) {
+      Object.assign(x, clean(x));
+      continue;
+    }
     if (isBird(x.species)) stepBird(x, A, w, tick, fauna);
     else stepWalker(x, A, w, tick);
     Object.assign(x, clean(x));
@@ -362,7 +367,10 @@ function floorAt(A: ReturnType<typeof authority>, v: V, clearance: number, ignor
   // Trees only matter below the tallest possible canopy.
   if (alt > ground + tallest + clearance + 1) return floor;
   const R = A.relief.radius!;
-  for (const t of treesNear(A, v, 3)) {
+  // M1: only trees whose canopy (≤ 2.29 m + 0.3 m) or trunk can reach the
+  // point matter, so the query covers that disc exactly instead of the
+  // generic obstacle box (same trees, same floor).
+  for (const t of treesAround(A, v, floorReach)) {
     if (t.id === ignore) continue;
     const d = Math.acos(Math.min(1, dot(t.up, v))) * R;
     // Final approach (`ignore` set, no clearance): a small bird slips
@@ -372,6 +380,26 @@ function floorAt(A: ReturnType<typeof authority>, v: V, clearance: number, ignor
     } else if (d <= t.canopy + 0.3) floor = Math.max(floor, t.top + clearance);
   }
   return floor;
+}
+/** Farthest tree base (m) that can raise the floor: widest canopy at scale 1 plus 0.3 m. */
+const floorReach = Math.max(...Object.values(treeShape).map((t) => t!.canopy)) + 0.3 + 1e-6;
+/** Trees within `metres` of a point (exact disc), as `treesNear` shapes them. */
+function treesAround(A: ReturnType<typeof authority>, v: V, metres: number): Tree[] {
+  if (!A.flora) return [];
+  const out: Tree[] = [];
+  for (const o of A.flora.trees(v, metres)) {
+    const shape = treeShape[o.asset];
+    if (!shape) continue;
+    out.push({
+      id: o.id,
+      up: o.up,
+      base: o.height,
+      top: o.height + shape.height * o.scale,
+      perch: o.height + shape.perch * o.scale,
+      canopy: shape.canopy * o.scale,
+    });
+  }
+  return out;
 }
 /** Trunk capsule radius (catalog, 0.24 m at scale 1) per metre of tree height. */
 const trunkRadius = 0.24;

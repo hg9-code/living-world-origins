@@ -1,0 +1,947 @@
+{
+ "command": "node scripts/highlands-report.mjs 73,1,2,3,4 <geography>",
+ "continents-4": [
+  {
+   "seed": 73,
+   "geography": "continents-4",
+   "generationMs": 338,
+   "valid": true,
+   "ocean": 0.6002,
+   "mountainsAndHills": 0.1998,
+   "plains": 0.2,
+   "landShares": [
+    0.4,
+    0.35,
+    0.25
+   ],
+   "highlands": [
+    {
+     "id": "CONTINENT_A",
+     "plateau": 0.0259,
+     "mesa": 0,
+     "valley": 0.0372,
+     "meadow": 0.0182,
+     "plateaus": 10,
+     "mesas": 0,
+     "valleys": 17,
+     "tarns": 17,
+     "springs": 28,
+     "streams": 60,
+     "plateauStyles": {
+      "forest": 9,
+      "grassland": 3,
+      "rocky": 0,
+      "alpine": 15
+     }
+    },
+    {
+     "id": "CONTINENT_B",
+     "plateau": 0.0053,
+     "mesa": 0.0126,
+     "valley": 0.0057,
+     "meadow": 0,
+     "plateaus": 2,
+     "mesas": 9,
+     "valleys": 2,
+     "tarns": 1,
+     "springs": 13,
+     "streams": 9,
+     "plateauStyles": {
+      "forest": 0,
+      "grassland": 5,
+      "rocky": 0,
+      "alpine": 0
+     }
+    },
+    {
+     "id": "CONTINENT_C",
+     "plateau": 0.0925,
+     "mesa": 0.0223,
+     "valley": 0.0281,
+     "meadow": 0.1011,
+     "plateaus": 16,
+     "mesas": 3,
+     "valleys": 12,
+     "tarns": 20,
+     "springs": 9,
+     "streams": 43,
+     "plateauStyles": {
+      "forest": 20,
+      "grassland": 9,
+      "rocky": 26,
+      "alpine": 1
+     }
+    }
+   ],
+   "hydrology": {
+    "riverCells": 382,
+    "streams": 112,
+    "springs": 50,
+    "headwaters": 58,
+    "waterfalls": 12,
+    "rapids": 39,
+    "mouths": 42,
+    "estuaries": 14,
+    "tarnCells": 85,
+    "maxRiverLevel": 3.83,
+    "uphillLinks": 0
+   },
+   "highlandBiomes": {
+    "plateau-grassland": 0.003,
+    "highland-forest": 0.0586,
+    "alpine-meadow": 0.013,
+    "rocky-summit": 0.0491,
+    "mountain-valley": 0.0014,
+    "mesa-summit": 0.004
+   }
+  },
+  {
+   "seed": 1,
+   "geography": "continents-4",
+   "generationMs": 308,
+   "valid": true,
+   "ocean": 0.6008,
+   "mountainsAndHills": 0.1996,
+   "plains": 0.1996,
+   "landShares": [
+    0.401,
+    0.35,
+    0.249
+   ],
+   "highlands": [
+    {
+     "id": "CONTINENT_A",
+     "plateau": 0.0496,
+     "mesa": 0,
+     "valley": 0.041,
+     "meadow": 0.0153,
+     "plateaus": 12,
+     "mesas": 0,
+     "valleys": 18,
+     "tarns": 14,
+     "springs": 28,
+     "streams": 49,
+     "plateauStyles": {
+      "forest": 10,
+      "grassland": 9,
+      "rocky": 0,
+      "alpine": 39
+     }
+    },
+    {
+     "id": "CONTINENT_B",
+     "plateau": 0.0105,
+     "mesa": 0.0099,
+     "valley": 0.0039,
+     "meadow": 0,
+     "plateaus": 5,
+     "mesas": 8,
+     "valleys": 3,
+     "tarns": 0,
+     "springs": 16,
+     "streams": 2,
+     "plateauStyles": {
+      "forest": 0,
+      "grassland": 10,
+      "rocky": 0,
+      "alpine": 0
+     }
+    },
+    {
+     "id": "CONTINENT_C",
+     "plateau": 0.1073,
+     "mesa": 0.0139,
+     "valley": 0.026,
+     "meadow": 0.0982,
+     "plateaus": 10,
+     "mesas": 3,
+     "valleys": 14,
+     "tarns": 12,
+     "springs": 9,
+     "streams": 41,
+     "plateauStyles": {
+      "forest": 27,
+      "grassland": 13,
+      "rocky": 27,
+      "alpine": 2
+     }
+    }
+   ],
+   "hydrology": {
+    "riverCells": 336,
+    "streams": 92,
+    "springs": 53,
+    "headwaters": 54,
+    "waterfalls": 10,
+    "rapids": 29,
+    "mouths": 36,
+    "estuaries": 10,
+    "tarnCells": 59,
+    "maxRiverLevel": 3.34,
+    "uphillLinks": 0
+   },
+   "highlandBiomes": {
+    "plateau-grassland": 0.0074,
+    "highland-forest": 0.0533,
+    "alpine-meadow": 0.0122,
+    "rocky-summit": 0.0461,
+    "mountain-valley": 0.0023,
+    "mesa-summit": 0.0028
+   }
+  },
+  {
+   "seed": 2,
+   "geography": "continents-4",
+   "generationMs": 458,
+   "valid": true,
+   "ocean": 0.6011,
+   "mountainsAndHills": 0.1993,
+   "plains": 0.1995,
+   "landShares": [
+    0.4,
+    0.349,
+    0.251
+   ],
+   "highlands": [
+    {
+     "id": "CONTINENT_A",
+     "plateau": 0.0502,
+     "mesa": 0,
+     "valley": 0.0553,
+     "meadow": 0.0539,
+     "plateaus": 13,
+     "mesas": 0,
+     "valleys": 20,
+     "tarns": 14,
+     "springs": 27,
+     "streams": 63,
+     "plateauStyles": {
+      "forest": 10,
+      "grassland": 18,
+      "rocky": 0,
+      "alpine": 32
+     }
+    },
+    {
+     "id": "CONTINENT_B",
+     "plateau": 0.0079,
+     "mesa": 0.0106,
+     "valley": 0.0071,
+     "meadow": 0,
+     "plateaus": 3,
+     "mesas": 6,
+     "valleys": 3,
+     "tarns": 1,
+     "springs": 13,
+     "streams": 6,
+     "plateauStyles": {
+      "forest": 0,
+      "grassland": 13,
+      "rocky": 0,
+      "alpine": 0
+     }
+    },
+    {
+     "id": "CONTINENT_C",
+     "plateau": 0.0606,
+     "mesa": 0.012,
+     "valley": 0.0198,
+     "meadow": 0.0578,
+     "plateaus": 13,
+     "mesas": 2,
+     "valleys": 13,
+     "tarns": 9,
+     "springs": 11,
+     "streams": 31,
+     "plateauStyles": {
+      "forest": 18,
+      "grassland": 6,
+      "rocky": 25,
+      "alpine": 0
+     }
+    }
+   ],
+   "hydrology": {
+    "riverCells": 360,
+    "streams": 100,
+    "springs": 51,
+    "headwaters": 58,
+    "waterfalls": 5,
+    "rapids": 40,
+    "mouths": 37,
+    "estuaries": 8,
+    "tarnCells": 44,
+    "maxRiverLevel": 2.63,
+    "uphillLinks": 0
+   },
+   "highlandBiomes": {
+    "plateau-grassland": 0.0059,
+    "highland-forest": 0.0515,
+    "alpine-meadow": 0.0144,
+    "rocky-summit": 0.0374,
+    "mountain-valley": 0.0024,
+    "mesa-summit": 0.0023
+   }
+  },
+  {
+   "seed": 3,
+   "geography": "continents-4",
+   "generationMs": 210,
+   "valid": true,
+   "ocean": 0.6009,
+   "mountainsAndHills": 0.1994,
+   "plains": 0.1997,
+   "landShares": [
+    0.4,
+    0.351,
+    0.249
+   ],
+   "highlands": [
+    {
+     "id": "CONTINENT_A",
+     "plateau": 0.0742,
+     "mesa": 0,
+     "valley": 0.0309,
+     "meadow": 0.0074,
+     "plateaus": 9,
+     "mesas": 0,
+     "valleys": 13,
+     "tarns": 13,
+     "springs": 30,
+     "streams": 43,
+     "plateauStyles": {
+      "forest": 12,
+      "grassland": 11,
+      "rocky": 0,
+      "alpine": 57
+     }
+    },
+    {
+     "id": "CONTINENT_B",
+     "plateau": 0.0216,
+     "mesa": 0.0067,
+     "valley": 0.002,
+     "meadow": 0,
+     "plateaus": 6,
+     "mesas": 7,
+     "valleys": 2,
+     "tarns": 1,
+     "springs": 20,
+     "streams": 4,
+     "plateauStyles": {
+      "forest": 0,
+      "grassland": 23,
+      "rocky": 0,
+      "alpine": 0
+     }
+    },
+    {
+     "id": "CONTINENT_C",
+     "plateau": 0.1005,
+     "mesa": 0.0081,
+     "valley": 0.0151,
+     "meadow": 0.0787,
+     "plateaus": 16,
+     "mesas": 3,
+     "valleys": 9,
+     "tarns": 18,
+     "springs": 8,
+     "streams": 39,
+     "plateauStyles": {
+      "forest": 29,
+      "grassland": 18,
+      "rocky": 28,
+      "alpine": 0
+     }
+    }
+   ],
+   "hydrology": {
+    "riverCells": 361,
+    "streams": 86,
+    "springs": 58,
+    "headwaters": 62,
+    "waterfalls": 4,
+    "rapids": 42,
+    "mouths": 40,
+    "estuaries": 11,
+    "tarnCells": 89,
+    "maxRiverLevel": 3.74,
+    "uphillLinks": 0
+   },
+   "highlandBiomes": {
+    "plateau-grassland": 0.0092,
+    "highland-forest": 0.0566,
+    "alpine-meadow": 0.009,
+    "rocky-summit": 0.0454,
+    "mountain-valley": 0.0003,
+    "mesa-summit": 0.0017
+   }
+  },
+  {
+   "seed": 4,
+   "geography": "continents-4",
+   "generationMs": 393,
+   "valid": true,
+   "ocean": 0.6003,
+   "mountainsAndHills": 0.1998,
+   "plains": 0.2,
+   "landShares": [
+    0.4,
+    0.35,
+    0.25
+   ],
+   "highlands": [
+    {
+     "id": "CONTINENT_A",
+     "plateau": 0.0579,
+     "mesa": 0,
+     "valley": 0.0409,
+     "meadow": 0.0076,
+     "plateaus": 8,
+     "mesas": 0,
+     "valleys": 20,
+     "tarns": 7,
+     "springs": 22,
+     "streams": 24,
+     "plateauStyles": {
+      "forest": 20,
+      "grassland": 1,
+      "rocky": 0,
+      "alpine": 39
+     }
+    },
+    {
+     "id": "CONTINENT_B",
+     "plateau": 0.0467,
+     "mesa": 0.0055,
+     "valley": 0.0038,
+     "meadow": 0,
+     "plateaus": 11,
+     "mesas": 6,
+     "valleys": 3,
+     "tarns": 0,
+     "springs": 17,
+     "streams": 11,
+     "plateauStyles": {
+      "forest": 1,
+      "grassland": 52,
+      "rocky": 0,
+      "alpine": 0
+     }
+    },
+    {
+     "id": "CONTINENT_C",
+     "plateau": 0.0195,
+     "mesa": 0.0068,
+     "valley": 0.0238,
+     "meadow": 0.0424,
+     "plateaus": 7,
+     "mesas": 1,
+     "valleys": 10,
+     "tarns": 23,
+     "springs": 11,
+     "streams": 39,
+     "plateauStyles": {
+      "forest": 5,
+      "grassland": 1,
+      "rocky": 7,
+      "alpine": 0
+     }
+    }
+   ],
+   "hydrology": {
+    "riverCells": 317,
+    "streams": 74,
+    "springs": 50,
+    "headwaters": 55,
+    "waterfalls": 8,
+    "rapids": 32,
+    "mouths": 36,
+    "estuaries": 12,
+    "tarnCells": 85,
+    "maxRiverLevel": 4.53,
+    "uphillLinks": 0
+   },
+   "highlandBiomes": {
+    "plateau-grassland": 0.0088,
+    "highland-forest": 0.0465,
+    "alpine-meadow": 0.0054,
+    "rocky-summit": 0.0415,
+    "mountain-valley": 0.0012,
+    "mesa-summit": 0.0015
+   }
+  }
+ ],
+ "continents-5": [
+  {
+   "seed": 73,
+   "geography": "continents-5",
+   "generationMs": 776,
+   "valid": true,
+   "ocean": 0.6002,
+   "mountainsAndHills": 0.1998,
+   "plains": 0.2,
+   "landShares": [
+    0.4,
+    0.35,
+    0.25
+   ],
+   "highlands": [
+    {
+     "id": "CONTINENT_A",
+     "plateau": 0.0259,
+     "mesa": 0,
+     "valley": 0.0372,
+     "meadow": 0.0182,
+     "plateaus": 10,
+     "mesas": 0,
+     "valleys": 17,
+     "tarns": 17,
+     "springs": 28,
+     "streams": 60,
+     "plateauStyles": {
+      "forest": 9,
+      "grassland": 3,
+      "rocky": 0,
+      "alpine": 15
+     }
+    },
+    {
+     "id": "CONTINENT_B",
+     "plateau": 0.0333,
+     "mesa": 0.0196,
+     "valley": 0.0035,
+     "meadow": 0,
+     "plateaus": 11,
+     "mesas": 12,
+     "valleys": 1,
+     "tarns": 2,
+     "springs": 12,
+     "streams": 9,
+     "plateauStyles": {
+      "forest": 0,
+      "grassland": 39,
+      "rocky": 0,
+      "alpine": 0
+     }
+    },
+    {
+     "id": "CONTINENT_C",
+     "plateau": 0.0925,
+     "mesa": 0.0223,
+     "valley": 0.0281,
+     "meadow": 0.1011,
+     "plateaus": 16,
+     "mesas": 3,
+     "valleys": 12,
+     "tarns": 20,
+     "springs": 9,
+     "streams": 43,
+     "plateauStyles": {
+      "forest": 20,
+      "grassland": 9,
+      "rocky": 26,
+      "alpine": 1
+     }
+    }
+   ],
+   "hydrology": {
+    "riverCells": 385,
+    "streams": 112,
+    "springs": 49,
+    "headwaters": 58,
+    "waterfalls": 12,
+    "rapids": 39,
+    "mouths": 42,
+    "estuaries": 14,
+    "tarnCells": 86,
+    "maxRiverLevel": 3.83,
+    "uphillLinks": 0
+   },
+   "highlandBiomes": {
+    "plateau-grassland": 0.007,
+    "highland-forest": 0.0587,
+    "alpine-meadow": 0.013,
+    "rocky-summit": 0.0491,
+    "mountain-valley": 0.0011,
+    "mesa-summit": 0.005
+   }
+  },
+  {
+   "seed": 1,
+   "geography": "continents-5",
+   "generationMs": 595,
+   "valid": true,
+   "ocean": 0.6008,
+   "mountainsAndHills": 0.1996,
+   "plains": 0.1996,
+   "landShares": [
+    0.401,
+    0.35,
+    0.249
+   ],
+   "highlands": [
+    {
+     "id": "CONTINENT_A",
+     "plateau": 0.0496,
+     "mesa": 0,
+     "valley": 0.041,
+     "meadow": 0.0153,
+     "plateaus": 12,
+     "mesas": 0,
+     "valleys": 18,
+     "tarns": 14,
+     "springs": 28,
+     "streams": 49,
+     "plateauStyles": {
+      "forest": 10,
+      "grassland": 9,
+      "rocky": 0,
+      "alpine": 39
+     }
+    },
+    {
+     "id": "CONTINENT_B",
+     "plateau": 0.0587,
+     "mesa": 0.0126,
+     "valley": 0.0006,
+     "meadow": 0,
+     "plateaus": 14,
+     "mesas": 9,
+     "valleys": 1,
+     "tarns": 0,
+     "springs": 16,
+     "streams": 2,
+     "plateauStyles": {
+      "forest": 1,
+      "grassland": 66,
+      "rocky": 0,
+      "alpine": 0
+     }
+    },
+    {
+     "id": "CONTINENT_C",
+     "plateau": 0.1073,
+     "mesa": 0.0139,
+     "valley": 0.026,
+     "meadow": 0.0982,
+     "plateaus": 10,
+     "mesas": 3,
+     "valleys": 14,
+     "tarns": 12,
+     "springs": 9,
+     "streams": 41,
+     "plateauStyles": {
+      "forest": 27,
+      "grassland": 13,
+      "rocky": 27,
+      "alpine": 2
+     }
+    }
+   ],
+   "hydrology": {
+    "riverCells": 338,
+    "streams": 92,
+    "springs": 53,
+    "headwaters": 54,
+    "waterfalls": 10,
+    "rapids": 29,
+    "mouths": 37,
+    "estuaries": 10,
+    "tarnCells": 59,
+    "maxRiverLevel": 3.34,
+    "uphillLinks": 0
+   },
+   "highlandBiomes": {
+    "plateau-grassland": 0.014,
+    "highland-forest": 0.0533,
+    "alpine-meadow": 0.0122,
+    "rocky-summit": 0.0461,
+    "mountain-valley": 0.0018,
+    "mesa-summit": 0.0031
+   }
+  },
+  {
+   "seed": 2,
+   "geography": "continents-5",
+   "generationMs": 1132,
+   "valid": true,
+   "ocean": 0.6011,
+   "mountainsAndHills": 0.1993,
+   "plains": 0.1995,
+   "landShares": [
+    0.4,
+    0.349,
+    0.251
+   ],
+   "highlands": [
+    {
+     "id": "CONTINENT_A",
+     "plateau": 0.0502,
+     "mesa": 0,
+     "valley": 0.0553,
+     "meadow": 0.0539,
+     "plateaus": 13,
+     "mesas": 0,
+     "valleys": 20,
+     "tarns": 14,
+     "springs": 27,
+     "streams": 63,
+     "plateauStyles": {
+      "forest": 10,
+      "grassland": 18,
+      "rocky": 0,
+      "alpine": 32
+     }
+    },
+    {
+     "id": "CONTINENT_B",
+     "plateau": 0.0626,
+     "mesa": 0.0117,
+     "valley": 0,
+     "meadow": 0,
+     "plateaus": 12,
+     "mesas": 9,
+     "valleys": 0,
+     "tarns": 0,
+     "springs": 12,
+     "streams": 5,
+     "plateauStyles": {
+      "forest": 3,
+      "grassland": 68,
+      "rocky": 0,
+      "alpine": 0
+     }
+    },
+    {
+     "id": "CONTINENT_C",
+     "plateau": 0.0606,
+     "mesa": 0.012,
+     "valley": 0.0198,
+     "meadow": 0.0578,
+     "plateaus": 13,
+     "mesas": 2,
+     "valleys": 13,
+     "tarns": 9,
+     "springs": 11,
+     "streams": 31,
+     "plateauStyles": {
+      "forest": 18,
+      "grassland": 6,
+      "rocky": 25,
+      "alpine": 0
+     }
+    }
+   ],
+   "hydrology": {
+    "riverCells": 359,
+    "streams": 99,
+    "springs": 50,
+    "headwaters": 57,
+    "waterfalls": 5,
+    "rapids": 40,
+    "mouths": 37,
+    "estuaries": 9,
+    "tarnCells": 41,
+    "maxRiverLevel": 2.63,
+    "uphillLinks": 0
+   },
+   "highlandBiomes": {
+    "plateau-grassland": 0.0132,
+    "highland-forest": 0.0515,
+    "alpine-meadow": 0.0144,
+    "rocky-summit": 0.0374,
+    "mountain-valley": 0.0015,
+    "mesa-summit": 0.0025
+   }
+  },
+  {
+   "seed": 3,
+   "geography": "continents-5",
+   "generationMs": 507,
+   "valid": true,
+   "ocean": 0.6009,
+   "mountainsAndHills": 0.1994,
+   "plains": 0.1997,
+   "landShares": [
+    0.4,
+    0.351,
+    0.249
+   ],
+   "highlands": [
+    {
+     "id": "CONTINENT_A",
+     "plateau": 0.0742,
+     "mesa": 0,
+     "valley": 0.0309,
+     "meadow": 0.0074,
+     "plateaus": 9,
+     "mesas": 0,
+     "valleys": 13,
+     "tarns": 13,
+     "springs": 30,
+     "streams": 43,
+     "plateauStyles": {
+      "forest": 12,
+      "grassland": 11,
+      "rocky": 0,
+      "alpine": 57
+     }
+    },
+    {
+     "id": "CONTINENT_B",
+     "plateau": 0.0579,
+     "mesa": 0.0129,
+     "valley": 0,
+     "meadow": 0,
+     "plateaus": 14,
+     "mesas": 10,
+     "valleys": 0,
+     "tarns": 0,
+     "springs": 21,
+     "streams": 4,
+     "plateauStyles": {
+      "forest": 1,
+      "grassland": 62,
+      "rocky": 0,
+      "alpine": 0
+     }
+    },
+    {
+     "id": "CONTINENT_C",
+     "plateau": 0.1005,
+     "mesa": 0.0081,
+     "valley": 0.0151,
+     "meadow": 0.0787,
+     "plateaus": 16,
+     "mesas": 3,
+     "valleys": 9,
+     "tarns": 18,
+     "springs": 8,
+     "streams": 39,
+     "plateauStyles": {
+      "forest": 29,
+      "grassland": 18,
+      "rocky": 28,
+      "alpine": 0
+     }
+    }
+   ],
+   "hydrology": {
+    "riverCells": 356,
+    "streams": 86,
+    "springs": 59,
+    "headwaters": 63,
+    "waterfalls": 4,
+    "rapids": 44,
+    "mouths": 41,
+    "estuaries": 11,
+    "tarnCells": 88,
+    "maxRiverLevel": 3.74,
+    "uphillLinks": 0
+   },
+   "highlandBiomes": {
+    "plateau-grassland": 0.0141,
+    "highland-forest": 0.0568,
+    "alpine-meadow": 0.009,
+    "rocky-summit": 0.0454,
+    "mountain-valley": 0,
+    "mesa-summit": 0.0026
+   }
+  },
+  {
+   "seed": 4,
+   "geography": "continents-5",
+   "generationMs": 993,
+   "valid": true,
+   "ocean": 0.6003,
+   "mountainsAndHills": 0.1998,
+   "plains": 0.2,
+   "landShares": [
+    0.4,
+    0.35,
+    0.25
+   ],
+   "highlands": [
+    {
+     "id": "CONTINENT_A",
+     "plateau": 0.0579,
+     "mesa": 0,
+     "valley": 0.0409,
+     "meadow": 0.0076,
+     "plateaus": 8,
+     "mesas": 0,
+     "valleys": 20,
+     "tarns": 7,
+     "springs": 22,
+     "streams": 24,
+     "plateauStyles": {
+      "forest": 20,
+      "grassland": 1,
+      "rocky": 0,
+      "alpine": 39
+     }
+    },
+    {
+     "id": "CONTINENT_B",
+     "plateau": 0.0892,
+     "mesa": 0.009,
+     "valley": 0.0025,
+     "meadow": 0,
+     "plateaus": 16,
+     "mesas": 9,
+     "valleys": 2,
+     "tarns": 2,
+     "springs": 16,
+     "streams": 6,
+     "plateauStyles": {
+      "forest": 3,
+      "grassland": 99,
+      "rocky": 0,
+      "alpine": 0
+     }
+    },
+    {
+     "id": "CONTINENT_C",
+     "plateau": 0.0195,
+     "mesa": 0.0068,
+     "valley": 0.0238,
+     "meadow": 0.0424,
+     "plateaus": 7,
+     "mesas": 1,
+     "valleys": 10,
+     "tarns": 23,
+     "springs": 11,
+     "streams": 39,
+     "plateauStyles": {
+      "forest": 5,
+      "grassland": 1,
+      "rocky": 7,
+      "alpine": 0
+     }
+    }
+   ],
+   "hydrology": {
+    "riverCells": 310,
+    "streams": 69,
+    "springs": 49,
+    "headwaters": 54,
+    "waterfalls": 9,
+    "rapids": 30,
+    "mouths": 36,
+    "estuaries": 11,
+    "tarnCells": 90,
+    "maxRiverLevel": 4.53,
+    "uphillLinks": 0
+   },
+   "highlandBiomes": {
+    "plateau-grassland": 0.0143,
+    "highland-forest": 0.0463,
+    "alpine-meadow": 0.0054,
+    "rocky-summit": 0.0415,
+    "mountain-valley": 0.0013,
+    "mesa-summit": 0.0019
+   }
+  }
+ ]
+}

@@ -42,6 +42,26 @@ const expectedRules = {
     species: 'species-2',
     fauna: 'wildlife-1',
   },
+  natural5: {
+    geography: 'continents-5',
+    terrain: 'relief-3',
+    collision: 'trunks-4',
+    ecosystem: 'ecosystems-2',
+    species: 'species-2',
+    fauna: 'wildlife-1',
+    population: 'founders-1',
+  },
+  natural6: {
+    geography: 'continents-5',
+    terrain: 'relief-3',
+    collision: 'trunks-4',
+    ecosystem: 'ecosystems-2',
+    species: 'species-2',
+    fauna: 'wildlife-1',
+    population: 'founders-1',
+    transport: 'vessels-1',
+    cargo: 'cargo-1',
+  },
 }[worldName];
 /** Continent records seen on the first host (continents-3 worlds). */
 let continentsSeen;
@@ -52,7 +72,7 @@ function sameWorld(p, label) {
   for (const r of p.regions)
     assert.equal(r.radius, Number(worldRadius ?? 32), label + ' radius');
   // continents-3: every host and replica carries the same three continents.
-  if (expectedRules?.geography === 'continents-3' || expectedRules?.geography === 'continents-4') {
+  if (['continents-3', 'continents-4', 'continents-5'].includes(expectedRules?.geography)) {
     assert.deepEqual(
       p.continents.map((c) => c.id),
       ['CONTINENT_A', 'CONTINENT_B', 'CONTINENT_C'],
@@ -68,7 +88,20 @@ function sameWorld(p, label) {
     assert.deepEqual(p.populations.map((q) => q.continent), ['CONTINENT_A', 'CONTINENT_B', 'CONTINENT_C'], label + ' populations');
     assert.ok(p.regions.every((r) => Array.isArray(r.wildlife)), label + ' wildlife');
   } else assert.equal(p.fauna, undefined, label + ' fauna');
+  // founders-1 (M1): every population lists its continent's founders, and
+  // every founder exists exactly once across the regions.
+  if (expectedRules?.population) {
+    const actors = p.regions.flatMap((r) => r.actors.map((a) => a.id));
+    const founders = actors.filter((id) => /^Kin-[ABC][1-3]$/.test(id));
+    assert.equal(new Set(founders).size, founders.length, label + ' founders unique');
+    for (const q of p.populations)
+      assert.ok(q.founders.some((id) => id.startsWith('Kin-' + q.continent.slice(-1))), label + ' founders on ' + q.continent);
+    founderSeen ??= founders.slice().sort();
+    if (!p.life) assert.deepEqual(founders.slice().sort(), founderSeen, label + ' founders agree');
+  }
 }
+/** Founder ids seen on the first host (founders-1 worlds). */
+let founderSeen;
 const url = (i) => 'http://127.0.0.1:' + (port + i);
 const children = new Set();
 process.env.HOST_VAULT = join(root, 'authority');

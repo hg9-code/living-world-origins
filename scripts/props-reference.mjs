@@ -69,6 +69,8 @@ const assets = [
   "pine-01", "pine-02", "oak-01", "oak-02", "stone-01", "boulder-01",
   "talus-01", "cliff-01", "grass-01", "grass-02", "shrub-01",
   "broadleaf-01", "berry-01", "log-01", "branch-01",
+  // trunks-4 alpine vegetation (M1); appended so earlier parts are unchanged.
+  "flower-01", "flower-02", "alpine-shrub-01", "cushion-01", "tussock-01",
 ];
 const material = new T.MeshBasicMaterial();
 const partsOf = new Map();

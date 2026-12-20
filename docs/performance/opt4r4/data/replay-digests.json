@@ -1,0 +1,307 @@
+{
+ "command": "node scripts/wildlife-replay.mjs <world> <R> 120",
+ "main_natural4_128": {
+  "0": {
+   "world": "e216ab74a41aeac9",
+   "wildlife": "9441c48129f93a00",
+   "fauna": {
+    "version": "wildlife-1",
+    "next": 29,
+    "births": 0,
+    "deaths": 0,
+    "crossings": 0,
+    "landings": 0,
+    "avoided": 0
+   }
+  },
+  "30": {
+   "world": "07e2c7f7bdacb573",
+   "wildlife": "8261828fd69fd4a6",
+   "fauna": {
+    "version": "wildlife-1",
+    "next": 29,
+    "births": 0,
+    "deaths": 0,
+    "crossings": 18,
+    "landings": 0,
+    "avoided": 75
+   }
+  },
+  "60": {
+   "world": "636560734ecf475a",
+   "wildlife": "c37d419420104775",
+   "fauna": {
+    "version": "wildlife-1",
+    "next": 29,
+    "births": 0,
+    "deaths": 0,
+    "crossings": 45,
+    "landings": 0,
+    "avoided": 76
+   }
+  },
+  "120": {
+   "world": "15a44872cdfd2eaf",
+   "wildlife": "6ac2d2c04b3249bf",
+   "fauna": {
+    "version": "wildlife-1",
+    "next": 29,
+    "births": 0,
+    "deaths": 0,
+    "crossings": 94,
+    "landings": 0,
+    "avoided": 93
+   }
+  }
+ },
+ "m1_legacy-32": {
+  "0": {
+   "world": "19e17e8236458229",
+   "wildlife": "2512cce3fee33a34",
+   "fauna": null
+  },
+  "30": {
+   "world": "0fca93fb61eb0763",
+   "wildlife": "2512cce3fee33a34",
+   "fauna": null
+  },
+  "60": {
+   "world": "c59c03e9343c97c6",
+   "wildlife": "2512cce3fee33a34",
+   "fauna": null
+  },
+  "120": {
+   "world": "bffe52ce66f9da19",
+   "wildlife": "2512cce3fee33a34",
+   "fauna": null
+  }
+ },
+ "m1_natural-32": {
+  "0": {
+   "world": "21ed032a04082d16",
+   "wildlife": "2512cce3fee33a34",
+   "fauna": null
+  },
+  "30": {
+   "world": "0c52a5f9bee7e938",
+   "wildlife": "2512cce3fee33a34",
+   "fauna": null
+  },
+  "60": {
+   "world": "a0c43363a5dfb0a4",
+   "wildlife": "2512cce3fee33a34",
+   "fauna": null
+  },
+  "120": {
+   "world": "4baacf17ed19e43d",
+   "wildlife": "2512cce3fee33a34",
+   "fauna": null
+  }
+ },
+ "m1_natural2-128": {
+  "0": {
+   "world": "4c090d6326d40dd4",
+   "wildlife": "2512cce3fee33a34",
+   "fauna": null
+  },
+  "30": {
+   "world": "ca3b5a9a5f100e39",
+   "wildlife": "2512cce3fee33a34",
+   "fauna": null
+  },
+  "60": {
+   "world": "47591a850b47a5e9",
+   "wildlife": "2512cce3fee33a34",
+   "fauna": null
+  },
+  "120": {
+   "world": "dce430561e5ff7b8",
+   "wildlife": "2512cce3fee33a34",
+   "fauna": null
+  }
+ },
+ "m1_natural3-128": {
+  "0": {
+   "world": "c07aad9443fad2a6",
+   "wildlife": "2512cce3fee33a34",
+   "fauna": null
+  },
+  "30": {
+   "world": "b04e14dc51e459bc",
+   "wildlife": "2512cce3fee33a34",
+   "fauna": null
+  },
+  "60": {
+   "world": "0ea6b2a13b463759",
+   "wildlife": "2512cce3fee33a34",
+   "fauna": null
+  },
+  "120": {
+   "world": "f699cc94ce4fdf20",
+   "wildlife": "2512cce3fee33a34",
+   "fauna": null
+  }
+ },
+ "m1_natural4-128": {
+  "0": {
+   "world": "e216ab74a41aeac9",
+   "wildlife": "9441c48129f93a00",
+   "fauna": {
+    "version": "wildlife-1",
+    "next": 29,
+    "births": 0,
+    "deaths": 0,
+    "crossings": 0,
+    "landings": 0,
+    "avoided": 0
+   }
+  },
+  "30": {
+   "world": "07e2c7f7bdacb573",
+   "wildlife": "8261828fd69fd4a6",
+   "fauna": {
+    "version": "wildlife-1",
+    "next": 29,
+    "births": 0,
+    "deaths": 0,
+    "crossings": 18,
+    "landings": 0,
+    "avoided": 75
+   }
+  },
+  "60": {
+   "world": "636560734ecf475a",
+   "wildlife": "c37d419420104775",
+   "fauna": {
+    "version": "wildlife-1",
+    "next": 29,
+    "births": 0,
+    "deaths": 0,
+    "crossings": 45,
+    "landings": 0,
+    "avoided": 76
+   }
+  },
+  "120": {
+   "world": "15a44872cdfd2eaf",
+   "wildlife": "6ac2d2c04b3249bf",
+   "fauna": {
+    "version": "wildlife-1",
+    "next": 29,
+    "births": 0,
+    "deaths": 0,
+    "crossings": 94,
+    "landings": 0,
+    "avoided": 93
+   }
+  }
+ },
+ "m1_natural5-a": {
+  "0": {
+   "world": "e18f84ca9801ba4b",
+   "wildlife": "9441c48129f93a00",
+   "fauna": {
+    "version": "wildlife-1",
+    "next": 29,
+    "births": 0,
+    "deaths": 0,
+    "crossings": 0,
+    "landings": 0,
+    "avoided": 0
+   }
+  },
+  "30": {
+   "world": "e0c13da853d1a8b9",
+   "wildlife": "6ab587b8d3480c11",
+   "fauna": {
+    "version": "wildlife-1",
+    "next": 29,
+    "births": 0,
+    "deaths": 0,
+    "crossings": 18,
+    "landings": 0,
+    "avoided": 75
+   }
+  },
+  "60": {
+   "world": "2b624a3f1092ae78",
+   "wildlife": "11e54059f44e7586",
+   "fauna": {
+    "version": "wildlife-1",
+    "next": 29,
+    "births": 0,
+    "deaths": 0,
+    "crossings": 43,
+    "landings": 0,
+    "avoided": 76
+   }
+  },
+  "120": {
+   "world": "9f79de07e36f967f",
+   "wildlife": "358a4218814cc2fa",
+   "fauna": {
+    "version": "wildlife-1",
+    "next": 29,
+    "births": 0,
+    "deaths": 0,
+    "crossings": 93,
+    "landings": 0,
+    "avoided": 93
+   }
+  }
+ },
+ "m1_natural5-b": {
+  "0": {
+   "world": "e18f84ca9801ba4b",
+   "wildlife": "9441c48129f93a00",
+   "fauna": {
+    "version": "wildlife-1",
+    "next": 29,
+    "births": 0,
+    "deaths": 0,
+    "crossings": 0,
+    "landings": 0,
+    "avoided": 0
+   }
+  },
+  "30": {
+   "world": "e0c13da853d1a8b9",
+   "wildlife": "6ab587b8d3480c11",
+   "fauna": {
+    "version": "wildlife-1",
+    "next": 29,
+    "births": 0,
+    "deaths": 0,
+    "crossings": 18,
+    "landings": 0,
+    "avoided": 75
+   }
+  },
+  "60": {
+   "world": "2b624a3f1092ae78",
+   "wildlife": "11e54059f44e7586",
+   "fauna": {
+    "version": "wildlife-1",
+    "next": 29,
+    "births": 0,
+    "deaths": 0,
+    "crossings": 43,
+    "landings": 0,
+    "avoided": 76
+   }
+  },
+  "120": {
+   "world": "9f79de07e36f967f",
+   "wildlife": "358a4218814cc2fa",
+   "fauna": {
+    "version": "wildlife-1",
+    "next": 29,
+    "births": 0,
+    "deaths": 0,
+    "crossings": 93,
+    "landings": 0,
+    "avoided": 93
+   }
+  }
+ }
+}

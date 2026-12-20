@@ -5,10 +5,12 @@ import { HabitatGlobe } from './globe';
 import { authority, cellMetres, models, scales } from './authority';
 import { geography, landmarks } from './geography';
 import { continentViews, highlandViews, overlayLegend, overlayModes, overlayPixels, type OverlayMode } from './atlas-views';
-import { spawnRegions } from './ecosystems';
-import { point } from './terrain';
+import { habitatAt, spawnRegions } from './ecosystems';
+import { landformNames } from './continents3';
+import { founderSites } from './founders';
+import { locate, point } from './terrain';
 import { normal as normalV, tangent, type V } from '../planet/geometry';
-import { treeShape } from './flora';
+import { faceCoordinates, treeShape, type LayerName } from './flora';
 import { loadLibrary, type Library } from './library';
 import { terrainProfiler } from './terrain-profiler';
 
@@ -30,14 +32,19 @@ export async function demo(exploration = false) {
     radius,
   });
   let frame = await sim.view(snapshot);
+  // founders-1 worlds (M1): the continental founders are selectable NPCs.
+  const founderIdsOf = () =>
+    models[rules].population
+      ? founderSites(frame.seed, frame.radius, models[rules]).flatMap((s) => s.founders.map((f) => f.id))
+      : [];
   document.body.className = 'planet';
   document.body.innerHTML = `<article><section class="space"><canvas aria-label="Hành tinh 3D"></canvas></section>
   <section class="desk"><a href="./">← Origins</a><h1>Hành tinh sống</h1>
   <p id="notice" role="status">Khởi tạo WebGL 2…</p>
   <label>Góc nhìn <select id="camera"><option value="planet">Hành tinh</option><option value="region">Khu vực</option>
   <option value="follow">Theo NPC</option><option value="first">Mắt NPC</option><option value="free">Tự do</option>${exploration ? '<option value="ground">Mặt đất</option>' : ''}</select></label>
-  <label>NPC <select id="actor"><option>Nova</option><option>Fern-E</option><option>Fern-F</option></select></label>
-  ${exploration && (rules === 'natural3' || rules === 'natural4') ? '<label>Lớp chẩn đoán <select id="overlay"><option value="">Không</option><option value="continents">Lục địa</option><option value="species">Phân bố loài</option><option value="spawn">Độ phù hợp spawn</option>' + (rules === 'natural4' ? '<option value="landforms">Địa hình cao nguyên</option>' : '') + '</select></label><p id="legend"></p>' : ''}
+  <label>NPC <select id="actor"><option>Nova</option><option>Fern-E</option><option>Fern-F</option>${founderIdsOf().map((id) => '<option>' + id + '</option>').join('')}</select></label>
+  ${exploration && (rules === 'natural3' || rules === 'natural4' || rules === 'natural5' || rules === 'natural6') ? '<label>Lớp chẩn đoán <select id="overlay"><option value="">Không</option><option value="continents">Lục địa</option><option value="species">Phân bố loài</option><option value="spawn">Độ phù hợp spawn</option>' + (rules === 'natural4' || rules === 'natural5' || rules === 'natural6' ? '<option value="landforms">Địa hình cao nguyên</option>' : '') + '</select></label><p id="legend"></p>' : ''}
   ${exploration ? '<label>Địa điểm <select id="landmark"><option value="">Gần NPC</option><option value="0,5">Rừng</option><option value="2,2">Bờ sông</option><option value="11,0">Bờ biển</option><option value="-3,-2">Đèo</option></select></label>' : ''}
   <button id="run">Chạy</button><button id="step">+1 tick</button>
   <p>Kéo để xoay hành tinh. Cuộn để thu phóng. ${exploration ? 'WASD để di chuyển, Q/E để hạ hoặc nâng độ cao khi bay.' : ''}</p>${exploration ? '<details><summary>Chẩn đoán địa hình</summary><output id="metrics"></output></details>' : ''}<pre id="state"></pre></section></article>`;
@@ -193,6 +200,49 @@ export async function demo(exploration = false) {
           (r.wildlife ?? []).map((x) => ({ ...x, region: r.id, tick: r.tick })),
         ),
       wildlifePoses: () => screen.wildlife(),
+      // founders-1 worlds (M1): founder sites per continent. Evidence
+      // tooling only; never part of an NPC observation.
+      founders: () =>
+        models[rules].population
+          ? founderSites(frame.seed, frame.radius, models[rules]).map((s) => ({
+              continent: s.continent,
+              face: s.face,
+              up: s.up,
+              plateau: s.plateau,
+              landform: s.landform,
+              biome: s.biome,
+              slopeDeg: s.slopeDeg,
+              reachable: s.reachable,
+              founders: s.founders.map((f) => f.id),
+            }))
+          : null,
+      /**
+       * Placements of some layers whose base lies within `metres` of a
+       * direction (evidence framing of small props such as trunks-4 alpine
+       * plants). Host-side world data, never an NPC observation.
+       */
+      props: (up: V, metres: number, layers: LayerName[]) => {
+        const f = authority(globe).flora;
+        if (!f) return [];
+        const c = faceCoordinates(up);
+        const span = (metres * 2) / frame.radius;
+        return f
+          .within(c.face, c.a - span, c.a + span, c.b - span, c.b + span, layers)
+          .filter((p) => globe.distance(p.up, up) <= metres)
+          .map((p) => ({ id: p.id, asset: p.asset, up: p.up, height: p.height, scale: p.scale }));
+      },
+      /** Habitat and landform at a direction (evidence labels). */
+      habitat: (up: V) => {
+        const g = geography(frame.seed, models[rules].geography);
+        if (!g.atlas) return null;
+        const h = habitatAt(g, up);
+        return {
+          continent: h.continent,
+          biome: h.biome,
+          kind: h.kind,
+          landform: g.atlas.landform ? landformNames[g.atlas.landform[locate(up)]] : null,
+        };
+      },
       /** Authoritative ground height (m) at a direction, for camera framing. */
       height: (up: V) => authority(globe).relief.sample(up).height,
       /**
@@ -227,6 +277,30 @@ export async function demo(exploration = false) {
         show();
         return frame.regions[0].tick;
       },
+      /**
+       * Evidence tooling (M2): adopt a sealed checkpoint of the same rules
+       * and radius (restored and validated by the engine; it becomes this
+       * page's authoritative world).
+       */
+      load: async (sealed: typeof snapshot) => {
+        const restored = await sim.restore(sealed);
+        if (restored.regions[0].radius !== frame.radius) throw Error('radius mismatch');
+        snapshot = sealed;
+        frame = await sim.view(snapshot);
+        show();
+        return frame.regions[0].tick;
+      },
+      /** A transport command as the owner of the regions it touches (M2). */
+      transport: async (cmd: Parameters<typeof sim.command>[2]) => {
+        const owner = (await sim.restore(snapshot)).regions[0].owner;
+        const r = await sim.command(snapshot, owner, cmd);
+        snapshot = r.snapshot;
+        frame = await sim.view(snapshot);
+        show();
+        return r.result;
+      },
+      /** Vessel views of the current frame and their rendered poses (M2). */
+      vessels: () => ({ views: frame.regions.flatMap((r) => r.vessels ?? []), rendered: screen.vessels() }),
       overlay: (mode: OverlayMode | null) => showOverlay(mode),
       terrain: () => screen.terrain(),
       warmup: () => screen.warmup(),

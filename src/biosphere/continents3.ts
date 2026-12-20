@@ -150,6 +150,13 @@ export type HighlandProfile = {
   meadowHeight: number;
   /** No forest above this base height. */
   treeline: number;
+  /**
+   * continents-5 (M1): plateau field offset widening the plateau mask
+   * (broader tables) and ramp field offset opening more gentle access
+   * routes. Absent: 0 (continents-4 values).
+   */
+  plateauSpread?: number;
+  rampBias?: number;
 };
 export const continents4Config = Object.freeze({
   /** Water surface of a river this far below its cell (base m). */
@@ -210,7 +217,32 @@ export const continents4Config = Object.freeze({
     }),
   ] as HighlandProfile[]),
 });
-export type Continents4Config = typeof continents4Config;
+/**
+ * continents-5 (Phase 12A.1R.2-OPT.4R.4-M1): continents-4 with broader
+ * CONTINENT_B grassland plateaus, more and wider mesas / table mountains
+ * and more gentle ramps onto them. Terrain classes, the continent layout
+ * and the 60 / 20 / 20 split are unchanged (landforms never change a
+ * cell's class); plateaus remain inside the hills, outside the ranges.
+ * CONTINENT_A and CONTINENT_C profiles are those of continents-4.
+ */
+export const continents5Config = Object.freeze({
+  ...continents4Config,
+  id: "continents-5" as const,
+  profiles: Object.freeze([
+    continents4Config.profiles[0],
+    Object.freeze({
+      ...continents4Config.profiles[1],
+      plateauThreshold: -0.14,
+      plateauSpread: 0.05,
+      rampBias: 0.1,
+      plateauLift: 1.2,
+      mesas: 12,
+      mesaRadius: [0.6, 1.5],
+    }),
+    continents4Config.profiles[2],
+  ] as HighlandProfile[]),
+});
+export type Continents4Config = typeof continents4Config & { id?: "continents-5" };
 
 /** Landform per cell (continents-4). Plains and hills are the base classes. */
 export const LANDFORM = Object.freeze({
@@ -666,7 +698,7 @@ export function continents3(
     n11 = gradientNoise(seed * 11 + 11),
     n12 = gradientNoise(seed * 11 + 12);
   const hblend = (weights: number[], key: keyof HighlandProfile) =>
-    weights.reduce((acc, x, i) => acc + x * (HP![i][key] as number), 0);
+    weights.reduce((acc, x, i) => acc + x * ((HP![i][key] as number | undefined) ?? 0), 0);
   /** 0 on plains, 1 inside the mountains/hills class (narrow transition). */
   const hillZone = (r: number) => smooth01((r - tau) / (0.3 * tau));
   /** 1 on the rugged ranges (ridges and cliffs). */
@@ -680,8 +712,10 @@ export function continents3(
     const zone = hillZone(r) * (1 - rangeZone(r));
     if (zone <= 0) return 0;
     const pf = fbm(n8, u, 2.4, 4) + 0.06 * fbm(n9, u, 13, 2) - hblend(weights, "plateauThreshold");
-    const raw = smooth01(pf / 0.08) * zone;
-    const ramp = clamp01((-0.16 - fbm(n10, u, 6.5, 2)) / 0.12);
+    const spread = HP!.some((x) => x.plateauSpread) ? hblend(weights, "plateauSpread") : 0;
+    const raw = smooth01((pf + spread) / 0.08) * zone;
+    const bias = HP!.some((x) => x.rampBias) ? hblend(weights, "rampBias") : 0;
+    const ramp = clamp01((-0.16 + bias - fbm(n10, u, 6.5, 2)) / 0.12);
     const lo = 0.42 - 0.32 * ramp,
       hi = 0.58 + 0.32 * ramp;
     return smooth01((raw - lo) / (hi - lo));
@@ -1205,7 +1239,7 @@ export function continents3(
 
   const siteCells = faces.map((f) => chooseSite(f, kinds, centres));
   return {
-    id: H ? "continents-4" : "continents-3",
+    id: H ? (H.id ?? "continents-4") : "continents-3",
     seed,
     site: (f) => centres[siteCells[faces.indexOf(f)]],
     siteCell: (f) => siteCells[faces.indexOf(f)],

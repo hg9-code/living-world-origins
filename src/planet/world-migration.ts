@@ -18,6 +18,12 @@
 //     drops it, and kept entities are re-seated on the target relief
 //     (walkers on the ground, birds at least on the ground or perch) and
 //     listed with their old and new elevation. Never silent.
+//   - founders (M1, population rule founders-1): when the target adds the
+//     rule, each continent's founder group is added at its founder site
+//     (new ids Kin-<continent><n>, fresh minds and, with ecology, founder
+//     genomes), listed with their sites; when the target drops the rule,
+//     every founder is listed as removed (the verified backup keeps them;
+//     rollback restores it). Existing actors are never renamed or edited.
 //   - patches, which have canonical positions defined in metres from the
 //     region's resource site, are re-anchored when the radius or the site
 //     rule (geography) changes (reported). Patch ids, kinds, amounts and
@@ -34,9 +40,14 @@ import {
 import { characterShape } from "../biosphere/body";
 import { capabilities } from "../biosphere/navigation";
 import { locate as locateOf, walker } from "../biosphere/terrain";
-import { initial, siteFrame } from "./simulation";
+import { actor, initial, siteFrame } from "./simulation";
+import { founderSites, founderPattern } from "../biosphere/founders";
+import { founder as founderGenome } from "../biosphere/population";
+import { createMind } from "../cognition/memory";
+import { pinned } from "../workers/protocol";
 import { airborne } from "../biosphere/wildlife";
 import {
+  addTransport,
   addWildlife,
   expectedContinents,
   expectedPopulations,
@@ -63,6 +74,19 @@ export type MigrationReport = {
   patches: { region: string; index: number; from: V; to: V }[];
   invalidPatches: { region: string; index: number; reason: string }[];
   notes: string[];
+  /** Present when the source or the target has a population rule (M1). */
+  founders?: {
+    added: string[];
+    removed: string[];
+    sites: { continent: string; face: string; plateau: boolean; landform: string; biome: string }[];
+  };
+  /** Present when the source or the target has the vessels-1 / cargo-1 rules (M2). */
+  transport?: {
+    added: boolean;
+    removedVessels: string[];
+    removedStores: string[];
+    removedUnits: number;
+  };
   /** Present when the source or the target has a fauna rule. */
   wildlife?: {
     added: string[];
@@ -163,7 +187,7 @@ export function migrateWorld(
         metres = 0;
       if (P.stranded === "anchor") {
         // Rings every 0.5 m around the region's site, 32 bearings each.
-        const site = siteFrame(seed, model, r.id);
+        const site = siteFrame(seed, model, r.id, P.radius);
         const side = cross(site.up, site.forward);
         search: for (let d = 0; d <= 40 + 1e-9; d += 0.5)
           for (let k = 0; k < (d ? 32 : 1); k++) {
@@ -220,6 +244,44 @@ export function migrateWorld(
     report.notes.push("Continent record removed: the target geography has no continents-3 atlas.");
   if (!["hold", "nearest", "anchor"].includes(P.stranded))
     throw Error("Invalid stranded policy " + P.stranded);
+  if (model.population || from.population) {
+    const fr = { added: [] as string[], removed: [] as string[], sites: [] as NonNullable<MigrationReport["founders"]>["sites"] };
+    if (!from.population) {
+      const sites = founderSites(seed, P.radius, model);
+      const existing = new Set(p.regions.flatMap((r) => r.actors.map((a) => a.id)));
+      for (const site of sites) {
+        const r = p.regions.find((x) => x.id === site.face)!;
+        fr.sites.push({ continent: site.continent, face: site.face, plateau: site.plateau, landform: site.landform, biome: site.biome });
+        for (const f of site.founders) {
+          if (existing.has(f.id)) throw Error("Founder id already in use: " + f.id);
+          const a = actor(f.id, pinned, f.up, f.forward);
+          a.brain = createMind(a.id, "full", 6, 4);
+          a.vitals = { ...a.vitals, hunger: 0.85 };
+          r.actors.push(a);
+          if (p.life) p.life.genes[f.id] = founderGenome(seed, f.id);
+          fr.added.push(f.id);
+        }
+      }
+      report.notes.push(
+        `Population ${model.population}: ${fr.added.length} founders added on ${fr.sites.map((x) => `${x.continent}@${x.face}${x.plateau ? " (plateau)" : ""}`).join(", ")}; existing actors untouched.`,
+      );
+    } else if (!model.population) {
+      for (const r of p.regions)
+        r.actors = r.actors.filter((a) => {
+          if (!founderPattern.test(a.id)) return true;
+          fr.removed.push(a.id);
+          if (p.life) {
+            delete p.life.genes[a.id];
+            delete p.life.trips[a.id];
+          }
+          return false;
+        });
+      if (p.life && fr.removed.length)
+        throw Error("Cannot drop founders-1 from an ecology world (life counts would change); restore the pre-migration backup instead");
+      report.notes.push(`Population rule removed: ${fr.removed.length} founders listed as removed (kept in the verified backup).`);
+    }
+    report.founders = fr;
+  }
   if (model.fauna || from.fauna) {
     const wild = { added: [] as string[], removed: [] as string[], reseated: [] as { id: string; from: number; to: number }[] };
     if (!from.fauna) {
@@ -246,6 +308,30 @@ export function migrateWorld(
         }
     }
     report.wildlife = wild;
+  }
+  if (model.transport || from.transport) {
+    const tr = { added: false, removedVessels: [] as string[], removedStores: [] as string[], removedUnits: 0 };
+    if (!from.transport) {
+      addTransport(p);
+      tr.added = true;
+      report.notes.push(`Transport ${model.transport} / ${model.cargo}: empty fleet and stores added; no vessel, store or item exists until a command creates one.`);
+    } else if (!model.transport) {
+      // Nobody may be left floating: everyone must have disembarked first.
+      const aboard = p.regions.flatMap((r) => (r.vessels ?? []).flatMap((v) => [...v.passengers, ...v.animals].map((x) => x.id)));
+      if (aboard.length || p.transport!.walks.length)
+        throw Error("Cannot drop vessels-1 while entities are aboard or walking (" + [...aboard, ...p.transport!.walks.map((k) => k.entity)].join(", ") + "); disembark them first or restore the backup");
+      for (const r of p.regions) {
+        tr.removedVessels.push(...r.vessels!.map((v) => v.id));
+        tr.removedStores.push(...r.stores!.map((x) => x.id));
+        delete r.vessels;
+        delete r.stores;
+      }
+      tr.removedUnits = Object.values(p.transport!.totals).reduce((a, b) => a + b, 0);
+      delete p.transport;
+      report.notes.push(`Transport rules removed: ${tr.removedVessels.length} vessels, ${tr.removedStores.length} stores and ${tr.removedUnits} item units listed as removed (kept in the verified backup).`);
+    } else if (P.radius !== oldRadius && p.regions.some((r) => r.vessels!.length))
+      throw Error("Cannot change the radius of a world with vessels afloat (their water would change); restore the backup instead");
+    report.transport = tr;
   }
   validateWorld(p);
   return { planet: p, report };

@@ -1,0 +1,33 @@
+{
+ "total": 3323,
+ "ms": 2167,
+ "byAsset": {
+  "tussock-01": 743,
+  "flower-01": 796,
+  "alpine-shrub-01": 598,
+  "cushion-01": 570,
+  "flower-02": 616
+ },
+ "byContinent": {
+  "0": 1112,
+  "1": 865,
+  "2": 1346
+ },
+ "tilted": 3323,
+ "byLandformKind": {
+  "range/ridge": 647,
+  "plateau/grass": 519,
+  "hills/grass": 467,
+  "range/scree": 350,
+  "meadow/grass": 333,
+  "mesa/scree": 305,
+  "meadow/pass": 219,
+  "plateau/scree": 157,
+  "mesa/grass": 155,
+  "valley/grass": 43,
+  "plateau/forest": 40,
+  "plateau/deep": 31,
+  "valley/deep": 24,
+  "range/pass": 18
+ }
+}

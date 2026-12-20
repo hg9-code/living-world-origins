@@ -11,7 +11,7 @@ import { buildMorph } from "./patch-morph";
 import { buildMaterial } from "./patch-material";
 import type { ReliefSample } from "./relief";
 import { buildProps } from "./prop-build";
-import { sharedFlora, type LayerName } from "./flora";
+import { floraRuleOf, sharedFlora, type LayerName } from "./flora";
 import type { Lod } from "../assets/catalog";
 import { geographies, type GeographyId } from "./geography";
 import { relief } from "./relief";
@@ -99,7 +99,7 @@ export function terrainRuntime() {
           q.radius,
           q.geography as GeographyId,
           q.terrain,
-          q.collision === "trunks-3" ? "trunks-3" : q.collision === "trunks-2" ? "trunks-2" : "trunks-1",
+          floraRuleOf(q.collision),
         );
         const p = buildProps(f, {
           face: q.face as Parameters<typeof buildProps>[1]["face"],

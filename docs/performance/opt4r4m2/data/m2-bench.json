@@ -1,0 +1,473 @@
+{
+ "scenarios": {
+  "sailboat": {
+   "ticks": 1017,
+   "advanceMsMedian": 17.03115799999796,
+   "advanceMsP95": 53.87322200000199,
+   "maxStepM": 4.8851650093863705,
+   "stats": {
+    "launched": 1,
+    "boarded": 2,
+    "landed": 1,
+    "loaded": 4,
+    "unloaded": 1,
+    "rejected": 0,
+    "collisions": 26,
+    "exhausted": 0,
+    "crossings": 8,
+    "arrivals": 3,
+    "walks": 2
+   },
+   "commands": {
+    "launch": {
+     "n": 1,
+     "medianMs": 4.305836999999883,
+     "maxMs": 4.305836999999883
+    },
+    "provision": {
+     "n": 1,
+     "medianMs": 2.6979099999998652,
+     "maxMs": 2.6979099999998652
+    },
+    "walk": {
+     "n": 2,
+     "medianMs": 43.98133300000018,
+     "maxMs": 43.98133300000018
+    },
+    "board": {
+     "n": 2,
+     "medianMs": 3.0797420000003513,
+     "maxMs": 3.0797420000003513
+    },
+    "load": {
+     "n": 4,
+     "medianMs": 2.21048699999983,
+     "maxMs": 2.433321999999862
+    },
+    "voyage": {
+     "n": 3,
+     "medianMs": 2370.0960259999993,
+     "maxMs": 3113.1183610000003
+    },
+    "disembark": {
+     "n": 1,
+     "medianMs": 4.848747000000003,
+     "maxMs": 4.848747000000003
+    },
+    "unload": {
+     "n": 1,
+     "medianMs": 4.198180000003049,
+     "maxMs": 4.198180000003049
+    }
+   },
+   "wallS": 32.136031574,
+   "legs": [
+    {
+     "dest": "CONTINENT_B",
+     "ticks": 449,
+     "arrived": true,
+     "berthM": 0.7351424868175234,
+     "plannedM": 430.1284745
+    },
+    {
+     "dest": "CONTINENT_C",
+     "ticks": 238,
+     "arrived": true,
+     "berthM": 0.769753836492397,
+     "plannedM": 293.8490949
+    },
+    {
+     "dest": "CONTINENT_A",
+     "ticks": 166,
+     "arrived": true,
+     "berthM": 0.7800625461304634,
+     "plannedM": 212.7797775
+    }
+   ]
+  },
+  "boat": {
+   "ticks": 121,
+   "advanceMsMedian": 10.916617000002589,
+   "advanceMsP95": 14.3751889999985,
+   "maxStepM": 1.6884443630406083,
+   "stats": {
+    "launched": 1,
+    "boarded": 2,
+    "landed": 2,
+    "loaded": 0,
+    "unloaded": 0,
+    "rejected": 1,
+    "collisions": 0,
+    "exhausted": 0,
+    "crossings": 0,
+    "arrivals": 1,
+    "walks": 2
+   },
+   "commands": {
+    "launch": {
+     "n": 1,
+     "medianMs": 3.284931999995024,
+     "maxMs": 3.284931999995024
+    },
+    "walk": {
+     "n": 2,
+     "medianMs": 290.50530699999945,
+     "maxMs": 290.50530699999945
+    },
+    "board": {
+     "n": 2,
+     "medianMs": 2.8195510000005015,
+     "maxMs": 2.8195510000005015
+    },
+    "voyage": {
+     "n": 2,
+     "medianMs": 149.53839799999696,
+     "maxMs": 149.53839799999696
+    },
+    "disembark": {
+     "n": 2,
+     "medianMs": 5.923728000001574,
+     "maxMs": 5.923728000001574
+    }
+   },
+   "wallS": 5.941300920999998,
+   "results": {
+    "launch": "ok",
+    "walk Kin-B1": "ok",
+    "board Kin-B1": "ok",
+    "walk Hare-10": "ok",
+    "board Hare-10": "ok",
+    "ocean voyage": "no river/lake/coast route at 0.80 m draft within the remaining range",
+    "voyage": "ok",
+    "disembark Hare-10": "ok",
+    "disembark Kin-B1": "ok"
+   }
+  },
+  "raft": {
+   "ticks": 130,
+   "advanceMsMedian": 15.77144500000577,
+   "advanceMsP95": 22.92468199999712,
+   "maxStepM": 0.8289805499844768,
+   "stats": {
+    "launched": 1,
+    "boarded": 2,
+    "landed": 2,
+    "loaded": 0,
+    "unloaded": 0,
+    "rejected": 2,
+    "collisions": 1,
+    "exhausted": 0,
+    "crossings": 0,
+    "arrivals": 1,
+    "walks": 2
+   },
+   "commands": {
+    "launch": {
+     "n": 1,
+     "medianMs": 2.6626350000005914,
+     "maxMs": 2.6626350000005914
+    },
+    "walk": {
+     "n": 2,
+     "medianMs": 284.17810999999347,
+     "maxMs": 284.17810999999347
+    },
+    "board": {
+     "n": 2,
+     "medianMs": 2.3068490000005113,
+     "maxMs": 2.3068490000005113
+    },
+    "voyage": {
+     "n": 3,
+     "medianMs": 13.261515999998664,
+     "maxMs": 14.800857000001997
+    },
+    "disembark": {
+     "n": 2,
+     "medianMs": 3.5108499999987544,
+     "maxMs": 3.5108499999987544
+    }
+   },
+   "wallS": 4.690886369,
+   "results": {
+    "launch": "ok",
+    "walk Kin-B1": "ok",
+    "walk Kin-B2": "ok",
+    "board Kin-B1": "ok",
+    "board Kin-B2": "ok",
+    "ocean voyage": "destination water coast not allowed for RAFT",
+    "voyage": "ok",
+    "disembark Kin-B1": "ok",
+    "disembark Kin-B2": "ok"
+   }
+  }
+ },
+ "commands": {
+  "provision": {
+   "n": 1,
+   "medianMs": 2.837919999998121,
+   "maxMs": 2.837919999998121
+  },
+  "walk": {
+   "n": 1,
+   "medianMs": 7.618997000005038,
+   "maxMs": 7.618997000005038
+  },
+  "board": {
+   "n": 1,
+   "medianMs": 3.067070999997668,
+   "maxMs": 3.067070999997668
+  },
+  "load": {
+   "n": 3,
+   "medianMs": 2.7722710000016377,
+   "maxMs": 3.0008960000050138
+  },
+  "voyage (coastal plan)": {
+   "n": 1,
+   "medianMs": 14.361630999999761,
+   "maxMs": 14.361630999999761
+  }
+ },
+ "checkpoints": {
+  "restoreSealMsMedian": 2.0280950000014855,
+  "views": {
+   "v03-sailboat-npcs-goods": {
+    "radius": 128,
+    "tick": 17,
+    "label": "sailboat loaded at A",
+    "bytes": 27553,
+    "gzip": 5714
+   },
+   "v05-unloading": {
+    "radius": 128,
+    "tick": 613,
+    "label": "unloaded at B",
+    "bytes": 34866,
+    "gzip": 7253
+   },
+   "v10-ocean-crossing": {
+    "radius": 128,
+    "tick": 224,
+    "label": "open ocean A to B",
+    "bytes": 31903,
+    "gzip": 7196,
+    "ocean": {
+     "env": "underway"
+    }
+   },
+   "v11-arrival": {
+    "radius": 128,
+    "tick": 613,
+    "label": "sailboat at CONTINENT_B",
+    "bytes": 34442,
+    "gzip": 7106
+   },
+   "v12-cross-region": {
+    "radius": 128,
+    "tick": 199,
+    "label": "first region crossing",
+    "bytes": 31898,
+    "gzip": 7147,
+    "crossing": {
+     "tick": 199,
+     "region": "E"
+    }
+   },
+   "v13-restore-mid-voyage": {
+    "radius": 128,
+    "tick": 77,
+    "label": "mid-voyage A to B",
+    "bytes": 30626,
+    "gzip": 6931
+   },
+   "harbours": {
+    "A": {
+     "up": [
+      -0.6968932697861299,
+      -0.34394980617305315,
+      0.6293157405947476
+     ],
+     "forward": [
+      -0.6702063464014405,
+      1.064780928427051e-17,
+      -0.742174813129112
+     ],
+     "landing": [
+      -0.6930043217460193,
+      -0.31402166371941265,
+      0.6489494624053802
+     ],
+     "metres": 20
+    },
+    "B": {
+     "up": [
+      0.5152159048111024,
+      0.6711070861947901,
+      -0.5330739632441409
+     ],
+     "forward": [
+      0.16320079968005619,
+      -0.6874200907131364,
+      -0.7076857479614336
+     ],
+     "landing": [
+      0.4971833527211851,
+      0.6857883331362183,
+      -0.5315101842026819
+     ],
+     "metres": 47
+    },
+    "C": {
+     "up": [
+      0.7305474152835377,
+      -0.15042062668826775,
+      0.6660886645854676
+     ],
+     "forward": [
+      0.11276149974030805,
+      0.9886192745133037,
+      0.09958300174781502
+     ],
+     "landing": [
+      0.7430270731140596,
+      -0.1041205557169865,
+      0.6611124552576061
+     ],
+     "metres": 10
+    }
+   },
+   "v02-boat-animals": {
+    "radius": 128,
+    "tick": 73,
+    "label": "boat with a hare aboard",
+    "bytes": 29532,
+    "gzip": 6327
+   },
+   "v09-coastal-voyage": {
+    "radius": 128,
+    "tick": 121,
+    "label": "boat arrived along the coast",
+    "bytes": 30294,
+    "gzip": 6634
+   },
+   "v01-raft-npcs": {
+    "radius": 512,
+    "tick": 71,
+    "label": "raft with two founders",
+    "bytes": 28500,
+    "gzip": 6318
+   },
+   "v08-river-crossing": {
+    "radius": 512,
+    "tick": 130,
+    "label": "raft at the river berth",
+    "bytes": 29711,
+    "gzip": 6546
+   },
+   "v04-loading": {
+    "radius": 128,
+    "tick": 5,
+    "label": "loading",
+    "bytes": 24236,
+    "gzip": 5051,
+    "results": {
+     "launch": {
+      "ok": true,
+      "detail": {
+       "id": "Vessel-1"
+      }
+     },
+     "provision": {
+      "ok": true,
+      "detail": {
+       "id": "Store-2",
+       "items": [
+        "Item-3",
+        "Item-4"
+       ]
+      }
+     },
+     "walk": {
+      "ok": true,
+      "detail": {
+       "metres": 5.0734937,
+       "waypoints": 3
+      }
+     },
+     "board": {
+      "ok": true,
+      "detail": {
+       "index": 0,
+       "payload": 70
+      }
+     },
+     "load 13 logs": {
+      "ok": true,
+      "detail": {
+       "item": "Item-5",
+       "kg": 286,
+       "cargoKg": 286,
+       "payload": 356
+      }
+     }
+    }
+   },
+   "v06-maximum-capacity": {
+    "radius": 128,
+    "tick": 5,
+    "label": "maximum capacity",
+    "bytes": 24480,
+    "gzip": 5105,
+    "cargoKg": 296,
+    "results": {
+     "launch": "ok",
+     "provision": "ok",
+     "walk": "ok",
+     "board": "ok",
+     "load 13 logs": "ok",
+     "load 1 more log (overload)": "cargo 308 kg exceeds 300 kg",
+     "load 2 grain (to the limit)": "ok"
+    }
+   },
+   "v07-rejected-overload": {
+    "radius": 128,
+    "tick": 5,
+    "label": "",
+    "bytes": 24603,
+    "gzip": 5107,
+    "rejected": {
+     "ok": false,
+     "reason": "cargo 318 kg exceeds 300 kg"
+    },
+    "results": {
+     "launch": "ok",
+     "provision": "ok",
+     "walk": "ok",
+     "board": "ok",
+     "load 13 logs": "ok",
+     "load 1 more log (overload)": "cargo 308 kg exceeds 300 kg",
+     "load 2 grain (to the limit)": "ok",
+     "load overload again": "cargo 318 kg exceeds 300 kg"
+    }
+   }
+  }
+ },
+ "capacity": {
+  "launch": "ok",
+  "provision": "ok",
+  "walk": "ok",
+  "board": "ok",
+  "load 13 logs": "ok",
+  "load 1 more log (overload)": "cargo 308 kg exceeds 300 kg",
+  "load 2 grain (to the limit)": "ok",
+  "load overload again": "cargo 318 kg exceeds 300 kg"
+ },
+ "vesselStep": {
+  "ticks": 200,
+  "medianMs": 8.572808999997505,
+  "p95Ms": 90.39768600000389,
+  "maxMs": 115.14258800000243,
+  "note": "stepTransport only, one underway SAILBOAT with 2 passengers and 4 cargo entries"
+ }
+}

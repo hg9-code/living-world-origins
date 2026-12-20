@@ -11,9 +11,9 @@
 import { axes, dot, faces, normal, type Face, type V } from "../planet/geometry";
 import { gradientNoise } from "./relief-noise";
 import { adjacent, cell, locate, point, size, terrain, type Kind } from "./terrain";
-import { continents3, continents3Config, continents4Config, type Atlas } from "./continents3";
+import { continents3, continents3Config, continents4Config, continents5Config, type Atlas } from "./continents3";
 
-export const geographies = ["fixture-1", "continents-1", "continents-2", "continents-3", "continents-4"] as const;
+export const geographies = ["fixture-1", "continents-1", "continents-2", "continents-3", "continents-4", "continents-5"] as const;
 export type GeographyId = (typeof geographies)[number];
 export type Geography = {
   id: GeographyId;
@@ -113,6 +113,8 @@ export function geography(seed: number, id: GeographyId): Geography {
           ? continents3(seed)
           : id === "continents-4"
             ? continents3(seed, continents3Config, continents4Config)
+            : id === "continents-5"
+              ? continents3(seed, continents3Config, continents5Config)
             : continents(seed, id === "continents-2" ? 2 : 1)),
     );
   return g;

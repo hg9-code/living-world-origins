@@ -30,8 +30,17 @@ const environment: AssetId[] = [
   'berry-01',
   'log-01',
   'branch-01',
+  // trunks-4 alpine vegetation (M1).
+  'flower-01',
+  'flower-02',
+  'alpine-shrub-01',
+  'cushion-01',
+  'tussock-01',
 ];
 const lods: Lod[] = ['high', 'medium', 'low'];
+/** Vessels and cargo containers (M2): static, three LODs each. */
+export const transportIds = ['raft-01', 'boat-01', 'sailboat-01', 'crate-01', 'sack-01', 'basket-01'] as const;
+export type TransportAssetId = (typeof transportIds)[number];
 /** Skinned wildlife (OPT.4R highlands): one rig per body plan. */
 export const creatureIds = ['bird-01', 'deer-01', 'ibex-01', 'hare-01'] as const;
 export type CreatureId = (typeof creatureIds)[number];
@@ -42,14 +51,14 @@ export async function loadLibrary(options: { humanoidLod?: Lod } = {}) {
   if (!response.ok) throw Error('Không tải được danh mục GLB');
   const catalog: { assets: Asset[] } = await response.json();
   const byId = new Map(catalog.assets.map((a) => [a.id, a]));
-  for (const id of [...environment, 'humanoid-01', ...creatureIds])
+  for (const id of [...environment, 'humanoid-01', ...creatureIds, ...transportIds])
     if (!byId.has(id)) throw Error('Danh mục thiếu mô hình ' + id);
   const loader = new GLTFLoader();
   const parts = new Map<string, Part[]>();
   const materials = new Set<T.Material>();
   const geometries = new Set<T.BufferGeometry>();
   let bytes = 0;
-  async function loadStatic(id: AssetId, lod: Lod) {
+  async function loadStatic(id: AssetId | TransportAssetId, lod: Lod) {
     const entry = byId.get(id)!.lod[lod];
     const gltf = await loader.loadAsync(assetRoot + entry.file);
     bytes += entry.bytes;
@@ -75,7 +84,7 @@ export async function loadLibrary(options: { humanoidLod?: Lod } = {}) {
     parts.set(id + ':' + lod, list);
   }
   await Promise.all(
-    environment.flatMap((id) => lods.map((lod) => loadStatic(id, lod))),
+    [...environment, ...transportIds].flatMap((id) => lods.map((lod) => loadStatic(id, lod))),
   );
   const humanoidLod = options.humanoidLod ?? 'high';
   const human = await loader.loadAsync(
@@ -105,8 +114,8 @@ export async function loadLibrary(options: { humanoidLod?: Lod } = {}) {
     catalog: byId,
     loadMs,
     bytes,
-    files: environment.length * lods.length + 1 + creatureIds.length,
-    parts(id: AssetId, lod: Lod) {
+    files: (environment.length + transportIds.length) * lods.length + 1 + creatureIds.length,
+    parts(id: AssetId | TransportAssetId, lod: Lod) {
       return parts.get(id + ':' + lod) ?? [];
     },
     /** Every static part of every asset and LOD (shader warm-up). */

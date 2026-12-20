@@ -1,0 +1,124 @@
+{
+ "machine": "this development machine, Node 24.24.0, one thread; wall clock",
+ "command": "node scripts/wildlife-bench.mjs 128 120 [worlds]",
+ "before_main_33e4ea8": {
+  "radius": 128,
+  "ticks": 120,
+  "worlds": {
+   "natural3": {
+    "createMs": 245,
+    "advanceMedianMs": 3.15,
+    "advanceP95Ms": 6.16,
+    "restoreMs": 0.5,
+    "snapshotBytes": 11072,
+    "wildlife": 0,
+    "species": {},
+    "statesSampled": {},
+    "crossings": 0,
+    "belowGround": 0
+   },
+   "natural4": {
+    "createMs": 1848,
+    "advanceMedianMs": 30.51,
+    "advanceP95Ms": 71.5,
+    "restoreMs": 0.76,
+    "snapshotBytes": 19517,
+    "wildlife": 29,
+    "species": {
+     "ibex": 6,
+     "finch": 7,
+     "chough": 4,
+     "gull": 5,
+     "hare": 7
+    },
+    "statesSampled": {
+     "rest": 54,
+     "graze": 51,
+     "perch": 5,
+     "takeoff": 12,
+     "nest": 2,
+     "soar": 42,
+     "flap": 42,
+     "glide": 85,
+     "walk": 55
+    },
+    "crossings": 94,
+    "belowGround": 0
+   }
+  }
+ },
+ "after_m1": {
+  "radius": 128,
+  "ticks": 120,
+  "worlds": {
+   "natural3": {
+    "createMs": 230,
+    "advanceMedianMs": 2.41,
+    "advanceP95Ms": 4.01,
+    "restoreMs": 0.49,
+    "snapshotBytes": 11072,
+    "wildlife": 0,
+    "species": {},
+    "statesSampled": {},
+    "crossings": 0,
+    "belowGround": 0
+   },
+   "natural4": {
+    "createMs": 1198,
+    "advanceMedianMs": 10.89,
+    "advanceP95Ms": 18.2,
+    "restoreMs": 0.69,
+    "snapshotBytes": 19517,
+    "wildlife": 29,
+    "species": {
+     "ibex": 6,
+     "finch": 7,
+     "chough": 4,
+     "gull": 5,
+     "hare": 7
+    },
+    "statesSampled": {
+     "rest": 54,
+     "graze": 51,
+     "perch": 5,
+     "takeoff": 12,
+     "nest": 2,
+     "soar": 42,
+     "flap": 42,
+     "glide": 85,
+     "walk": 55
+    },
+    "crossings": 94,
+    "belowGround": 0
+   },
+   "natural5": {
+    "createMs": 1234,
+    "advanceMedianMs": 12.54,
+    "advanceP95Ms": 19.62,
+    "restoreMs": 1.06,
+    "snapshotBytes": 29189,
+    "wildlife": 29,
+    "species": {
+     "ibex": 6,
+     "finch": 7,
+     "chough": 4,
+     "gull": 5,
+     "hare": 7
+    },
+    "statesSampled": {
+     "rest": 54,
+     "graze": 52,
+     "perch": 5,
+     "takeoff": 12,
+     "nest": 2,
+     "soar": 41,
+     "flap": 41,
+     "glide": 87,
+     "walk": 54
+    },
+    "crossings": 93,
+    "belowGround": 0
+   }
+  }
+ }
+}

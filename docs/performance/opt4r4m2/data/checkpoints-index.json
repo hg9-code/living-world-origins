@@ -1,0 +1,221 @@
+{
+ "v03-sailboat-npcs-goods": {
+  "radius": 128,
+  "tick": 17,
+  "label": "sailboat loaded at A",
+  "bytes": 27553,
+  "gzip": 5714
+ },
+ "v05-unloading": {
+  "radius": 128,
+  "tick": 613,
+  "label": "unloaded at B",
+  "bytes": 34866,
+  "gzip": 7253
+ },
+ "v10-ocean-crossing": {
+  "radius": 128,
+  "tick": 224,
+  "label": "open ocean A to B",
+  "bytes": 31903,
+  "gzip": 7196,
+  "ocean": {
+   "env": "underway"
+  }
+ },
+ "v11-arrival": {
+  "radius": 128,
+  "tick": 613,
+  "label": "sailboat at CONTINENT_B",
+  "bytes": 34442,
+  "gzip": 7106
+ },
+ "v12-cross-region": {
+  "radius": 128,
+  "tick": 199,
+  "label": "first region crossing",
+  "bytes": 31898,
+  "gzip": 7147,
+  "crossing": {
+   "tick": 199,
+   "region": "E"
+  }
+ },
+ "v13-restore-mid-voyage": {
+  "radius": 128,
+  "tick": 77,
+  "label": "mid-voyage A to B",
+  "bytes": 30626,
+  "gzip": 6931
+ },
+ "harbours": {
+  "A": {
+   "up": [
+    -0.6968932697861299,
+    -0.34394980617305315,
+    0.6293157405947476
+   ],
+   "forward": [
+    -0.6702063464014405,
+    1.064780928427051e-17,
+    -0.742174813129112
+   ],
+   "landing": [
+    -0.6930043217460193,
+    -0.31402166371941265,
+    0.6489494624053802
+   ],
+   "metres": 20
+  },
+  "B": {
+   "up": [
+    0.5152159048111024,
+    0.6711070861947901,
+    -0.5330739632441409
+   ],
+   "forward": [
+    0.16320079968005619,
+    -0.6874200907131364,
+    -0.7076857479614336
+   ],
+   "landing": [
+    0.4971833527211851,
+    0.6857883331362183,
+    -0.5315101842026819
+   ],
+   "metres": 47
+  },
+  "C": {
+   "up": [
+    0.7305474152835377,
+    -0.15042062668826775,
+    0.6660886645854676
+   ],
+   "forward": [
+    0.11276149974030805,
+    0.9886192745133037,
+    0.09958300174781502
+   ],
+   "landing": [
+    0.7430270731140596,
+    -0.1041205557169865,
+    0.6611124552576061
+   ],
+   "metres": 10
+  }
+ },
+ "v02-boat-animals": {
+  "radius": 128,
+  "tick": 73,
+  "label": "boat with a hare aboard",
+  "bytes": 29532,
+  "gzip": 6327
+ },
+ "v09-coastal-voyage": {
+  "radius": 128,
+  "tick": 121,
+  "label": "boat arrived along the coast",
+  "bytes": 30294,
+  "gzip": 6634
+ },
+ "v01-raft-npcs": {
+  "radius": 512,
+  "tick": 71,
+  "label": "raft with two founders",
+  "bytes": 28500,
+  "gzip": 6318
+ },
+ "v08-river-crossing": {
+  "radius": 512,
+  "tick": 130,
+  "label": "raft at the river berth",
+  "bytes": 29711,
+  "gzip": 6546
+ },
+ "v04-loading": {
+  "radius": 128,
+  "tick": 5,
+  "label": "loading",
+  "bytes": 24236,
+  "gzip": 5051,
+  "results": {
+   "launch": {
+    "ok": true,
+    "detail": {
+     "id": "Vessel-1"
+    }
+   },
+   "provision": {
+    "ok": true,
+    "detail": {
+     "id": "Store-2",
+     "items": [
+      "Item-3",
+      "Item-4"
+     ]
+    }
+   },
+   "walk": {
+    "ok": true,
+    "detail": {
+     "metres": 5.0734937,
+     "waypoints": 3
+    }
+   },
+   "board": {
+    "ok": true,
+    "detail": {
+     "index": 0,
+     "payload": 70
+    }
+   },
+   "load 13 logs": {
+    "ok": true,
+    "detail": {
+     "item": "Item-5",
+     "kg": 286,
+     "cargoKg": 286,
+     "payload": 356
+    }
+   }
+  }
+ },
+ "v06-maximum-capacity": {
+  "radius": 128,
+  "tick": 5,
+  "label": "maximum capacity",
+  "bytes": 24480,
+  "gzip": 5105,
+  "cargoKg": 296,
+  "results": {
+   "launch": "ok",
+   "provision": "ok",
+   "walk": "ok",
+   "board": "ok",
+   "load 13 logs": "ok",
+   "load 1 more log (overload)": "cargo 308 kg exceeds 300 kg",
+   "load 2 grain (to the limit)": "ok"
+  }
+ },
+ "v07-rejected-overload": {
+  "radius": 128,
+  "tick": 5,
+  "label": "",
+  "bytes": 24603,
+  "gzip": 5107,
+  "rejected": {
+   "ok": false,
+   "reason": "cargo 318 kg exceeds 300 kg"
+  },
+  "results": {
+   "launch": "ok",
+   "provision": "ok",
+   "walk": "ok",
+   "board": "ok",
+   "load 13 logs": "ok",
+   "load 1 more log (overload)": "cargo 308 kg exceeds 300 kg",
+   "load 2 grain (to the limit)": "ok",
+   "load overload again": "cargo 318 kg exceeds 300 kg"
+  }
+ }
+}

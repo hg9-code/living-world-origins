@@ -4,11 +4,13 @@
 // size, wildlife counts by species and by state, region crossings and the
 // number of entities that ever ended a tick below the ground. Times are
 // wall clock on this machine (Node, one thread).
-//   node scripts/wildlife-bench.mjs [radius=128] [ticks=120]
+// M1: an optional third argument lists the worlds (default natural3,natural4;
+// e.g. natural3,natural4,natural5).
+//   node scripts/wildlife-bench.mjs [radius=128] [ticks=120] [worlds=natural3,natural4]
 import { createServer } from "vite";
 import { readFileSync } from "node:fs";
 
-const [R = "128", T = "120"] = process.argv.slice(2);
+const [R = "128", T = "120", W = "natural3,natural4"] = process.argv.slice(2);
 const radius = Number(R),
   ticks = Number(T);
 const v = await createServer({
@@ -24,7 +26,9 @@ const owner = "11111111-2222-4333-8444-555555555555";
 const med = (a) => [...a].sort((x, y) => x - y)[a.length >> 1];
 const p95 = (a) => [...a].sort((x, y) => x - y)[Math.floor(a.length * 0.95)];
 const out = { radius, ticks, worlds: {} };
-for (const world of ["natural3", "natural4"]) {
+const worlds = W.split(",");
+for (const world of worlds) if (!models[world]) throw Error("Unknown world " + world);
+for (const world of worlds) {
   const sim = await engine(readFileSync("public/models/q1.json", "utf8"));
   const t0 = performance.now();
   let s = await sim.create(owner, 73, true, { model: models[world], radius });
@@ -37,7 +41,7 @@ for (const world of ["natural3", "natural4"]) {
     const t = performance.now();
     s = await sim.advance(s);
     times.push(performance.now() - t);
-    if (world === "natural4" && i % 10 === 9) {
+    if (models[world].fauna && i % 10 === 9) {
       const p = await sim.restore(s);
       for (const r of p.regions)
         for (const x of r.wildlife ?? []) {

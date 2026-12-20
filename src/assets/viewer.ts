@@ -20,6 +20,11 @@ const names: Record<string, string> = {
   'berry-01': 'Bụi quả',
   'log-01': 'Thân cây đổ',
   'branch-01': 'Cành gãy',
+  'flower-01': 'Hoa núi · vàng',
+  'flower-02': 'Hoa núi · tím',
+  'alpine-shrub-01': 'Bụi núi lùn',
+  'cushion-01': 'Cây đệm thấp',
+  'tussock-01': 'Cụm cỏ núi',
   'humanoid-01': 'Nhân vật',
 };
 
