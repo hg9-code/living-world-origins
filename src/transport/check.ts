@@ -198,7 +198,8 @@ export function validateTransport(p: TPlanet, neighbours: (f: TRegion["id"]) => 
     const planned = new Set<string>();
     for (const q of t.plans!) {
       ok(
-        keys(q, "id vessel type purpose world region epoch tick due deadline attempt from forward start astern goal to berth dest payloadKg draft energy maxMetres") &&
+        keys(q, "id vessel type purpose world region epoch tick due deadline attempt from forward start astern goal to berth dest payloadKg draft energy maxMetres" + (q.schedule !== undefined ? " schedule" : "")) &&
+          (q.schedule === undefined || q.schedule === "work-1") &&
           /^Plan-[1-9]\d*$/.test(q.id) &&
           !ids.has(q.id) &&
           ["voyage", "replan"].includes(q.purpose) &&

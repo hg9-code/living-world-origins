@@ -11,6 +11,8 @@ import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 import { createServer } from "vite";
 import { WorkerPlanner } from "./host/planner-pool.mjs";
+import { ensurePlannerBundle } from "./host/bundle-planner.mjs";
+await ensurePlannerBundle({ log: (m) => console.log(m) });
 
 const out = process.argv[2] ?? "m2r-evidence/checkpoints";
 mkdirSync(out, { recursive: true });

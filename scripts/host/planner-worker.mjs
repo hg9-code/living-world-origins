@@ -1,21 +1,15 @@
-// Voyage planning worker thread (vessels-2, M2R). Loads the headless
-// planner through its own Vite SSR loader, then answers one request at a
-// time: { id, req } → { id, result, cpuMs }. It receives plain request data
-// and returns plain route data; it holds no world state between requests
-// and can never write to the host's world.
+// Voyage planning worker thread (vessels-2; bundled since M2R.1). Imports
+// the prebuilt planner core (dist-host/planner-core.mjs, plain JavaScript
+// from scripts/host/bundle-planner.mjs): no Vite loader and no TypeScript
+// transpilation at runtime. Answers one request at a time:
+// { id, req } → { id, result, cpuMs }. It receives plain request data and
+// returns plain route data; it holds no world state between requests
+// (besides the pure terrain caches of `worldOf`) and can never write to
+// the host's world.
 import { parentPort, workerData } from 'node:worker_threads';
-import { createServer } from 'vite';
 
 const fault = workerData?.fault ?? '';
-const loader = await createServer({
-  configFile: false,
-  logLevel: 'error',
-  server: { middlewareMode: true, ws: false, watch: null, hmr: false },
-  optimizeDeps: { noDiscovery: true },
-});
-const { planVoyage } = await loader.ssrLoadModule('/src/transport/plan.ts');
-const { worldOf } = await loader.ssrLoadModule('/src/biosphere/authority.ts');
-await loader.close();
+const { planVoyage, worldOf } = await import(workerData?.bundle ?? new URL('../../dist-host/planner-core.mjs', import.meta.url).href);
 const cpu = () => {
   const u = typeof process.threadCpuUsage === 'function' ? process.threadCpuUsage() : process.cpuUsage();
   return (u.user + u.system) / 1000;

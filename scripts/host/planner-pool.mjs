@@ -6,11 +6,25 @@
 // for). A job that exceeds `timeoutMs` terminates its worker and fails; a
 // crashed worker is replaced and its job retried once, then failed.
 // Cancelled work is dropped when it finishes.
+//
+// M2R.1: workers run the bundled planner core (dist-host/planner-core.mjs,
+// see bundle-planner.mjs) instead of a Vite loader each; the pool refuses
+// to start on a missing or stale bundle (`ensurePlannerBundle` first).
+// `memory()` samples each worker's V8 heap (worker.getHeapStatistics).
 import { Worker } from 'node:worker_threads';
+import { bundleStatus } from './bundle-planner.mjs';
+
+const defaultScript = new URL('./planner-worker.mjs', import.meta.url);
 
 export class WorkerPlanner {
-  constructor({ workers = 1, timeoutMs = 60000, fault = '' } = {}) {
+  constructor({ workers = 1, timeoutMs = 60000, fault = '', script } = {}) {
     if (!Number.isInteger(workers) || workers < 1 || workers > 4) throw new Error('planner workers must be 1–4');
+    if (!script) {
+      const why = bundleStatus();
+      if (why) throw new Error('planner bundle ' + why + ': run npm run build:planner');
+    }
+    this.script = script ?? defaultScript;
+    this.spawned = 0;
     this.size = workers;
     this.timeoutMs = timeoutMs;
     this.fault = fault;
@@ -25,7 +39,7 @@ export class WorkerPlanner {
     this.s = { kind: 'workers', submitted: 0, finished: 0, failed: 0, timeouts: 0, cancelled: 0, crashes: 0, queued: 0, running: 0, searchMs: [], queueMs: [], cpuMs: [], maxSliceMs: 0 };
   }
   spawn() {
-    const slot = { worker: new Worker(new URL('./planner-worker.mjs', import.meta.url), { workerData: { fault: this.fault } }), ready: false, job: null, timer: null };
+    const slot = { worker: new Worker(this.script, { workerData: { fault: this.fault } }), ready: false, job: null, timer: null, id: ++this.spawned, started: performance.now(), jobs: 0 };
     slot.worker.on('message', (m) => {
       if (m.ready) {
         slot.ready = true;
@@ -81,6 +95,8 @@ export class WorkerPlanner {
         continue;
       }
       slot.job = job;
+      slot.jobs++;
+      job.started = performance.now();
       this.s.queueMs.push(Math.round((performance.now() - job.at) * 10) / 10);
       slot.timer = setTimeout(() => {
         // Too long: stop that thread (the search cannot be interrupted
@@ -133,6 +149,28 @@ export class WorkerPlanner {
   }
   stats() {
     return { ...this.s, queued: this.queue.length, running: this.pool.filter((x) => x.job).length, searchMs: [...this.s.searchMs], queueMs: [...this.s.queueMs], cpuMs: [...this.s.cpuMs] };
+  }
+  /** Live workers: id, ready, the running request and how long it has run (ms). */
+  workers() {
+    const now = performance.now();
+    return this.pool.map((x) => ({ id: x.id, ready: x.ready, jobs: x.jobs, job: x.job?.req.id ?? null, runningMs: x.job ? Math.round(now - x.job.started) : 0, uptimeMs: Math.round(now - x.started) }));
+  }
+  /**
+   * Measured V8 heap of each live worker (bytes; worker.getHeapStatistics).
+   * Thread memory is not separable from the process RSS; these are the
+   * per-isolate numbers V8 reports, nothing estimated.
+   */
+  async memory() {
+    return Promise.all(
+      this.pool.map(async (x) => {
+        try {
+          const h = await x.worker.getHeapStatistics();
+          return { id: x.id, usedHeap: h.used_heap_size, totalHeap: h.total_heap_size, external: h.external_memory, malloced: h.malloced_memory };
+        } catch {
+          return { id: x.id, usedHeap: null, totalHeap: null, external: null, malloced: null };
+        }
+      }),
+    );
   }
   async close() {
     this.closed = true;

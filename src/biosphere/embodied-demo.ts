@@ -12,12 +12,16 @@ import { locate, point } from './terrain';
 import { normal as normalV, tangent, type V } from '../planet/geometry';
 import { faceCoordinates, treeShape, type LayerName } from './flora';
 import { loadLibrary, type Library } from './library';
+import { pagePlanner } from '../transport/browser-planner';
 import { terrainProfiler } from './terrain-profiler';
 
 export async function demo(exploration = false) {
   const response = await fetch(import.meta.env.BASE_URL + 'models/q1.json');
   if (!response.ok) throw Error('Không tải được mô hình Q1');
-  const sim = await engine(await response.text());
+  // vessels-2 voyage searches (M2R.1): a module Web Worker; ?planner=inline
+  // keeps them in main-thread time slices (the M2R behaviour, for A/B).
+  const planner = pagePlanner(new URLSearchParams(location.search).get('planner'));
+  const sim = await engine(await response.text(), { planner });
   // ?world=legacy|compatible|natural and ?radius=32|128|512 select the
   // authoritative world model of this local demo world (default: legacy).
   const query = new URLSearchParams(location.search);
@@ -310,6 +314,9 @@ export async function demo(exploration = false) {
       },
       /** Boarding / landing transition length in ms (evidence tooling, M2R). */
       rideMs: (ms: number) => screen.rideMs(ms),
+      /** Voyage planner executor statistics and planning outcomes (M2R.1 evidence). */
+      planner: () => sim.planner.stats(),
+      outcomes: () => sim.outcomes,
       /** Vessel views of the current frame and their rendered poses (M2). */
       vessels: () => ({ views: frame.regions.flatMap((r) => r.vessels ?? []), rendered: screen.vessels() }),
       overlay: (mode: OverlayMode | null) => showOverlay(mode),

@@ -36,7 +36,14 @@ export const profiles = {
   },
 };
 export type Quality = (typeof profiles)[keyof typeof profiles];
+/** M2R.1 LAN demo names for the existing profiles (rendering only). */
+export const profileAliases: Record<string, keyof typeof profiles> = {
+  DESKTOP_MEDIUM: 'DESKTOP_INTEGRATED',
+  MOBILE_LOW: 'LOW_MOBILE',
+};
+export const profileName = (name: string | null) => (name && profileAliases[name]) || name;
 export function quality(name: string | null, small: boolean) {
+  name = profileName(name);
   return name && Object.hasOwn(profiles, name)
     ? profiles[name as keyof typeof profiles]
     : small

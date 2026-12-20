@@ -21,6 +21,8 @@ import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { createServer } from "vite";
 import { WorkerPlanner } from "./host/planner-pool.mjs";
+import { ensurePlannerBundle } from "./host/bundle-planner.mjs";
+await ensurePlannerBundle({ log: (m) => console.log(m) });
 
 const loader = await createServer({ configFile: false, logLevel: "error", server: { middlewareMode: true, ws: false, watch: null, hmr: false }, optimizeDeps: { noDiscovery: true } });
 const { engine } = await loader.ssrLoadModule("/src/host/engine.ts");

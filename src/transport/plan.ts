@@ -60,6 +60,13 @@ export type PlanRequest = {
   draft: number;
   energy: number;
   maxMetres: number;
+  /**
+   * Acceptance schedule version (M2R.1). "work-1": the result is accepted
+   * at a tick computed from the search's own deterministic work count
+   * (`readyTick`), not when the executor happened to finish. Absent on
+   * requests filed before M2R.1 (accepted from `due` on, as in M2R).
+   */
+  schedule?: "work-1";
 };
 export type PlanResult = {
   id: string;
@@ -385,3 +392,37 @@ export function planVoyage(w: ModelWorld, req: PlanRequest, limit?: number): Pla
     if (r) return r;
   }
 }
+
+/**
+ * Stable digest of a route (M2R.1): FNV-1a (32-bit) over the outcome and
+ * every waypoint at 1e-9 resolution. Plain arithmetic, no Web Crypto, so
+ * the host, Node workers and browser workers compute the same value. It
+ * identifies a route for replay and cross-executor checks; it is not a
+ * security hash.
+ */
+export function routeDigest(r: Pick<PlanResult, "ok" | "reason" | "waypoints" | "metres">) {
+  const text = (r.ok ? "ok" : "no:" + r.reason) + "|" + r.metres.toFixed(6) + "|" + r.waypoints.map((v) => v.map((x) => x.toFixed(9)).join(",")).join(";");
+  let h = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) {
+    h ^= text.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
+  }
+  return (h >>> 0).toString(16).padStart(8, "0");
+}
+
+/**
+ * Work units of a finished search (deterministic per request): node
+ * expansions weigh twice a swept hull pose (each expansion tests a hull
+ * disc). Measured on the M2R scenario searches (i7-8650U, Node 24, warm):
+ * 2.7–3.1 units/ms; cold worker caches about 2.2 units/ms.
+ */
+export const searchWork = (r: Pick<PlanResult, "expanded" | "poses">) => 2 * r.expanded + r.poses;
+/**
+ * Virtual planner budget of the "work-1" schedule: work units credited per
+ * tick. 200 units/tick leaves a 2.7× margin over a cold worker at the
+ * default 250 ms tick on the measured machine; a slower executor (or a
+ * shorter tick) can miss it, and the acceptance is then late and logged.
+ */
+export const workPerTick = 200;
+/** First tick a "work-1" result may be accepted at (never before `due`). */
+export const readyTick = (q: Pick<PlanRequest, "tick" | "due">, r: Pick<PlanResult, "expanded" | "poses">) => Math.max(q.due, q.tick + Math.ceil(searchWork(r) / workPerTick));

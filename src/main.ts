@@ -13,6 +13,9 @@ async function start() {
   const query = new URLSearchParams(location.search);
   if (query.has('3D_ASSET_VIEWER') || query.has('PHASE_12A_ASSET_LIBRARY_DEMO'))
     return (await import('./assets/viewer')).viewer();
+  // M2R.1 LAN observers (npm run demo:lan): read-only, no Web Crypto needed.
+  if (query.has('demo') || query.has('PHASE_12A_LAN_3D_DEMO'))
+    return (await import('./host/lan')).lanDemo(query.get('demo'));
   if (
     [
       'PHASE_11_ECOSYSTEM_DEMO',

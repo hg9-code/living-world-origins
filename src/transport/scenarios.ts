@@ -322,3 +322,149 @@ export async function raftScenario(sim: Sim, o: ShipWorld | ScenarioOpts = "natu
   run.frame("founders landed from the raft");
   return { run, results, ticks, from: h1, to: h2 };
 }
+
+/**
+ * LAN demo fleet (M2R.1, R512 natural7): three vessels in one world,
+ * prepared only with authoritative commands, for the multi-client demo:
+ *   - a raft on B's river with Kin-B1, Kin-B2 and a hare;
+ *   - a sailboat at C's coast with Kin-C1, Kin-C2 and goods, sailing to
+ *     another sea harbour;
+ *   - a boat at A's coast with Kin-A1, Kin-A2 and a hare when one can walk
+ *     there (else crew only), running along the coast.
+ * Walks longer than one walk command allows go in legs along a checked
+ * walking route. Stops `underway` ticks after the last route is accepted.
+ */
+export async function demoFleetScenario(sim: Sim, opts: ScenarioOpts & { underway?: number } = {}) {
+  const run = await new Run(sim, 512, false, "natural7").start();
+  run.watch = opts.watch;
+  const w = run.w;
+  const A = authority(w);
+  const results: Record<string, CommandResult> = {};
+  const body = (id: string) => run.actor(id) ?? run.wild(id);
+  const capOf = (id: string) => {
+    const x = run.wild(id);
+    return x ? walkerOf(x.id, x.species as "hare") : { radius: 0.275, cap: walker };
+  };
+  /** Walk `id` to `to`, in legs of at most ~90 m (to standable points) along a checked route. */
+  const walkTo = async (id: string, to: V) => {
+    const { radius, cap } = capOf(id);
+    const route = walkRoute(w, A.blocked, radius, cap, body(id)!.up, to, 400);
+    if (!route.ok) return { ok: false as const, reason: "no walk: " + route.reason };
+    const pts = [...route.waypoints!.slice(1, -1).filter((q) => A.standable(q, radius, cap)), to];
+    let last: CommandResult = { ok: false, reason: "no leg" };
+    let from = body(id)!.up;
+    for (let i = 0; i < pts.length; i++) {
+      const next = pts[i + 1];
+      // Go on to the next point while the leg stays short.
+      if (next && w.distance(from, next) < 90) continue;
+      last = await run.cmd({ kind: "walk", entity: id, to: pts[i] });
+      if (!last.ok) return last;
+      await run.walks();
+      from = body(id)!.up;
+    }
+    return last;
+  };
+  /** A dry standable spot within 6 m of `at` (for a store). */
+  const dryNear = (at: V) => {
+    for (let d = 0; d <= 6; d += 0.5)
+      for (let k = 0; k < 16; k++) {
+        const q = w.travel({ up: at, forward: rotateFrom(at, tangent(at, [0, 1, 0]), (k * Math.PI) / 8) }, d).up;
+        if (A.standable(q, 0.3) && A.depth(q) === 0) return q;
+      }
+    return at;
+  };
+  const launch = async (type: "RAFT" | "BOAT" | "SAILBOAT", h: Harbour, owner: string) => {
+    const r = await run.cmd({ kind: "launch", type, at: h.up, forward: h.forward, owner });
+    results["launch " + type] = r;
+    return r.ok ? (r.detail as { id: string }).id : "";
+  };
+  const crew = async (vessel: string, h: Harbour, ids: string[]) => {
+    for (const id of ids) {
+      if (!body(id)) continue;
+      results["walk " + id] = await walkTo(id, h.landing);
+      if (results["walk " + id].ok) results["board " + id] = await run.cmd({ kind: "board", vessel, entity: id });
+    }
+  };
+  /** The first destination (in order) the authority plans a route to. */
+  const sailTo = async (vessel: string, list: Harbour[], dest: string) => {
+    for (const h of list) {
+      const r = await run.voyage({ kind: "voyage", vessel, to: h.up, dest, berth: h.forward });
+      results["voyage " + vessel] = r;
+      if (r.ok) return h;
+    }
+    return null;
+  };
+  const hare = (h: Harbour) =>
+    run.p.regions
+      .flatMap((r) => r.wildlife ?? [])
+      .filter((x) => x.species === "hare" && w.distance(x.up, h.landing) < 300)
+      .sort((a, b) => a.age - b.age || w.distance(a.up, h.landing) - w.distance(b.up, h.landing))
+      .find((x) => {
+        const c = walkerOf(x.id, "hare");
+        return walkRoute(w, A.blocked, c.radius, c.cap, x.up, h.landing, 300).ok;
+      })?.id;
+
+  // 1. Raft on B's river.
+  const hr = harbours(w, "RAFT", run.actor("Kin-B1")!.up, 150, 140, 1)[0];
+  if (!hr) throw new Error("raft harbour not found");
+  const raft = await launch("RAFT", hr, "community:CONTINENT_B");
+  await crew(raft, hr, ["Kin-B1", "Kin-B2"]);
+  // 2. Sailboat on C's coast, with goods.
+  const kc = run.actor("Kin-C1")!.up;
+  const hs = walkableHarbour(w, harbours(w, "SAILBOAT", kc, 300, 600, 12), kc, 0.275, 300);
+  if (!hs) throw new Error("sailboat harbour not found");
+  const sail = await launch("SAILBOAT", hs, "community:CONTINENT_C");
+  results.provision = await run.cmd({
+    kind: "provision",
+    at: dryNear(hs.landing),
+    owner: "community:CONTINENT_C",
+    items: [
+      { type: "log", qty: 3 },
+      { type: "berries", qty: 8 },
+      { type: "grain", qty: 6 },
+      { type: "stone-axe", qty: 2 },
+    ],
+  });
+  await crew(sail, hs, ["Kin-C1", "Kin-C2"]);
+  const store = run.p.regions.flatMap((r) => r.stores ?? []).find((s) => w.distance(s.up, hs.landing) < 7);
+  if (store) for (const it of [...store.items]) results["load " + it.type] = await run.cmd({ kind: "load", vessel: sail, store: store.id, item: it.id, qty: it.qty, by: "Kin-C1" });
+  // 3. Boat on A's coast.
+  const ka = run.actor("Kin-A1")!.up;
+  const hb = walkableHarbour(w, harbours(w, "BOAT", ka, 300, 600, 12), ka, 0.275, 300);
+  let boat = "";
+  if (hb) {
+    boat = await launch("BOAT", hb, "community:CONTINENT_A");
+    await crew(boat, hb, ["Kin-A1", "Kin-A2"]);
+  }
+  // Last, so it is young when the demo starts (hares live 1200 ticks and
+  // may die aboard of age, logged "died-aboard"): the youngest hare that
+  // can walk to the raft.
+  const raftHare = hare(hr);
+  if (raftHare) await crew(raft, hr, [raftHare]);
+  run.frame("fleet crewed and loaded");
+  // Voyages: the raft down its river, the sailboat out to sea, the boat along the coast.
+  /**
+   * Up to eight berths `min`–`within` m away, farthest first: the nearest
+   * berth to points on rings around `h` (berths are dense along a shore,
+   * so a nearest-first search alone never reaches far ones).
+   */
+  const along = (h: Harbour, type: "RAFT" | "BOAT" | "SAILBOAT", within: number, min: number) => {
+    const found: Harbour[] = [];
+    for (let d = within; d >= min; d -= Math.max(10, (within - min) / 4))
+      for (let k = 0; k < 8; k++) {
+        const at = w.travel({ up: h.up, forward: rotateFrom(h.up, h.forward, (k * Math.PI) / 4) }, d).up;
+        const x = harbours(w, type, at, Math.min(60, d / 2), undefined, 1)[0];
+        const m = x && w.distance(x.up, h.up);
+        if (x && m >= min && m <= within && !found.some((y) => w.distance(y.up, x.up) < 10)) found.push({ ...x, metres: m });
+      }
+    return found.sort((a, b) => b.metres - a.metres).slice(0, 8);
+  };
+  // (Longest first, so the short raft trip is still under way at the end.)
+  const legs: Record<"raft" | "sail" | "boat", Harbour | null> = { raft: null, sail: null, boat: null };
+  legs.sail = await sailTo(sail, along(hs, "SAILBOAT", 400, 120), "sea harbour");
+  if (boat && hb) legs.boat = await sailTo(boat, along(hb, "BOAT", 300, 15), "coast");
+  legs.raft = await sailTo(raft, along(hr, "RAFT", 80, 6), "river berth");
+  await run.advance(opts.underway ?? 10);
+  run.frame("fleet underway");
+  return { run, results, legs, vessels: { raft, sail, boat }, harbours: { raft: hr, sail: hs, boat: hb } };
+}

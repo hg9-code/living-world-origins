@@ -7,7 +7,7 @@ import type { Library } from '../biosphere/library';
 import { warmShaders, type WarmupMode, type WarmupResult } from './shader-warmup';
 import { HabitatGlobe } from '../biosphere/globe';
 import { cell, locate, point, terrain as classify } from '../biosphere/terrain';
-import { actors as humanoids, forest, quality } from './art';
+import { actors as humanoids, forest, profileName, quality } from './art';
 import * as T from 'three';
 import { SphericalWorld, normal, tangent, type V } from './geometry';
 import type { View } from './simulation';
@@ -40,7 +40,7 @@ export function render(
   exploration = false,
   library?: Library,
 ) {
-  const profile = new URLSearchParams(location.search).get('quality') ?? 'AUTO';
+  const profile = profileName(new URLSearchParams(location.search).get('quality')) ?? 'AUTO';
   const q = quality(profile, matchMedia('(pointer:coarse)').matches);
   const human = humanoids(q);
   const times: number[] = [];
@@ -927,7 +927,8 @@ export function render(
     if (library && exploration) drawWildlife(all, time);
     if (library && exploration) drawVessels(all, time);
     if (library && exploration) drawStores(all);
-    const g = actors.get(name);
+    // Camera target: an NPC, or (M2R.1 observers) a wild animal or a vessel.
+    const g = actors.get(name) ?? wild.get(name)?.g ?? hulls.get(name)?.g;
     shadow.visible = false;
     if (embodied) {
       const firstPerson = cameraMode === 'first';

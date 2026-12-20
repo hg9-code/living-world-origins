@@ -12,6 +12,7 @@ import { createServer as viteServer } from 'vite';
 import { HostElectionIntegration, members } from './election.mjs';
 import { StandbySimulationHost } from './member.mjs';
 import { WorkerPlanner } from './planner-pool.mjs';
+import { ensurePlannerBundle } from './bundle-planner.mjs';
 import {
   HostRecoveryManager,
   WorldSnapshotTransfer,
@@ -252,7 +253,11 @@ async function launch() {
   const { models } = await vite.ssrLoadModule('/src/biosphere/authority.ts');
   const worldModels = async () => models;
   // vessels-2 route searches run off the tick: worker threads by default.
+  // M2R.1: workers run the bundled planner core (rebuilt here if any of
+  // its sources changed), never a Vite loader of their own.
   const plannerWorkers = Number(opts['planner-workers'] ?? 1);
+  if (plannerWorkers > 0)
+    await ensurePlannerBundle({ log: (m) => console.error('Dedicated Host: ' + m) });
   const planner = plannerWorkers > 0 ? new WorkerPlanner({ workers: plannerWorkers }) : undefined;
   const sim = await engine(readFileSync('public/models/q1.json', 'utf8'), { planner });
   await vite.close();
@@ -352,6 +357,8 @@ async function launch() {
     depth = 0,
     skipped = 0,
     lastStepMs = 0;
+  /** Recent tick durations (ms, bounded) for GET /metrics. */
+  const stepMs = [];
   function serial(task) {
     requireOk(depth < 64, 'Queue full');
     depth++;
@@ -398,6 +405,57 @@ async function launch() {
       error,
     };
   }
+  /**
+   * Read-only host metrics (M2R.1, GET /metrics, same origin rules as
+   * /state): tick cost, queue, memory, region ownership and the planner
+   * executor with its workers. Measured values only; a value the runtime
+   * cannot measure is null.
+   */
+  async function metrics() {
+    const c = store.current,
+      p = JSON.parse(c.snapshot.data),
+      sorted = [...stepMs].sort((a, b) => a - b),
+      q = (k) => (sorted.length ? sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * k))] : null),
+      m = process.memoryUsage(),
+      ps = sim.planner.stats(),
+      pick = (a) => ({ n: a.length, p50: a.length ? [...a].sort((x, y) => x - y)[a.length >> 1] : null, max: a.length ? Math.max(...a) : null });
+    return {
+      at: Date.now(),
+      tick: p.regions[0].tick,
+      revision: p.revision,
+      session: p.session,
+      tickMs: tickMs,
+      step: { last: Math.round(lastStepMs * 10) / 10, p50: q(0.5), p95: q(0.95), max: sorted.at(-1) ?? null, samples: sorted.length },
+      skipped,
+      queueDepth: depth,
+      paused: c.paused,
+      term: c.term,
+      leader: c.leader,
+      uptimeMs: Math.round(performance.now() - started),
+      memory: { rss: m.rss, heapUsed: m.heapUsed, external: m.external },
+      regions: p.regions.map((r) => ({ id: r.id, owner: r.owner, epoch: r.epoch, actors: r.actors.length, wildlife: r.wildlife?.length ?? 0, vessels: r.vessels?.length ?? 0 })),
+      planner: {
+        kind: ps.kind,
+        threads: plannerWorkers,
+        submitted: ps.submitted,
+        finished: ps.finished,
+        failed: ps.failed,
+        timeouts: ps.timeouts,
+        cancelled: ps.cancelled,
+        crashes: ps.crashes ?? 0,
+        queued: ps.queued,
+        running: ps.running,
+        pending: p.transport?.plans?.length ?? 0,
+        searchMs: pick(ps.searchMs),
+        queueMs: pick(ps.queueMs),
+        cpuMs: pick(ps.cpuMs ?? []),
+        maxSliceMs: ps.kind === 'inline' ? Math.round(ps.maxSliceMs * 10) / 10 : null,
+        workers: sim.planner.workers?.() ?? [],
+        memory: (await sim.planner.memory?.()) ?? [],
+      },
+      error,
+    };
+  }
   async function control({ cmd: action, target }) {
     if (action === 'stop') {
       const receipt = finalize();
@@ -421,7 +479,7 @@ async function launch() {
     try {
       res.setHeader('Cache-Control', 'no-store');
       res.setHeader('Content-Type', 'application/json');
-      if (req.method === 'GET' && req.url === '/state' && !url) {
+      if (req.method === 'GET' && ['/state', '/metrics'].includes(req.url) && !url) {
         const origin = req.headers.origin;
         if (origin) {
           const u = new URL(origin);
@@ -433,6 +491,10 @@ async function launch() {
           );
           res.setHeader('Access-Control-Allow-Origin', origin);
           res.setHeader('Vary', 'Origin');
+        }
+        if (req.url === '/metrics') {
+          res.end(JSON.stringify(await metrics()));
+          return;
         }
         const frame = store.current;
         res.end(
@@ -507,6 +569,8 @@ async function launch() {
       })
       .finally(() => {
         lastStepMs = performance.now() - tickStart;
+        stepMs.push(Math.round(lastStepMs * 10) / 10);
+        if (stepMs.length > 240) stepMs.shift();
         running = false;
       });
   }, tickMs);

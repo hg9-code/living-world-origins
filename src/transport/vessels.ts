@@ -48,7 +48,7 @@ import {
 } from "./catalog";
 import { along, hullWater, turning, walkRoute, waterRoute } from "./route";
 import { waters, windAt } from "./water";
-import type { PlanRequest, PlanResult } from "./plan";
+import { readyTick, routeDigest, type PlanRequest, type PlanResult } from "./plan";
 
 
 export type CargoEntry = {
@@ -1540,6 +1540,7 @@ function requestFor(
     draft: round(requiredDepth(prof, payload)),
     energy: round(v.energy),
     maxMetres: round(Math.min(v.energy / per, prof.range * 2)),
+    schedule: "work-1",
   };
 }
 
@@ -1599,7 +1600,18 @@ function pruneReservations(p: TPlanet, w: ModelWorld, tick: number) {
   });
 }
 
-export type PlanOutcome = { id: string; vessel: string; outcome: "accepted" | "failed" | "stale" | "timeout" | "dropped"; detail: string; tick: number };
+export type PlanOutcome = {
+  id: string;
+  vessel: string;
+  outcome: "accepted" | "failed" | "stale" | "timeout" | "dropped";
+  detail: string;
+  tick: number;
+  /** Route digest of the result this outcome judged (M2R.1; absent without a result). */
+  digest?: string;
+  /** "work-1": the scheduled acceptance tick and how many ticks later the result actually arrived. */
+  ready?: number;
+  late?: number;
+};
 
 /**
  * Accept or reject finished planning requests (vessels-2), once per tick
@@ -1617,11 +1629,13 @@ export function resolvePlans(p: TPlanet, w: ModelWorld, result: (id: string) => 
   const tick = p.regions[0].tick;
   const out: PlanOutcome[] = [];
   const keep: PlanRequest[] = [];
+  let judged: Pick<PlanOutcome, "digest" | "ready" | "late"> = {};
   const note = (q: PlanRequest, outcome: PlanOutcome["outcome"], detail: string) => {
-    out.push({ id: q.id, vessel: q.vessel, outcome, detail, tick });
+    out.push({ id: q.id, vessel: q.vessel, outcome, detail, tick, ...judged });
     log(t, { tick, kind: "plan-" + outcome, vessel: q.vessel, entity: q.id, detail: detail.slice(0, 64) });
   };
   for (const q of t.plans!) {
+    judged = {};
     const f = findVessel(p, q.vessel);
     if (!f) {
       note(q, "dropped", "vessel gone");
@@ -1653,6 +1667,17 @@ export function resolvePlans(p: TPlanet, w: ModelWorld, result: (id: string) => 
       else keep.push(q);
       continue;
     }
+    // "work-1" (M2R.1): the result counts from the tick its own work
+    // count allows, whenever the executor finished; a result that arrives
+    // after that tick is accepted now and logged as late.
+    if (q.schedule === "work-1") {
+      const ready = readyTick(q, r);
+      if (tick < ready) {
+        keep.push(q);
+        continue;
+      }
+      judged = { digest: routeDigest(r), ready, late: tick - ready };
+    } else judged = { digest: routeDigest(r) };
     if (!r.ok) {
       giveUp("failed", r.reason);
       continue;
@@ -1703,7 +1728,7 @@ export function resolvePlans(p: TPlanet, w: ModelWorld, result: (id: string) => 
       order!.planned = round(order!.planned + r.metres);
       log(t, { tick, kind: "replanned", vessel: v.id, entity: q.id, detail: `${Math.round(r.metres)} m` });
     }
-    note(q, "accepted", `${Math.round(r.metres)} m, ${r.expanded} nodes, ${r.repairs} repairs`);
+    note(q, "accepted", `${Math.round(r.metres)} m, ${r.expanded} nodes, ${r.repairs} repairs #${judged.digest}${judged.late ? " late " + judged.late : ""}`);
   }
   t.plans = keep;
   return out;
