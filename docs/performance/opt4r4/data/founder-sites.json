@@ -1,0 +1,571 @@
+{
+ "command": "founderSites(seed, R, natural5Model)",
+ "config": {
+  "founders": {
+   "CONTINENT_A": 2,
+   "CONTINENT_B": 2,
+   "CONTINENT_C": 2
+  },
+  "highland": "CONTINENT_B",
+  "shared": [
+   "E",
+   "F"
+  ],
+  "maxSlope": 20,
+  "localArea": 6,
+  "reachableShare": 0.6,
+  "minRadius": 128,
+  "regionsPerFace": 8,
+  "ring": [
+   1.6,
+   2.6,
+   3.6
+  ]
+ },
+ "runs": [
+  {
+   "seed": 73,
+   "radius": 128,
+   "ms": 1790,
+   "sites": [
+    {
+     "continent": "CONTINENT_A",
+     "face": "W",
+     "plateau": false,
+     "landform": "hills",
+     "biome": "highland-forest",
+     "score": 0.725,
+     "slopeDeg": 17.28,
+     "reachable": 0.858,
+     "founders": [
+      "Kin-A1",
+      "Kin-A2"
+     ]
+    },
+    {
+     "continent": "CONTINENT_B",
+     "face": "B",
+     "plateau": true,
+     "landform": "plateau",
+     "biome": "plateau-grassland",
+     "score": 0.665,
+     "slopeDeg": 1.94,
+     "reachable": 0.69,
+     "founders": [
+      "Kin-B1",
+      "Kin-B2"
+     ]
+    },
+    {
+     "continent": "CONTINENT_C",
+     "face": "E",
+     "plateau": false,
+     "landform": "plain",
+     "biome": "forest",
+     "score": 1,
+     "slopeDeg": 15.01,
+     "reachable": 0.903,
+     "founders": [
+      "Kin-C1",
+      "Kin-C2"
+     ]
+    }
+   ]
+  },
+  {
+   "seed": 73,
+   "radius": 512,
+   "ms": 647,
+   "sites": [
+    {
+     "continent": "CONTINENT_A",
+     "face": "W",
+     "plateau": false,
+     "landform": "hills",
+     "biome": "highland-forest",
+     "score": 0.725,
+     "slopeDeg": 5.13,
+     "reachable": 0.876,
+     "founders": [
+      "Kin-A1",
+      "Kin-A2"
+     ]
+    },
+    {
+     "continent": "CONTINENT_B",
+     "face": "B",
+     "plateau": true,
+     "landform": "plateau",
+     "biome": "plateau-grassland",
+     "score": 0.665,
+     "slopeDeg": 0.36,
+     "reachable": 0.735,
+     "founders": [
+      "Kin-B1",
+      "Kin-B2"
+     ]
+    },
+    {
+     "continent": "CONTINENT_C",
+     "face": "E",
+     "plateau": false,
+     "landform": "plain",
+     "biome": "forest",
+     "score": 1,
+     "slopeDeg": 5.43,
+     "reachable": 0.903,
+     "founders": [
+      "Kin-C1",
+      "Kin-C2"
+     ]
+    }
+   ]
+  },
+  {
+   "seed": 73,
+   "radius": 32,
+   "error": "founders-1 needs a planetary radius of at least 128 m (the R32 relief is too steep for safe founder sites)"
+  },
+  {
+   "seed": 1,
+   "radius": 128,
+   "ms": 1662,
+   "sites": [
+    {
+     "continent": "CONTINENT_A",
+     "face": "W",
+     "plateau": false,
+     "landform": "hills",
+     "biome": "highland-forest",
+     "score": 0.725,
+     "slopeDeg": 4.35,
+     "reachable": 0.894,
+     "founders": [
+      "Kin-A1",
+      "Kin-A2"
+     ]
+    },
+    {
+     "continent": "CONTINENT_B",
+     "face": "S",
+     "plateau": true,
+     "landform": "plateau",
+     "biome": "plateau-grassland",
+     "score": 0.59,
+     "slopeDeg": 11.72,
+     "reachable": 0.708,
+     "founders": [
+      "Kin-B1",
+      "Kin-B2"
+     ]
+    },
+    {
+     "continent": "CONTINENT_C",
+     "face": "E",
+     "plateau": false,
+     "landform": "plain",
+     "biome": "forest",
+     "score": 1,
+     "slopeDeg": 8.39,
+     "reachable": 0.85,
+     "founders": [
+      "Kin-C1",
+      "Kin-C2"
+     ]
+    }
+   ]
+  },
+  {
+   "seed": 2,
+   "radius": 128,
+   "ms": 1826,
+   "sites": [
+    {
+     "continent": "CONTINENT_A",
+     "face": "S",
+     "plateau": false,
+     "landform": "plain",
+     "biome": "grassland",
+     "score": 0.925,
+     "slopeDeg": 3.45,
+     "reachable": 0.929,
+     "founders": [
+      "Kin-A1",
+      "Kin-A2"
+     ]
+    },
+    {
+     "continent": "CONTINENT_B",
+     "face": "W",
+     "plateau": true,
+     "landform": "plateau",
+     "biome": "plateau-grassland",
+     "score": 0.725,
+     "slopeDeg": 10.02,
+     "reachable": 0.832,
+     "founders": [
+      "Kin-B1",
+      "Kin-B2"
+     ]
+    },
+    {
+     "continent": "CONTINENT_C",
+     "face": "B",
+     "plateau": false,
+     "landform": "plain",
+     "biome": "forest",
+     "score": 0.75,
+     "slopeDeg": 16.91,
+     "reachable": 0.655,
+     "founders": [
+      "Kin-C1",
+      "Kin-C2"
+     ]
+    }
+   ]
+  },
+  {
+   "seed": 3,
+   "radius": 128,
+   "ms": 1494,
+   "sites": [
+    {
+     "continent": "CONTINENT_A",
+     "face": "W",
+     "plateau": false,
+     "landform": "plain",
+     "biome": "grassland",
+     "score": 1,
+     "slopeDeg": 8.85,
+     "reachable": 0.867,
+     "founders": [
+      "Kin-A1",
+      "Kin-A2"
+     ]
+    },
+    {
+     "continent": "CONTINENT_B",
+     "face": "N",
+     "plateau": true,
+     "landform": "plateau",
+     "biome": "plateau-grassland",
+     "score": 0.65,
+     "slopeDeg": 15.02,
+     "reachable": 0.681,
+     "founders": [
+      "Kin-B1",
+      "Kin-B2"
+     ]
+    },
+    {
+     "continent": "CONTINENT_C",
+     "face": "B",
+     "plateau": false,
+     "landform": "plain",
+     "biome": "forest",
+     "score": 1,
+     "slopeDeg": 10.71,
+     "reachable": 0.841,
+     "founders": [
+      "Kin-C1",
+      "Kin-C2"
+     ]
+    }
+   ]
+  },
+  {
+   "seed": 4,
+   "radius": 128,
+   "ms": 1744,
+   "sites": [
+    {
+     "continent": "CONTINENT_A",
+     "face": "W",
+     "plateau": false,
+     "landform": "plain",
+     "biome": "grassland",
+     "score": 1,
+     "slopeDeg": 3.26,
+     "reachable": 0.947,
+     "founders": [
+      "Kin-A1",
+      "Kin-A2"
+     ]
+    },
+    {
+     "continent": "CONTINENT_B",
+     "face": "N",
+     "plateau": true,
+     "landform": "plateau",
+     "biome": "plateau-grassland",
+     "score": 0.65,
+     "slopeDeg": 1.4,
+     "reachable": 0.779,
+     "founders": [
+      "Kin-B1",
+      "Kin-B2"
+     ]
+    },
+    {
+     "continent": "CONTINENT_C",
+     "face": "B",
+     "plateau": false,
+     "landform": "plain",
+     "biome": "forest",
+     "score": 0.725,
+     "slopeDeg": 16.3,
+     "reachable": 0.788,
+     "founders": [
+      "Kin-C1",
+      "Kin-C2"
+     ]
+    }
+   ]
+  },
+  {
+   "seed": 5,
+   "radius": 128,
+   "ms": 1691,
+   "sites": [
+    {
+     "continent": "CONTINENT_A",
+     "face": "N",
+     "plateau": false,
+     "landform": "plain",
+     "biome": "grassland",
+     "score": 0.865,
+     "slopeDeg": 19.5,
+     "reachable": 0.912,
+     "founders": [
+      "Kin-A1",
+      "Kin-A2"
+     ]
+    },
+    {
+     "continent": "CONTINENT_B",
+     "face": "S",
+     "plateau": true,
+     "landform": "plateau",
+     "biome": "plateau-grassland",
+     "score": 0.65,
+     "slopeDeg": 10.32,
+     "reachable": 0.673,
+     "founders": [
+      "Kin-B1",
+      "Kin-B2"
+     ]
+    },
+    {
+     "continent": "CONTINENT_C",
+     "face": "B",
+     "plateau": false,
+     "landform": "plain",
+     "biome": "forest",
+     "score": 1,
+     "slopeDeg": 13.5,
+     "reachable": 0.92,
+     "founders": [
+      "Kin-C1",
+      "Kin-C2"
+     ]
+    }
+   ]
+  },
+  {
+   "seed": 6,
+   "radius": 128,
+   "ms": 1523,
+   "sites": [
+    {
+     "continent": "CONTINENT_A",
+     "face": "W",
+     "plateau": false,
+     "landform": "plain",
+     "biome": "grassland",
+     "score": 0.825,
+     "slopeDeg": 10.5,
+     "reachable": 0.965,
+     "founders": [
+      "Kin-A1",
+      "Kin-A2"
+     ]
+    },
+    {
+     "continent": "CONTINENT_B",
+     "face": "N",
+     "plateau": true,
+     "landform": "plateau",
+     "biome": "plateau-grassland",
+     "score": 0.71,
+     "slopeDeg": 4.22,
+     "reachable": 0.796,
+     "founders": [
+      "Kin-B1",
+      "Kin-B2"
+     ]
+    },
+    {
+     "continent": "CONTINENT_C",
+     "face": "E",
+     "plateau": false,
+     "landform": "plain",
+     "biome": "forest",
+     "score": 0.75,
+     "slopeDeg": 8.17,
+     "reachable": 0.885,
+     "founders": [
+      "Kin-C1",
+      "Kin-C2"
+     ]
+    }
+   ]
+  },
+  {
+   "seed": 7,
+   "radius": 128,
+   "ms": 1692,
+   "sites": [
+    {
+     "continent": "CONTINENT_A",
+     "face": "W",
+     "plateau": false,
+     "landform": "hills",
+     "biome": "highland-forest",
+     "score": 0.665,
+     "slopeDeg": 7.71,
+     "reachable": 0.717,
+     "founders": [
+      "Kin-A1",
+      "Kin-A2"
+     ]
+    },
+    {
+     "continent": "CONTINENT_B",
+     "face": "F",
+     "plateau": true,
+     "landform": "plateau",
+     "biome": "plateau-grassland",
+     "score": 0.725,
+     "slopeDeg": 2.14,
+     "reachable": 0.788,
+     "founders": [
+      "Kin-B1",
+      "Kin-B2"
+     ]
+    },
+    {
+     "continent": "CONTINENT_C",
+     "face": "E",
+     "plateau": false,
+     "landform": "plain",
+     "biome": "forest",
+     "score": 0.925,
+     "slopeDeg": 15.48,
+     "reachable": 0.761,
+     "founders": [
+      "Kin-C1",
+      "Kin-C2"
+     ]
+    }
+   ]
+  },
+  {
+   "seed": 8,
+   "radius": 128,
+   "ms": 1759,
+   "sites": [
+    {
+     "continent": "CONTINENT_A",
+     "face": "W",
+     "plateau": false,
+     "landform": "plateau",
+     "biome": "highland-forest",
+     "score": 0.605,
+     "slopeDeg": 4.98,
+     "reachable": 0.805,
+     "founders": [
+      "Kin-A1",
+      "Kin-A2"
+     ]
+    },
+    {
+     "continent": "CONTINENT_B",
+     "face": "S",
+     "plateau": true,
+     "landform": "plateau",
+     "biome": "plateau-grassland",
+     "score": 0.65,
+     "slopeDeg": 8.23,
+     "reachable": 0.681,
+     "founders": [
+      "Kin-B1",
+      "Kin-B2"
+     ]
+    },
+    {
+     "continent": "CONTINENT_C",
+     "face": "B",
+     "plateau": false,
+     "landform": "plain",
+     "biome": "forest",
+     "score": 0.925,
+     "slopeDeg": 18.28,
+     "reachable": 0.681,
+     "founders": [
+      "Kin-C1",
+      "Kin-C2"
+     ]
+    }
+   ]
+  },
+  {
+   "seed": 9,
+   "radius": 128,
+   "ms": 1353,
+   "sites": [
+    {
+     "continent": "CONTINENT_A",
+     "face": "S",
+     "plateau": false,
+     "landform": "plain",
+     "biome": "forest",
+     "score": 0.925,
+     "slopeDeg": 18.38,
+     "reachable": 0.726,
+     "founders": [
+      "Kin-A1",
+      "Kin-A2"
+     ]
+    },
+    {
+     "continent": "CONTINENT_B",
+     "face": "W",
+     "plateau": true,
+     "landform": "plateau",
+     "biome": "plateau-grassland",
+     "score": 0.725,
+     "slopeDeg": 14.21,
+     "reachable": 0.814,
+     "founders": [
+      "Kin-B1",
+      "Kin-B2"
+     ]
+    },
+    {
+     "continent": "CONTINENT_C",
+     "face": "B",
+     "plateau": false,
+     "landform": "plain",
+     "biome": "forest",
+     "score": 1,
+     "slopeDeg": 17.25,
+     "reachable": 0.92,
+     "founders": [
+      "Kin-C1",
+      "Kin-C2"
+     ]
+    }
+   ]
+  }
+ ]
+}

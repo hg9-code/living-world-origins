@@ -1,5 +1,16 @@
 # Changelog
 
+## Phase 12A.1R.2-OPT.4R.4-M1 · Wildlife performance, continental populations and the natural5 world
+
+- **Wildlife host cost** (`src/biosphere/flora.ts`, `authority.ts`, `wildlife.ts`; same results, every world): numeric placement memo keys; habitat choice before the slope samples; cell-level probability bounds that reject candidates without sampling the relief (`Layer3.bound`); exact-disc queries `flora.trees(v, m)` (bird floors, canopy) and `flora.solids(v, m)` (`blocked` / `standable`), which return the same touching proxies in the same order as `obstacles`; one relief sample per `blocked` step for depth and slope. natural4 engine tick p50 30.1 → 11.1 ms, p95 68.3 → 19.3 ms, worst 107.8 → 26.3 ms; wildlife-only p50 5.81 → 3.82 ms. Replay digests and every terrain/props byte fixture are unchanged.
+- **`continents-5` geography**: continents-4 with broader CONTINENT_B grassland plateaus (`plateauSpread`, lower threshold), more and wider mesas, more access ramps (`rampBias`). Layout, terrain classes, 60/20/20 split and the A and C highlands are identical to continents-4.
+- **`trunks-4` vegetation**: trunks-3 plus an `alpine` layer (meadows, above the treeline, plateaus, valleys, scree and ridges) placed slope-aware on the lowest support point; decorative (no collision proxy). trunks-1/2/3 worlds never request or place it.
+- **`founders-1` populations** (`src/biosphere/founders.ts`): a founder group per continent in its own region, chosen by `spawnRegions` (face- and plateau-restricted) and `spawnPoint`, checked against the authoritative world (standable, dry, slope ≤ 20°, `habitatAt` food biome, no hazards, patches standable and reachable, ≥ 60 % of a 6 m local area reachable by grid moves); the region's resource site moves to that spawn site. Depth-first face assignment; E and F only when needed. Founders are `pinned` NPCs with their own minds; no global map, no new RL. R ≥ 128 (R32 relief is too steep: refused with an error).
+- **natural5 world** = continents-5 + relief-3 + trunks-4 + ecosystems-2 + species-2 + wildlife-1 + founders-1. Validation knows `Kin-*` ids (only in founders-1 worlds; life counts include them). `sim:host --world natural5`, `check-host.mjs --world natural5` (founders unique and equal on every replica), `world:migrate --model natural5` (founders added with fresh minds and genomes, listed; dropping them from an ecology world is refused in favour of the verified backup).
+- **Assets**: `flower-01`, `flower-02`, `alpine-shrub-01`, `cushion-01`, `tussock-01` (Blender, `scripts/assets/generate.py --only …`, CC0, three LODs, PBR; earlier GLBs byte-identical). Fauna silhouettes refined in `generate-fauna.mjs` (hare: long ears, long hind feet, round scut; slimmer deer legs; stockier ibex with a beard and ridged horns; bird primary feathers); joints, names and clips unchanged.
+- **Tools**: `scripts/wildlife-profile.mjs`, `scripts/wildlife-replay.mjs`, `scripts/check-m1-visual.py`; `wildlife-bench.mjs` and `highlands-report.mjs` take the world / geography as an argument.
+- **Tests**: `tests/m1.test.ts` (8 tests); natural5 terrain and props fixtures (`*-natural5.json.gz`).
+
 ## Phase 12A.1R.2-OPT.4R (second brief) · Highlands, levelled hydrology, wildlife and the natural4 world
 
 - **`continents-4` geography** (`src/biosphere/continents3.ts`): continents-3 layout and split unchanged.

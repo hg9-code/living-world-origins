@@ -372,3 +372,19 @@ The embodiment suite exercises patch allocation, repeat coarsening, geometry dis
   - `node scripts/highlands-report.mjs`: highland and hydrology statistics per seed.
   - `node scripts/wildlife-bench.mjs`: host cost of natural4 against natural3.
   - `python scripts/check-highlands-visual.py`: the 20 browser evidence views.
+
+### Wildlife performance, continental populations and natural5 (OPT.4R.4-M1)
+
+- **`tests/m1.test.ts`** (8 tests, seed 73, R 128):
+  - `flora.solids` gives the same touching proxies, in the same order, as `obstacles` for 160 land points × 3 body radii; `flora.trees` equals the in-disc obstacle trees.
+  - continents-5: same continents, classes and 60/20/20 split as continents-4; CONTINENT_B plateau share > 2.5×, more plateau groups and grassland plateau cells; plateaus inside the mountain class; A and C highlands identical (seeds 73, 1).
+  - trunks-4: the five alpine GLBs are in the catalog with three LODs, CC0 and no collision; every alpine placement is grounded (base ≤ ground), dry (`depth` 0), never on ice, cold ground or cliffs; trunks-3 has none.
+  - founders-1: one site per continent on three distinct faces, each standable, dry, on its continent, slope and reachability within the limits; every founder standable and reachable from the site; B on a plateau; R32 refused.
+  - natural5 worlds: founders with minds, populations listing them, deterministic 30-tick replay, no founder moves faster than walking, checkpoint round trip ≤ 64 000 bytes.
+  - natural5 rules exist only as a whole; natural4 unchanged.
+  - natural4 → natural5 migration: NPC memory, brain and vitals and wildlife identities kept; founders and genomes added; deterministic; the migrated world advances; dropping founders from an ecology world refused.
+- **`node scripts/check-world-migration.mjs natural5`**: the natural4 CLI checks plus natural4 → natural5 → natural4 (NPCs and wildlife kept, founders added then listed as removed).
+- **`node scripts/check-host.mjs --world natural5 --radius 128`**: replicas agree on rules, continents, fauna, populations and founders (unique, identical).
+- **Byte gates.** legacy/natural, natural2, natural3 and natural4 terrain and props fixtures pass unregenerated; natural5 has its own (`*-natural5.json.gz`, written once).
+- **Determinism.** `node scripts/wildlife-replay.mjs <world> <R> 120` digests equal `main` for legacy, natural, natural2, natural3 and natural4.
+- **Manual.** `node scripts/wildlife-profile.mjs natural4 128 120` (tick p50/p95/max, per-species cost, query counts, memory), `node scripts/wildlife-bench.mjs 128 120 natural3,natural4,natural5`, `node scripts/highlands-report.mjs 73,1,2,3,4 continents-5`, `python scripts/check-m1-visual.py` (12 browser views).

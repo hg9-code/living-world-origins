@@ -1,0 +1,256 @@
+{
+ "command": "node scripts/wildlife-profile.mjs <world> 128 120",
+ "before_main_33e4ea8_natural4": {
+  "world": "natural4",
+  "radius": 128,
+  "ticks": 120,
+  "engineAdvanceMs": {
+   "p50": 30.14,
+   "p95": 68.28,
+   "max": 107.83
+  },
+  "wildlifeOnlyTickMs": {
+   "p50": 5.81,
+   "p95": 10.43,
+   "max": 12.99
+  },
+  "entities": 29,
+  "perSpeciesMsPerTick": {
+   "ibex": 1.04,
+   "hare": 2.173,
+   "finch": 1.282,
+   "chough": 0.577,
+   "gull": 0.65
+  },
+  "floraQueries": [
+   "obstacles"
+  ],
+  "queriesPerTick": {
+   "sample": 181,
+   "obstacles": 36,
+   "placementsReturned": 195
+  },
+  "perState": {
+   "ibex:ground": {
+    "steps": 720,
+    "msPerStep": 0.173,
+    "samplesPerStep": 2.7,
+    "obstaclesPerStep": 1.1
+   },
+   "hare:ground": {
+    "steps": 840,
+    "msPerStep": 0.31,
+    "samplesPerStep": 6.5,
+    "obstaclesPerStep": 2.9
+   },
+   "finch:ground": {
+    "steps": 94,
+    "msPerStep": 0.007,
+    "samplesPerStep": 0,
+    "obstaclesPerStep": 0
+   },
+   "finch:air": {
+    "steps": 746,
+    "msPerStep": 0.205,
+    "samplesPerStep": 8,
+    "obstaclesPerStep": 1.1
+   },
+   "chough:ground": {
+    "steps": 40,
+    "msPerStep": 0.007,
+    "samplesPerStep": 0,
+    "obstaclesPerStep": 0
+   },
+   "chough:air": {
+    "steps": 440,
+    "msPerStep": 0.157,
+    "samplesPerStep": 8,
+    "obstaclesPerStep": 0.3
+   },
+   "gull:ground": {
+    "steps": 79,
+    "msPerStep": 0.006,
+    "samplesPerStep": 0,
+    "obstaclesPerStep": 0
+   },
+   "gull:air": {
+    "steps": 521,
+    "msPerStep": 0.149,
+    "samplesPerStep": 8,
+    "obstaclesPerStep": 0.2
+   }
+  },
+  "heapGrowthMB": 26.3,
+  "rssMB": 404
+ },
+ "after_m1_natural4": {
+  "world": "natural4",
+  "radius": 128,
+  "ticks": 120,
+  "engineAdvanceMs": {
+   "p50": 11.08,
+   "p95": 19.25,
+   "max": 26.33
+  },
+  "wildlifeOnlyTickMs": {
+   "p50": 3.82,
+   "p95": 5.96,
+   "max": 9.14
+  },
+  "entities": 29,
+  "perSpeciesMsPerTick": {
+   "ibex": 0.461,
+   "hare": 0.813,
+   "finch": 1.122,
+   "chough": 0.604,
+   "gull": 0.745
+  },
+  "floraQueries": [
+   "obstacles",
+   "solids",
+   "trees"
+  ],
+  "queriesPerTick": {
+   "sample": 154,
+   "obstacles": 36,
+   "placementsReturned": 28
+  },
+  "perState": {
+   "ibex:ground": {
+    "steps": 720,
+    "msPerStep": 0.077,
+    "samplesPerStep": 1.6,
+    "obstaclesPerStep": 1.1
+   },
+   "hare:ground": {
+    "steps": 840,
+    "msPerStep": 0.116,
+    "samplesPerStep": 3.6,
+    "obstaclesPerStep": 2.9
+   },
+   "finch:ground": {
+    "steps": 94,
+    "msPerStep": 0.007,
+    "samplesPerStep": 0,
+    "obstaclesPerStep": 0
+   },
+   "finch:air": {
+    "steps": 746,
+    "msPerStep": 0.18,
+    "samplesPerStep": 8,
+    "obstaclesPerStep": 1.1
+   },
+   "chough:ground": {
+    "steps": 40,
+    "msPerStep": 0.007,
+    "samplesPerStep": 0,
+    "obstaclesPerStep": 0
+   },
+   "chough:air": {
+    "steps": 440,
+    "msPerStep": 0.164,
+    "samplesPerStep": 8,
+    "obstaclesPerStep": 0.3
+   },
+   "gull:ground": {
+    "steps": 79,
+    "msPerStep": 0.006,
+    "samplesPerStep": 0,
+    "obstaclesPerStep": 0
+   },
+   "gull:air": {
+    "steps": 521,
+    "msPerStep": 0.171,
+    "samplesPerStep": 8,
+    "obstaclesPerStep": 0.2
+   }
+  },
+  "heapGrowthMB": 41.5,
+  "rssMB": 328
+ },
+ "after_m1_natural5": {
+  "world": "natural5",
+  "radius": 128,
+  "ticks": 120,
+  "engineAdvanceMs": {
+   "p50": 12.22,
+   "p95": 19.99,
+   "max": 33.8
+  },
+  "wildlifeOnlyTickMs": {
+   "p50": 3.81,
+   "p95": 5.35,
+   "max": 8.5
+  },
+  "entities": 29,
+  "perSpeciesMsPerTick": {
+   "ibex": 0.444,
+   "hare": 0.772,
+   "finch": 1.074,
+   "chough": 0.589,
+   "gull": 0.679
+  },
+  "floraQueries": [
+   "obstacles",
+   "solids",
+   "trees"
+  ],
+  "queriesPerTick": {
+   "sample": 152,
+   "obstacles": 35,
+   "placementsReturned": 27
+  },
+  "perState": {
+   "ibex:ground": {
+    "steps": 720,
+    "msPerStep": 0.074,
+    "samplesPerStep": 1.6,
+    "obstaclesPerStep": 1.1
+   },
+   "hare:ground": {
+    "steps": 840,
+    "msPerStep": 0.11,
+    "samplesPerStep": 3.4,
+    "obstaclesPerStep": 2.7
+   },
+   "finch:ground": {
+    "steps": 94,
+    "msPerStep": 0.007,
+    "samplesPerStep": 0,
+    "obstaclesPerStep": 0
+   },
+   "finch:air": {
+    "steps": 746,
+    "msPerStep": 0.172,
+    "samplesPerStep": 8,
+    "obstaclesPerStep": 1.2
+   },
+   "chough:ground": {
+    "steps": 40,
+    "msPerStep": 0.007,
+    "samplesPerStep": 0,
+    "obstaclesPerStep": 0
+   },
+   "chough:air": {
+    "steps": 440,
+    "msPerStep": 0.16,
+    "samplesPerStep": 8,
+    "obstaclesPerStep": 0.3
+   },
+   "gull:ground": {
+    "steps": 79,
+    "msPerStep": 0.006,
+    "samplesPerStep": 0,
+    "obstaclesPerStep": 0
+   },
+   "gull:air": {
+    "steps": 521,
+    "msPerStep": 0.155,
+    "samplesPerStep": 8,
+    "obstaclesPerStep": 0.2
+   }
+  },
+  "heapGrowthMB": 38.3,
+  "rssMB": 337
+ }
+}
