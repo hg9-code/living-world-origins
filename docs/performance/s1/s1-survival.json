@@ -1,0 +1,9382 @@
+{
+ "seed": 73,
+ "ticks": 2400,
+ "node": "v24.24.0",
+ "scenarios": {
+  "long:natural7": {
+   "world": "natural7",
+   "ecology": false,
+   "ticks": 2400,
+   "tickMs": {
+    "p50": 8.931,
+    "p95": 15.621,
+    "max": 90.794
+   },
+   "vitals": {
+    "Nova": [
+     {
+      "t": 1,
+      "hunger": 0.1,
+      "thirst": 0.1,
+      "fatigue": 0,
+      "energy": 1,
+      "temperature": 37,
+      "health": 1,
+      "meals": 0,
+      "moved": 6.702
+     },
+     {
+      "t": 200,
+      "hunger": 0.1,
+      "thirst": 0.1,
+      "fatigue": 0,
+      "energy": 1,
+      "temperature": 37,
+      "health": 1,
+      "meals": 0,
+      "moved": 1340.413
+     },
+     {
+      "t": 400,
+      "hunger": 0.1,
+      "thirst": 0.1,
+      "fatigue": 0,
+      "energy": 1,
+      "temperature": 37,
+      "health": 1,
+      "meals": 0,
+      "moved": 2680.826
+     },
+     {
+      "t": 600,
+      "hunger": 0.1,
+      "thirst": 0.1,
+      "fatigue": 0,
+      "energy": 1,
+      "temperature": 37,
+      "health": 1,
+      "meals": 0,
+      "moved": 4021.239
+     },
+     {
+      "t": 800,
+      "hunger": 0.1,
+      "thirst": 0.1,
+      "fatigue": 0,
+      "energy": 1,
+      "temperature": 37,
+      "health": 1,
+      "meals": 0,
+      "moved": 5361.651
+     },
+     {
+      "t": 1000,
+      "hunger": 0.1,
+      "thirst": 0.1,
+      "fatigue": 0,
+      "energy": 1,
+      "temperature": 37,
+      "health": 1,
+      "meals": 0,
+      "moved": 6702.064
+     },
+     {
+      "t": 1200,
+      "hunger": 0.1,
+      "thirst": 0.1,
+      "fatigue": 0,
+      "energy": 1,
+      "temperature": 37,
+      "health": 1,
+      "meals": 0,
+      "moved": 8042.477
+     },
+     {
+      "t": 1400,
+      "hunger": 0.1,
+      "thirst": 0.1,
+      "fatigue": 0,
+      "energy": 1,
+      "temperature": 37,
+      "health": 1,
+      "meals": 0,
+      "moved": 9382.89
+     },
+     {
+      "t": 1600,
+      "hunger": 0.1,
+      "thirst": 0.1,
+      "fatigue": 0,
+      "energy": 1,
+      "temperature": 37,
+      "health": 1,
+      "meals": 0,
+      "moved": 10723.303
+     },
+     {
+      "t": 1800,
+      "hunger": 0.1,
+      "thirst": 0.1,
+      "fatigue": 0,
+      "energy": 1,
+      "temperature": 37,
+      "health": 1,
+      "meals": 0,
+      "moved": 12063.716
+     },
+     {
+      "t": 2000,
+      "hunger": 0.1,
+      "thirst": 0.1,
+      "fatigue": 0,
+      "energy": 1,
+      "temperature": 37,
+      "health": 1,
+      "meals": 0,
+      "moved": 13404.129
+     },
+     {
+      "t": 2200,
+      "hunger": 0.1,
+      "thirst": 0.1,
+      "fatigue": 0,
+      "energy": 1,
+      "temperature": 37,
+      "health": 1,
+      "meals": 0,
+      "moved": 14744.542
+     },
+     {
+      "t": 2400,
+      "hunger": 0.1,
+      "thirst": 0.1,
+      "fatigue": 0,
+      "energy": 1,
+      "temperature": 37,
+      "health": 1,
+      "meals": 0,
+      "moved": 16084.954
+     }
+    ],
+    "Fern-E": [
+     {
+      "t": 1,
+      "hunger": 0.85,
+      "thirst": 0.1,
+      "temperature": 37.003,
+      "energy": 0.999,
+      "fatigue": 0.001,
+      "health": 1,
+      "meals": 0,
+      "moved": 0.1
+     },
+     {
+      "t": 200,
+      "hunger": 0.002,
+      "thirst": 0.13,
+      "temperature": 37.237,
+      "energy": 0.938,
+      "fatigue": 0.063,
+      "health": 1,
+      "meals": 9,
+      "moved": 4
+     },
+     {
+      "t": 400,
+      "hunger": 0.003,
+      "thirst": 0.16,
+      "temperature": 37.195,
+      "energy": 0.905,
+      "fatigue": 0.095,
+      "health": 1,
+      "meals": 15,
+      "moved": 5.7
+     },
+     {
+      "t": 600,
+      "hunger": 0.004,
+      "thirst": 0.19,
+      "temperature": 37.313,
+      "energy": 0.872,
+      "fatigue": 0.129,
+      "health": 1,
+      "meals": 20,
+      "moved": 9
+     },
+     {
+      "t": 800,
+      "hunger": 0,
+      "thirst": 0.22,
+      "temperature": 37.139,
+      "energy": 0.84,
+      "fatigue": 0.161,
+      "health": 1,
+      "meals": 23,
+      "moved": 13.8
+     },
+     {
+      "t": 1000,
+      "hunger": 0.013,
+      "thirst": 0.001,
+      "temperature": 37.118,
+      "energy": 0.737,
+      "fatigue": 0.263,
+      "health": 1,
+      "meals": 30,
+      "moved": 22.1
+     },
+     {
+      "t": 1200,
+      "hunger": 0.033,
+      "thirst": 0.024,
+      "temperature": 37.154,
+      "energy": 0.684,
+      "fatigue": 0.316,
+      "health": 1,
+      "meals": 31,
+      "moved": 26.8
+     },
+     {
+      "t": 1400,
+      "hunger": 0.053,
+      "thirst": 0.054,
+      "temperature": 36.915,
+      "energy": 0.633,
+      "fatigue": 0.367,
+      "health": 1,
+      "meals": 31,
+      "moved": 31.6
+     },
+     {
+      "t": 1600,
+      "hunger": 0.073,
+      "thirst": 0.084,
+      "temperature": 36.962,
+      "energy": 0.6,
+      "fatigue": 0.4,
+      "health": 1,
+      "meals": 31,
+      "moved": 36.2
+     },
+     {
+      "t": 1800,
+      "hunger": 0.093,
+      "thirst": 0.114,
+      "temperature": 36.885,
+      "energy": 0.592,
+      "fatigue": 0.408,
+      "health": 1,
+      "meals": 31,
+      "moved": 40.2
+     },
+     {
+      "t": 2000,
+      "hunger": 0.113,
+      "thirst": 0.144,
+      "temperature": 36.999,
+      "energy": 0.543,
+      "fatigue": 0.457,
+      "health": 1,
+      "meals": 31,
+      "moved": 45.1
+     },
+     {
+      "t": 2200,
+      "hunger": 0.133,
+      "thirst": 0.174,
+      "temperature": 37.113,
+      "energy": 0.51,
+      "fatigue": 0.49,
+      "health": 1,
+      "meals": 31,
+      "moved": 49.7
+     },
+     {
+      "t": 2400,
+      "hunger": 0.153,
+      "thirst": 0.204,
+      "temperature": 37.025,
+      "energy": 0.469,
+      "fatigue": 0.531,
+      "health": 1,
+      "meals": 31,
+      "moved": 53.8
+     }
+    ],
+    "Deer-E": [
+     {
+      "t": 1,
+      "hunger": 0.1,
+      "thirst": 0.1,
+      "temperature": 37.003,
+      "energy": 0.999,
+      "fatigue": 0.001,
+      "health": 1,
+      "meals": 0,
+      "moved": 0.1
+     },
+     {
+      "t": 200,
+      "hunger": 0.12,
+      "thirst": 0.13,
+      "temperature": 37.329,
+      "energy": 0.758,
+      "fatigue": 0.242,
+      "health": 1,
+      "meals": 0,
+      "moved": 19.2
+     },
+     {
+      "t": 400,
+      "hunger": 0.14,
+      "thirst": 0.16,
+      "temperature": 37.329,
+      "energy": 0.516,
+      "fatigue": 0.484,
+      "health": 1,
+      "meals": 0,
+      "moved": 38.4
+     },
+     {
+      "t": 600,
+      "hunger": 0.16,
+      "thirst": 0.19,
+      "temperature": 37.464,
+      "energy": 0.275,
+      "fatigue": 0.725,
+      "health": 1,
+      "meals": 0,
+      "moved": 57.5
+     },
+     {
+      "t": 800,
+      "hunger": 0.18,
+      "thirst": 0.22,
+      "temperature": 37.29,
+      "energy": 0.033,
+      "fatigue": 0.967,
+      "health": 1,
+      "meals": 0,
+      "moved": 76.7
+     },
+     {
+      "t": 1000,
+      "hunger": 0.2,
+      "thirst": 0.25,
+      "temperature": 37.247,
+      "energy": 0,
+      "fatigue": 1,
+      "health": 0.312,
+      "meals": 0,
+      "moved": 95.9
+     },
+     {
+      "t": 1200,
+      "hunger": 0.208,
+      "thirst": 0.262,
+      "temperature": 37.292,
+      "energy": 0,
+      "fatigue": 1,
+      "health": 0,
+      "meals": 0,
+      "moved": 103.4
+     },
+     {
+      "t": 1400,
+      "hunger": 0.208,
+      "thirst": 0.262,
+      "temperature": 37.292,
+      "energy": 0,
+      "fatigue": 1,
+      "health": 0,
+      "meals": 0,
+      "moved": 103.4
+     },
+     {
+      "t": 1600,
+      "hunger": 0.208,
+      "thirst": 0.262,
+      "temperature": 37.292,
+      "energy": 0,
+      "fatigue": 1,
+      "health": 0,
+      "meals": 0,
+      "moved": 103.4
+     },
+     {
+      "t": 1800,
+      "hunger": 0.208,
+      "thirst": 0.262,
+      "temperature": 37.292,
+      "energy": 0,
+      "fatigue": 1,
+      "health": 0,
+      "meals": 0,
+      "moved": 103.4
+     },
+     {
+      "t": 2000,
+      "hunger": 0.208,
+      "thirst": 0.262,
+      "temperature": 37.292,
+      "energy": 0,
+      "fatigue": 1,
+      "health": 0,
+      "meals": 0,
+      "moved": 103.4
+     },
+     {
+      "t": 2200,
+      "hunger": 0.208,
+      "thirst": 0.262,
+      "temperature": 37.292,
+      "energy": 0,
+      "fatigue": 1,
+      "health": 0,
+      "meals": 0,
+      "moved": 103.4
+     },
+     {
+      "t": 2400,
+      "hunger": 0.208,
+      "thirst": 0.262,
+      "temperature": 37.292,
+      "energy": 0,
+      "fatigue": 1,
+      "health": 0,
+      "meals": 0,
+      "moved": 103.4
+     }
+    ],
+    "Kin-C1": [
+     {
+      "t": 1,
+      "hunger": 0.85,
+      "thirst": 0.1,
+      "temperature": 37.002,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 0,
+      "moved": 0
+     },
+     {
+      "t": 200,
+      "hunger": 0.87,
+      "thirst": 0.002,
+      "temperature": 37.323,
+      "energy": 0.77,
+      "fatigue": 0.23,
+      "health": 1,
+      "meals": 2,
+      "moved": 18
+     },
+     {
+      "t": 400,
+      "hunger": 0.89,
+      "thirst": 0.005,
+      "temperature": 37.32,
+      "energy": 0.538,
+      "fatigue": 0.462,
+      "health": 1,
+      "meals": 8,
+      "moved": 36.2
+     },
+     {
+      "t": 600,
+      "hunger": 0.91,
+      "thirst": 0.001,
+      "temperature": 37.451,
+      "energy": 0.315,
+      "fatigue": 0.685,
+      "health": 1,
+      "meals": 15,
+      "moved": 53.5
+     },
+     {
+      "t": 800,
+      "hunger": 0.93,
+      "thirst": 0.002,
+      "temperature": 37.277,
+      "energy": 0.086,
+      "fatigue": 0.914,
+      "health": 1,
+      "meals": 22,
+      "moved": 71.4
+     },
+     {
+      "t": 1000,
+      "hunger": 0.95,
+      "thirst": 0.014,
+      "temperature": 37.239,
+      "energy": 0,
+      "fatigue": 1,
+      "health": 0.496,
+      "meals": 26,
+      "moved": 89.9
+     },
+     {
+      "t": 1200,
+      "hunger": 0.014,
+      "thirst": 0.044,
+      "temperature": 37.165,
+      "energy": 0.353,
+      "fatigue": 0.648,
+      "health": 0.256,
+      "meals": 28,
+      "moved": 94.5
+     },
+     {
+      "t": 1400,
+      "hunger": 0.012,
+      "thirst": 0.074,
+      "temperature": 36.91,
+      "energy": 0.404,
+      "fatigue": 0.596,
+      "health": 0.256,
+      "meals": 31,
+      "moved": 98.1
+     },
+     {
+      "t": 1600,
+      "hunger": 0.032,
+      "thirst": 0.104,
+      "temperature": 36.957,
+      "energy": 0.401,
+      "fatigue": 0.599,
+      "health": 0.256,
+      "meals": 31,
+      "moved": 102.5
+     },
+     {
+      "t": 1800,
+      "hunger": 0.052,
+      "thirst": 0.134,
+      "temperature": 36.883,
+      "energy": 0.402,
+      "fatigue": 0.599,
+      "health": 0.256,
+      "meals": 31,
+      "moved": 106.5
+     },
+     {
+      "t": 2000,
+      "hunger": 0.072,
+      "thirst": 0.164,
+      "temperature": 36.992,
+      "energy": 0.41,
+      "fatigue": 0.59,
+      "health": 0.256,
+      "meals": 31,
+      "moved": 110.8
+     },
+     {
+      "t": 2200,
+      "hunger": 0.092,
+      "thirst": 0.194,
+      "temperature": 37.107,
+      "energy": 0.41,
+      "fatigue": 0.59,
+      "health": 0.256,
+      "meals": 31,
+      "moved": 115.2
+     },
+     {
+      "t": 2400,
+      "hunger": 0.112,
+      "thirst": 0.224,
+      "temperature": 37.033,
+      "energy": 0.378,
+      "fatigue": 0.622,
+      "health": 0.256,
+      "meals": 31,
+      "moved": 120.3
+     }
+    ],
+    "Kin-C2": [
+     {
+      "t": 1,
+      "hunger": 0.85,
+      "thirst": 0.1,
+      "temperature": 37.003,
+      "energy": 0.999,
+      "fatigue": 0.001,
+      "health": 1,
+      "meals": 0,
+      "moved": 0.1
+     },
+     {
+      "t": 200,
+      "hunger": 0.87,
+      "thirst": 0.011,
+      "temperature": 37.32,
+      "energy": 0.777,
+      "fatigue": 0.223,
+      "health": 1,
+      "meals": 6,
+      "moved": 17.3
+     },
+     {
+      "t": 400,
+      "hunger": 0.89,
+      "thirst": 0.041,
+      "temperature": 37.326,
+      "energy": 0.533,
+      "fatigue": 0.467,
+      "health": 1,
+      "meals": 6,
+      "moved": 36.7
+     },
+     {
+      "t": 600,
+      "hunger": 0.91,
+      "thirst": 0.071,
+      "temperature": 37.465,
+      "energy": 0.29,
+      "fatigue": 0.71,
+      "health": 1,
+      "meals": 6,
+      "moved": 56
+     },
+     {
+      "t": 800,
+      "hunger": 0.93,
+      "thirst": 0.101,
+      "temperature": 37.29,
+      "energy": 0.048,
+      "fatigue": 0.952,
+      "health": 1,
+      "meals": 6,
+      "moved": 75.2
+     },
+     {
+      "t": 1000,
+      "hunger": 0.95,
+      "thirst": 0.131,
+      "temperature": 37.247,
+      "energy": 0,
+      "fatigue": 1,
+      "health": 0.36,
+      "meals": 6,
+      "moved": 94.4
+     },
+     {
+      "t": 1200,
+      "hunger": 0.02,
+      "thirst": 0.161,
+      "temperature": 37.154,
+      "energy": 0.407,
+      "fatigue": 0.594,
+      "health": 0.336,
+      "meals": 8,
+      "moved": 95
+     },
+     {
+      "t": 1400,
+      "hunger": 0.007,
+      "thirst": 0.191,
+      "temperature": 36.911,
+      "energy": 0.402,
+      "fatigue": 0.598,
+      "health": 0.336,
+      "meals": 10,
+      "moved": 99.5
+     },
+     {
+      "t": 1600,
+      "hunger": 0.027,
+      "thirst": 0.221,
+      "temperature": 36.958,
+      "energy": 0.405,
+      "fatigue": 0.596,
+      "health": 0.336,
+      "meals": 10,
+      "moved": 103.9
+     },
+     {
+      "t": 1800,
+      "hunger": 0.047,
+      "thirst": 0,
+      "temperature": 36.892,
+      "energy": 0.403,
+      "fatigue": 0.597,
+      "health": 0.336,
+      "meals": 15,
+      "moved": 110.6
+     },
+     {
+      "t": 2000,
+      "hunger": 0.067,
+      "thirst": 0.003,
+      "temperature": 36.997,
+      "energy": 0.412,
+      "fatigue": 0.588,
+      "health": 0.336,
+      "meals": 21,
+      "moved": 115.2
+     },
+     {
+      "t": 2200,
+      "hunger": 0.087,
+      "thirst": 0.007,
+      "temperature": 37.11,
+      "energy": 0.41,
+      "fatigue": 0.59,
+      "health": 0.336,
+      "meals": 27,
+      "moved": 119.7
+     },
+     {
+      "t": 2400,
+      "hunger": 0.107,
+      "thirst": 0.009,
+      "temperature": 37.02,
+      "energy": 0.402,
+      "fatigue": 0.598,
+      "health": 0.336,
+      "meals": 34,
+      "moved": 123.5
+     }
+    ],
+    "Kin-A1": [
+     {
+      "t": 1,
+      "hunger": 0.85,
+      "thirst": 0.1,
+      "temperature": 37.003,
+      "energy": 0.999,
+      "fatigue": 0.001,
+      "health": 1,
+      "meals": 0,
+      "moved": 0.1
+     },
+     {
+      "t": 200,
+      "hunger": 0.005,
+      "thirst": 0.13,
+      "temperature": 37.243,
+      "energy": 0.92,
+      "fatigue": 0.08,
+      "health": 1,
+      "meals": 4,
+      "moved": 6.6
+     },
+     {
+      "t": 400,
+      "hunger": 0.025,
+      "thirst": 0.16,
+      "temperature": 37.198,
+      "energy": 0.888,
+      "fatigue": 0.113,
+      "health": 1,
+      "meals": 4,
+      "moved": 10.6
+     },
+     {
+      "t": 600,
+      "hunger": 0.002,
+      "thirst": 0.19,
+      "temperature": 37.314,
+      "energy": 0.854,
+      "fatigue": 0.146,
+      "health": 1,
+      "meals": 10,
+      "moved": 14.1
+     },
+     {
+      "t": 800,
+      "hunger": 0.002,
+      "thirst": 0.22,
+      "temperature": 37.14,
+      "energy": 0.822,
+      "fatigue": 0.178,
+      "health": 1,
+      "meals": 16,
+      "moved": 18.9
+     },
+     {
+      "t": 1000,
+      "hunger": 0.022,
+      "thirst": 0.001,
+      "temperature": 37.103,
+      "energy": 0.754,
+      "fatigue": 0.247,
+      "health": 1,
+      "meals": 23,
+      "moved": 25.4
+     },
+     {
+      "t": 1200,
+      "hunger": 0.042,
+      "thirst": 0.004,
+      "temperature": 37.149,
+      "energy": 0.701,
+      "fatigue": 0.299,
+      "health": 1,
+      "meals": 29,
+      "moved": 30.1
+     },
+     {
+      "t": 1400,
+      "hunger": 0.062,
+      "thirst": 0.002,
+      "temperature": 36.913,
+      "energy": 0.649,
+      "fatigue": 0.351,
+      "health": 1,
+      "meals": 36,
+      "moved": 34.9
+     },
+     {
+      "t": 1600,
+      "hunger": 0.082,
+      "thirst": 0.024,
+      "temperature": 36.961,
+      "energy": 0.617,
+      "fatigue": 0.383,
+      "health": 1,
+      "meals": 38,
+      "moved": 39.5
+     },
+     {
+      "t": 1800,
+      "hunger": 0.102,
+      "thirst": 0.054,
+      "temperature": 36.885,
+      "energy": 0.609,
+      "fatigue": 0.391,
+      "health": 1,
+      "meals": 38,
+      "moved": 43.5
+     },
+     {
+      "t": 2000,
+      "hunger": 0.122,
+      "thirst": 0.084,
+      "temperature": 36.999,
+      "energy": 0.56,
+      "fatigue": 0.44,
+      "health": 1,
+      "meals": 38,
+      "moved": 48.4
+     },
+     {
+      "t": 2200,
+      "hunger": 0.142,
+      "thirst": 0.114,
+      "temperature": 37.113,
+      "energy": 0.527,
+      "fatigue": 0.473,
+      "health": 1,
+      "meals": 38,
+      "moved": 53
+     },
+     {
+      "t": 2400,
+      "hunger": 0.162,
+      "thirst": 0.144,
+      "temperature": 37.025,
+      "energy": 0.485,
+      "fatigue": 0.515,
+      "health": 1,
+      "meals": 38,
+      "moved": 57.1
+     }
+    ],
+    "Kin-A2": [
+     {
+      "t": 1,
+      "hunger": 0.85,
+      "thirst": 0.1,
+      "temperature": 37.002,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 0,
+      "moved": 0
+     },
+     {
+      "t": 200,
+      "hunger": 0.005,
+      "thirst": 0.13,
+      "temperature": 37.242,
+      "energy": 0.924,
+      "fatigue": 0.076,
+      "health": 1,
+      "meals": 4,
+      "moved": 6
+     },
+     {
+      "t": 400,
+      "hunger": 0.025,
+      "thirst": 0.16,
+      "temperature": 37.197,
+      "energy": 0.892,
+      "fatigue": 0.109,
+      "health": 1,
+      "meals": 4,
+      "moved": 10
+     },
+     {
+      "t": 600,
+      "hunger": 0.019,
+      "thirst": 0.19,
+      "temperature": 37.314,
+      "energy": 0.858,
+      "fatigue": 0.142,
+      "health": 1,
+      "meals": 5,
+      "moved": 13.6
+     },
+     {
+      "t": 800,
+      "hunger": 0.04,
+      "thirst": 0.22,
+      "temperature": 37.14,
+      "energy": 0.826,
+      "fatigue": 0.174,
+      "health": 1,
+      "meals": 5,
+      "moved": 18.4
+     },
+     {
+      "t": 1000,
+      "hunger": 0.019,
+      "thirst": 0.018,
+      "temperature": 37.108,
+      "energy": 0.733,
+      "fatigue": 0.267,
+      "health": 1,
+      "meals": 7,
+      "moved": 25.7
+     },
+     {
+      "t": 1200,
+      "hunger": 0.039,
+      "thirst": 0.048,
+      "temperature": 37.151,
+      "energy": 0.68,
+      "fatigue": 0.32,
+      "health": 1,
+      "meals": 7,
+      "moved": 30.4
+     },
+     {
+      "t": 1400,
+      "hunger": 0.059,
+      "thirst": 0.078,
+      "temperature": 36.914,
+      "energy": 0.629,
+      "fatigue": 0.371,
+      "health": 1,
+      "meals": 7,
+      "moved": 35.2
+     },
+     {
+      "t": 1600,
+      "hunger": 0.079,
+      "thirst": 0.108,
+      "temperature": 36.961,
+      "energy": 0.596,
+      "fatigue": 0.404,
+      "health": 1,
+      "meals": 7,
+      "moved": 39.8
+     },
+     {
+      "t": 1800,
+      "hunger": 0.099,
+      "thirst": 0.138,
+      "temperature": 36.885,
+      "energy": 0.589,
+      "fatigue": 0.411,
+      "health": 1,
+      "meals": 7,
+      "moved": 43.8
+     },
+     {
+      "t": 2000,
+      "hunger": 0.119,
+      "thirst": 0.168,
+      "temperature": 36.999,
+      "energy": 0.539,
+      "fatigue": 0.461,
+      "health": 1,
+      "meals": 7,
+      "moved": 48.7
+     },
+     {
+      "t": 2200,
+      "hunger": 0.139,
+      "thirst": 0.198,
+      "temperature": 37.113,
+      "energy": 0.506,
+      "fatigue": 0.494,
+      "health": 1,
+      "meals": 7,
+      "moved": 53.3
+     },
+     {
+      "t": 2400,
+      "hunger": 0.159,
+      "thirst": 0.006,
+      "temperature": 37.029,
+      "energy": 0.458,
+      "fatigue": 0.542,
+      "health": 1,
+      "meals": 8,
+      "moved": 57.8
+     }
+    ],
+    "Fern-F": [
+     {
+      "t": 1,
+      "hunger": 0.85,
+      "thirst": 0.1,
+      "temperature": 37.003,
+      "energy": 0.999,
+      "fatigue": 0.001,
+      "health": 1,
+      "meals": 0,
+      "moved": 0.1
+     },
+     {
+      "t": 200,
+      "hunger": 0.002,
+      "thirst": 0.13,
+      "temperature": 37.237,
+      "energy": 0.938,
+      "fatigue": 0.063,
+      "health": 1,
+      "meals": 9,
+      "moved": 4
+     },
+     {
+      "t": 400,
+      "hunger": 0.003,
+      "thirst": 0.16,
+      "temperature": 37.195,
+      "energy": 0.905,
+      "fatigue": 0.095,
+      "health": 1,
+      "meals": 15,
+      "moved": 5.7
+     },
+     {
+      "t": 600,
+      "hunger": 0.004,
+      "thirst": 0.19,
+      "temperature": 37.313,
+      "energy": 0.872,
+      "fatigue": 0.129,
+      "health": 1,
+      "meals": 20,
+      "moved": 9
+     },
+     {
+      "t": 800,
+      "hunger": 0,
+      "thirst": 0.22,
+      "temperature": 37.139,
+      "energy": 0.84,
+      "fatigue": 0.161,
+      "health": 1,
+      "meals": 23,
+      "moved": 13.8
+     },
+     {
+      "t": 1000,
+      "hunger": 0.02,
+      "thirst": 0.019,
+      "temperature": 37.103,
+      "energy": 0.778,
+      "fatigue": 0.222,
+      "health": 1,
+      "meals": 30,
+      "moved": 20.2
+     },
+     {
+      "t": 1200,
+      "hunger": 0.04,
+      "thirst": 0.019,
+      "temperature": 37.149,
+      "energy": 0.725,
+      "fatigue": 0.275,
+      "health": 1,
+      "meals": 31,
+      "moved": 24.9
+     },
+     {
+      "t": 1400,
+      "hunger": 0.06,
+      "thirst": 0.049,
+      "temperature": 36.913,
+      "energy": 0.674,
+      "fatigue": 0.326,
+      "health": 1,
+      "meals": 31,
+      "moved": 29.7
+     },
+     {
+      "t": 1600,
+      "hunger": 0.08,
+      "thirst": 0.079,
+      "temperature": 36.961,
+      "energy": 0.641,
+      "fatigue": 0.359,
+      "health": 1,
+      "meals": 31,
+      "moved": 34.3
+     },
+     {
+      "t": 1800,
+      "hunger": 0.1,
+      "thirst": 0.109,
+      "temperature": 36.885,
+      "energy": 0.633,
+      "fatigue": 0.367,
+      "health": 1,
+      "meals": 31,
+      "moved": 38.3
+     },
+     {
+      "t": 2000,
+      "hunger": 0.12,
+      "thirst": 0.139,
+      "temperature": 36.999,
+      "energy": 0.584,
+      "fatigue": 0.416,
+      "health": 1,
+      "meals": 31,
+      "moved": 43.2
+     },
+     {
+      "t": 2200,
+      "hunger": 0.14,
+      "thirst": 0.169,
+      "temperature": 37.113,
+      "energy": 0.551,
+      "fatigue": 0.449,
+      "health": 1,
+      "meals": 31,
+      "moved": 47.8
+     },
+     {
+      "t": 2400,
+      "hunger": 0.16,
+      "thirst": 0.199,
+      "temperature": 37.025,
+      "energy": 0.51,
+      "fatigue": 0.49,
+      "health": 1,
+      "meals": 31,
+      "moved": 51.9
+     }
+    ],
+    "Deer-F": [
+     {
+      "t": 1,
+      "hunger": 0.1,
+      "thirst": 0.1,
+      "temperature": 37.003,
+      "energy": 0.999,
+      "fatigue": 0.001,
+      "health": 1,
+      "meals": 0,
+      "moved": 0.1
+     },
+     {
+      "t": 200,
+      "hunger": 0.12,
+      "thirst": 0.13,
+      "temperature": 37.329,
+      "energy": 0.758,
+      "fatigue": 0.242,
+      "health": 1,
+      "meals": 0,
+      "moved": 19.2
+     },
+     {
+      "t": 400,
+      "hunger": 0.14,
+      "thirst": 0.16,
+      "temperature": 37.329,
+      "energy": 0.516,
+      "fatigue": 0.484,
+      "health": 1,
+      "meals": 0,
+      "moved": 38.4
+     },
+     {
+      "t": 600,
+      "hunger": 0.16,
+      "thirst": 0.19,
+      "temperature": 37.464,
+      "energy": 0.275,
+      "fatigue": 0.725,
+      "health": 1,
+      "meals": 0,
+      "moved": 57.5
+     },
+     {
+      "t": 800,
+      "hunger": 0.18,
+      "thirst": 0.22,
+      "temperature": 37.29,
+      "energy": 0.033,
+      "fatigue": 0.967,
+      "health": 1,
+      "meals": 0,
+      "moved": 76.7
+     },
+     {
+      "t": 1000,
+      "hunger": 0.2,
+      "thirst": 0.25,
+      "temperature": 37.247,
+      "energy": 0,
+      "fatigue": 1,
+      "health": 0.312,
+      "meals": 0,
+      "moved": 95.9
+     },
+     {
+      "t": 1200,
+      "hunger": 0.208,
+      "thirst": 0.262,
+      "temperature": 37.292,
+      "energy": 0,
+      "fatigue": 1,
+      "health": 0,
+      "meals": 0,
+      "moved": 103.4
+     },
+     {
+      "t": 1400,
+      "hunger": 0.208,
+      "thirst": 0.262,
+      "temperature": 37.292,
+      "energy": 0,
+      "fatigue": 1,
+      "health": 0,
+      "meals": 0,
+      "moved": 103.4
+     },
+     {
+      "t": 1600,
+      "hunger": 0.208,
+      "thirst": 0.262,
+      "temperature": 37.292,
+      "energy": 0,
+      "fatigue": 1,
+      "health": 0,
+      "meals": 0,
+      "moved": 103.4
+     },
+     {
+      "t": 1800,
+      "hunger": 0.208,
+      "thirst": 0.262,
+      "temperature": 37.292,
+      "energy": 0,
+      "fatigue": 1,
+      "health": 0,
+      "meals": 0,
+      "moved": 103.4
+     },
+     {
+      "t": 2000,
+      "hunger": 0.208,
+      "thirst": 0.262,
+      "temperature": 37.292,
+      "energy": 0,
+      "fatigue": 1,
+      "health": 0,
+      "meals": 0,
+      "moved": 103.4
+     },
+     {
+      "t": 2200,
+      "hunger": 0.208,
+      "thirst": 0.262,
+      "temperature": 37.292,
+      "energy": 0,
+      "fatigue": 1,
+      "health": 0,
+      "meals": 0,
+      "moved": 103.4
+     },
+     {
+      "t": 2400,
+      "hunger": 0.208,
+      "thirst": 0.262,
+      "temperature": 37.292,
+      "energy": 0,
+      "fatigue": 1,
+      "health": 0,
+      "meals": 0,
+      "moved": 103.4
+     }
+    ],
+    "Kin-B1": [
+     {
+      "t": 1,
+      "hunger": 0.85,
+      "thirst": 0.1,
+      "temperature": 37.002,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 0,
+      "moved": 0
+     },
+     {
+      "t": 200,
+      "hunger": 0.005,
+      "thirst": 0.13,
+      "temperature": 37.239,
+      "energy": 0.934,
+      "fatigue": 0.067,
+      "health": 1,
+      "meals": 6,
+      "moved": 5.2
+     },
+     {
+      "t": 400,
+      "hunger": 0.015,
+      "thirst": 0.16,
+      "temperature": 37.196,
+      "energy": 0.901,
+      "fatigue": 0.099,
+      "health": 1,
+      "meals": 7,
+      "moved": 9.2
+     },
+     {
+      "t": 600,
+      "hunger": 0.035,
+      "thirst": 0.19,
+      "temperature": 37.313,
+      "energy": 0.868,
+      "fatigue": 0.133,
+      "health": 1,
+      "meals": 7,
+      "moved": 12.8
+     },
+     {
+      "t": 800,
+      "hunger": 0.055,
+      "thirst": 0.22,
+      "temperature": 37.139,
+      "energy": 0.836,
+      "fatigue": 0.165,
+      "health": 1,
+      "meals": 7,
+      "moved": 17.6
+     },
+     {
+      "t": 1000,
+      "hunger": 0.018,
+      "thirst": 0.001,
+      "temperature": 37.111,
+      "energy": 0.737,
+      "fatigue": 0.263,
+      "health": 1,
+      "meals": 15,
+      "moved": 25.5
+     },
+     {
+      "t": 1200,
+      "hunger": 0.038,
+      "thirst": 0.024,
+      "temperature": 37.152,
+      "energy": 0.684,
+      "fatigue": 0.316,
+      "health": 1,
+      "meals": 16,
+      "moved": 30.2
+     },
+     {
+      "t": 1400,
+      "hunger": 0.058,
+      "thirst": 0.054,
+      "temperature": 36.914,
+      "energy": 0.633,
+      "fatigue": 0.367,
+      "health": 1,
+      "meals": 16,
+      "moved": 35
+     },
+     {
+      "t": 1600,
+      "hunger": 0.078,
+      "thirst": 0.084,
+      "temperature": 36.961,
+      "energy": 0.6,
+      "fatigue": 0.4,
+      "health": 1,
+      "meals": 16,
+      "moved": 39.6
+     },
+     {
+      "t": 1800,
+      "hunger": 0.098,
+      "thirst": 0.114,
+      "temperature": 36.885,
+      "energy": 0.592,
+      "fatigue": 0.408,
+      "health": 1,
+      "meals": 16,
+      "moved": 43.6
+     },
+     {
+      "t": 2000,
+      "hunger": 0.118,
+      "thirst": 0.144,
+      "temperature": 36.999,
+      "energy": 0.543,
+      "fatigue": 0.457,
+      "health": 1,
+      "meals": 16,
+      "moved": 48.5
+     },
+     {
+      "t": 2200,
+      "hunger": 0.138,
+      "thirst": 0.174,
+      "temperature": 37.113,
+      "energy": 0.51,
+      "fatigue": 0.49,
+      "health": 1,
+      "meals": 16,
+      "moved": 53.1
+     },
+     {
+      "t": 2400,
+      "hunger": 0.158,
+      "thirst": 0.204,
+      "temperature": 37.025,
+      "energy": 0.469,
+      "fatigue": 0.531,
+      "health": 1,
+      "meals": 16,
+      "moved": 57.2
+     }
+    ],
+    "Kin-B2": [
+     {
+      "t": 1,
+      "hunger": 0.85,
+      "thirst": 0.1,
+      "temperature": 37.003,
+      "energy": 0.999,
+      "fatigue": 0.001,
+      "health": 1,
+      "meals": 0,
+      "moved": 0.1
+     },
+     {
+      "t": 200,
+      "hunger": 0.004,
+      "thirst": 0.014,
+      "temperature": 37.271,
+      "energy": 0.857,
+      "fatigue": 0.143,
+      "health": 1,
+      "meals": 5,
+      "moved": 10.7
+     },
+     {
+      "t": 400,
+      "hunger": 0.024,
+      "thirst": 0.044,
+      "temperature": 37.208,
+      "energy": 0.825,
+      "fatigue": 0.176,
+      "health": 1,
+      "meals": 5,
+      "moved": 14.7
+     },
+     {
+      "t": 600,
+      "hunger": 0.044,
+      "thirst": 0.074,
+      "temperature": 37.318,
+      "energy": 0.791,
+      "fatigue": 0.209,
+      "health": 1,
+      "meals": 5,
+      "moved": 18.3
+     },
+     {
+      "t": 800,
+      "hunger": 0.064,
+      "thirst": 0.104,
+      "temperature": 37.141,
+      "energy": 0.759,
+      "fatigue": 0.241,
+      "health": 1,
+      "meals": 5,
+      "moved": 23.1
+     },
+     {
+      "t": 1000,
+      "hunger": 0.002,
+      "thirst": 0.134,
+      "temperature": 37.092,
+      "energy": 0.728,
+      "fatigue": 0.272,
+      "health": 1,
+      "meals": 9,
+      "moved": 27
+     },
+     {
+      "t": 1200,
+      "hunger": 0.021,
+      "thirst": 0.164,
+      "temperature": 37.145,
+      "energy": 0.675,
+      "fatigue": 0.325,
+      "health": 1,
+      "meals": 9,
+      "moved": 31.7
+     },
+     {
+      "t": 1400,
+      "hunger": 0.042,
+      "thirst": 0.194,
+      "temperature": 36.912,
+      "energy": 0.623,
+      "fatigue": 0.377,
+      "health": 1,
+      "meals": 9,
+      "moved": 36.5
+     },
+     {
+      "t": 1600,
+      "hunger": 0.062,
+      "thirst": 0.224,
+      "temperature": 36.983,
+      "energy": 0.562,
+      "fatigue": 0.438,
+      "health": 1,
+      "meals": 9,
+      "moved": 43.4
+     },
+     {
+      "t": 1800,
+      "hunger": 0.082,
+      "thirst": 0.012,
+      "temperature": 36.898,
+      "energy": 0.533,
+      "fatigue": 0.467,
+      "health": 1,
+      "meals": 15,
+      "moved": 48.7
+     },
+     {
+      "t": 2000,
+      "hunger": 0.102,
+      "thirst": 0.042,
+      "temperature": 37.004,
+      "energy": 0.484,
+      "fatigue": 0.516,
+      "health": 1,
+      "meals": 15,
+      "moved": 53.6
+     },
+     {
+      "t": 2200,
+      "hunger": 0.122,
+      "thirst": 0.072,
+      "temperature": 37.115,
+      "energy": 0.451,
+      "fatigue": 0.549,
+      "health": 1,
+      "meals": 15,
+      "moved": 58.2
+     },
+     {
+      "t": 2400,
+      "hunger": 0.142,
+      "thirst": 0.102,
+      "temperature": 37.026,
+      "energy": 0.41,
+      "fatigue": 0.59,
+      "health": 1,
+      "meals": 15,
+      "moved": 62.3
+     }
+    ]
+   },
+   "actions": {
+    "Nova": {
+     "move": 2400
+    },
+    "Fern-E": {
+     "move": 321,
+     "stop": 299,
+     "consume": 27,
+     "left": 706,
+     "right": 275,
+     "rest": 234,
+     "retreat": 254,
+     "interact": 280,
+     "drink": 4
+    },
+    "Deer-E": {
+     "move": 2356,
+     "right": 44
+    },
+    "Kin-C1": {
+     "left": 379,
+     "move": 623,
+     "stop": 171,
+     "retreat": 580,
+     "right": 132,
+     "interact": 131,
+     "drink": 26,
+     "consume": 5,
+     "rest": 353
+    },
+    "Kin-C2": {
+     "move": 629,
+     "left": 316,
+     "right": 132,
+     "stop": 177,
+     "drink": 30,
+     "retreat": 606,
+     "consume": 4,
+     "rest": 378,
+     "interact": 128
+    },
+    "Kin-A1": {
+     "move": 313,
+     "stop": 298,
+     "consume": 16,
+     "left": 687,
+     "retreat": 259,
+     "rest": 239,
+     "interact": 285,
+     "right": 281,
+     "drink": 22
+    },
+    "Kin-A2": {
+     "right": 285,
+     "move": 327,
+     "left": 744,
+     "stop": 272,
+     "consume": 6,
+     "retreat": 253,
+     "rest": 232,
+     "interact": 279,
+     "drink": 2
+    },
+    "Fern-F": {
+     "move": 299,
+     "stop": 298,
+     "consume": 26,
+     "left": 708,
+     "right": 278,
+     "rest": 242,
+     "retreat": 257,
+     "interact": 287,
+     "drink": 5
+    },
+    "Deer-F": {
+     "move": 2356,
+     "right": 44
+    },
+    "Kin-B1": {
+     "left": 737,
+     "move": 320,
+     "stop": 276,
+     "consume": 10,
+     "right": 280,
+     "rest": 234,
+     "retreat": 255,
+     "interact": 282,
+     "drink": 6
+    },
+    "Kin-B2": {
+     "move": 377,
+     "left": 721,
+     "right": 279,
+     "consume": 6,
+     "interact": 274,
+     "stop": 258,
+     "retreat": 246,
+     "rest": 230,
+     "drink": 9
+    }
+   },
+   "deathsAt": {
+    "Deer-E": 1078,
+    "Deer-F": 1078
+   },
+   "survivors": [
+    "Fern-E",
+    "Deer-E",
+    "Kin-C1",
+    "Kin-C2",
+    "Nova",
+    "Kin-A1",
+    "Kin-A2",
+    "Fern-F",
+    "Deer-F",
+    "Kin-B1",
+    "Kin-B2"
+   ],
+   "actorStepsInDeepWater": 1420,
+   "deepWaterBy": {
+    "Nova": 1420
+   },
+   "stressTicks": {
+    "Nova": {
+     "hunger": 0,
+     "thirst": 0,
+     "energy": 0,
+     "temperature": 0,
+     "firstStress": null,
+     "maxTempDev": 0
+    },
+    "Fern-E": {
+     "hunger": 0,
+     "thirst": 0,
+     "energy": 0,
+     "temperature": 0,
+     "firstStress": null,
+     "maxTempDev": 0.314
+    },
+    "Deer-E": {
+     "hunger": 0,
+     "thirst": 0,
+     "energy": 250,
+     "temperature": 0,
+     "firstStress": {
+      "t": 828,
+      "causes": [
+       "energy"
+      ]
+     },
+     "maxTempDev": 0.466
+    },
+    "Kin-C1": {
+     "hunger": 0,
+     "thirst": 0,
+     "energy": 186,
+     "temperature": 0,
+     "firstStress": {
+      "t": 874,
+      "causes": [
+       "energy"
+      ]
+     },
+     "maxTempDev": 0.451
+    },
+    "Kin-C2": {
+     "hunger": 0,
+     "thirst": 0,
+     "energy": 166,
+     "temperature": 0,
+     "firstStress": {
+      "t": 840,
+      "causes": [
+       "energy"
+      ]
+     },
+     "maxTempDev": 0.466
+    },
+    "Kin-A1": {
+     "hunger": 0,
+     "thirst": 0,
+     "energy": 0,
+     "temperature": 0,
+     "firstStress": null,
+     "maxTempDev": 0.315
+    },
+    "Kin-A2": {
+     "hunger": 0,
+     "thirst": 0,
+     "energy": 0,
+     "temperature": 0,
+     "firstStress": null,
+     "maxTempDev": 0.314
+    },
+    "Fern-F": {
+     "hunger": 0,
+     "thirst": 0,
+     "energy": 0,
+     "temperature": 0,
+     "firstStress": null,
+     "maxTempDev": 0.314
+    },
+    "Deer-F": {
+     "hunger": 0,
+     "thirst": 0,
+     "energy": 250,
+     "temperature": 0,
+     "firstStress": {
+      "t": 828,
+      "causes": [
+       "energy"
+      ]
+     },
+     "maxTempDev": 0.466
+    },
+    "Kin-B1": {
+     "hunger": 0,
+     "thirst": 0,
+     "energy": 0,
+     "temperature": 0,
+     "firstStress": null,
+     "maxTempDev": 0.314
+    },
+    "Kin-B2": {
+     "hunger": 0,
+     "thirst": 0,
+     "energy": 0,
+     "temperature": 0,
+     "firstStress": null,
+     "maxTempDev": 0.318
+    }
+   },
+   "wildlife": {
+    "ibex": {
+     "states": {
+      "rest": 8968,
+      "walk": 8243,
+      "graze": 4148
+     },
+     "energyMin": 0.6,
+     "energyMax": 1,
+     "entities": 11
+    },
+    "finch": {
+     "states": {
+      "perch": 3488,
+      "takeoff": 187,
+      "flap": 4910,
+      "glide": 5615,
+      "soar": 2397,
+      "land": 203
+     },
+     "energyMin": 0.05,
+     "energyMax": 0.958,
+     "entities": 7
+    },
+    "chough": {
+     "states": {
+      "nest": 475,
+      "takeoff": 241,
+      "flap": 1789,
+      "soar": 1553,
+      "glide": 3693,
+      "land": 593,
+      "rest": 1256
+     },
+     "energyMin": 0.05,
+     "energyMax": 0.957,
+     "entities": 4
+    },
+    "gull": {
+     "states": {
+      "rest": 2162,
+      "takeoff": 247,
+      "flap": 1486,
+      "soar": 2035,
+      "glide": 5548,
+      "land": 328,
+      "nest": 194
+     },
+     "energyMin": 0.167,
+     "energyMax": 0.957,
+     "entities": 5
+    },
+    "hare": {
+     "states": {
+      "rest": 6708,
+      "walk": 7414,
+      "graze": 5198
+     },
+     "energyMin": 0.582,
+     "energyMax": 1,
+     "entities": 21
+    }
+   },
+   "wildlifeAtEnd": 28,
+   "faunaDeaths": 20,
+   "lifeDeaths": null,
+   "lifeBirths": null,
+   "stock": [
+    {
+     "t": 50,
+     "stock": "E:1/0 W:0/3 N:3/3 S:3/3 F:1/3 B:0/3"
+    },
+    {
+     "t": 250,
+     "stock": "E:1/0 W:3/3 N:3/3 S:3/3 F:1/3 B:2/3"
+    },
+    {
+     "t": 450,
+     "stock": "E:1/1 W:1/3 N:3/3 S:3/3 F:1/3 B:3/3"
+    },
+    {
+     "t": 650,
+     "stock": "E:2/1 W:0/3 N:3/3 S:3/3 F:2/3 B:3/3"
+    },
+    {
+     "t": 850,
+     "stock": "E:1/0 W:1/2 N:3/3 S:3/3 F:1/3 B:1/3"
+    },
+    {
+     "t": 1050,
+     "stock": "E:2/1 W:3/1 N:3/3 S:3/3 F:3/3 B:2/1"
+    },
+    {
+     "t": 1250,
+     "stock": "E:0/3 W:3/1 N:3/3 S:3/3 F:3/3 B:3/3"
+    },
+    {
+     "t": 1450,
+     "stock": "E:2/3 W:3/0 N:3/3 S:3/3 F:3/3 B:3/3"
+    },
+    {
+     "t": 1650,
+     "stock": "E:3/3 W:3/3 N:3/3 S:3/3 F:3/3 B:3/3"
+    },
+    {
+     "t": 1850,
+     "stock": "E:3/1 W:3/3 N:3/3 S:3/3 F:3/3 B:3/3"
+    },
+    {
+     "t": 2050,
+     "stock": "E:3/0 W:3/3 N:3/3 S:3/3 F:3/3 B:3/3"
+    },
+    {
+     "t": 2250,
+     "stock": "E:3/2 W:3/3 N:3/3 S:3/3 F:3/3 B:3/3"
+    }
+   ],
+   "wallS": 24.85
+  },
+  "long:natural7+ecology": {
+   "world": "natural7",
+   "ecology": true,
+   "ticks": 2400,
+   "tickMs": {
+    "p50": 9.318,
+    "p95": 11.092,
+    "max": 17.701
+   },
+   "vitals": {
+    "Fern-E": [
+     {
+      "t": 1,
+      "hunger": 0.85,
+      "thirst": 0.1,
+      "temperature": 37.003,
+      "energy": 0.998,
+      "fatigue": 0.002,
+      "health": 1,
+      "meals": 0,
+      "moved": 0.1
+     },
+     {
+      "t": 200,
+      "hunger": 0.019,
+      "thirst": 0.13,
+      "temperature": 37.236,
+      "energy": 0.907,
+      "fatigue": 0.07,
+      "health": 1,
+      "meals": 2,
+      "moved": 5
+     },
+     {
+      "t": 400,
+      "hunger": 0.039,
+      "thirst": 0.16,
+      "temperature": 37.194,
+      "energy": 0.852,
+      "fatigue": 0.106,
+      "health": 1,
+      "meals": 2,
+      "moved": 8.8
+     },
+     {
+      "t": 600,
+      "hunger": 0.059,
+      "thirst": 0.19,
+      "temperature": 37.313,
+      "energy": 0.788,
+      "fatigue": 0.155,
+      "health": 1,
+      "meals": 2,
+      "moved": 12
+     },
+     {
+      "t": 800,
+      "hunger": 0.079,
+      "thirst": 0.22,
+      "temperature": 37.139,
+      "energy": 0.711,
+      "fatigue": 0.21,
+      "health": 1,
+      "meals": 2,
+      "moved": 16.8
+     },
+     {
+      "t": 1000,
+      "hunger": 0.099,
+      "thirst": 0.25,
+      "temperature": 37.044,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 2,
+      "moved": 17.8
+     },
+     {
+      "t": 1200,
+      "hunger": 0.119,
+      "thirst": 0.28,
+      "temperature": 37.138,
+      "energy": 0.902,
+      "fatigue": 0.069,
+      "health": 1,
+      "meals": 2,
+      "moved": 24.7
+     },
+     {
+      "t": 1400,
+      "hunger": 0.139,
+      "thirst": 0.31,
+      "temperature": 36.866,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 2,
+      "moved": 24.7
+     },
+     {
+      "t": 1600,
+      "hunger": 0.159,
+      "thirst": 0.34,
+      "temperature": 36.947,
+      "energy": 0.913,
+      "fatigue": 0.078,
+      "health": 1,
+      "meals": 2,
+      "moved": 26.6
+     },
+     {
+      "t": 1800,
+      "hunger": 0.179,
+      "thirst": 0.37,
+      "temperature": 36.899,
+      "energy": 0.797,
+      "fatigue": 0.194,
+      "health": 1,
+      "meals": 2,
+      "moved": 26.6
+     },
+     {
+      "t": 2000,
+      "hunger": 0.199,
+      "thirst": 0.4,
+      "temperature": 37.02,
+      "energy": 0.68,
+      "fatigue": 0.311,
+      "health": 1,
+      "meals": 2,
+      "moved": 26.6
+     },
+     {
+      "t": 2200,
+      "hunger": 0.219,
+      "thirst": 0.43,
+      "temperature": 37.138,
+      "energy": 0.563,
+      "fatigue": 0.428,
+      "health": 1,
+      "meals": 2,
+      "moved": 26.6
+     },
+     {
+      "t": 2400,
+      "hunger": 0.239,
+      "thirst": 0.46,
+      "temperature": 37.052,
+      "energy": 0.447,
+      "fatigue": 0.544,
+      "health": 1,
+      "meals": 2,
+      "moved": 26.6
+     }
+    ],
+    "Deer-E": [
+     {
+      "t": 1,
+      "hunger": 0.7,
+      "thirst": 0.1,
+      "temperature": 37.003,
+      "energy": 0.998,
+      "fatigue": 0.002,
+      "health": 1,
+      "meals": 0,
+      "moved": 0.1
+     },
+     {
+      "t": 200,
+      "hunger": 0.12,
+      "thirst": 0.13,
+      "temperature": 37.192,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 1,
+      "moved": 3
+     },
+     {
+      "t": 400,
+      "hunger": 0.14,
+      "thirst": 0.16,
+      "temperature": 37.125,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 1,
+      "moved": 3
+     }
+    ],
+    "Kin-C1": [
+     {
+      "t": 1,
+      "hunger": 0.85,
+      "thirst": 0.1,
+      "temperature": 37.002,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 0,
+      "moved": 0
+     },
+     {
+      "t": 200,
+      "hunger": 0.27,
+      "thirst": 0.13,
+      "temperature": 37.217,
+      "energy": 1,
+      "fatigue": 0.001,
+      "health": 1,
+      "meals": 1,
+      "moved": 4.9
+     },
+     {
+      "t": 400,
+      "hunger": 0.29,
+      "thirst": 0.16,
+      "temperature": 37.151,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 1,
+      "moved": 4.9
+     },
+     {
+      "t": 600,
+      "hunger": 0.31,
+      "thirst": 0.19,
+      "temperature": 37.259,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 1,
+      "moved": 4.9
+     },
+     {
+      "t": 800,
+      "hunger": 0.33,
+      "thirst": 0.22,
+      "temperature": 37.077,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 1,
+      "moved": 4.9
+     },
+     {
+      "t": 1000,
+      "hunger": 0.35,
+      "thirst": 0.25,
+      "temperature": 37.033,
+      "energy": 1,
+      "fatigue": 0.001,
+      "health": 1,
+      "meals": 1,
+      "moved": 4.9
+     },
+     {
+      "t": 1200,
+      "hunger": 0.37,
+      "thirst": 0.03,
+      "temperature": 37.079,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 2,
+      "moved": 4.9
+     },
+     {
+      "t": 1400,
+      "hunger": 0.39,
+      "thirst": 0.06,
+      "temperature": 36.847,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 2,
+      "moved": 4.9
+     },
+     {
+      "t": 1600,
+      "hunger": 0.41,
+      "thirst": 0.09,
+      "temperature": 36.898,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 2,
+      "moved": 4.9
+     },
+     {
+      "t": 1800,
+      "hunger": 0.43,
+      "thirst": 0.12,
+      "temperature": 36.824,
+      "energy": 0.999,
+      "fatigue": 0.001,
+      "health": 1,
+      "meals": 2,
+      "moved": 4.9
+     },
+     {
+      "t": 2000,
+      "hunger": 0.45,
+      "thirst": 0.15,
+      "temperature": 36.935,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 2,
+      "moved": 4.9
+     },
+     {
+      "t": 2200,
+      "hunger": 0.47,
+      "thirst": 0.18,
+      "temperature": 37.047,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 2,
+      "moved": 4.9
+     },
+     {
+      "t": 2400,
+      "hunger": 0.49,
+      "thirst": 0.21,
+      "temperature": 36.96,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 2,
+      "moved": 4.9
+     }
+    ],
+    "Kin-C2": [
+     {
+      "t": 1,
+      "hunger": 0.85,
+      "thirst": 0.1,
+      "temperature": 37.003,
+      "energy": 0.998,
+      "fatigue": 0.002,
+      "health": 1,
+      "meals": 0,
+      "moved": 0.1
+     },
+     {
+      "t": 200,
+      "hunger": 0.87,
+      "thirst": 0.13,
+      "temperature": 37.211,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 0,
+      "moved": 3.5
+     },
+     {
+      "t": 400,
+      "hunger": 0.89,
+      "thirst": 0.16,
+      "temperature": 37.146,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 0,
+      "moved": 3.5
+     },
+     {
+      "t": 600,
+      "hunger": 0.91,
+      "thirst": 0.19,
+      "temperature": 37.261,
+      "energy": 0.999,
+      "fatigue": 0.001,
+      "health": 1,
+      "meals": 0,
+      "moved": 3.5
+     },
+     {
+      "t": 800,
+      "hunger": 0.93,
+      "thirst": 0.22,
+      "temperature": 37.079,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 0,
+      "moved": 3.5
+     },
+     {
+      "t": 1000,
+      "hunger": 0.95,
+      "thirst": 0.25,
+      "temperature": 37.032,
+      "energy": 0.999,
+      "fatigue": 0.001,
+      "health": 1,
+      "meals": 0,
+      "moved": 3.5
+     },
+     {
+      "t": 1200,
+      "hunger": 0.97,
+      "thirst": 0.029,
+      "temperature": 37.076,
+      "energy": 0.999,
+      "fatigue": 0.001,
+      "health": 1,
+      "meals": 1,
+      "moved": 3.5
+     },
+     {
+      "t": 1400,
+      "hunger": 0.99,
+      "thirst": 0.059,
+      "temperature": 36.845,
+      "energy": 1,
+      "fatigue": 0.001,
+      "health": 1,
+      "meals": 1,
+      "moved": 3.5
+     },
+     {
+      "t": 1600,
+      "hunger": 1,
+      "thirst": 0.089,
+      "temperature": 36.896,
+      "energy": 1,
+      "fatigue": 0.001,
+      "health": 0.6,
+      "meals": 1,
+      "moved": 3.5
+     },
+     {
+      "t": 1800,
+      "hunger": 1,
+      "thirst": 0.112,
+      "temperature": 36.86,
+      "energy": 0.999,
+      "fatigue": 0.001,
+      "health": 0,
+      "meals": 1,
+      "moved": 3.5
+     },
+     {
+      "t": 2000,
+      "hunger": 1,
+      "thirst": 0.112,
+      "temperature": 36.86,
+      "energy": 0.999,
+      "fatigue": 0.001,
+      "health": 0,
+      "meals": 1,
+      "moved": 3.5
+     },
+     {
+      "t": 2200,
+      "hunger": 1,
+      "thirst": 0.112,
+      "temperature": 36.86,
+      "energy": 0.999,
+      "fatigue": 0.001,
+      "health": 0,
+      "meals": 1,
+      "moved": 3.5
+     },
+     {
+      "t": 2400,
+      "hunger": 1,
+      "thirst": 0.112,
+      "temperature": 36.86,
+      "energy": 0.999,
+      "fatigue": 0.001,
+      "health": 0,
+      "meals": 1,
+      "moved": 3.5
+     }
+    ],
+    "Nova": [
+     {
+      "t": 1,
+      "hunger": 0.1,
+      "thirst": 0.1,
+      "temperature": 37.003,
+      "energy": 0.995,
+      "fatigue": 0.003,
+      "health": 1,
+      "meals": 0,
+      "moved": 0.4
+     },
+     {
+      "t": 200,
+      "hunger": 0.12,
+      "thirst": 0.13,
+      "temperature": 37.333,
+      "energy": 0.022,
+      "fatigue": 0.612,
+      "health": 1,
+      "meals": 0,
+      "moved": 79.108
+     },
+     {
+      "t": 400,
+      "hunger": 0.14,
+      "thirst": 0.16,
+      "temperature": 37.23,
+      "energy": 0.022,
+      "fatigue": 0.488,
+      "health": 1,
+      "meals": 0,
+      "moved": 105.908
+     },
+     {
+      "t": 600,
+      "hunger": 0.16,
+      "thirst": 0.19,
+      "temperature": 37.329,
+      "energy": 0.016,
+      "fatigue": 0.368,
+      "health": 1,
+      "meals": 0,
+      "moved": 133.108
+     },
+     {
+      "t": 800,
+      "hunger": 0.18,
+      "thirst": 0.22,
+      "temperature": 37.141,
+      "energy": 0.016,
+      "fatigue": 0.244,
+      "health": 1,
+      "meals": 0,
+      "moved": 159.908
+     },
+     {
+      "t": 1000,
+      "hunger": 0.2,
+      "thirst": 0.25,
+      "temperature": 37.093,
+      "energy": 0.017,
+      "fatigue": 0.119,
+      "health": 1,
+      "meals": 0,
+      "moved": 186.708
+     },
+     {
+      "t": 1200,
+      "hunger": 0.22,
+      "thirst": 0.28,
+      "temperature": 37.139,
+      "energy": 0.018,
+      "fatigue": 0.001,
+      "health": 1,
+      "meals": 0,
+      "moved": 213.508
+     },
+     {
+      "t": 1400,
+      "hunger": 0.24,
+      "thirst": 0.31,
+      "temperature": 36.905,
+      "energy": 0.019,
+      "fatigue": 0.001,
+      "health": 1,
+      "meals": 0,
+      "moved": 240.308
+     },
+     {
+      "t": 1600,
+      "hunger": 0.26,
+      "thirst": 0.34,
+      "temperature": 36.955,
+      "energy": 0.019,
+      "fatigue": 0.001,
+      "health": 1,
+      "meals": 0,
+      "moved": 267.108
+     },
+     {
+      "t": 1800,
+      "hunger": 0.28,
+      "thirst": 0.37,
+      "temperature": 36.882,
+      "energy": 0.02,
+      "fatigue": 0.001,
+      "health": 1,
+      "meals": 0,
+      "moved": 293.908
+     },
+     {
+      "t": 2000,
+      "hunger": 0.3,
+      "thirst": 0.4,
+      "temperature": 36.992,
+      "energy": 0.021,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 0,
+      "moved": 320.708
+     },
+     {
+      "t": 2200,
+      "hunger": 0.32,
+      "thirst": 0.43,
+      "temperature": 37.106,
+      "energy": 0.021,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 0,
+      "moved": 347.508
+     },
+     {
+      "t": 2400,
+      "hunger": 0.34,
+      "thirst": 0.46,
+      "temperature": 37.02,
+      "energy": 0.022,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 0,
+      "moved": 374.308
+     }
+    ],
+    "Kin-A2": [
+     {
+      "t": 1,
+      "hunger": 0.85,
+      "thirst": 0.1,
+      "temperature": 37.002,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 0,
+      "moved": 0
+     },
+     {
+      "t": 200,
+      "hunger": 0.87,
+      "thirst": 0.13,
+      "temperature": 37.253,
+      "energy": 0.871,
+      "fatigue": 0.125,
+      "health": 1,
+      "meals": 0,
+      "moved": 0.8
+     },
+     {
+      "t": 400,
+      "hunger": 0.89,
+      "thirst": 0.16,
+      "temperature": 37.221,
+      "energy": 0.755,
+      "fatigue": 0.241,
+      "health": 1,
+      "meals": 0,
+      "moved": 0.8
+     },
+     {
+      "t": 600,
+      "hunger": 0.91,
+      "thirst": 0.19,
+      "temperature": 37.346,
+      "energy": 0.638,
+      "fatigue": 0.358,
+      "health": 1,
+      "meals": 0,
+      "moved": 0.8
+     },
+     {
+      "t": 800,
+      "hunger": 0.93,
+      "thirst": 0.22,
+      "temperature": 37.168,
+      "energy": 0.521,
+      "fatigue": 0.475,
+      "health": 1,
+      "meals": 0,
+      "moved": 0.8
+     },
+     {
+      "t": 1000,
+      "hunger": 0.95,
+      "thirst": 0.25,
+      "temperature": 37.123,
+      "energy": 0.405,
+      "fatigue": 0.591,
+      "health": 1,
+      "meals": 0,
+      "moved": 0.8
+     },
+     {
+      "t": 1200,
+      "hunger": 0.97,
+      "thirst": 0.28,
+      "temperature": 37.171,
+      "energy": 0.288,
+      "fatigue": 0.708,
+      "health": 1,
+      "meals": 0,
+      "moved": 0.8
+     },
+     {
+      "t": 1400,
+      "hunger": 0.99,
+      "thirst": 0.31,
+      "temperature": 36.938,
+      "energy": 0.171,
+      "fatigue": 0.825,
+      "health": 1,
+      "meals": 0,
+      "moved": 0.8
+     },
+     {
+      "t": 1600,
+      "hunger": 1,
+      "thirst": 0.34,
+      "temperature": 36.987,
+      "energy": 0.055,
+      "fatigue": 0.941,
+      "health": 0.6,
+      "meals": 0,
+      "moved": 0.8
+     },
+     {
+      "t": 1800,
+      "hunger": 1,
+      "thirst": 0.362,
+      "temperature": 36.951,
+      "energy": 0,
+      "fatigue": 1,
+      "health": 0,
+      "meals": 0,
+      "moved": 0.8
+     },
+     {
+      "t": 2000,
+      "hunger": 1,
+      "thirst": 0.362,
+      "temperature": 36.951,
+      "energy": 0,
+      "fatigue": 1,
+      "health": 0,
+      "meals": 0,
+      "moved": 0.8
+     },
+     {
+      "t": 2200,
+      "hunger": 1,
+      "thirst": 0.362,
+      "temperature": 36.951,
+      "energy": 0,
+      "fatigue": 1,
+      "health": 0,
+      "meals": 0,
+      "moved": 0.8
+     },
+     {
+      "t": 2400,
+      "hunger": 1,
+      "thirst": 0.362,
+      "temperature": 36.951,
+      "energy": 0,
+      "fatigue": 1,
+      "health": 0,
+      "meals": 0,
+      "moved": 0.8
+     }
+    ],
+    "Kin-A1": [
+     {
+      "t": 1,
+      "hunger": 0.85,
+      "thirst": 0.1,
+      "temperature": 37.003,
+      "energy": 0.998,
+      "fatigue": 0.002,
+      "health": 1,
+      "meals": 0,
+      "moved": 0.1
+     },
+     {
+      "t": 200,
+      "hunger": 0.017,
+      "thirst": 0.13,
+      "temperature": 37.241,
+      "energy": 0.909,
+      "fatigue": 0.07,
+      "health": 1,
+      "meals": 2,
+      "moved": 5.9
+     },
+     {
+      "t": 400,
+      "hunger": 0.037,
+      "thirst": 0.16,
+      "temperature": 37.195,
+      "energy": 0.881,
+      "fatigue": 0.085,
+      "health": 1,
+      "meals": 2,
+      "moved": 9.7
+     },
+     {
+      "t": 600,
+      "hunger": 0.057,
+      "thirst": 0.19,
+      "temperature": 37.311,
+      "energy": 0.859,
+      "fatigue": 0.096,
+      "health": 1,
+      "meals": 2,
+      "moved": 13.2
+     },
+     {
+      "t": 800,
+      "hunger": 0.077,
+      "thirst": 0.22,
+      "temperature": 37.138,
+      "energy": 0.802,
+      "fatigue": 0.136,
+      "health": 1,
+      "meals": 2,
+      "moved": 18
+     },
+     {
+      "t": 1000,
+      "hunger": 0.097,
+      "thirst": 0.25,
+      "temperature": 37.054,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 2,
+      "moved": 21.1
+     },
+     {
+      "t": 1200,
+      "hunger": 0.117,
+      "thirst": 0.03,
+      "temperature": 37.131,
+      "energy": 0.917,
+      "fatigue": 0.067,
+      "health": 1,
+      "meals": 3,
+      "moved": 25.7
+     },
+     {
+      "t": 1400,
+      "hunger": 0.137,
+      "thirst": 0.06,
+      "temperature": 36.907,
+      "energy": 0.832,
+      "fatigue": 0.135,
+      "health": 1,
+      "meals": 3,
+      "moved": 30.5
+     },
+     {
+      "t": 1600,
+      "hunger": 0.157,
+      "thirst": 0.09,
+      "temperature": 36.959,
+      "energy": 0.768,
+      "fatigue": 0.184,
+      "health": 1,
+      "meals": 3,
+      "moved": 35.1
+     },
+     {
+      "t": 1800,
+      "hunger": 0.177,
+      "thirst": 0.12,
+      "temperature": 36.884,
+      "energy": 0.736,
+      "fatigue": 0.204,
+      "health": 1,
+      "meals": 3,
+      "moved": 38.7
+     },
+     {
+      "t": 2000,
+      "hunger": 0.197,
+      "thirst": 0.15,
+      "temperature": 36.999,
+      "energy": 0.654,
+      "fatigue": 0.269,
+      "health": 1,
+      "meals": 3,
+      "moved": 43.3
+     },
+     {
+      "t": 2200,
+      "hunger": 0.217,
+      "thirst": 0.18,
+      "temperature": 37.113,
+      "energy": 0.594,
+      "fatigue": 0.316,
+      "health": 1,
+      "meals": 3,
+      "moved": 47.3
+     },
+     {
+      "t": 2400,
+      "hunger": 0.237,
+      "thirst": 0.21,
+      "temperature": 37.02,
+      "energy": 0.652,
+      "fatigue": 0.238,
+      "health": 1,
+      "meals": 3,
+      "moved": 52.9
+     }
+    ],
+    "Deer-F": [
+     {
+      "t": 1,
+      "hunger": 0.7,
+      "thirst": 0.1,
+      "temperature": 37.003,
+      "energy": 0.998,
+      "fatigue": 0.002,
+      "health": 1,
+      "meals": 0,
+      "moved": 0.1
+     },
+     {
+      "t": 200,
+      "hunger": 0.12,
+      "thirst": 0.13,
+      "temperature": 37.192,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 1,
+      "moved": 3.1
+     },
+     {
+      "t": 400,
+      "hunger": 0.14,
+      "thirst": 0.16,
+      "temperature": 37.125,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 1,
+      "moved": 3.1
+     }
+    ],
+    "Fern-F": [
+     {
+      "t": 1,
+      "hunger": 0.85,
+      "thirst": 0.1,
+      "temperature": 37.003,
+      "energy": 0.998,
+      "fatigue": 0.002,
+      "health": 1,
+      "meals": 0,
+      "moved": 0.1
+     },
+     {
+      "t": 200,
+      "hunger": 0.019,
+      "thirst": 0.13,
+      "temperature": 37.234,
+      "energy": 0.975,
+      "fatigue": 0.014,
+      "health": 1,
+      "meals": 2,
+      "moved": 2.8
+     },
+     {
+      "t": 400,
+      "hunger": 0.039,
+      "thirst": 0.16,
+      "temperature": 37.191,
+      "energy": 0.974,
+      "fatigue": 0.015,
+      "health": 1,
+      "meals": 2,
+      "moved": 4.7
+     },
+     {
+      "t": 600,
+      "hunger": 0.059,
+      "thirst": 0.19,
+      "temperature": 37.307,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 2,
+      "moved": 6.4
+     },
+     {
+      "t": 800,
+      "hunger": 0.079,
+      "thirst": 0.22,
+      "temperature": 37.136,
+      "energy": 0.937,
+      "fatigue": 0.041,
+      "health": 1,
+      "meals": 2,
+      "moved": 11.2
+     },
+     {
+      "t": 1000,
+      "hunger": 0.099,
+      "thirst": 0.25,
+      "temperature": 37.06,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 2,
+      "moved": 15
+     },
+     {
+      "t": 1200,
+      "hunger": 0.119,
+      "thirst": 0.03,
+      "temperature": 37.133,
+      "energy": 0.903,
+      "fatigue": 0.075,
+      "health": 1,
+      "meals": 3,
+      "moved": 19.7
+     },
+     {
+      "t": 1400,
+      "hunger": 0.139,
+      "thirst": 0.06,
+      "temperature": 36.908,
+      "energy": 0.808,
+      "fatigue": 0.148,
+      "health": 1,
+      "meals": 3,
+      "moved": 24.5
+     },
+     {
+      "t": 1600,
+      "hunger": 0.159,
+      "thirst": 0.09,
+      "temperature": 36.959,
+      "energy": 0.732,
+      "fatigue": 0.202,
+      "health": 1,
+      "meals": 3,
+      "moved": 29.1
+     },
+     {
+      "t": 1800,
+      "hunger": 0.179,
+      "thirst": 0.12,
+      "temperature": 36.884,
+      "energy": 0.688,
+      "fatigue": 0.228,
+      "health": 1,
+      "meals": 3,
+      "moved": 33.1
+     },
+     {
+      "t": 2000,
+      "hunger": 0.199,
+      "thirst": 0.15,
+      "temperature": 36.999,
+      "energy": 0.593,
+      "fatigue": 0.301,
+      "health": 1,
+      "meals": 3,
+      "moved": 38
+     },
+     {
+      "t": 2200,
+      "hunger": 0.219,
+      "thirst": 0.18,
+      "temperature": 37.113,
+      "energy": 0.518,
+      "fatigue": 0.355,
+      "health": 1,
+      "meals": 3,
+      "moved": 42.6
+     },
+     {
+      "t": 2400,
+      "hunger": 0.239,
+      "thirst": 0.21,
+      "temperature": 36.98,
+      "energy": 0.891,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 3,
+      "moved": 44.3
+     }
+    ],
+    "Kin-B2": [
+     {
+      "t": 1,
+      "hunger": 0.85,
+      "thirst": 0.1,
+      "temperature": 37.003,
+      "energy": 0.998,
+      "fatigue": 0.001,
+      "health": 1,
+      "meals": 0,
+      "moved": 0.1
+     },
+     {
+      "t": 200,
+      "hunger": 0.016,
+      "thirst": 0.13,
+      "temperature": 37.242,
+      "energy": 0.897,
+      "fatigue": 0.09,
+      "health": 1,
+      "meals": 2,
+      "moved": 6.3
+     },
+     {
+      "t": 400,
+      "hunger": 0.036,
+      "thirst": 0.16,
+      "temperature": 37.197,
+      "energy": 0.848,
+      "fatigue": 0.131,
+      "health": 1,
+      "meals": 2,
+      "moved": 10.3
+     },
+     {
+      "t": 600,
+      "hunger": 0.056,
+      "thirst": 0.19,
+      "temperature": 37.314,
+      "energy": 0.799,
+      "fatigue": 0.172,
+      "health": 1,
+      "meals": 2,
+      "moved": 13.9
+     },
+     {
+      "t": 800,
+      "hunger": 0.076,
+      "thirst": 0.22,
+      "temperature": 37.14,
+      "energy": 0.747,
+      "fatigue": 0.214,
+      "health": 1,
+      "meals": 2,
+      "moved": 18.7
+     },
+     {
+      "t": 1000,
+      "hunger": 0.096,
+      "thirst": 0.25,
+      "temperature": 37.048,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 2,
+      "moved": 20.3
+     },
+     {
+      "t": 1200,
+      "hunger": 0.116,
+      "thirst": 0.28,
+      "temperature": 37.086,
+      "energy": 1,
+      "fatigue": 0.001,
+      "health": 1,
+      "meals": 2,
+      "moved": 20.3
+     },
+     {
+      "t": 1400,
+      "hunger": 0.136,
+      "thirst": 0.31,
+      "temperature": 36.85,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 2,
+      "moved": 20.3
+     },
+     {
+      "t": 1600,
+      "hunger": 0.156,
+      "thirst": 0.34,
+      "temperature": 36.897,
+      "energy": 0.999,
+      "fatigue": 0.001,
+      "health": 1,
+      "meals": 2,
+      "moved": 20.3
+     },
+     {
+      "t": 1800,
+      "hunger": 0.176,
+      "thirst": 0.37,
+      "temperature": 36.823,
+      "energy": 1,
+      "fatigue": 0.001,
+      "health": 1,
+      "meals": 2,
+      "moved": 20.3
+     },
+     {
+      "t": 2000,
+      "hunger": 0.196,
+      "thirst": 0.4,
+      "temperature": 36.933,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 2,
+      "moved": 20.3
+     },
+     {
+      "t": 2200,
+      "hunger": 0.216,
+      "thirst": 0.43,
+      "temperature": 37.048,
+      "energy": 1,
+      "fatigue": 0.001,
+      "health": 1,
+      "meals": 2,
+      "moved": 20.3
+     },
+     {
+      "t": 2400,
+      "hunger": 0.236,
+      "thirst": 0.46,
+      "temperature": 36.963,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 2,
+      "moved": 20.3
+     }
+    ],
+    "Kin-B1": [
+     {
+      "t": 1,
+      "hunger": 0.85,
+      "thirst": 0.1,
+      "temperature": 37.002,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 0,
+      "moved": 0
+     },
+     {
+      "t": 200,
+      "hunger": 0.018,
+      "thirst": 0.13,
+      "temperature": 37.236,
+      "energy": 0.958,
+      "fatigue": 0.031,
+      "health": 1,
+      "meals": 2,
+      "moved": 4.7
+     },
+     {
+      "t": 400,
+      "hunger": 0.038,
+      "thirst": 0.16,
+      "temperature": 37.193,
+      "energy": 0.938,
+      "fatigue": 0.042,
+      "health": 1,
+      "meals": 2,
+      "moved": 8.5
+     },
+     {
+      "t": 600,
+      "hunger": 0.058,
+      "thirst": 0.19,
+      "temperature": 37.311,
+      "energy": 0.925,
+      "fatigue": 0.048,
+      "health": 1,
+      "meals": 2,
+      "moved": 11.9
+     },
+     {
+      "t": 800,
+      "hunger": 0.078,
+      "thirst": 0.22,
+      "temperature": 37.139,
+      "energy": 0.87,
+      "fatigue": 0.091,
+      "health": 1,
+      "meals": 2,
+      "moved": 16.7
+     },
+     {
+      "t": 1000,
+      "hunger": 0.098,
+      "thirst": 0.25,
+      "temperature": 37.053,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 2,
+      "moved": 19.6
+     },
+     {
+      "t": 1200,
+      "hunger": 0.118,
+      "thirst": 0.03,
+      "temperature": 37.131,
+      "energy": 0.925,
+      "fatigue": 0.064,
+      "health": 1,
+      "meals": 3,
+      "moved": 24.3
+     },
+     {
+      "t": 1400,
+      "hunger": 0.138,
+      "thirst": 0.06,
+      "temperature": 36.907,
+      "energy": 0.851,
+      "fatigue": 0.126,
+      "health": 1,
+      "meals": 3,
+      "moved": 29.1
+     },
+     {
+      "t": 1600,
+      "hunger": 0.158,
+      "thirst": 0.09,
+      "temperature": 36.959,
+      "energy": 0.797,
+      "fatigue": 0.17,
+      "health": 1,
+      "meals": 3,
+      "moved": 33.7
+     },
+     {
+      "t": 1800,
+      "hunger": 0.178,
+      "thirst": 0.12,
+      "temperature": 36.884,
+      "energy": 0.772,
+      "fatigue": 0.186,
+      "health": 1,
+      "meals": 3,
+      "moved": 37.5
+     },
+     {
+      "t": 2000,
+      "hunger": 0.198,
+      "thirst": 0.15,
+      "temperature": 36.999,
+      "energy": 0.7,
+      "fatigue": 0.247,
+      "health": 1,
+      "meals": 3,
+      "moved": 42.2
+     },
+     {
+      "t": 2200,
+      "hunger": 0.218,
+      "thirst": 0.18,
+      "temperature": 37.113,
+      "energy": 0.649,
+      "fatigue": 0.289,
+      "health": 1,
+      "meals": 3,
+      "moved": 46.2
+     },
+     {
+      "t": 2400,
+      "hunger": 0.238,
+      "thirst": 0.21,
+      "temperature": 36.979,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 3,
+      "moved": 47.8
+     }
+    ],
+    "Deer-1": [
+     {
+      "t": 200,
+      "hunger": 0.011,
+      "thirst": 0.121,
+      "temperature": 37.132,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 1,
+      "moved": 0
+     },
+     {
+      "t": 400,
+      "hunger": 0.031,
+      "thirst": 0.151,
+      "temperature": 37.103,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 1,
+      "moved": 0
+     }
+    ],
+    "Deer-3": [
+     {
+      "t": 200,
+      "hunger": 0.005,
+      "thirst": 0.112,
+      "temperature": 37.075,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 1,
+      "moved": 0
+     },
+     {
+      "t": 400,
+      "hunger": 0.025,
+      "thirst": 0.142,
+      "temperature": 37.082,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 1,
+      "moved": 0
+     }
+    ],
+    "Deer-2": [
+     {
+      "t": 200,
+      "hunger": 0.014,
+      "thirst": 0.121,
+      "temperature": 37.132,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 1,
+      "moved": 0
+     },
+     {
+      "t": 400,
+      "hunger": 0.034,
+      "thirst": 0.151,
+      "temperature": 37.103,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 1,
+      "moved": 0
+     }
+    ],
+    "Deer-4": [
+     {
+      "t": 200,
+      "hunger": 0.008,
+      "thirst": 0.112,
+      "temperature": 37.075,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 1,
+      "moved": 0
+     },
+     {
+      "t": 400,
+      "hunger": 0.028,
+      "thirst": 0.142,
+      "temperature": 37.082,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 1,
+      "moved": 0
+     }
+    ],
+    "Deer-5": [
+     {
+      "t": 200,
+      "hunger": 0.002,
+      "thirst": 0.103,
+      "temperature": 37.017,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 1,
+      "moved": 0
+     },
+     {
+      "t": 400,
+      "hunger": 0.022,
+      "thirst": 0.133,
+      "temperature": 37.061,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 1,
+      "moved": 0
+     },
+     {
+      "t": 600,
+      "hunger": 0.042,
+      "thirst": 0.163,
+      "temperature": 37.214,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 1,
+      "moved": 0
+     }
+    ],
+    "Deer-6": [
+     {
+      "t": 400,
+      "hunger": 0.016,
+      "thirst": 0.124,
+      "temperature": 37.045,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 1,
+      "moved": 0
+     },
+     {
+      "t": 600,
+      "hunger": 0.036,
+      "thirst": 0.154,
+      "temperature": 37.208,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 1,
+      "moved": 0
+     }
+    ],
+    "Deer-7": [
+     {
+      "t": 400,
+      "hunger": 0.01,
+      "thirst": 0.115,
+      "temperature": 37.034,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 1,
+      "moved": 0
+     },
+     {
+      "t": 600,
+      "hunger": 0.03,
+      "thirst": 0.145,
+      "temperature": 37.204,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 1,
+      "moved": 0
+     }
+    ],
+    "Deer-10": [
+     {
+      "t": 600,
+      "hunger": 0.006,
+      "thirst": 0.109,
+      "temperature": 37.088,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 1,
+      "moved": 0
+     },
+     {
+      "t": 800,
+      "hunger": 0.026,
+      "thirst": 0.139,
+      "temperature": 36.999,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 1,
+      "moved": 0
+     },
+     {
+      "t": 1000,
+      "hunger": 0.046,
+      "thirst": 0.169,
+      "temperature": 36.987,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 1,
+      "moved": 0
+     }
+    ],
+    "Deer-8": [
+     {
+      "t": 600,
+      "hunger": 0.012,
+      "thirst": 0.118,
+      "temperature": 37.151,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 1,
+      "moved": 0
+     },
+     {
+      "t": 800,
+      "hunger": 0.032,
+      "thirst": 0.148,
+      "temperature": 37.022,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 1,
+      "moved": 0
+     }
+    ],
+    "Deer-12": [
+     {
+      "t": 600,
+      "hunger": 0.4,
+      "thirst": 0.1,
+      "fatigue": 0,
+      "energy": 1,
+      "temperature": 37,
+      "health": 1,
+      "meals": 0,
+      "moved": 0
+     },
+     {
+      "t": 800,
+      "hunger": 0.02,
+      "thirst": 0.13,
+      "temperature": 36.967,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 1,
+      "moved": 0
+     },
+     {
+      "t": 1000,
+      "hunger": 0.04,
+      "thirst": 0.16,
+      "temperature": 36.975,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 1,
+      "moved": 0
+     }
+    ],
+    "Deer-11": [
+     {
+      "t": 600,
+      "hunger": 0.006,
+      "thirst": 0.109,
+      "temperature": 37.088,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 1,
+      "moved": 0
+     },
+     {
+      "t": 800,
+      "hunger": 0.026,
+      "thirst": 0.139,
+      "temperature": 36.999,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 1,
+      "moved": 0
+     },
+     {
+      "t": 1000,
+      "hunger": 0.046,
+      "thirst": 0.169,
+      "temperature": 36.987,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 1,
+      "moved": 0
+     }
+    ],
+    "Deer-9": [
+     {
+      "t": 600,
+      "hunger": 0.012,
+      "thirst": 0.118,
+      "temperature": 37.151,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 1,
+      "moved": 0
+     },
+     {
+      "t": 800,
+      "hunger": 0.032,
+      "thirst": 0.148,
+      "temperature": 37.022,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 1,
+      "moved": 0
+     }
+    ],
+    "Deer-13": [
+     {
+      "t": 600,
+      "hunger": 0.4,
+      "thirst": 0.1,
+      "fatigue": 0,
+      "energy": 1,
+      "temperature": 37,
+      "health": 1,
+      "meals": 0,
+      "moved": 0
+     },
+     {
+      "t": 800,
+      "hunger": 0.02,
+      "thirst": 0.13,
+      "temperature": 36.967,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 1,
+      "moved": 0
+     },
+     {
+      "t": 1000,
+      "hunger": 0.04,
+      "thirst": 0.16,
+      "temperature": 36.975,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 1,
+      "moved": 0
+     }
+    ],
+    "Deer-16": [
+     {
+      "t": 800,
+      "hunger": 0,
+      "thirst": 0.103,
+      "temperature": 36.986,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 1,
+      "moved": 0
+     },
+     {
+      "t": 1000,
+      "hunger": 0.02,
+      "thirst": 0.133,
+      "temperature": 36.983,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 1,
+      "moved": 0
+     },
+     {
+      "t": 1200,
+      "hunger": 0.04,
+      "thirst": 0.163,
+      "temperature": 37.046,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 1,
+      "moved": 0
+     }
+    ],
+    "Deer-15": [
+     {
+      "t": 800,
+      "hunger": 0.008,
+      "thirst": 0.112,
+      "temperature": 36.959,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 1,
+      "moved": 0
+     },
+     {
+      "t": 1000,
+      "hunger": 0.028,
+      "thirst": 0.142,
+      "temperature": 36.973,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 1,
+      "moved": 0
+     }
+    ],
+    "Deer-14": [
+     {
+      "t": 800,
+      "hunger": 0.014,
+      "thirst": 0.121,
+      "temperature": 36.956,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 1,
+      "moved": 0
+     },
+     {
+      "t": 1000,
+      "hunger": 0.034,
+      "thirst": 0.151,
+      "temperature": 36.972,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 1,
+      "moved": 0
+     }
+    ],
+    "Deer-17": [
+     {
+      "t": 1000,
+      "hunger": 0.004,
+      "thirst": 0.106,
+      "temperature": 37.016,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 1,
+      "moved": 0
+     },
+     {
+      "t": 1200,
+      "hunger": 0.024,
+      "thirst": 0.136,
+      "temperature": 37.058,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 1,
+      "moved": 0
+     },
+     {
+      "t": 1400,
+      "hunger": 0.044,
+      "thirst": 0.166,
+      "temperature": 36.822,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 1,
+      "moved": 0
+     }
+    ],
+    "Deer-18": [
+     {
+      "t": 1000,
+      "hunger": 0.004,
+      "thirst": 0.106,
+      "temperature": 37.016,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 1,
+      "moved": 0
+     },
+     {
+      "t": 1200,
+      "hunger": 0.024,
+      "thirst": 0.136,
+      "temperature": 37.058,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 1,
+      "moved": 0
+     },
+     {
+      "t": 1400,
+      "hunger": 0.044,
+      "thirst": 0.166,
+      "temperature": 36.822,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 1,
+      "moved": 0
+     }
+    ],
+    "Deer-19": [
+     {
+      "t": 1200,
+      "hunger": 0.018,
+      "thirst": 0.127,
+      "temperature": 37.047,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 1,
+      "moved": 0
+     },
+     {
+      "t": 1400,
+      "hunger": 0.038,
+      "thirst": 0.157,
+      "temperature": 36.818,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 1,
+      "moved": 0
+     }
+    ],
+    "Deer-21": [
+     {
+      "t": 1200,
+      "hunger": 0.012,
+      "thirst": 0.118,
+      "temperature": 37.027,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 1,
+      "moved": 0
+     },
+     {
+      "t": 1400,
+      "hunger": 0.032,
+      "thirst": 0.148,
+      "temperature": 36.81,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 1,
+      "moved": 0
+     }
+    ],
+    "Deer-20": [
+     {
+      "t": 1200,
+      "hunger": 0.018,
+      "thirst": 0.127,
+      "temperature": 37.047,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 1,
+      "moved": 0
+     },
+     {
+      "t": 1400,
+      "hunger": 0.038,
+      "thirst": 0.157,
+      "temperature": 36.818,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 1,
+      "moved": 0
+     }
+    ],
+    "Deer-23": [
+     {
+      "t": 1200,
+      "hunger": 0.004,
+      "thirst": 0.109,
+      "temperature": 37.005,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 1,
+      "moved": 0
+     },
+     {
+      "t": 1400,
+      "hunger": 0.024,
+      "thirst": 0.139,
+      "temperature": 36.802,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 1,
+      "moved": 0
+     },
+     {
+      "t": 1600,
+      "hunger": 0.044,
+      "thirst": 0.169,
+      "temperature": 36.864,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 1,
+      "moved": 0
+     }
+    ],
+    "Deer-22": [
+     {
+      "t": 1200,
+      "hunger": 0.012,
+      "thirst": 0.118,
+      "temperature": 37.027,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 1,
+      "moved": 0
+     },
+     {
+      "t": 1400,
+      "hunger": 0.032,
+      "thirst": 0.148,
+      "temperature": 36.81,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 1,
+      "moved": 0
+     }
+    ],
+    "Deer-24": [
+     {
+      "t": 1200,
+      "hunger": 0.4,
+      "thirst": 0.1,
+      "fatigue": 0,
+      "energy": 1,
+      "temperature": 37,
+      "health": 1,
+      "meals": 0,
+      "moved": 0
+     },
+     {
+      "t": 1400,
+      "hunger": 0.014,
+      "thirst": 0.13,
+      "temperature": 36.801,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 1,
+      "moved": 0
+     },
+     {
+      "t": 1600,
+      "hunger": 0.034,
+      "thirst": 0.16,
+      "temperature": 36.864,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 1,
+      "moved": 0
+     }
+    ],
+    "Deer-25": [
+     {
+      "t": 1400,
+      "hunger": 0.002,
+      "thirst": 0.112,
+      "temperature": 36.897,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 1,
+      "moved": 0
+     },
+     {
+      "t": 1600,
+      "hunger": 0.022,
+      "thirst": 0.142,
+      "temperature": 36.899,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 1,
+      "moved": 0
+     }
+    ],
+    "Deer-29": [
+     {
+      "t": 1600,
+      "hunger": 0.404,
+      "thirst": 0.106,
+      "temperature": 36.99,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 0,
+      "moved": 0
+     },
+     {
+      "t": 1800,
+      "hunger": 0.018,
+      "thirst": 0.136,
+      "temperature": 36.842,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 1,
+      "moved": 0
+     },
+     {
+      "t": 2000,
+      "hunger": 0.038,
+      "thirst": 0.166,
+      "temperature": 36.925,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 1,
+      "moved": 0
+     }
+    ],
+    "Deer-28": [
+     {
+      "t": 1600,
+      "hunger": 0.01,
+      "thirst": 0.115,
+      "temperature": 36.977,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 1,
+      "moved": 0
+     },
+     {
+      "t": 1800,
+      "hunger": 0.03,
+      "thirst": 0.145,
+      "temperature": 36.837,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 1,
+      "moved": 0
+     }
+    ],
+    "Deer-26": [
+     {
+      "t": 1600,
+      "hunger": 0.016,
+      "thirst": 0.124,
+      "temperature": 36.955,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 1,
+      "moved": 0
+     },
+     {
+      "t": 1800,
+      "hunger": 0.036,
+      "thirst": 0.154,
+      "temperature": 36.829,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 1,
+      "moved": 0
+     }
+    ],
+    "Deer-30": [
+     {
+      "t": 1600,
+      "hunger": 0.404,
+      "thirst": 0.106,
+      "temperature": 36.99,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 0,
+      "moved": 0
+     },
+     {
+      "t": 1800,
+      "hunger": 0.018,
+      "thirst": 0.136,
+      "temperature": 36.842,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 1,
+      "moved": 0
+     },
+     {
+      "t": 2000,
+      "hunger": 0.038,
+      "thirst": 0.166,
+      "temperature": 36.925,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 1,
+      "moved": 0
+     }
+    ],
+    "Deer-27": [
+     {
+      "t": 1600,
+      "hunger": 0.01,
+      "thirst": 0.124,
+      "temperature": 36.955,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 1,
+      "moved": 0
+     },
+     {
+      "t": 1800,
+      "hunger": 0.03,
+      "thirst": 0.154,
+      "temperature": 36.829,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 1,
+      "moved": 0
+     }
+    ],
+    "Deer-31": [
+     {
+      "t": 1800,
+      "hunger": 0.006,
+      "thirst": 0.118,
+      "temperature": 36.868,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 1,
+      "moved": 0
+     },
+     {
+      "t": 2000,
+      "hunger": 0.026,
+      "thirst": 0.148,
+      "temperature": 36.935,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 1,
+      "moved": 0
+     }
+    ],
+    "Deer-32": [
+     {
+      "t": 1800,
+      "hunger": 0.4,
+      "thirst": 0.1,
+      "fatigue": 0,
+      "energy": 1,
+      "temperature": 37,
+      "health": 1,
+      "meals": 0,
+      "moved": 0
+     },
+     {
+      "t": 2000,
+      "hunger": 0.018,
+      "thirst": 0.13,
+      "temperature": 36.983,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 1,
+      "moved": 0
+     },
+     {
+      "t": 2200,
+      "hunger": 0.038,
+      "thirst": 0.16,
+      "temperature": 37.05,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 1,
+      "moved": 0
+     }
+    ],
+    "Deer-36": [
+     {
+      "t": 2000,
+      "hunger": 0.002,
+      "thirst": 0.103,
+      "temperature": 37.009,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 1,
+      "moved": 0
+     },
+     {
+      "t": 2200,
+      "hunger": 0.022,
+      "thirst": 0.133,
+      "temperature": 37.06,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 1,
+      "moved": 0
+     },
+     {
+      "t": 2400,
+      "hunger": 0.042,
+      "thirst": 0.163,
+      "temperature": 36.95,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 1,
+      "moved": 0
+     }
+    ],
+    "Deer-34": [
+     {
+      "t": 2000,
+      "hunger": 0.008,
+      "thirst": 0.112,
+      "temperature": 37.015,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 1,
+      "moved": 0
+     },
+     {
+      "t": 2200,
+      "hunger": 0.028,
+      "thirst": 0.142,
+      "temperature": 37.062,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 1,
+      "moved": 0
+     }
+    ],
+    "Deer-37": [
+     {
+      "t": 2000,
+      "hunger": 0.002,
+      "thirst": 0.103,
+      "temperature": 37.009,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 1,
+      "moved": 0
+     },
+     {
+      "t": 2200,
+      "hunger": 0.022,
+      "thirst": 0.133,
+      "temperature": 37.06,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 1,
+      "moved": 0
+     },
+     {
+      "t": 2400,
+      "hunger": 0.042,
+      "thirst": 0.163,
+      "temperature": 36.95,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 1,
+      "moved": 0
+     }
+    ],
+    "Deer-33": [
+     {
+      "t": 2000,
+      "hunger": 0.014,
+      "thirst": 0.121,
+      "temperature": 37.001,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 1,
+      "moved": 0
+     },
+     {
+      "t": 2200,
+      "hunger": 0.034,
+      "thirst": 0.151,
+      "temperature": 37.057,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 1,
+      "moved": 0
+     }
+    ],
+    "Deer-35": [
+     {
+      "t": 2000,
+      "hunger": 0.008,
+      "thirst": 0.112,
+      "temperature": 37.015,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 1,
+      "moved": 0
+     },
+     {
+      "t": 2200,
+      "hunger": 0.028,
+      "thirst": 0.142,
+      "temperature": 37.062,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 1,
+      "moved": 0
+     }
+    ],
+    "Deer-38": [
+     {
+      "t": 2200,
+      "hunger": 0.016,
+      "thirst": 0.124,
+      "temperature": 37.046,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 1,
+      "moved": 0
+     },
+     {
+      "t": 2400,
+      "hunger": 0.036,
+      "thirst": 0.154,
+      "temperature": 36.945,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 1,
+      "moved": 0
+     }
+    ],
+    "Deer-40": [
+     {
+      "t": 2200,
+      "hunger": 0.004,
+      "thirst": 0.106,
+      "temperature": 37.003,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 1,
+      "moved": 0
+     },
+     {
+      "t": 2400,
+      "hunger": 0.024,
+      "thirst": 0.136,
+      "temperature": 36.929,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 1,
+      "moved": 0
+     }
+    ],
+    "Deer-39": [
+     {
+      "t": 2200,
+      "hunger": 0.016,
+      "thirst": 0.124,
+      "temperature": 37.046,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 1,
+      "moved": 0
+     },
+     {
+      "t": 2400,
+      "hunger": 0.036,
+      "thirst": 0.154,
+      "temperature": 36.945,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 1,
+      "moved": 0
+     }
+    ],
+    "Deer-43": [
+     {
+      "t": 2400,
+      "hunger": 0.4,
+      "thirst": 0.1,
+      "fatigue": 0,
+      "energy": 1,
+      "temperature": 37,
+      "health": 1,
+      "meals": 0,
+      "moved": 0
+     }
+    ],
+    "Deer-42": [
+     {
+      "t": 2400,
+      "hunger": 0.006,
+      "thirst": 0.109,
+      "temperature": 36.973,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 1,
+      "moved": 0
+     }
+    ],
+    "Deer-41": [
+     {
+      "t": 2400,
+      "hunger": 0.012,
+      "thirst": 0.118,
+      "temperature": 36.944,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 1,
+      "moved": 0
+     }
+    ],
+    "Deer-44": [
+     {
+      "t": 2400,
+      "hunger": 0.4,
+      "thirst": 0.1,
+      "fatigue": 0,
+      "energy": 1,
+      "temperature": 37,
+      "health": 1,
+      "meals": 0,
+      "moved": 0
+     }
+    ]
+   },
+   "actions": {
+    "Fern-E": {
+     "move": 183,
+     "rest": 488,
+     "consume": 2,
+     "left": 559,
+     "right": 403,
+     "stop": 579,
+     "retreat": 85,
+     "interact": 101
+    },
+    "Deer-E": {
+     "move": 30,
+     "rest": 448,
+     "consume": 1
+    },
+    "Kin-C1": {
+     "left": 7,
+     "move": 49,
+     "consume": 1,
+     "rest": 1178,
+     "stop": 1164,
+     "drink": 1
+    },
+    "Kin-C2": {
+     "move": 34,
+     "left": 7,
+     "right": 3,
+     "stop": 1484,
+     "rest": 868,
+     "interact": 2,
+     "retreat": 1,
+     "drink": 1
+    },
+    "Nova": {
+     "move": 937,
+     "rest": 1463
+    },
+    "Kin-A2": {
+     "right": 1230,
+     "stop": 580,
+     "left": 582,
+     "move": 8
+    },
+    "Kin-A1": {
+     "move": 315,
+     "rest": 488,
+     "consume": 2,
+     "left": 627,
+     "retreat": 224,
+     "stop": 247,
+     "interact": 244,
+     "right": 252,
+     "drink": 1
+    },
+    "Deer-F": {
+     "move": 31,
+     "consume": 1,
+     "rest": 447
+    },
+    "Fern-F": {
+     "move": 256,
+     "rest": 591,
+     "consume": 2,
+     "left": 583,
+     "right": 249,
+     "stop": 272,
+     "interact": 241,
+     "retreat": 205,
+     "drink": 1
+    },
+    "Kin-B2": {
+     "move": 121,
+     "left": 258,
+     "right": 105,
+     "rest": 927,
+     "consume": 2,
+     "interact": 96,
+     "retreat": 82,
+     "stop": 809
+    },
+    "Kin-B1": {
+     "left": 605,
+     "move": 265,
+     "rest": 584,
+     "consume": 2,
+     "right": 246,
+     "stop": 232,
+     "retreat": 225,
+     "interact": 240,
+     "drink": 1
+    },
+    "Deer-1": {
+     "stop": 1,
+     "rest": 478,
+     "consume": 1
+    },
+    "Deer-2": {
+     "stop": 1,
+     "consume": 1,
+     "rest": 478
+    },
+    "Deer-3": {
+     "stop": 1,
+     "rest": 478,
+     "consume": 1
+    },
+    "Deer-4": {
+     "stop": 1,
+     "consume": 1,
+     "rest": 478
+    },
+    "Deer-5": {
+     "stop": 1,
+     "consume": 1,
+     "rest": 478
+    },
+    "Deer-6": {
+     "stop": 1,
+     "consume": 1,
+     "rest": 478
+    },
+    "Deer-7": {
+     "stop": 1,
+     "consume": 1,
+     "rest": 478
+    },
+    "Deer-8": {
+     "stop": 1,
+     "consume": 1,
+     "rest": 478
+    },
+    "Deer-9": {
+     "stop": 1,
+     "consume": 1,
+     "rest": 478
+    },
+    "Deer-10": {
+     "stop": 1,
+     "consume": 1,
+     "rest": 478
+    },
+    "Deer-11": {
+     "stop": 1,
+     "consume": 1,
+     "rest": 478
+    },
+    "Deer-12": {
+     "stop": 1,
+     "consume": 1,
+     "rest": 478
+    },
+    "Deer-13": {
+     "stop": 1,
+     "consume": 1,
+     "rest": 478
+    },
+    "Deer-14": {
+     "stop": 1,
+     "consume": 1,
+     "rest": 478
+    },
+    "Deer-15": {
+     "stop": 1,
+     "consume": 1,
+     "rest": 478
+    },
+    "Deer-16": {
+     "stop": 1,
+     "rest": 478,
+     "consume": 1
+    },
+    "Deer-17": {
+     "stop": 1,
+     "consume": 1,
+     "rest": 478
+    },
+    "Deer-18": {
+     "stop": 1,
+     "consume": 1,
+     "rest": 478
+    },
+    "Deer-19": {
+     "stop": 1,
+     "consume": 1,
+     "rest": 478
+    },
+    "Deer-20": {
+     "stop": 1,
+     "consume": 1,
+     "rest": 478
+    },
+    "Deer-21": {
+     "stop": 1,
+     "consume": 1,
+     "rest": 478
+    },
+    "Deer-22": {
+     "stop": 1,
+     "consume": 1,
+     "rest": 478
+    },
+    "Deer-23": {
+     "stop": 1,
+     "rest": 478,
+     "consume": 1
+    },
+    "Deer-24": {
+     "stop": 1,
+     "rest": 478,
+     "consume": 1
+    },
+    "Deer-25": {
+     "stop": 1,
+     "rest": 478,
+     "consume": 1
+    },
+    "Deer-26": {
+     "stop": 1,
+     "consume": 1,
+     "rest": 478
+    },
+    "Deer-27": {
+     "stop": 1,
+     "rest": 478,
+     "consume": 1
+    },
+    "Deer-28": {
+     "stop": 1,
+     "consume": 1,
+     "rest": 478
+    },
+    "Deer-29": {
+     "stop": 1,
+     "rest": 478,
+     "consume": 1
+    },
+    "Deer-30": {
+     "stop": 1,
+     "rest": 478,
+     "consume": 1
+    },
+    "Deer-31": {
+     "stop": 1,
+     "rest": 478,
+     "consume": 1
+    },
+    "Deer-32": {
+     "stop": 1,
+     "rest": 478,
+     "consume": 1
+    },
+    "Deer-33": {
+     "stop": 1,
+     "consume": 1,
+     "rest": 478
+    },
+    "Deer-34": {
+     "stop": 1,
+     "consume": 1,
+     "rest": 478
+    },
+    "Deer-35": {
+     "stop": 1,
+     "consume": 1,
+     "rest": 478
+    },
+    "Deer-36": {
+     "stop": 1,
+     "consume": 1,
+     "rest": 419
+    },
+    "Deer-37": {
+     "stop": 1,
+     "consume": 1,
+     "rest": 419
+    },
+    "Deer-38": {
+     "stop": 1,
+     "consume": 1,
+     "rest": 359
+    },
+    "Deer-39": {
+     "stop": 1,
+     "consume": 1,
+     "rest": 359
+    },
+    "Deer-40": {
+     "stop": 1,
+     "consume": 1,
+     "rest": 239
+    },
+    "Deer-41": {
+     "stop": 1,
+     "consume": 1,
+     "rest": 119
+    },
+    "Deer-42": {
+     "stop": 1,
+     "consume": 1,
+     "rest": 59
+    },
+    "Deer-43": {
+     "stop": 1
+    },
+    "Deer-44": {
+     "stop": 1
+    }
+   },
+   "deathsAt": {
+    "Kin-C2": 1750,
+    "Kin-A2": 1750
+   },
+   "survivors": [
+    "Fern-E",
+    "Kin-C1",
+    "Deer-38",
+    "Kin-C2",
+    "Deer-36",
+    "Nova",
+    "Deer-43",
+    "Kin-A1",
+    "Kin-A2",
+    "Fern-F",
+    "Deer-39",
+    "Deer-42",
+    "Deer-40",
+    "Deer-41",
+    "Deer-37",
+    "Deer-44",
+    "Kin-B1",
+    "Kin-B2"
+   ],
+   "actorStepsInDeepWater": 0,
+   "deepWaterBy": {},
+   "stressTicks": {
+    "Fern-E": {
+     "hunger": 0,
+     "thirst": 0,
+     "energy": 0,
+     "temperature": 0,
+     "firstStress": null,
+     "maxTempDev": 0.313
+    },
+    "Deer-E": {
+     "hunger": 0,
+     "thirst": 0,
+     "energy": 0,
+     "temperature": 0,
+     "firstStress": null,
+     "maxTempDev": 0.193
+    },
+    "Kin-C1": {
+     "hunger": 0,
+     "thirst": 0,
+     "energy": 0,
+     "temperature": 0,
+     "firstStress": null,
+     "maxTempDev": 0.26
+    },
+    "Kin-C2": {
+     "hunger": 249,
+     "thirst": 0,
+     "energy": 0,
+     "temperature": 0,
+     "firstStress": {
+      "t": 1501,
+      "causes": [
+       "hunger"
+      ]
+     },
+     "maxTempDev": 0.262
+    },
+    "Nova": {
+     "hunger": 0,
+     "thirst": 0,
+     "energy": 0,
+     "temperature": 0,
+     "firstStress": null,
+     "maxTempDev": 0.334
+    },
+    "Kin-A2": {
+     "hunger": 249,
+     "thirst": 0,
+     "energy": 56,
+     "temperature": 0,
+     "firstStress": {
+      "t": 1501,
+      "causes": [
+       "hunger"
+      ]
+     },
+     "maxTempDev": 0.347
+    },
+    "Kin-A1": {
+     "hunger": 0,
+     "thirst": 0,
+     "energy": 0,
+     "temperature": 0,
+     "firstStress": null,
+     "maxTempDev": 0.312
+    },
+    "Deer-F": {
+     "hunger": 0,
+     "thirst": 0,
+     "energy": 0,
+     "temperature": 0,
+     "firstStress": null,
+     "maxTempDev": 0.193
+    },
+    "Fern-F": {
+     "hunger": 0,
+     "thirst": 0,
+     "energy": 0,
+     "temperature": 0,
+     "firstStress": null,
+     "maxTempDev": 0.307
+    },
+    "Kin-B2": {
+     "hunger": 0,
+     "thirst": 0,
+     "energy": 0,
+     "temperature": 0,
+     "firstStress": null,
+     "maxTempDev": 0.314
+    },
+    "Kin-B1": {
+     "hunger": 0,
+     "thirst": 0,
+     "energy": 0,
+     "temperature": 0,
+     "firstStress": null,
+     "maxTempDev": 0.311
+    },
+    "Deer-1": {
+     "hunger": 0,
+     "thirst": 0,
+     "energy": 0,
+     "temperature": 0,
+     "firstStress": null,
+     "maxTempDev": 0.19
+    },
+    "Deer-2": {
+     "hunger": 0,
+     "thirst": 0,
+     "energy": 0,
+     "temperature": 0,
+     "firstStress": null,
+     "maxTempDev": 0.19
+    },
+    "Deer-3": {
+     "hunger": 0,
+     "thirst": 0,
+     "energy": 0,
+     "temperature": 0,
+     "firstStress": null,
+     "maxTempDev": 0.222
+    },
+    "Deer-4": {
+     "hunger": 0,
+     "thirst": 0,
+     "energy": 0,
+     "temperature": 0,
+     "firstStress": null,
+     "maxTempDev": 0.222
+    },
+    "Deer-5": {
+     "hunger": 0,
+     "thirst": 0,
+     "energy": 0,
+     "temperature": 0,
+     "firstStress": null,
+     "maxTempDev": 0.214
+    },
+    "Deer-6": {
+     "hunger": 0,
+     "thirst": 0,
+     "energy": 0,
+     "temperature": 0,
+     "firstStress": null,
+     "maxTempDev": 0.208
+    },
+    "Deer-7": {
+     "hunger": 0,
+     "thirst": 0,
+     "energy": 0,
+     "temperature": 0,
+     "firstStress": null,
+     "maxTempDev": 0.204
+    },
+    "Deer-8": {
+     "hunger": 0,
+     "thirst": 0,
+     "energy": 0,
+     "temperature": 0,
+     "firstStress": null,
+     "maxTempDev": 0.151
+    },
+    "Deer-9": {
+     "hunger": 0,
+     "thirst": 0,
+     "energy": 0,
+     "temperature": 0,
+     "firstStress": null,
+     "maxTempDev": 0.151
+    },
+    "Deer-10": {
+     "hunger": 0,
+     "thirst": 0,
+     "energy": 0,
+     "temperature": 0,
+     "firstStress": null,
+     "maxTempDev": 0.091
+    },
+    "Deer-11": {
+     "hunger": 0,
+     "thirst": 0,
+     "energy": 0,
+     "temperature": 0,
+     "firstStress": null,
+     "maxTempDev": 0.091
+    },
+    "Deer-12": {
+     "hunger": 0,
+     "thirst": 0,
+     "energy": 0,
+     "temperature": 0,
+     "firstStress": null,
+     "maxTempDev": 0.066
+    },
+    "Deer-13": {
+     "hunger": 0,
+     "thirst": 0,
+     "energy": 0,
+     "temperature": 0,
+     "firstStress": null,
+     "maxTempDev": 0.066
+    },
+    "Deer-14": {
+     "hunger": 0,
+     "thirst": 0,
+     "energy": 0,
+     "temperature": 0,
+     "firstStress": null,
+     "maxTempDev": 0.073
+    },
+    "Deer-15": {
+     "hunger": 0,
+     "thirst": 0,
+     "energy": 0,
+     "temperature": 0,
+     "firstStress": null,
+     "maxTempDev": 0.07
+    },
+    "Deer-16": {
+     "hunger": 0,
+     "thirst": 0,
+     "energy": 0,
+     "temperature": 0,
+     "firstStress": null,
+     "maxTempDev": 0.056
+    },
+    "Deer-17": {
+     "hunger": 0,
+     "thirst": 0,
+     "energy": 0,
+     "temperature": 0,
+     "firstStress": null,
+     "maxTempDev": 0.187
+    },
+    "Deer-18": {
+     "hunger": 0,
+     "thirst": 0,
+     "energy": 0,
+     "temperature": 0,
+     "firstStress": null,
+     "maxTempDev": 0.187
+    },
+    "Deer-19": {
+     "hunger": 0,
+     "thirst": 0,
+     "energy": 0,
+     "temperature": 0,
+     "firstStress": null,
+     "maxTempDev": 0.19
+    },
+    "Deer-20": {
+     "hunger": 0,
+     "thirst": 0,
+     "energy": 0,
+     "temperature": 0,
+     "firstStress": null,
+     "maxTempDev": 0.19
+    },
+    "Deer-21": {
+     "hunger": 0,
+     "thirst": 0,
+     "energy": 0,
+     "temperature": 0,
+     "firstStress": null,
+     "maxTempDev": 0.196
+    },
+    "Deer-22": {
+     "hunger": 0,
+     "thirst": 0,
+     "energy": 0,
+     "temperature": 0,
+     "firstStress": null,
+     "maxTempDev": 0.196
+    },
+    "Deer-23": {
+     "hunger": 0,
+     "thirst": 0,
+     "energy": 0,
+     "temperature": 0,
+     "firstStress": null,
+     "maxTempDev": 0.203
+    },
+    "Deer-24": {
+     "hunger": 0,
+     "thirst": 0,
+     "energy": 0,
+     "temperature": 0,
+     "firstStress": null,
+     "maxTempDev": 0.204
+    },
+    "Deer-25": {
+     "hunger": 0,
+     "thirst": 0,
+     "energy": 0,
+     "temperature": 0,
+     "firstStress": null,
+     "maxTempDev": 0.192
+    },
+    "Deer-26": {
+     "hunger": 0,
+     "thirst": 0,
+     "energy": 0,
+     "temperature": 0,
+     "firstStress": null,
+     "maxTempDev": 0.171
+    },
+    "Deer-27": {
+     "hunger": 0,
+     "thirst": 0,
+     "energy": 0,
+     "temperature": 0,
+     "firstStress": null,
+     "maxTempDev": 0.171
+    },
+    "Deer-28": {
+     "hunger": 0,
+     "thirst": 0,
+     "energy": 0,
+     "temperature": 0,
+     "firstStress": null,
+     "maxTempDev": 0.163
+    },
+    "Deer-29": {
+     "hunger": 0,
+     "thirst": 0,
+     "energy": 0,
+     "temperature": 0,
+     "firstStress": null,
+     "maxTempDev": 0.158
+    },
+    "Deer-30": {
+     "hunger": 0,
+     "thirst": 0,
+     "energy": 0,
+     "temperature": 0,
+     "firstStress": null,
+     "maxTempDev": 0.158
+    },
+    "Deer-31": {
+     "hunger": 0,
+     "thirst": 0,
+     "energy": 0,
+     "temperature": 0,
+     "firstStress": null,
+     "maxTempDev": 0.135
+    },
+    "Deer-32": {
+     "hunger": 0,
+     "thirst": 0,
+     "energy": 0,
+     "temperature": 0,
+     "firstStress": null,
+     "maxTempDev": 0.058
+    },
+    "Deer-33": {
+     "hunger": 0,
+     "thirst": 0,
+     "energy": 0,
+     "temperature": 0,
+     "firstStress": null,
+     "maxTempDev": 0.067
+    },
+    "Deer-34": {
+     "hunger": 0,
+     "thirst": 0,
+     "energy": 0,
+     "temperature": 0,
+     "firstStress": null,
+     "maxTempDev": 0.073
+    },
+    "Deer-35": {
+     "hunger": 0,
+     "thirst": 0,
+     "energy": 0,
+     "temperature": 0,
+     "firstStress": null,
+     "maxTempDev": 0.073
+    },
+    "Deer-36": {
+     "hunger": 0,
+     "thirst": 0,
+     "energy": 0,
+     "temperature": 0,
+     "firstStress": null,
+     "maxTempDev": 0.07
+    },
+    "Deer-37": {
+     "hunger": 0,
+     "thirst": 0,
+     "energy": 0,
+     "temperature": 0,
+     "firstStress": null,
+     "maxTempDev": 0.07
+    },
+    "Deer-38": {
+     "hunger": 0,
+     "thirst": 0,
+     "energy": 0,
+     "temperature": 0,
+     "firstStress": null,
+     "maxTempDev": 0.056
+    },
+    "Deer-39": {
+     "hunger": 0,
+     "thirst": 0,
+     "energy": 0,
+     "temperature": 0,
+     "firstStress": null,
+     "maxTempDev": 0.056
+    },
+    "Deer-40": {
+     "hunger": 0,
+     "thirst": 0,
+     "energy": 0,
+     "temperature": 0,
+     "firstStress": null,
+     "maxTempDev": 0.072
+    },
+    "Deer-41": {
+     "hunger": 0,
+     "thirst": 0,
+     "energy": 0,
+     "temperature": 0,
+     "firstStress": null,
+     "maxTempDev": 0.057
+    },
+    "Deer-42": {
+     "hunger": 0,
+     "thirst": 0,
+     "energy": 0,
+     "temperature": 0,
+     "firstStress": null,
+     "maxTempDev": 0.028
+    },
+    "Deer-43": {
+     "hunger": 0,
+     "thirst": 0,
+     "energy": 0,
+     "temperature": 0,
+     "firstStress": null,
+     "maxTempDev": 0
+    },
+    "Deer-44": {
+     "hunger": 0,
+     "thirst": 0,
+     "energy": 0,
+     "temperature": 0,
+     "firstStress": null,
+     "maxTempDev": 0
+    }
+   },
+   "wildlife": {
+    "ibex": {
+     "states": {
+      "rest": 8968,
+      "walk": 8243,
+      "graze": 4148
+     },
+     "energyMin": 0.6,
+     "energyMax": 1,
+     "entities": 11
+    },
+    "finch": {
+     "states": {
+      "perch": 3488,
+      "takeoff": 187,
+      "flap": 4910,
+      "glide": 5615,
+      "soar": 2397,
+      "land": 203
+     },
+     "energyMin": 0.05,
+     "energyMax": 0.958,
+     "entities": 7
+    },
+    "chough": {
+     "states": {
+      "nest": 475,
+      "takeoff": 241,
+      "flap": 1789,
+      "soar": 1553,
+      "glide": 3693,
+      "land": 593,
+      "rest": 1256
+     },
+     "energyMin": 0.05,
+     "energyMax": 0.957,
+     "entities": 4
+    },
+    "gull": {
+     "states": {
+      "rest": 2162,
+      "takeoff": 247,
+      "flap": 1486,
+      "soar": 2035,
+      "glide": 5548,
+      "land": 328,
+      "nest": 194
+     },
+     "energyMin": 0.167,
+     "energyMax": 0.957,
+     "entities": 5
+    },
+    "hare": {
+     "states": {
+      "rest": 6708,
+      "walk": 7414,
+      "graze": 5198
+     },
+     "energyMin": 0.582,
+     "energyMax": 1,
+     "entities": 21
+    }
+   },
+   "wildlifeAtEnd": 28,
+   "faunaDeaths": 20,
+   "lifeDeaths": 37,
+   "lifeBirths": 44,
+   "stock": [
+    {
+     "t": 50,
+     "stock": "E:0/3 W:0/3 N:3/3 S:1/3 F:1/3 B:0/3"
+    },
+    {
+     "t": 250,
+     "stock": "E:3/3 W:3/3 N:3/3 S:3/3 F:0/3 B:3/3"
+    },
+    {
+     "t": 450,
+     "stock": "E:3/3 W:3/3 N:3/3 S:3/3 F:3/3 B:3/3"
+    },
+    {
+     "t": 650,
+     "stock": "E:2/3 W:3/3 N:3/3 S:3/3 F:2/3 B:3/3"
+    },
+    {
+     "t": 850,
+     "stock": "E:3/3 W:3/3 N:3/3 S:3/3 F:1/3 B:3/3"
+    },
+    {
+     "t": 1050,
+     "stock": "E:1/3 W:3/3 N:3/3 S:3/3 F:1/3 B:3/3"
+    },
+    {
+     "t": 1250,
+     "stock": "E:3/3 W:3/3 N:3/3 S:3/3 F:0/3 B:3/3"
+    },
+    {
+     "t": 1450,
+     "stock": "E:1/3 W:3/3 N:3/3 S:3/3 F:0/3 B:3/3"
+    },
+    {
+     "t": 1650,
+     "stock": "E:0/3 W:3/3 N:3/3 S:3/3 F:0/3 B:3/3"
+    },
+    {
+     "t": 1850,
+     "stock": "E:3/3 W:3/3 N:3/3 S:3/3 F:1/3 B:3/3"
+    },
+    {
+     "t": 2050,
+     "stock": "E:1/3 W:3/3 N:3/3 S:3/3 F:1/3 B:3/3"
+    },
+    {
+     "t": 2250,
+     "stock": "E:3/3 W:3/3 N:3/3 S:3/3 F:3/3 B:3/3"
+    }
+   ],
+   "wallS": 24.004
+  },
+  "long:natural5": {
+   "world": "natural5",
+   "ecology": false,
+   "ticks": 2400,
+   "tickMs": {
+    "p50": 7.957,
+    "p95": 9.624,
+    "max": 19.065
+   },
+   "vitals": {
+    "Nova": [
+     {
+      "t": 1,
+      "hunger": 0.1,
+      "thirst": 0.1,
+      "fatigue": 0,
+      "energy": 1,
+      "temperature": 37,
+      "health": 1,
+      "meals": 0,
+      "moved": 6.702
+     },
+     {
+      "t": 200,
+      "hunger": 0.1,
+      "thirst": 0.1,
+      "fatigue": 0,
+      "energy": 1,
+      "temperature": 37,
+      "health": 1,
+      "meals": 0,
+      "moved": 1340.413
+     },
+     {
+      "t": 400,
+      "hunger": 0.1,
+      "thirst": 0.1,
+      "fatigue": 0,
+      "energy": 1,
+      "temperature": 37,
+      "health": 1,
+      "meals": 0,
+      "moved": 2680.826
+     },
+     {
+      "t": 600,
+      "hunger": 0.1,
+      "thirst": 0.1,
+      "fatigue": 0,
+      "energy": 1,
+      "temperature": 37,
+      "health": 1,
+      "meals": 0,
+      "moved": 4021.239
+     },
+     {
+      "t": 800,
+      "hunger": 0.1,
+      "thirst": 0.1,
+      "fatigue": 0,
+      "energy": 1,
+      "temperature": 37,
+      "health": 1,
+      "meals": 0,
+      "moved": 5361.651
+     },
+     {
+      "t": 1000,
+      "hunger": 0.1,
+      "thirst": 0.1,
+      "fatigue": 0,
+      "energy": 1,
+      "temperature": 37,
+      "health": 1,
+      "meals": 0,
+      "moved": 6702.064
+     },
+     {
+      "t": 1200,
+      "hunger": 0.1,
+      "thirst": 0.1,
+      "fatigue": 0,
+      "energy": 1,
+      "temperature": 37,
+      "health": 1,
+      "meals": 0,
+      "moved": 8042.477
+     },
+     {
+      "t": 1400,
+      "hunger": 0.1,
+      "thirst": 0.1,
+      "fatigue": 0,
+      "energy": 1,
+      "temperature": 37,
+      "health": 1,
+      "meals": 0,
+      "moved": 9382.89
+     },
+     {
+      "t": 1600,
+      "hunger": 0.1,
+      "thirst": 0.1,
+      "fatigue": 0,
+      "energy": 1,
+      "temperature": 37,
+      "health": 1,
+      "meals": 0,
+      "moved": 10723.303
+     },
+     {
+      "t": 1800,
+      "hunger": 0.1,
+      "thirst": 0.1,
+      "fatigue": 0,
+      "energy": 1,
+      "temperature": 37,
+      "health": 1,
+      "meals": 0,
+      "moved": 12063.716
+     },
+     {
+      "t": 2000,
+      "hunger": 0.1,
+      "thirst": 0.1,
+      "fatigue": 0,
+      "energy": 1,
+      "temperature": 37,
+      "health": 1,
+      "meals": 0,
+      "moved": 13404.129
+     },
+     {
+      "t": 2200,
+      "hunger": 0.1,
+      "thirst": 0.1,
+      "fatigue": 0,
+      "energy": 1,
+      "temperature": 37,
+      "health": 1,
+      "meals": 0,
+      "moved": 14744.542
+     },
+     {
+      "t": 2400,
+      "hunger": 0.1,
+      "thirst": 0.1,
+      "fatigue": 0,
+      "energy": 1,
+      "temperature": 37,
+      "health": 1,
+      "meals": 0,
+      "moved": 16084.954
+     }
+    ],
+    "Fern-E": [
+     {
+      "t": 1,
+      "hunger": 0.85,
+      "thirst": 0.1,
+      "temperature": 37.003,
+      "energy": 0.999,
+      "fatigue": 0.001,
+      "health": 1,
+      "meals": 0,
+      "moved": 0.1
+     },
+     {
+      "t": 200,
+      "hunger": 0.002,
+      "thirst": 0.13,
+      "temperature": 37.237,
+      "energy": 0.938,
+      "fatigue": 0.063,
+      "health": 1,
+      "meals": 9,
+      "moved": 4
+     },
+     {
+      "t": 400,
+      "hunger": 0.003,
+      "thirst": 0.16,
+      "temperature": 37.195,
+      "energy": 0.905,
+      "fatigue": 0.095,
+      "health": 1,
+      "meals": 15,
+      "moved": 5.7
+     },
+     {
+      "t": 600,
+      "hunger": 0.004,
+      "thirst": 0.19,
+      "temperature": 37.313,
+      "energy": 0.872,
+      "fatigue": 0.129,
+      "health": 1,
+      "meals": 20,
+      "moved": 9
+     },
+     {
+      "t": 800,
+      "hunger": 0,
+      "thirst": 0.22,
+      "temperature": 37.139,
+      "energy": 0.84,
+      "fatigue": 0.161,
+      "health": 1,
+      "meals": 23,
+      "moved": 13.8
+     },
+     {
+      "t": 1000,
+      "hunger": 0.013,
+      "thirst": 0.001,
+      "temperature": 37.118,
+      "energy": 0.737,
+      "fatigue": 0.263,
+      "health": 1,
+      "meals": 30,
+      "moved": 22.1
+     },
+     {
+      "t": 1200,
+      "hunger": 0.033,
+      "thirst": 0.024,
+      "temperature": 37.154,
+      "energy": 0.684,
+      "fatigue": 0.316,
+      "health": 1,
+      "meals": 31,
+      "moved": 26.8
+     },
+     {
+      "t": 1400,
+      "hunger": 0.053,
+      "thirst": 0.054,
+      "temperature": 36.915,
+      "energy": 0.633,
+      "fatigue": 0.367,
+      "health": 1,
+      "meals": 31,
+      "moved": 31.6
+     },
+     {
+      "t": 1600,
+      "hunger": 0.073,
+      "thirst": 0.084,
+      "temperature": 36.962,
+      "energy": 0.6,
+      "fatigue": 0.4,
+      "health": 1,
+      "meals": 31,
+      "moved": 36.2
+     },
+     {
+      "t": 1800,
+      "hunger": 0.093,
+      "thirst": 0.114,
+      "temperature": 36.885,
+      "energy": 0.592,
+      "fatigue": 0.408,
+      "health": 1,
+      "meals": 31,
+      "moved": 40.2
+     },
+     {
+      "t": 2000,
+      "hunger": 0.113,
+      "thirst": 0.144,
+      "temperature": 36.999,
+      "energy": 0.543,
+      "fatigue": 0.457,
+      "health": 1,
+      "meals": 31,
+      "moved": 45.1
+     },
+     {
+      "t": 2200,
+      "hunger": 0.133,
+      "thirst": 0.174,
+      "temperature": 37.113,
+      "energy": 0.51,
+      "fatigue": 0.49,
+      "health": 1,
+      "meals": 31,
+      "moved": 49.7
+     },
+     {
+      "t": 2400,
+      "hunger": 0.153,
+      "thirst": 0.204,
+      "temperature": 37.025,
+      "energy": 0.469,
+      "fatigue": 0.531,
+      "health": 1,
+      "meals": 31,
+      "moved": 53.8
+     }
+    ],
+    "Deer-E": [
+     {
+      "t": 1,
+      "hunger": 0.1,
+      "thirst": 0.1,
+      "temperature": 37.003,
+      "energy": 0.999,
+      "fatigue": 0.001,
+      "health": 1,
+      "meals": 0,
+      "moved": 0.1
+     },
+     {
+      "t": 200,
+      "hunger": 0.12,
+      "thirst": 0.13,
+      "temperature": 37.329,
+      "energy": 0.758,
+      "fatigue": 0.242,
+      "health": 1,
+      "meals": 0,
+      "moved": 19.2
+     },
+     {
+      "t": 400,
+      "hunger": 0.14,
+      "thirst": 0.16,
+      "temperature": 37.329,
+      "energy": 0.516,
+      "fatigue": 0.484,
+      "health": 1,
+      "meals": 0,
+      "moved": 38.4
+     },
+     {
+      "t": 600,
+      "hunger": 0.16,
+      "thirst": 0.19,
+      "temperature": 37.464,
+      "energy": 0.275,
+      "fatigue": 0.725,
+      "health": 1,
+      "meals": 0,
+      "moved": 57.5
+     },
+     {
+      "t": 800,
+      "hunger": 0.18,
+      "thirst": 0.22,
+      "temperature": 37.29,
+      "energy": 0.033,
+      "fatigue": 0.967,
+      "health": 1,
+      "meals": 0,
+      "moved": 76.7
+     },
+     {
+      "t": 1000,
+      "hunger": 0.2,
+      "thirst": 0.25,
+      "temperature": 37.247,
+      "energy": 0,
+      "fatigue": 1,
+      "health": 0.312,
+      "meals": 0,
+      "moved": 95.9
+     },
+     {
+      "t": 1200,
+      "hunger": 0.208,
+      "thirst": 0.262,
+      "temperature": 37.292,
+      "energy": 0,
+      "fatigue": 1,
+      "health": 0,
+      "meals": 0,
+      "moved": 103.4
+     },
+     {
+      "t": 1400,
+      "hunger": 0.208,
+      "thirst": 0.262,
+      "temperature": 37.292,
+      "energy": 0,
+      "fatigue": 1,
+      "health": 0,
+      "meals": 0,
+      "moved": 103.4
+     },
+     {
+      "t": 1600,
+      "hunger": 0.208,
+      "thirst": 0.262,
+      "temperature": 37.292,
+      "energy": 0,
+      "fatigue": 1,
+      "health": 0,
+      "meals": 0,
+      "moved": 103.4
+     },
+     {
+      "t": 1800,
+      "hunger": 0.208,
+      "thirst": 0.262,
+      "temperature": 37.292,
+      "energy": 0,
+      "fatigue": 1,
+      "health": 0,
+      "meals": 0,
+      "moved": 103.4
+     },
+     {
+      "t": 2000,
+      "hunger": 0.208,
+      "thirst": 0.262,
+      "temperature": 37.292,
+      "energy": 0,
+      "fatigue": 1,
+      "health": 0,
+      "meals": 0,
+      "moved": 103.4
+     },
+     {
+      "t": 2200,
+      "hunger": 0.208,
+      "thirst": 0.262,
+      "temperature": 37.292,
+      "energy": 0,
+      "fatigue": 1,
+      "health": 0,
+      "meals": 0,
+      "moved": 103.4
+     },
+     {
+      "t": 2400,
+      "hunger": 0.208,
+      "thirst": 0.262,
+      "temperature": 37.292,
+      "energy": 0,
+      "fatigue": 1,
+      "health": 0,
+      "meals": 0,
+      "moved": 103.4
+     }
+    ],
+    "Kin-C1": [
+     {
+      "t": 1,
+      "hunger": 0.85,
+      "thirst": 0.1,
+      "temperature": 37.002,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 0,
+      "moved": 0
+     },
+     {
+      "t": 200,
+      "hunger": 0.87,
+      "thirst": 0.002,
+      "temperature": 37.323,
+      "energy": 0.77,
+      "fatigue": 0.23,
+      "health": 1,
+      "meals": 2,
+      "moved": 18
+     },
+     {
+      "t": 400,
+      "hunger": 0.89,
+      "thirst": 0.005,
+      "temperature": 37.32,
+      "energy": 0.538,
+      "fatigue": 0.462,
+      "health": 1,
+      "meals": 8,
+      "moved": 36.2
+     },
+     {
+      "t": 600,
+      "hunger": 0.91,
+      "thirst": 0.001,
+      "temperature": 37.451,
+      "energy": 0.315,
+      "fatigue": 0.685,
+      "health": 1,
+      "meals": 15,
+      "moved": 53.5
+     },
+     {
+      "t": 800,
+      "hunger": 0.93,
+      "thirst": 0.002,
+      "temperature": 37.277,
+      "energy": 0.086,
+      "fatigue": 0.914,
+      "health": 1,
+      "meals": 22,
+      "moved": 71.4
+     },
+     {
+      "t": 1000,
+      "hunger": 0.95,
+      "thirst": 0.014,
+      "temperature": 37.239,
+      "energy": 0,
+      "fatigue": 1,
+      "health": 0.496,
+      "meals": 26,
+      "moved": 89.9
+     },
+     {
+      "t": 1200,
+      "hunger": 0.014,
+      "thirst": 0.044,
+      "temperature": 37.165,
+      "energy": 0.353,
+      "fatigue": 0.648,
+      "health": 0.256,
+      "meals": 28,
+      "moved": 94.5
+     },
+     {
+      "t": 1400,
+      "hunger": 0.012,
+      "thirst": 0.074,
+      "temperature": 36.91,
+      "energy": 0.404,
+      "fatigue": 0.596,
+      "health": 0.256,
+      "meals": 31,
+      "moved": 98.1
+     },
+     {
+      "t": 1600,
+      "hunger": 0.032,
+      "thirst": 0.104,
+      "temperature": 36.957,
+      "energy": 0.401,
+      "fatigue": 0.599,
+      "health": 0.256,
+      "meals": 31,
+      "moved": 102.5
+     },
+     {
+      "t": 1800,
+      "hunger": 0.052,
+      "thirst": 0.134,
+      "temperature": 36.883,
+      "energy": 0.402,
+      "fatigue": 0.599,
+      "health": 0.256,
+      "meals": 31,
+      "moved": 106.5
+     },
+     {
+      "t": 2000,
+      "hunger": 0.072,
+      "thirst": 0.164,
+      "temperature": 36.992,
+      "energy": 0.41,
+      "fatigue": 0.59,
+      "health": 0.256,
+      "meals": 31,
+      "moved": 110.8
+     },
+     {
+      "t": 2200,
+      "hunger": 0.092,
+      "thirst": 0.194,
+      "temperature": 37.107,
+      "energy": 0.41,
+      "fatigue": 0.59,
+      "health": 0.256,
+      "meals": 31,
+      "moved": 115.2
+     },
+     {
+      "t": 2400,
+      "hunger": 0.112,
+      "thirst": 0.224,
+      "temperature": 37.033,
+      "energy": 0.378,
+      "fatigue": 0.622,
+      "health": 0.256,
+      "meals": 31,
+      "moved": 120.3
+     }
+    ],
+    "Kin-C2": [
+     {
+      "t": 1,
+      "hunger": 0.85,
+      "thirst": 0.1,
+      "temperature": 37.003,
+      "energy": 0.999,
+      "fatigue": 0.001,
+      "health": 1,
+      "meals": 0,
+      "moved": 0.1
+     },
+     {
+      "t": 200,
+      "hunger": 0.87,
+      "thirst": 0.011,
+      "temperature": 37.32,
+      "energy": 0.777,
+      "fatigue": 0.223,
+      "health": 1,
+      "meals": 6,
+      "moved": 17.3
+     },
+     {
+      "t": 400,
+      "hunger": 0.89,
+      "thirst": 0.041,
+      "temperature": 37.326,
+      "energy": 0.533,
+      "fatigue": 0.467,
+      "health": 1,
+      "meals": 6,
+      "moved": 36.7
+     },
+     {
+      "t": 600,
+      "hunger": 0.91,
+      "thirst": 0.071,
+      "temperature": 37.465,
+      "energy": 0.29,
+      "fatigue": 0.71,
+      "health": 1,
+      "meals": 6,
+      "moved": 56
+     },
+     {
+      "t": 800,
+      "hunger": 0.93,
+      "thirst": 0.101,
+      "temperature": 37.29,
+      "energy": 0.048,
+      "fatigue": 0.952,
+      "health": 1,
+      "meals": 6,
+      "moved": 75.2
+     },
+     {
+      "t": 1000,
+      "hunger": 0.95,
+      "thirst": 0.131,
+      "temperature": 37.247,
+      "energy": 0,
+      "fatigue": 1,
+      "health": 0.36,
+      "meals": 6,
+      "moved": 94.4
+     },
+     {
+      "t": 1200,
+      "hunger": 0.02,
+      "thirst": 0.161,
+      "temperature": 37.154,
+      "energy": 0.407,
+      "fatigue": 0.594,
+      "health": 0.336,
+      "meals": 8,
+      "moved": 95
+     },
+     {
+      "t": 1400,
+      "hunger": 0.007,
+      "thirst": 0.191,
+      "temperature": 36.911,
+      "energy": 0.402,
+      "fatigue": 0.598,
+      "health": 0.336,
+      "meals": 10,
+      "moved": 99.5
+     },
+     {
+      "t": 1600,
+      "hunger": 0.027,
+      "thirst": 0.221,
+      "temperature": 36.958,
+      "energy": 0.405,
+      "fatigue": 0.596,
+      "health": 0.336,
+      "meals": 10,
+      "moved": 103.9
+     },
+     {
+      "t": 1800,
+      "hunger": 0.047,
+      "thirst": 0,
+      "temperature": 36.892,
+      "energy": 0.403,
+      "fatigue": 0.597,
+      "health": 0.336,
+      "meals": 15,
+      "moved": 110.6
+     },
+     {
+      "t": 2000,
+      "hunger": 0.067,
+      "thirst": 0.003,
+      "temperature": 36.997,
+      "energy": 0.412,
+      "fatigue": 0.588,
+      "health": 0.336,
+      "meals": 21,
+      "moved": 115.2
+     },
+     {
+      "t": 2200,
+      "hunger": 0.087,
+      "thirst": 0.007,
+      "temperature": 37.11,
+      "energy": 0.41,
+      "fatigue": 0.59,
+      "health": 0.336,
+      "meals": 27,
+      "moved": 119.7
+     },
+     {
+      "t": 2400,
+      "hunger": 0.107,
+      "thirst": 0.009,
+      "temperature": 37.02,
+      "energy": 0.402,
+      "fatigue": 0.598,
+      "health": 0.336,
+      "meals": 34,
+      "moved": 123.5
+     }
+    ],
+    "Kin-A1": [
+     {
+      "t": 1,
+      "hunger": 0.85,
+      "thirst": 0.1,
+      "temperature": 37.003,
+      "energy": 0.999,
+      "fatigue": 0.001,
+      "health": 1,
+      "meals": 0,
+      "moved": 0.1
+     },
+     {
+      "t": 200,
+      "hunger": 0.005,
+      "thirst": 0.13,
+      "temperature": 37.243,
+      "energy": 0.92,
+      "fatigue": 0.08,
+      "health": 1,
+      "meals": 4,
+      "moved": 6.6
+     },
+     {
+      "t": 400,
+      "hunger": 0.025,
+      "thirst": 0.16,
+      "temperature": 37.198,
+      "energy": 0.888,
+      "fatigue": 0.113,
+      "health": 1,
+      "meals": 4,
+      "moved": 10.6
+     },
+     {
+      "t": 600,
+      "hunger": 0.002,
+      "thirst": 0.19,
+      "temperature": 37.314,
+      "energy": 0.854,
+      "fatigue": 0.146,
+      "health": 1,
+      "meals": 10,
+      "moved": 14.1
+     },
+     {
+      "t": 800,
+      "hunger": 0.002,
+      "thirst": 0.22,
+      "temperature": 37.14,
+      "energy": 0.822,
+      "fatigue": 0.178,
+      "health": 1,
+      "meals": 16,
+      "moved": 18.9
+     },
+     {
+      "t": 1000,
+      "hunger": 0.022,
+      "thirst": 0.001,
+      "temperature": 37.103,
+      "energy": 0.754,
+      "fatigue": 0.247,
+      "health": 1,
+      "meals": 23,
+      "moved": 25.4
+     },
+     {
+      "t": 1200,
+      "hunger": 0.042,
+      "thirst": 0.004,
+      "temperature": 37.149,
+      "energy": 0.701,
+      "fatigue": 0.299,
+      "health": 1,
+      "meals": 29,
+      "moved": 30.1
+     },
+     {
+      "t": 1400,
+      "hunger": 0.062,
+      "thirst": 0.002,
+      "temperature": 36.913,
+      "energy": 0.649,
+      "fatigue": 0.351,
+      "health": 1,
+      "meals": 36,
+      "moved": 34.9
+     },
+     {
+      "t": 1600,
+      "hunger": 0.082,
+      "thirst": 0.024,
+      "temperature": 36.961,
+      "energy": 0.617,
+      "fatigue": 0.383,
+      "health": 1,
+      "meals": 38,
+      "moved": 39.5
+     },
+     {
+      "t": 1800,
+      "hunger": 0.102,
+      "thirst": 0.054,
+      "temperature": 36.885,
+      "energy": 0.609,
+      "fatigue": 0.391,
+      "health": 1,
+      "meals": 38,
+      "moved": 43.5
+     },
+     {
+      "t": 2000,
+      "hunger": 0.122,
+      "thirst": 0.084,
+      "temperature": 36.999,
+      "energy": 0.56,
+      "fatigue": 0.44,
+      "health": 1,
+      "meals": 38,
+      "moved": 48.4
+     },
+     {
+      "t": 2200,
+      "hunger": 0.142,
+      "thirst": 0.114,
+      "temperature": 37.113,
+      "energy": 0.527,
+      "fatigue": 0.473,
+      "health": 1,
+      "meals": 38,
+      "moved": 53
+     },
+     {
+      "t": 2400,
+      "hunger": 0.162,
+      "thirst": 0.144,
+      "temperature": 37.025,
+      "energy": 0.485,
+      "fatigue": 0.515,
+      "health": 1,
+      "meals": 38,
+      "moved": 57.1
+     }
+    ],
+    "Kin-A2": [
+     {
+      "t": 1,
+      "hunger": 0.85,
+      "thirst": 0.1,
+      "temperature": 37.002,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 0,
+      "moved": 0
+     },
+     {
+      "t": 200,
+      "hunger": 0.005,
+      "thirst": 0.13,
+      "temperature": 37.242,
+      "energy": 0.924,
+      "fatigue": 0.076,
+      "health": 1,
+      "meals": 4,
+      "moved": 6
+     },
+     {
+      "t": 400,
+      "hunger": 0.025,
+      "thirst": 0.16,
+      "temperature": 37.197,
+      "energy": 0.892,
+      "fatigue": 0.109,
+      "health": 1,
+      "meals": 4,
+      "moved": 10
+     },
+     {
+      "t": 600,
+      "hunger": 0.019,
+      "thirst": 0.19,
+      "temperature": 37.314,
+      "energy": 0.858,
+      "fatigue": 0.142,
+      "health": 1,
+      "meals": 5,
+      "moved": 13.6
+     },
+     {
+      "t": 800,
+      "hunger": 0.04,
+      "thirst": 0.22,
+      "temperature": 37.14,
+      "energy": 0.826,
+      "fatigue": 0.174,
+      "health": 1,
+      "meals": 5,
+      "moved": 18.4
+     },
+     {
+      "t": 1000,
+      "hunger": 0.019,
+      "thirst": 0.018,
+      "temperature": 37.108,
+      "energy": 0.733,
+      "fatigue": 0.267,
+      "health": 1,
+      "meals": 7,
+      "moved": 25.7
+     },
+     {
+      "t": 1200,
+      "hunger": 0.039,
+      "thirst": 0.048,
+      "temperature": 37.151,
+      "energy": 0.68,
+      "fatigue": 0.32,
+      "health": 1,
+      "meals": 7,
+      "moved": 30.4
+     },
+     {
+      "t": 1400,
+      "hunger": 0.059,
+      "thirst": 0.078,
+      "temperature": 36.914,
+      "energy": 0.629,
+      "fatigue": 0.371,
+      "health": 1,
+      "meals": 7,
+      "moved": 35.2
+     },
+     {
+      "t": 1600,
+      "hunger": 0.079,
+      "thirst": 0.108,
+      "temperature": 36.961,
+      "energy": 0.596,
+      "fatigue": 0.404,
+      "health": 1,
+      "meals": 7,
+      "moved": 39.8
+     },
+     {
+      "t": 1800,
+      "hunger": 0.099,
+      "thirst": 0.138,
+      "temperature": 36.885,
+      "energy": 0.589,
+      "fatigue": 0.411,
+      "health": 1,
+      "meals": 7,
+      "moved": 43.8
+     },
+     {
+      "t": 2000,
+      "hunger": 0.119,
+      "thirst": 0.168,
+      "temperature": 36.999,
+      "energy": 0.539,
+      "fatigue": 0.461,
+      "health": 1,
+      "meals": 7,
+      "moved": 48.7
+     },
+     {
+      "t": 2200,
+      "hunger": 0.139,
+      "thirst": 0.198,
+      "temperature": 37.113,
+      "energy": 0.506,
+      "fatigue": 0.494,
+      "health": 1,
+      "meals": 7,
+      "moved": 53.3
+     },
+     {
+      "t": 2400,
+      "hunger": 0.159,
+      "thirst": 0.006,
+      "temperature": 37.029,
+      "energy": 0.458,
+      "fatigue": 0.542,
+      "health": 1,
+      "meals": 8,
+      "moved": 57.8
+     }
+    ],
+    "Fern-F": [
+     {
+      "t": 1,
+      "hunger": 0.85,
+      "thirst": 0.1,
+      "temperature": 37.003,
+      "energy": 0.999,
+      "fatigue": 0.001,
+      "health": 1,
+      "meals": 0,
+      "moved": 0.1
+     },
+     {
+      "t": 200,
+      "hunger": 0.002,
+      "thirst": 0.13,
+      "temperature": 37.237,
+      "energy": 0.938,
+      "fatigue": 0.063,
+      "health": 1,
+      "meals": 9,
+      "moved": 4
+     },
+     {
+      "t": 400,
+      "hunger": 0.003,
+      "thirst": 0.16,
+      "temperature": 37.195,
+      "energy": 0.905,
+      "fatigue": 0.095,
+      "health": 1,
+      "meals": 15,
+      "moved": 5.7
+     },
+     {
+      "t": 600,
+      "hunger": 0.004,
+      "thirst": 0.19,
+      "temperature": 37.313,
+      "energy": 0.872,
+      "fatigue": 0.129,
+      "health": 1,
+      "meals": 20,
+      "moved": 9
+     },
+     {
+      "t": 800,
+      "hunger": 0,
+      "thirst": 0.22,
+      "temperature": 37.139,
+      "energy": 0.84,
+      "fatigue": 0.161,
+      "health": 1,
+      "meals": 23,
+      "moved": 13.8
+     },
+     {
+      "t": 1000,
+      "hunger": 0.02,
+      "thirst": 0.019,
+      "temperature": 37.103,
+      "energy": 0.778,
+      "fatigue": 0.222,
+      "health": 1,
+      "meals": 30,
+      "moved": 20.2
+     },
+     {
+      "t": 1200,
+      "hunger": 0.04,
+      "thirst": 0.019,
+      "temperature": 37.149,
+      "energy": 0.725,
+      "fatigue": 0.275,
+      "health": 1,
+      "meals": 31,
+      "moved": 24.9
+     },
+     {
+      "t": 1400,
+      "hunger": 0.06,
+      "thirst": 0.049,
+      "temperature": 36.913,
+      "energy": 0.674,
+      "fatigue": 0.326,
+      "health": 1,
+      "meals": 31,
+      "moved": 29.7
+     },
+     {
+      "t": 1600,
+      "hunger": 0.08,
+      "thirst": 0.079,
+      "temperature": 36.961,
+      "energy": 0.641,
+      "fatigue": 0.359,
+      "health": 1,
+      "meals": 31,
+      "moved": 34.3
+     },
+     {
+      "t": 1800,
+      "hunger": 0.1,
+      "thirst": 0.109,
+      "temperature": 36.885,
+      "energy": 0.633,
+      "fatigue": 0.367,
+      "health": 1,
+      "meals": 31,
+      "moved": 38.3
+     },
+     {
+      "t": 2000,
+      "hunger": 0.12,
+      "thirst": 0.139,
+      "temperature": 36.999,
+      "energy": 0.584,
+      "fatigue": 0.416,
+      "health": 1,
+      "meals": 31,
+      "moved": 43.2
+     },
+     {
+      "t": 2200,
+      "hunger": 0.14,
+      "thirst": 0.169,
+      "temperature": 37.113,
+      "energy": 0.551,
+      "fatigue": 0.449,
+      "health": 1,
+      "meals": 31,
+      "moved": 47.8
+     },
+     {
+      "t": 2400,
+      "hunger": 0.16,
+      "thirst": 0.199,
+      "temperature": 37.025,
+      "energy": 0.51,
+      "fatigue": 0.49,
+      "health": 1,
+      "meals": 31,
+      "moved": 51.9
+     }
+    ],
+    "Deer-F": [
+     {
+      "t": 1,
+      "hunger": 0.1,
+      "thirst": 0.1,
+      "temperature": 37.003,
+      "energy": 0.999,
+      "fatigue": 0.001,
+      "health": 1,
+      "meals": 0,
+      "moved": 0.1
+     },
+     {
+      "t": 200,
+      "hunger": 0.12,
+      "thirst": 0.13,
+      "temperature": 37.329,
+      "energy": 0.758,
+      "fatigue": 0.242,
+      "health": 1,
+      "meals": 0,
+      "moved": 19.2
+     },
+     {
+      "t": 400,
+      "hunger": 0.14,
+      "thirst": 0.16,
+      "temperature": 37.329,
+      "energy": 0.516,
+      "fatigue": 0.484,
+      "health": 1,
+      "meals": 0,
+      "moved": 38.4
+     },
+     {
+      "t": 600,
+      "hunger": 0.16,
+      "thirst": 0.19,
+      "temperature": 37.464,
+      "energy": 0.275,
+      "fatigue": 0.725,
+      "health": 1,
+      "meals": 0,
+      "moved": 57.5
+     },
+     {
+      "t": 800,
+      "hunger": 0.18,
+      "thirst": 0.22,
+      "temperature": 37.29,
+      "energy": 0.033,
+      "fatigue": 0.967,
+      "health": 1,
+      "meals": 0,
+      "moved": 76.7
+     },
+     {
+      "t": 1000,
+      "hunger": 0.2,
+      "thirst": 0.25,
+      "temperature": 37.247,
+      "energy": 0,
+      "fatigue": 1,
+      "health": 0.312,
+      "meals": 0,
+      "moved": 95.9
+     },
+     {
+      "t": 1200,
+      "hunger": 0.208,
+      "thirst": 0.262,
+      "temperature": 37.292,
+      "energy": 0,
+      "fatigue": 1,
+      "health": 0,
+      "meals": 0,
+      "moved": 103.4
+     },
+     {
+      "t": 1400,
+      "hunger": 0.208,
+      "thirst": 0.262,
+      "temperature": 37.292,
+      "energy": 0,
+      "fatigue": 1,
+      "health": 0,
+      "meals": 0,
+      "moved": 103.4
+     },
+     {
+      "t": 1600,
+      "hunger": 0.208,
+      "thirst": 0.262,
+      "temperature": 37.292,
+      "energy": 0,
+      "fatigue": 1,
+      "health": 0,
+      "meals": 0,
+      "moved": 103.4
+     },
+     {
+      "t": 1800,
+      "hunger": 0.208,
+      "thirst": 0.262,
+      "temperature": 37.292,
+      "energy": 0,
+      "fatigue": 1,
+      "health": 0,
+      "meals": 0,
+      "moved": 103.4
+     },
+     {
+      "t": 2000,
+      "hunger": 0.208,
+      "thirst": 0.262,
+      "temperature": 37.292,
+      "energy": 0,
+      "fatigue": 1,
+      "health": 0,
+      "meals": 0,
+      "moved": 103.4
+     },
+     {
+      "t": 2200,
+      "hunger": 0.208,
+      "thirst": 0.262,
+      "temperature": 37.292,
+      "energy": 0,
+      "fatigue": 1,
+      "health": 0,
+      "meals": 0,
+      "moved": 103.4
+     },
+     {
+      "t": 2400,
+      "hunger": 0.208,
+      "thirst": 0.262,
+      "temperature": 37.292,
+      "energy": 0,
+      "fatigue": 1,
+      "health": 0,
+      "meals": 0,
+      "moved": 103.4
+     }
+    ],
+    "Kin-B1": [
+     {
+      "t": 1,
+      "hunger": 0.85,
+      "thirst": 0.1,
+      "temperature": 37.002,
+      "energy": 1,
+      "fatigue": 0,
+      "health": 1,
+      "meals": 0,
+      "moved": 0
+     },
+     {
+      "t": 200,
+      "hunger": 0.005,
+      "thirst": 0.13,
+      "temperature": 37.239,
+      "energy": 0.934,
+      "fatigue": 0.067,
+      "health": 1,
+      "meals": 6,
+      "moved": 5.2
+     },
+     {
+      "t": 400,
+      "hunger": 0.015,
+      "thirst": 0.16,
+      "temperature": 37.196,
+      "energy": 0.901,
+      "fatigue": 0.099,
+      "health": 1,
+      "meals": 7,
+      "moved": 9.2
+     },
+     {
+      "t": 600,
+      "hunger": 0.035,
+      "thirst": 0.19,
+      "temperature": 37.313,
+      "energy": 0.868,
+      "fatigue": 0.133,
+      "health": 1,
+      "meals": 7,
+      "moved": 12.8
+     },
+     {
+      "t": 800,
+      "hunger": 0.055,
+      "thirst": 0.22,
+      "temperature": 37.139,
+      "energy": 0.836,
+      "fatigue": 0.165,
+      "health": 1,
+      "meals": 7,
+      "moved": 17.6
+     },
+     {
+      "t": 1000,
+      "hunger": 0.018,
+      "thirst": 0.001,
+      "temperature": 37.111,
+      "energy": 0.737,
+      "fatigue": 0.263,
+      "health": 1,
+      "meals": 15,
+      "moved": 25.5
+     },
+     {
+      "t": 1200,
+      "hunger": 0.038,
+      "thirst": 0.024,
+      "temperature": 37.152,
+      "energy": 0.684,
+      "fatigue": 0.316,
+      "health": 1,
+      "meals": 16,
+      "moved": 30.2
+     },
+     {
+      "t": 1400,
+      "hunger": 0.058,
+      "thirst": 0.054,
+      "temperature": 36.914,
+      "energy": 0.633,
+      "fatigue": 0.367,
+      "health": 1,
+      "meals": 16,
+      "moved": 35
+     },
+     {
+      "t": 1600,
+      "hunger": 0.078,
+      "thirst": 0.084,
+      "temperature": 36.961,
+      "energy": 0.6,
+      "fatigue": 0.4,
+      "health": 1,
+      "meals": 16,
+      "moved": 39.6
+     },
+     {
+      "t": 1800,
+      "hunger": 0.098,
+      "thirst": 0.114,
+      "temperature": 36.885,
+      "energy": 0.592,
+      "fatigue": 0.408,
+      "health": 1,
+      "meals": 16,
+      "moved": 43.6
+     },
+     {
+      "t": 2000,
+      "hunger": 0.118,
+      "thirst": 0.144,
+      "temperature": 36.999,
+      "energy": 0.543,
+      "fatigue": 0.457,
+      "health": 1,
+      "meals": 16,
+      "moved": 48.5
+     },
+     {
+      "t": 2200,
+      "hunger": 0.138,
+      "thirst": 0.174,
+      "temperature": 37.113,
+      "energy": 0.51,
+      "fatigue": 0.49,
+      "health": 1,
+      "meals": 16,
+      "moved": 53.1
+     },
+     {
+      "t": 2400,
+      "hunger": 0.158,
+      "thirst": 0.204,
+      "temperature": 37.025,
+      "energy": 0.469,
+      "fatigue": 0.531,
+      "health": 1,
+      "meals": 16,
+      "moved": 57.2
+     }
+    ],
+    "Kin-B2": [
+     {
+      "t": 1,
+      "hunger": 0.85,
+      "thirst": 0.1,
+      "temperature": 37.003,
+      "energy": 0.999,
+      "fatigue": 0.001,
+      "health": 1,
+      "meals": 0,
+      "moved": 0.1
+     },
+     {
+      "t": 200,
+      "hunger": 0.004,
+      "thirst": 0.014,
+      "temperature": 37.271,
+      "energy": 0.857,
+      "fatigue": 0.143,
+      "health": 1,
+      "meals": 5,
+      "moved": 10.7
+     },
+     {
+      "t": 400,
+      "hunger": 0.024,
+      "thirst": 0.044,
+      "temperature": 37.208,
+      "energy": 0.825,
+      "fatigue": 0.176,
+      "health": 1,
+      "meals": 5,
+      "moved": 14.7
+     },
+     {
+      "t": 600,
+      "hunger": 0.044,
+      "thirst": 0.074,
+      "temperature": 37.318,
+      "energy": 0.791,
+      "fatigue": 0.209,
+      "health": 1,
+      "meals": 5,
+      "moved": 18.3
+     },
+     {
+      "t": 800,
+      "hunger": 0.064,
+      "thirst": 0.104,
+      "temperature": 37.141,
+      "energy": 0.759,
+      "fatigue": 0.241,
+      "health": 1,
+      "meals": 5,
+      "moved": 23.1
+     },
+     {
+      "t": 1000,
+      "hunger": 0.002,
+      "thirst": 0.134,
+      "temperature": 37.092,
+      "energy": 0.728,
+      "fatigue": 0.272,
+      "health": 1,
+      "meals": 9,
+      "moved": 27
+     },
+     {
+      "t": 1200,
+      "hunger": 0.021,
+      "thirst": 0.164,
+      "temperature": 37.145,
+      "energy": 0.675,
+      "fatigue": 0.325,
+      "health": 1,
+      "meals": 9,
+      "moved": 31.7
+     },
+     {
+      "t": 1400,
+      "hunger": 0.042,
+      "thirst": 0.194,
+      "temperature": 36.912,
+      "energy": 0.623,
+      "fatigue": 0.377,
+      "health": 1,
+      "meals": 9,
+      "moved": 36.5
+     },
+     {
+      "t": 1600,
+      "hunger": 0.062,
+      "thirst": 0.224,
+      "temperature": 36.983,
+      "energy": 0.562,
+      "fatigue": 0.438,
+      "health": 1,
+      "meals": 9,
+      "moved": 43.4
+     },
+     {
+      "t": 1800,
+      "hunger": 0.082,
+      "thirst": 0.012,
+      "temperature": 36.898,
+      "energy": 0.533,
+      "fatigue": 0.467,
+      "health": 1,
+      "meals": 15,
+      "moved": 48.7
+     },
+     {
+      "t": 2000,
+      "hunger": 0.102,
+      "thirst": 0.042,
+      "temperature": 37.004,
+      "energy": 0.484,
+      "fatigue": 0.516,
+      "health": 1,
+      "meals": 15,
+      "moved": 53.6
+     },
+     {
+      "t": 2200,
+      "hunger": 0.122,
+      "thirst": 0.072,
+      "temperature": 37.115,
+      "energy": 0.451,
+      "fatigue": 0.549,
+      "health": 1,
+      "meals": 15,
+      "moved": 58.2
+     },
+     {
+      "t": 2400,
+      "hunger": 0.142,
+      "thirst": 0.102,
+      "temperature": 37.026,
+      "energy": 0.41,
+      "fatigue": 0.59,
+      "health": 1,
+      "meals": 15,
+      "moved": 62.3
+     }
+    ]
+   },
+   "actions": {
+    "Nova": {
+     "move": 2400
+    },
+    "Fern-E": {
+     "move": 321,
+     "stop": 299,
+     "consume": 27,
+     "left": 706,
+     "right": 275,
+     "rest": 234,
+     "retreat": 254,
+     "interact": 280,
+     "drink": 4
+    },
+    "Deer-E": {
+     "move": 2356,
+     "right": 44
+    },
+    "Kin-C1": {
+     "left": 379,
+     "move": 623,
+     "stop": 171,
+     "retreat": 580,
+     "right": 132,
+     "interact": 131,
+     "drink": 26,
+     "consume": 5,
+     "rest": 353
+    },
+    "Kin-C2": {
+     "move": 629,
+     "left": 316,
+     "right": 132,
+     "stop": 177,
+     "drink": 30,
+     "retreat": 606,
+     "consume": 4,
+     "rest": 378,
+     "interact": 128
+    },
+    "Kin-A1": {
+     "move": 313,
+     "stop": 298,
+     "consume": 16,
+     "left": 687,
+     "retreat": 259,
+     "rest": 239,
+     "interact": 285,
+     "right": 281,
+     "drink": 22
+    },
+    "Kin-A2": {
+     "right": 285,
+     "move": 327,
+     "left": 744,
+     "stop": 272,
+     "consume": 6,
+     "retreat": 253,
+     "rest": 232,
+     "interact": 279,
+     "drink": 2
+    },
+    "Fern-F": {
+     "move": 299,
+     "stop": 298,
+     "consume": 26,
+     "left": 708,
+     "right": 278,
+     "rest": 242,
+     "retreat": 257,
+     "interact": 287,
+     "drink": 5
+    },
+    "Deer-F": {
+     "move": 2356,
+     "right": 44
+    },
+    "Kin-B1": {
+     "left": 737,
+     "move": 320,
+     "stop": 276,
+     "consume": 10,
+     "right": 280,
+     "rest": 234,
+     "retreat": 255,
+     "interact": 282,
+     "drink": 6
+    },
+    "Kin-B2": {
+     "move": 377,
+     "left": 721,
+     "right": 279,
+     "consume": 6,
+     "interact": 274,
+     "stop": 258,
+     "retreat": 246,
+     "rest": 230,
+     "drink": 9
+    }
+   },
+   "deathsAt": {
+    "Deer-E": 1078,
+    "Deer-F": 1078
+   },
+   "survivors": [
+    "Fern-E",
+    "Deer-E",
+    "Kin-C1",
+    "Kin-C2",
+    "Nova",
+    "Kin-A1",
+    "Kin-A2",
+    "Fern-F",
+    "Deer-F",
+    "Kin-B1",
+    "Kin-B2"
+   ],
+   "actorStepsInDeepWater": 1420,
+   "deepWaterBy": {
+    "Nova": 1420
+   },
+   "stressTicks": {
+    "Nova": {
+     "hunger": 0,
+     "thirst": 0,
+     "energy": 0,
+     "temperature": 0,
+     "firstStress": null,
+     "maxTempDev": 0
+    },
+    "Fern-E": {
+     "hunger": 0,
+     "thirst": 0,
+     "energy": 0,
+     "temperature": 0,
+     "firstStress": null,
+     "maxTempDev": 0.314
+    },
+    "Deer-E": {
+     "hunger": 0,
+     "thirst": 0,
+     "energy": 250,
+     "temperature": 0,
+     "firstStress": {
+      "t": 828,
+      "causes": [
+       "energy"
+      ]
+     },
+     "maxTempDev": 0.466
+    },
+    "Kin-C1": {
+     "hunger": 0,
+     "thirst": 0,
+     "energy": 186,
+     "temperature": 0,
+     "firstStress": {
+      "t": 874,
+      "causes": [
+       "energy"
+      ]
+     },
+     "maxTempDev": 0.451
+    },
+    "Kin-C2": {
+     "hunger": 0,
+     "thirst": 0,
+     "energy": 166,
+     "temperature": 0,
+     "firstStress": {
+      "t": 840,
+      "causes": [
+       "energy"
+      ]
+     },
+     "maxTempDev": 0.466
+    },
+    "Kin-A1": {
+     "hunger": 0,
+     "thirst": 0,
+     "energy": 0,
+     "temperature": 0,
+     "firstStress": null,
+     "maxTempDev": 0.315
+    },
+    "Kin-A2": {
+     "hunger": 0,
+     "thirst": 0,
+     "energy": 0,
+     "temperature": 0,
+     "firstStress": null,
+     "maxTempDev": 0.314
+    },
+    "Fern-F": {
+     "hunger": 0,
+     "thirst": 0,
+     "energy": 0,
+     "temperature": 0,
+     "firstStress": null,
+     "maxTempDev": 0.314
+    },
+    "Deer-F": {
+     "hunger": 0,
+     "thirst": 0,
+     "energy": 250,
+     "temperature": 0,
+     "firstStress": {
+      "t": 828,
+      "causes": [
+       "energy"
+      ]
+     },
+     "maxTempDev": 0.466
+    },
+    "Kin-B1": {
+     "hunger": 0,
+     "thirst": 0,
+     "energy": 0,
+     "temperature": 0,
+     "firstStress": null,
+     "maxTempDev": 0.314
+    },
+    "Kin-B2": {
+     "hunger": 0,
+     "thirst": 0,
+     "energy": 0,
+     "temperature": 0,
+     "firstStress": null,
+     "maxTempDev": 0.318
+    }
+   },
+   "wildlife": {
+    "ibex": {
+     "states": {
+      "rest": 8968,
+      "walk": 8243,
+      "graze": 4148
+     },
+     "energyMin": 0.6,
+     "energyMax": 1,
+     "entities": 11
+    },
+    "finch": {
+     "states": {
+      "perch": 3488,
+      "takeoff": 187,
+      "flap": 4910,
+      "glide": 5615,
+      "soar": 2397,
+      "land": 203
+     },
+     "energyMin": 0.05,
+     "energyMax": 0.958,
+     "entities": 7
+    },
+    "chough": {
+     "states": {
+      "nest": 475,
+      "takeoff": 241,
+      "flap": 1789,
+      "soar": 1553,
+      "glide": 3693,
+      "land": 593,
+      "rest": 1256
+     },
+     "energyMin": 0.05,
+     "energyMax": 0.957,
+     "entities": 4
+    },
+    "gull": {
+     "states": {
+      "rest": 2162,
+      "takeoff": 247,
+      "flap": 1486,
+      "soar": 2035,
+      "glide": 5548,
+      "land": 328,
+      "nest": 194
+     },
+     "energyMin": 0.167,
+     "energyMax": 0.957,
+     "entities": 5
+    },
+    "hare": {
+     "states": {
+      "rest": 6708,
+      "walk": 7414,
+      "graze": 5198
+     },
+     "energyMin": 0.582,
+     "energyMax": 1,
+     "entities": 21
+    }
+   },
+   "wildlifeAtEnd": 28,
+   "faunaDeaths": 20,
+   "lifeDeaths": null,
+   "lifeBirths": null,
+   "stock": [
+    {
+     "t": 50,
+     "stock": "E:1/0 W:0/3 N:3/3 S:3/3 F:1/3 B:0/3"
+    },
+    {
+     "t": 250,
+     "stock": "E:1/0 W:3/3 N:3/3 S:3/3 F:1/3 B:2/3"
+    },
+    {
+     "t": 450,
+     "stock": "E:1/1 W:1/3 N:3/3 S:3/3 F:1/3 B:3/3"
+    },
+    {
+     "t": 650,
+     "stock": "E:2/1 W:0/3 N:3/3 S:3/3 F:2/3 B:3/3"
+    },
+    {
+     "t": 850,
+     "stock": "E:1/0 W:1/2 N:3/3 S:3/3 F:1/3 B:1/3"
+    },
+    {
+     "t": 1050,
+     "stock": "E:2/1 W:3/1 N:3/3 S:3/3 F:3/3 B:2/1"
+    },
+    {
+     "t": 1250,
+     "stock": "E:0/3 W:3/1 N:3/3 S:3/3 F:3/3 B:3/3"
+    },
+    {
+     "t": 1450,
+     "stock": "E:2/3 W:3/0 N:3/3 S:3/3 F:3/3 B:3/3"
+    },
+    {
+     "t": 1650,
+     "stock": "E:3/3 W:3/3 N:3/3 S:3/3 F:3/3 B:3/3"
+    },
+    {
+     "t": 1850,
+     "stock": "E:3/1 W:3/3 N:3/3 S:3/3 F:3/3 B:3/3"
+    },
+    {
+     "t": 2050,
+     "stock": "E:3/0 W:3/3 N:3/3 S:3/3 F:3/3 B:3/3"
+    },
+    {
+     "t": 2250,
+     "stock": "E:3/2 W:3/3 N:3/3 S:3/3 F:3/3 B:3/3"
+    }
+   ],
+   "wallS": 20.42
+  },
+  "competition": {
+   "setup": "two grazers on E plant patch, stock 1, hunger 0.9",
+   "seq": [
+    {
+     "t": 1,
+     "stock": 0,
+     "meals": [
+      "Deer-E:1:consume",
+      "Deer-F:0:rest"
+     ]
+    },
+    {
+     "t": 2,
+     "stock": 0,
+     "meals": [
+      "Deer-E:1:rest",
+      "Deer-F:0:rest"
+     ]
+    },
+    {
+     "t": 3,
+     "stock": 0,
+     "meals": [
+      "Deer-F:0:rest",
+      "Deer-E:1:rest"
+     ]
+    }
+   ]
+  },
+  "regrowth": [
+   {
+    "tick": 30,
+    "stock": 1,
+    "growthTicks": 30
+   },
+   {
+    "tick": 54,
+    "stock": 0,
+    "growthTicks": 30
+   },
+   {
+    "tick": 90,
+    "stock": 1,
+    "growthTicks": 30
+   }
+  ]
+ },
+ "census": {
+  "natural5": {
+   "bytes": 17860,
+   "life": false,
+   "fauna": true,
+   "actors": [
+    {
+     "id": "Nova",
+     "region": "E",
+     "policy": "orbit",
+     "brain": false,
+     "vitals": {
+      "hunger": 0.1,
+      "thirst": 0.1,
+      "fatigue": 0,
+      "energy": 1,
+      "temperature": 37,
+      "health": 1
+     }
+    },
+    {
+     "id": "Fern-E",
+     "region": "E",
+     "policy": "pinned-rl",
+     "brain": true,
+     "vitals": {
+      "hunger": 0.85,
+      "thirst": 0.1,
+      "fatigue": 0,
+      "energy": 1,
+      "temperature": 37,
+      "health": 1
+     }
+    },
+    {
+     "id": "Deer-E",
+     "region": "E",
+     "policy": "grazer",
+     "brain": false,
+     "vitals": {
+      "hunger": 0.1,
+      "thirst": 0.1,
+      "fatigue": 0,
+      "energy": 1,
+      "temperature": 37,
+      "health": 1
+     }
+    },
+    {
+     "id": "Kin-C1",
+     "region": "E",
+     "policy": "pinned-rl",
+     "brain": true,
+     "vitals": {
+      "hunger": 0.85,
+      "thirst": 0.1,
+      "fatigue": 0,
+      "energy": 1,
+      "temperature": 37,
+      "health": 1
+     }
+    },
+    {
+     "id": "Kin-C2",
+     "region": "E",
+     "policy": "pinned-rl",
+     "brain": true,
+     "vitals": {
+      "hunger": 0.85,
+      "thirst": 0.1,
+      "fatigue": 0,
+      "energy": 1,
+      "temperature": 37,
+      "health": 1
+     }
+    },
+    {
+     "id": "Kin-A1",
+     "region": "W",
+     "policy": "pinned-rl",
+     "brain": true,
+     "vitals": {
+      "hunger": 0.85,
+      "thirst": 0.1,
+      "fatigue": 0,
+      "energy": 1,
+      "temperature": 37,
+      "health": 1
+     }
+    },
+    {
+     "id": "Kin-A2",
+     "region": "W",
+     "policy": "pinned-rl",
+     "brain": true,
+     "vitals": {
+      "hunger": 0.85,
+      "thirst": 0.1,
+      "fatigue": 0,
+      "energy": 1,
+      "temperature": 37,
+      "health": 1
+     }
+    },
+    {
+     "id": "Fern-F",
+     "region": "F",
+     "policy": "pinned-rl",
+     "brain": true,
+     "vitals": {
+      "hunger": 0.85,
+      "thirst": 0.1,
+      "fatigue": 0,
+      "energy": 1,
+      "temperature": 37,
+      "health": 1
+     }
+    },
+    {
+     "id": "Deer-F",
+     "region": "F",
+     "policy": "grazer",
+     "brain": false,
+     "vitals": {
+      "hunger": 0.1,
+      "thirst": 0.1,
+      "fatigue": 0,
+      "energy": 1,
+      "temperature": 37,
+      "health": 1
+     }
+    },
+    {
+     "id": "Kin-B1",
+     "region": "B",
+     "policy": "pinned-rl",
+     "brain": true,
+     "vitals": {
+      "hunger": 0.85,
+      "thirst": 0.1,
+      "fatigue": 0,
+      "energy": 1,
+      "temperature": 37,
+      "health": 1
+     }
+    },
+    {
+     "id": "Kin-B2",
+     "region": "B",
+     "policy": "pinned-rl",
+     "brain": true,
+     "vitals": {
+      "hunger": 0.85,
+      "thirst": 0.1,
+      "fatigue": 0,
+      "energy": 1,
+      "temperature": 37,
+      "health": 1
+     }
+    }
+   ],
+   "wildlife": {
+    "ibex": 6,
+    "finch": 7,
+    "chough": 4,
+    "gull": 5,
+    "hare": 7
+   },
+   "patches": [
+    {
+     "region": "E",
+     "patches": [
+      {
+       "kind": "plant",
+       "stock": 3
+      },
+      {
+       "kind": "water",
+       "stock": 3
+      }
+     ]
+    },
+    {
+     "region": "W",
+     "patches": [
+      {
+       "kind": "plant",
+       "stock": 3
+      },
+      {
+       "kind": "water",
+       "stock": 3
+      }
+     ]
+    },
+    {
+     "region": "N",
+     "patches": [
+      {
+       "kind": "plant",
+       "stock": 3
+      },
+      {
+       "kind": "water",
+       "stock": 3
+      }
+     ]
+    },
+    {
+     "region": "S",
+     "patches": [
+      {
+       "kind": "plant",
+       "stock": 3
+      },
+      {
+       "kind": "water",
+       "stock": 3
+      }
+     ]
+    },
+    {
+     "region": "F",
+     "patches": [
+      {
+       "kind": "plant",
+       "stock": 3
+      },
+      {
+       "kind": "water",
+       "stock": 3
+      }
+     ]
+    },
+    {
+     "region": "B",
+     "patches": [
+      {
+       "kind": "plant",
+       "stock": 3
+      },
+      {
+       "kind": "water",
+       "stock": 3
+      }
+     ]
+    }
+   ],
+   "stores": 0
+  },
+  "natural5+ecology": {
+   "bytes": 19286,
+   "life": true,
+   "fauna": true,
+   "actors": [
+    {
+     "id": "Nova",
+     "region": "E",
+     "policy": "orbit",
+     "brain": false,
+     "vitals": {
+      "hunger": 0.1,
+      "thirst": 0.1,
+      "fatigue": 0,
+      "energy": 1,
+      "temperature": 37,
+      "health": 1
+     }
+    },
+    {
+     "id": "Fern-E",
+     "region": "E",
+     "policy": "pinned-rl",
+     "brain": true,
+     "vitals": {
+      "hunger": 0.85,
+      "thirst": 0.1,
+      "fatigue": 0,
+      "energy": 1,
+      "temperature": 37,
+      "health": 1
+     }
+    },
+    {
+     "id": "Deer-E",
+     "region": "E",
+     "policy": "grazer",
+     "brain": false,
+     "vitals": {
+      "hunger": 0.7,
+      "thirst": 0.1,
+      "fatigue": 0,
+      "energy": 1,
+      "temperature": 37,
+      "health": 1
+     }
+    },
+    {
+     "id": "Kin-C1",
+     "region": "E",
+     "policy": "pinned-rl",
+     "brain": true,
+     "vitals": {
+      "hunger": 0.85,
+      "thirst": 0.1,
+      "fatigue": 0,
+      "energy": 1,
+      "temperature": 37,
+      "health": 1
+     }
+    },
+    {
+     "id": "Kin-C2",
+     "region": "E",
+     "policy": "pinned-rl",
+     "brain": true,
+     "vitals": {
+      "hunger": 0.85,
+      "thirst": 0.1,
+      "fatigue": 0,
+      "energy": 1,
+      "temperature": 37,
+      "health": 1
+     }
+    },
+    {
+     "id": "Kin-A1",
+     "region": "W",
+     "policy": "pinned-rl",
+     "brain": true,
+     "vitals": {
+      "hunger": 0.85,
+      "thirst": 0.1,
+      "fatigue": 0,
+      "energy": 1,
+      "temperature": 37,
+      "health": 1
+     }
+    },
+    {
+     "id": "Kin-A2",
+     "region": "W",
+     "policy": "pinned-rl",
+     "brain": true,
+     "vitals": {
+      "hunger": 0.85,
+      "thirst": 0.1,
+      "fatigue": 0,
+      "energy": 1,
+      "temperature": 37,
+      "health": 1
+     }
+    },
+    {
+     "id": "Fern-F",
+     "region": "F",
+     "policy": "pinned-rl",
+     "brain": true,
+     "vitals": {
+      "hunger": 0.85,
+      "thirst": 0.1,
+      "fatigue": 0,
+      "energy": 1,
+      "temperature": 37,
+      "health": 1
+     }
+    },
+    {
+     "id": "Deer-F",
+     "region": "F",
+     "policy": "grazer",
+     "brain": false,
+     "vitals": {
+      "hunger": 0.7,
+      "thirst": 0.1,
+      "fatigue": 0,
+      "energy": 1,
+      "temperature": 37,
+      "health": 1
+     }
+    },
+    {
+     "id": "Kin-B1",
+     "region": "B",
+     "policy": "pinned-rl",
+     "brain": true,
+     "vitals": {
+      "hunger": 0.85,
+      "thirst": 0.1,
+      "fatigue": 0,
+      "energy": 1,
+      "temperature": 37,
+      "health": 1
+     }
+    },
+    {
+     "id": "Kin-B2",
+     "region": "B",
+     "policy": "pinned-rl",
+     "brain": true,
+     "vitals": {
+      "hunger": 0.85,
+      "thirst": 0.1,
+      "fatigue": 0,
+      "energy": 1,
+      "temperature": 37,
+      "health": 1
+     }
+    }
+   ],
+   "wildlife": {
+    "ibex": 6,
+    "finch": 7,
+    "chough": 4,
+    "gull": 5,
+    "hare": 7
+   },
+   "patches": [
+    {
+     "region": "E",
+     "patches": [
+      {
+       "kind": "plant",
+       "stock": 3
+      },
+      {
+       "kind": "water",
+       "stock": 3
+      }
+     ]
+    },
+    {
+     "region": "W",
+     "patches": [
+      {
+       "kind": "plant",
+       "stock": 1
+      },
+      {
+       "kind": "water",
+       "stock": 3
+      }
+     ]
+    },
+    {
+     "region": "N",
+     "patches": [
+      {
+       "kind": "plant",
+       "stock": 3
+      },
+      {
+       "kind": "water",
+       "stock": 3
+      }
+     ]
+    },
+    {
+     "region": "S",
+     "patches": [
+      {
+       "kind": "plant",
+       "stock": 1
+      },
+      {
+       "kind": "water",
+       "stock": 3
+      }
+     ]
+    },
+    {
+     "region": "F",
+     "patches": [
+      {
+       "kind": "plant",
+       "stock": 3
+      },
+      {
+       "kind": "water",
+       "stock": 3
+      }
+     ]
+    },
+    {
+     "region": "B",
+     "patches": [
+      {
+       "kind": "plant",
+       "stock": 3
+      },
+      {
+       "kind": "water",
+       "stock": 3
+      }
+     ]
+    }
+   ],
+   "stores": 0
+  },
+  "natural6": {
+   "bytes": 18296,
+   "life": false,
+   "fauna": true,
+   "actors": [
+    {
+     "id": "Nova",
+     "region": "E",
+     "policy": "orbit",
+     "brain": false,
+     "vitals": {
+      "hunger": 0.1,
+      "thirst": 0.1,
+      "fatigue": 0,
+      "energy": 1,
+      "temperature": 37,
+      "health": 1
+     }
+    },
+    {
+     "id": "Fern-E",
+     "region": "E",
+     "policy": "pinned-rl",
+     "brain": true,
+     "vitals": {
+      "hunger": 0.85,
+      "thirst": 0.1,
+      "fatigue": 0,
+      "energy": 1,
+      "temperature": 37,
+      "health": 1
+     }
+    },
+    {
+     "id": "Deer-E",
+     "region": "E",
+     "policy": "grazer",
+     "brain": false,
+     "vitals": {
+      "hunger": 0.1,
+      "thirst": 0.1,
+      "fatigue": 0,
+      "energy": 1,
+      "temperature": 37,
+      "health": 1
+     }
+    },
+    {
+     "id": "Kin-C1",
+     "region": "E",
+     "policy": "pinned-rl",
+     "brain": true,
+     "vitals": {
+      "hunger": 0.85,
+      "thirst": 0.1,
+      "fatigue": 0,
+      "energy": 1,
+      "temperature": 37,
+      "health": 1
+     }
+    },
+    {
+     "id": "Kin-C2",
+     "region": "E",
+     "policy": "pinned-rl",
+     "brain": true,
+     "vitals": {
+      "hunger": 0.85,
+      "thirst": 0.1,
+      "fatigue": 0,
+      "energy": 1,
+      "temperature": 37,
+      "health": 1
+     }
+    },
+    {
+     "id": "Kin-A1",
+     "region": "W",
+     "policy": "pinned-rl",
+     "brain": true,
+     "vitals": {
+      "hunger": 0.85,
+      "thirst": 0.1,
+      "fatigue": 0,
+      "energy": 1,
+      "temperature": 37,
+      "health": 1
+     }
+    },
+    {
+     "id": "Kin-A2",
+     "region": "W",
+     "policy": "pinned-rl",
+     "brain": true,
+     "vitals": {
+      "hunger": 0.85,
+      "thirst": 0.1,
+      "fatigue": 0,
+      "energy": 1,
+      "temperature": 37,
+      "health": 1
+     }
+    },
+    {
+     "id": "Fern-F",
+     "region": "F",
+     "policy": "pinned-rl",
+     "brain": true,
+     "vitals": {
+      "hunger": 0.85,
+      "thirst": 0.1,
+      "fatigue": 0,
+      "energy": 1,
+      "temperature": 37,
+      "health": 1
+     }
+    },
+    {
+     "id": "Deer-F",
+     "region": "F",
+     "policy": "grazer",
+     "brain": false,
+     "vitals": {
+      "hunger": 0.1,
+      "thirst": 0.1,
+      "fatigue": 0,
+      "energy": 1,
+      "temperature": 37,
+      "health": 1
+     }
+    },
+    {
+     "id": "Kin-B1",
+     "region": "B",
+     "policy": "pinned-rl",
+     "brain": true,
+     "vitals": {
+      "hunger": 0.85,
+      "thirst": 0.1,
+      "fatigue": 0,
+      "energy": 1,
+      "temperature": 37,
+      "health": 1
+     }
+    },
+    {
+     "id": "Kin-B2",
+     "region": "B",
+     "policy": "pinned-rl",
+     "brain": true,
+     "vitals": {
+      "hunger": 0.85,
+      "thirst": 0.1,
+      "fatigue": 0,
+      "energy": 1,
+      "temperature": 37,
+      "health": 1
+     }
+    }
+   ],
+   "wildlife": {
+    "ibex": 6,
+    "finch": 7,
+    "chough": 4,
+    "gull": 5,
+    "hare": 7
+   },
+   "patches": [
+    {
+     "region": "E",
+     "patches": [
+      {
+       "kind": "plant",
+       "stock": 3
+      },
+      {
+       "kind": "water",
+       "stock": 3
+      }
+     ]
+    },
+    {
+     "region": "W",
+     "patches": [
+      {
+       "kind": "plant",
+       "stock": 3
+      },
+      {
+       "kind": "water",
+       "stock": 3
+      }
+     ]
+    },
+    {
+     "region": "N",
+     "patches": [
+      {
+       "kind": "plant",
+       "stock": 3
+      },
+      {
+       "kind": "water",
+       "stock": 3
+      }
+     ]
+    },
+    {
+     "region": "S",
+     "patches": [
+      {
+       "kind": "plant",
+       "stock": 3
+      },
+      {
+       "kind": "water",
+       "stock": 3
+      }
+     ]
+    },
+    {
+     "region": "F",
+     "patches": [
+      {
+       "kind": "plant",
+       "stock": 3
+      },
+      {
+       "kind": "water",
+       "stock": 3
+      }
+     ]
+    },
+    {
+     "region": "B",
+     "patches": [
+      {
+       "kind": "plant",
+       "stock": 3
+      },
+      {
+       "kind": "water",
+       "stock": 3
+      }
+     ]
+    }
+   ],
+   "stores": 0
+  },
+  "natural6+ecology": {
+   "bytes": 19722,
+   "life": true,
+   "fauna": true,
+   "actors": [
+    {
+     "id": "Nova",
+     "region": "E",
+     "policy": "orbit",
+     "brain": false,
+     "vitals": {
+      "hunger": 0.1,
+      "thirst": 0.1,
+      "fatigue": 0,
+      "energy": 1,
+      "temperature": 37,
+      "health": 1
+     }
+    },
+    {
+     "id": "Fern-E",
+     "region": "E",
+     "policy": "pinned-rl",
+     "brain": true,
+     "vitals": {
+      "hunger": 0.85,
+      "thirst": 0.1,
+      "fatigue": 0,
+      "energy": 1,
+      "temperature": 37,
+      "health": 1
+     }
+    },
+    {
+     "id": "Deer-E",
+     "region": "E",
+     "policy": "grazer",
+     "brain": false,
+     "vitals": {
+      "hunger": 0.7,
+      "thirst": 0.1,
+      "fatigue": 0,
+      "energy": 1,
+      "temperature": 37,
+      "health": 1
+     }
+    },
+    {
+     "id": "Kin-C1",
+     "region": "E",
+     "policy": "pinned-rl",
+     "brain": true,
+     "vitals": {
+      "hunger": 0.85,
+      "thirst": 0.1,
+      "fatigue": 0,
+      "energy": 1,
+      "temperature": 37,
+      "health": 1
+     }
+    },
+    {
+     "id": "Kin-C2",
+     "region": "E",
+     "policy": "pinned-rl",
+     "brain": true,
+     "vitals": {
+      "hunger": 0.85,
+      "thirst": 0.1,
+      "fatigue": 0,
+      "energy": 1,
+      "temperature": 37,
+      "health": 1
+     }
+    },
+    {
+     "id": "Kin-A1",
+     "region": "W",
+     "policy": "pinned-rl",
+     "brain": true,
+     "vitals": {
+      "hunger": 0.85,
+      "thirst": 0.1,
+      "fatigue": 0,
+      "energy": 1,
+      "temperature": 37,
+      "health": 1
+     }
+    },
+    {
+     "id": "Kin-A2",
+     "region": "W",
+     "policy": "pinned-rl",
+     "brain": true,
+     "vitals": {
+      "hunger": 0.85,
+      "thirst": 0.1,
+      "fatigue": 0,
+      "energy": 1,
+      "temperature": 37,
+      "health": 1
+     }
+    },
+    {
+     "id": "Fern-F",
+     "region": "F",
+     "policy": "pinned-rl",
+     "brain": true,
+     "vitals": {
+      "hunger": 0.85,
+      "thirst": 0.1,
+      "fatigue": 0,
+      "energy": 1,
+      "temperature": 37,
+      "health": 1
+     }
+    },
+    {
+     "id": "Deer-F",
+     "region": "F",
+     "policy": "grazer",
+     "brain": false,
+     "vitals": {
+      "hunger": 0.7,
+      "thirst": 0.1,
+      "fatigue": 0,
+      "energy": 1,
+      "temperature": 37,
+      "health": 1
+     }
+    },
+    {
+     "id": "Kin-B1",
+     "region": "B",
+     "policy": "pinned-rl",
+     "brain": true,
+     "vitals": {
+      "hunger": 0.85,
+      "thirst": 0.1,
+      "fatigue": 0,
+      "energy": 1,
+      "temperature": 37,
+      "health": 1
+     }
+    },
+    {
+     "id": "Kin-B2",
+     "region": "B",
+     "policy": "pinned-rl",
+     "brain": true,
+     "vitals": {
+      "hunger": 0.85,
+      "thirst": 0.1,
+      "fatigue": 0,
+      "energy": 1,
+      "temperature": 37,
+      "health": 1
+     }
+    }
+   ],
+   "wildlife": {
+    "ibex": 6,
+    "finch": 7,
+    "chough": 4,
+    "gull": 5,
+    "hare": 7
+   },
+   "patches": [
+    {
+     "region": "E",
+     "patches": [
+      {
+       "kind": "plant",
+       "stock": 3
+      },
+      {
+       "kind": "water",
+       "stock": 3
+      }
+     ]
+    },
+    {
+     "region": "W",
+     "patches": [
+      {
+       "kind": "plant",
+       "stock": 1
+      },
+      {
+       "kind": "water",
+       "stock": 3
+      }
+     ]
+    },
+    {
+     "region": "N",
+     "patches": [
+      {
+       "kind": "plant",
+       "stock": 3
+      },
+      {
+       "kind": "water",
+       "stock": 3
+      }
+     ]
+    },
+    {
+     "region": "S",
+     "patches": [
+      {
+       "kind": "plant",
+       "stock": 1
+      },
+      {
+       "kind": "water",
+       "stock": 3
+      }
+     ]
+    },
+    {
+     "region": "F",
+     "patches": [
+      {
+       "kind": "plant",
+       "stock": 3
+      },
+      {
+       "kind": "water",
+       "stock": 3
+      }
+     ]
+    },
+    {
+     "region": "B",
+     "patches": [
+      {
+       "kind": "plant",
+       "stock": 3
+      },
+      {
+       "kind": "water",
+       "stock": 3
+      }
+     ]
+    }
+   ],
+   "stores": 0
+  },
+  "natural7": {
+   "bytes": 18325,
+   "life": false,
+   "fauna": true,
+   "actors": [
+    {
+     "id": "Nova",
+     "region": "E",
+     "policy": "orbit",
+     "brain": false,
+     "vitals": {
+      "hunger": 0.1,
+      "thirst": 0.1,
+      "fatigue": 0,
+      "energy": 1,
+      "temperature": 37,
+      "health": 1
+     }
+    },
+    {
+     "id": "Fern-E",
+     "region": "E",
+     "policy": "pinned-rl",
+     "brain": true,
+     "vitals": {
+      "hunger": 0.85,
+      "thirst": 0.1,
+      "fatigue": 0,
+      "energy": 1,
+      "temperature": 37,
+      "health": 1
+     }
+    },
+    {
+     "id": "Deer-E",
+     "region": "E",
+     "policy": "grazer",
+     "brain": false,
+     "vitals": {
+      "hunger": 0.1,
+      "thirst": 0.1,
+      "fatigue": 0,
+      "energy": 1,
+      "temperature": 37,
+      "health": 1
+     }
+    },
+    {
+     "id": "Kin-C1",
+     "region": "E",
+     "policy": "pinned-rl",
+     "brain": true,
+     "vitals": {
+      "hunger": 0.85,
+      "thirst": 0.1,
+      "fatigue": 0,
+      "energy": 1,
+      "temperature": 37,
+      "health": 1
+     }
+    },
+    {
+     "id": "Kin-C2",
+     "region": "E",
+     "policy": "pinned-rl",
+     "brain": true,
+     "vitals": {
+      "hunger": 0.85,
+      "thirst": 0.1,
+      "fatigue": 0,
+      "energy": 1,
+      "temperature": 37,
+      "health": 1
+     }
+    },
+    {
+     "id": "Kin-A1",
+     "region": "W",
+     "policy": "pinned-rl",
+     "brain": true,
+     "vitals": {
+      "hunger": 0.85,
+      "thirst": 0.1,
+      "fatigue": 0,
+      "energy": 1,
+      "temperature": 37,
+      "health": 1
+     }
+    },
+    {
+     "id": "Kin-A2",
+     "region": "W",
+     "policy": "pinned-rl",
+     "brain": true,
+     "vitals": {
+      "hunger": 0.85,
+      "thirst": 0.1,
+      "fatigue": 0,
+      "energy": 1,
+      "temperature": 37,
+      "health": 1
+     }
+    },
+    {
+     "id": "Fern-F",
+     "region": "F",
+     "policy": "pinned-rl",
+     "brain": true,
+     "vitals": {
+      "hunger": 0.85,
+      "thirst": 0.1,
+      "fatigue": 0,
+      "energy": 1,
+      "temperature": 37,
+      "health": 1
+     }
+    },
+    {
+     "id": "Deer-F",
+     "region": "F",
+     "policy": "grazer",
+     "brain": false,
+     "vitals": {
+      "hunger": 0.1,
+      "thirst": 0.1,
+      "fatigue": 0,
+      "energy": 1,
+      "temperature": 37,
+      "health": 1
+     }
+    },
+    {
+     "id": "Kin-B1",
+     "region": "B",
+     "policy": "pinned-rl",
+     "brain": true,
+     "vitals": {
+      "hunger": 0.85,
+      "thirst": 0.1,
+      "fatigue": 0,
+      "energy": 1,
+      "temperature": 37,
+      "health": 1
+     }
+    },
+    {
+     "id": "Kin-B2",
+     "region": "B",
+     "policy": "pinned-rl",
+     "brain": true,
+     "vitals": {
+      "hunger": 0.85,
+      "thirst": 0.1,
+      "fatigue": 0,
+      "energy": 1,
+      "temperature": 37,
+      "health": 1
+     }
+    }
+   ],
+   "wildlife": {
+    "ibex": 6,
+    "finch": 7,
+    "chough": 4,
+    "gull": 5,
+    "hare": 7
+   },
+   "patches": [
+    {
+     "region": "E",
+     "patches": [
+      {
+       "kind": "plant",
+       "stock": 3
+      },
+      {
+       "kind": "water",
+       "stock": 3
+      }
+     ]
+    },
+    {
+     "region": "W",
+     "patches": [
+      {
+       "kind": "plant",
+       "stock": 3
+      },
+      {
+       "kind": "water",
+       "stock": 3
+      }
+     ]
+    },
+    {
+     "region": "N",
+     "patches": [
+      {
+       "kind": "plant",
+       "stock": 3
+      },
+      {
+       "kind": "water",
+       "stock": 3
+      }
+     ]
+    },
+    {
+     "region": "S",
+     "patches": [
+      {
+       "kind": "plant",
+       "stock": 3
+      },
+      {
+       "kind": "water",
+       "stock": 3
+      }
+     ]
+    },
+    {
+     "region": "F",
+     "patches": [
+      {
+       "kind": "plant",
+       "stock": 3
+      },
+      {
+       "kind": "water",
+       "stock": 3
+      }
+     ]
+    },
+    {
+     "region": "B",
+     "patches": [
+      {
+       "kind": "plant",
+       "stock": 3
+      },
+      {
+       "kind": "water",
+       "stock": 3
+      }
+     ]
+    }
+   ],
+   "stores": 0
+  },
+  "natural7+ecology": {
+   "bytes": 19751,
+   "life": true,
+   "fauna": true,
+   "actors": [
+    {
+     "id": "Nova",
+     "region": "E",
+     "policy": "orbit",
+     "brain": false,
+     "vitals": {
+      "hunger": 0.1,
+      "thirst": 0.1,
+      "fatigue": 0,
+      "energy": 1,
+      "temperature": 37,
+      "health": 1
+     }
+    },
+    {
+     "id": "Fern-E",
+     "region": "E",
+     "policy": "pinned-rl",
+     "brain": true,
+     "vitals": {
+      "hunger": 0.85,
+      "thirst": 0.1,
+      "fatigue": 0,
+      "energy": 1,
+      "temperature": 37,
+      "health": 1
+     }
+    },
+    {
+     "id": "Deer-E",
+     "region": "E",
+     "policy": "grazer",
+     "brain": false,
+     "vitals": {
+      "hunger": 0.7,
+      "thirst": 0.1,
+      "fatigue": 0,
+      "energy": 1,
+      "temperature": 37,
+      "health": 1
+     }
+    },
+    {
+     "id": "Kin-C1",
+     "region": "E",
+     "policy": "pinned-rl",
+     "brain": true,
+     "vitals": {
+      "hunger": 0.85,
+      "thirst": 0.1,
+      "fatigue": 0,
+      "energy": 1,
+      "temperature": 37,
+      "health": 1
+     }
+    },
+    {
+     "id": "Kin-C2",
+     "region": "E",
+     "policy": "pinned-rl",
+     "brain": true,
+     "vitals": {
+      "hunger": 0.85,
+      "thirst": 0.1,
+      "fatigue": 0,
+      "energy": 1,
+      "temperature": 37,
+      "health": 1
+     }
+    },
+    {
+     "id": "Kin-A1",
+     "region": "W",
+     "policy": "pinned-rl",
+     "brain": true,
+     "vitals": {
+      "hunger": 0.85,
+      "thirst": 0.1,
+      "fatigue": 0,
+      "energy": 1,
+      "temperature": 37,
+      "health": 1
+     }
+    },
+    {
+     "id": "Kin-A2",
+     "region": "W",
+     "policy": "pinned-rl",
+     "brain": true,
+     "vitals": {
+      "hunger": 0.85,
+      "thirst": 0.1,
+      "fatigue": 0,
+      "energy": 1,
+      "temperature": 37,
+      "health": 1
+     }
+    },
+    {
+     "id": "Fern-F",
+     "region": "F",
+     "policy": "pinned-rl",
+     "brain": true,
+     "vitals": {
+      "hunger": 0.85,
+      "thirst": 0.1,
+      "fatigue": 0,
+      "energy": 1,
+      "temperature": 37,
+      "health": 1
+     }
+    },
+    {
+     "id": "Deer-F",
+     "region": "F",
+     "policy": "grazer",
+     "brain": false,
+     "vitals": {
+      "hunger": 0.7,
+      "thirst": 0.1,
+      "fatigue": 0,
+      "energy": 1,
+      "temperature": 37,
+      "health": 1
+     }
+    },
+    {
+     "id": "Kin-B1",
+     "region": "B",
+     "policy": "pinned-rl",
+     "brain": true,
+     "vitals": {
+      "hunger": 0.85,
+      "thirst": 0.1,
+      "fatigue": 0,
+      "energy": 1,
+      "temperature": 37,
+      "health": 1
+     }
+    },
+    {
+     "id": "Kin-B2",
+     "region": "B",
+     "policy": "pinned-rl",
+     "brain": true,
+     "vitals": {
+      "hunger": 0.85,
+      "thirst": 0.1,
+      "fatigue": 0,
+      "energy": 1,
+      "temperature": 37,
+      "health": 1
+     }
+    }
+   ],
+   "wildlife": {
+    "ibex": 6,
+    "finch": 7,
+    "chough": 4,
+    "gull": 5,
+    "hare": 7
+   },
+   "patches": [
+    {
+     "region": "E",
+     "patches": [
+      {
+       "kind": "plant",
+       "stock": 3
+      },
+      {
+       "kind": "water",
+       "stock": 3
+      }
+     ]
+    },
+    {
+     "region": "W",
+     "patches": [
+      {
+       "kind": "plant",
+       "stock": 1
+      },
+      {
+       "kind": "water",
+       "stock": 3
+      }
+     ]
+    },
+    {
+     "region": "N",
+     "patches": [
+      {
+       "kind": "plant",
+       "stock": 3
+      },
+      {
+       "kind": "water",
+       "stock": 3
+      }
+     ]
+    },
+    {
+     "region": "S",
+     "patches": [
+      {
+       "kind": "plant",
+       "stock": 1
+      },
+      {
+       "kind": "water",
+       "stock": 3
+      }
+     ]
+    },
+    {
+     "region": "F",
+     "patches": [
+      {
+       "kind": "plant",
+       "stock": 3
+      },
+      {
+       "kind": "water",
+       "stock": 3
+      }
+     ]
+    },
+    {
+     "region": "B",
+     "patches": [
+      {
+       "kind": "plant",
+       "stock": 3
+      },
+      {
+       "kind": "water",
+       "stock": 3
+      }
+     ]
+    }
+   ],
+   "stores": 0
+  }
+ },
+ "continents": {
+  "Nova": {
+   "region": "E",
+   "plantPatch": {
+    "metres": 2,
+    "standable": true,
+    "depth": 0,
+    "stock": 3
+   },
+   "waterPatch": {
+    "metres": 3,
+    "depthAtPatch": 0,
+    "isTerrainWater": false,
+    "standable": true
+   },
+   "nearestTerrainWater": {
+    "metres": 8,
+    "shoreWalk": {
+     "ok": true,
+     "metres": 7,
+     "reason": null,
+     "ms": 11.396
+    }
+   },
+   "plantPatchWalk": {
+    "ok": true,
+    "metres": 2,
+    "reason": null,
+    "ms": 2.156
+   }
+  },
+  "Fern-E": {
+   "region": "E",
+   "plantPatch": {
+    "metres": 2,
+    "standable": true,
+    "depth": 0,
+    "stock": 3
+   },
+   "waterPatch": {
+    "metres": 3,
+    "depthAtPatch": 0,
+    "isTerrainWater": false,
+    "standable": true
+   },
+   "nearestTerrainWater": {
+    "metres": 8,
+    "shoreWalk": {
+     "ok": true,
+     "metres": 7,
+     "reason": null,
+     "ms": 10.477
+    }
+   },
+   "plantPatchWalk": {
+    "ok": true,
+    "metres": 2,
+    "reason": null,
+    "ms": 2.103
+   }
+  },
+  "Kin-C1": {
+   "region": "E",
+   "plantPatch": {
+    "metres": 2.561,
+    "standable": true,
+    "depth": 0,
+    "stock": 3
+   },
+   "waterPatch": {
+    "metres": 3.4,
+    "depthAtPatch": 0,
+    "isTerrainWater": false,
+    "standable": true
+   },
+   "nearestTerrainWater": {
+    "metres": 8,
+    "shoreWalk": {
+     "ok": true,
+     "metres": 7.848,
+     "reason": null,
+     "ms": 12.371
+    }
+   },
+   "plantPatchWalk": {
+    "ok": true,
+    "metres": 2.561,
+    "reason": null,
+    "ms": 2.119
+   }
+  },
+  "Kin-C2": {
+   "region": "E",
+   "plantPatch": {
+    "metres": 3.479,
+    "standable": true,
+    "depth": 0,
+    "stock": 3
+   },
+   "waterPatch": {
+    "metres": 1.802,
+    "depthAtPatch": 0,
+    "isTerrainWater": false,
+    "standable": true
+   },
+   "nearestTerrainWater": {
+    "metres": 4,
+    "shoreWalk": {
+     "ok": true,
+     "metres": 4.181,
+     "reason": null,
+     "ms": 5.899
+    }
+   },
+   "plantPatchWalk": {
+    "ok": true,
+    "metres": 3.479,
+    "reason": null,
+    "ms": 3.017
+   }
+  },
+  "Kin-A1": {
+   "region": "W",
+   "plantPatch": {
+    "metres": 3.6,
+    "standable": true,
+    "depth": 0,
+    "stock": 3
+   },
+   "waterPatch": {
+    "metres": 1.4,
+    "depthAtPatch": 0,
+    "isTerrainWater": false,
+    "standable": true
+   },
+   "nearestTerrainWater": {
+    "metres": 12,
+    "shoreWalk": {
+     "ok": false,
+     "metres": null,
+     "reason": "no route",
+     "ms": 12964.747
+    }
+   },
+   "plantPatchWalk": {
+    "ok": true,
+    "metres": 3.6,
+    "reason": null,
+    "ms": 4.505
+   }
+  },
+  "Kin-A2": {
+   "region": "W",
+   "plantPatch": {
+    "metres": 3.124,
+    "standable": true,
+    "depth": 0,
+    "stock": 3
+   },
+   "waterPatch": {
+    "metres": 2.6,
+    "depthAtPatch": 0,
+    "isTerrainWater": false,
+    "standable": true
+   },
+   "nearestTerrainWater": {
+    "metres": 12,
+    "shoreWalk": {
+     "ok": true,
+     "metres": 12.741,
+     "reason": null,
+     "ms": 45.09
+    }
+   },
+   "plantPatchWalk": {
+    "ok": true,
+    "metres": 3.438,
+    "reason": null,
+    "ms": 4
+   }
+  },
+  "Fern-F": {
+   "region": "F",
+   "plantPatch": {
+    "metres": 2,
+    "standable": true,
+    "depth": 0,
+    "stock": 3
+   },
+   "waterPatch": {
+    "metres": 3,
+    "depthAtPatch": 0,
+    "isTerrainWater": false,
+    "standable": true
+   },
+   "nearestTerrainWater": {
+    "metres": 24,
+    "shoreWalk": {
+     "ok": true,
+     "metres": 36.318,
+     "reason": null,
+     "ms": 278.115
+    }
+   },
+   "plantPatchWalk": {
+    "ok": false,
+    "metres": null,
+    "reason": "goal not reachable",
+    "ms": 1.585
+   }
+  },
+  "Kin-B1": {
+   "region": "B",
+   "plantPatch": {
+    "metres": 2.561,
+    "standable": true,
+    "depth": 0,
+    "stock": 3
+   },
+   "waterPatch": {
+    "metres": 3.4,
+    "depthAtPatch": 0,
+    "isTerrainWater": false,
+    "standable": true
+   },
+   "nearestTerrainWater": {
+    "metres": 16,
+    "shoreWalk": {
+     "ok": false,
+     "metres": null,
+     "reason": "no route",
+     "ms": 9588.104
+    }
+   },
+   "plantPatchWalk": {
+    "ok": true,
+    "metres": 2.561,
+    "reason": null,
+    "ms": 2.21
+   }
+  },
+  "Kin-B2": {
+   "region": "B",
+   "plantPatch": {
+    "metres": 3.479,
+    "standable": true,
+    "depth": 0,
+    "stock": 3
+   },
+   "waterPatch": {
+    "metres": 1.802,
+    "depthAtPatch": 0,
+    "isTerrainWater": false,
+    "standable": true
+   },
+   "nearestTerrainWater": {
+    "metres": 20,
+    "shoreWalk": {
+     "ok": true,
+     "metres": 44.768,
+     "reason": null,
+     "ms": 265.348
+    }
+   },
+   "plantPatchWalk": {
+    "ok": true,
+    "metres": 3.479,
+    "reason": null,
+    "ms": 3.323
+   }
+  }
+ },
+ "perf": {
+  "regionSimulateMs": {
+   "p50": 0.464,
+   "p95": 0.943
+  },
+  "regionWildlifeMs": {
+   "p50": 0.017,
+   "p95": 0.022
+  },
+  "memoryMB": 425.668
+ },
+ "checkpoint": {
+  "uninterruptedHash": "c0b689a769858fc60d50c79770b39102031c51a412854d173edc222e7c8f2254",
+  "restoredHash": "c0b689a769858fc60d50c79770b39102031c51a412854d173edc222e7c8f2254",
+  "identical": true,
+  "survivalStateIdentical": true,
+  "bytes": 30399,
+  "survivalBytes": 6528,
+  "note": "the mid checkpoint went through JSON and was restored by sim.advance (hash verified on restore)"
+ },
+ "flora": {
+  "perNpc": {
+   "Nova": {
+    "within60m": {
+     "shrub-01": 300,
+     "broadleaf-01": 141,
+     "berry-01": 74,
+     "grass-01": 523,
+     "grass-02": 1354,
+     "flower-02": 34,
+     "cushion-01": 48,
+     "flower-01": 35,
+     "tussock-01": 33,
+     "alpine-shrub-01": 22
+    },
+    "nearestBerryBushM": 2.284,
+    "plantPatchM": 2,
+    "sampleBerryId": "E:shrub:157:35"
+   },
+   "Fern-E": {
+    "within60m": {
+     "shrub-01": 300,
+     "broadleaf-01": 141,
+     "berry-01": 74,
+     "grass-01": 523,
+     "grass-02": 1354,
+     "flower-02": 34,
+     "cushion-01": 48,
+     "flower-01": 35,
+     "tussock-01": 33,
+     "alpine-shrub-01": 22
+    },
+    "nearestBerryBushM": 2.284,
+    "plantPatchM": 2,
+    "sampleBerryId": "E:shrub:157:35"
+   },
+   "Kin-C1": {
+    "within60m": {
+     "shrub-01": 292,
+     "broadleaf-01": 140,
+     "berry-01": 74,
+     "grass-01": 516,
+     "grass-02": 1292,
+     "flower-02": 34,
+     "cushion-01": 48,
+     "tussock-01": 32,
+     "flower-01": 34,
+     "alpine-shrub-01": 22
+    },
+    "nearestBerryBushM": 2.239,
+    "plantPatchM": 2.561,
+    "sampleBerryId": "E:shrub:157:35"
+   },
+   "Kin-C2": {
+    "within60m": {
+     "shrub-01": 299,
+     "broadleaf-01": 141,
+     "berry-01": 74,
+     "grass-01": 527,
+     "grass-02": 1349,
+     "cushion-01": 50,
+     "flower-02": 35,
+     "flower-01": 35,
+     "tussock-01": 33,
+     "alpine-shrub-01": 22
+    },
+    "nearestBerryBushM": 3.501,
+    "plantPatchM": 3.479,
+    "sampleBerryId": "E:shrub:157:35"
+   },
+   "Kin-A1": {
+    "within60m": {
+     "shrub-01": 372,
+     "broadleaf-01": 277,
+     "berry-01": 98,
+     "grass-01": 1083,
+     "grass-02": 1619,
+     "cushion-01": 48,
+     "alpine-shrub-01": 22,
+     "tussock-01": 16,
+     "flower-01": 28,
+     "flower-02": 21
+    },
+    "nearestBerryBushM": 0.671,
+    "plantPatchM": 3.6,
+    "sampleBerryId": "W:shrub:40:45"
+   },
+   "Kin-A2": {
+    "within60m": {
+     "shrub-01": 373,
+     "broadleaf-01": 277,
+     "berry-01": 98,
+     "grass-01": 1083,
+     "grass-02": 1630,
+     "cushion-01": 48,
+     "alpine-shrub-01": 22,
+     "tussock-01": 16,
+     "flower-01": 28,
+     "flower-02": 22
+    },
+    "nearestBerryBushM": 1.197,
+    "plantPatchM": 3.124,
+    "sampleBerryId": "W:shrub:40:45"
+   },
+   "Fern-F": {
+    "within60m": {
+     "shrub-01": 526,
+     "berry-01": 153,
+     "broadleaf-01": 352,
+     "grass-02": 1824,
+     "grass-01": 1571,
+     "alpine-shrub-01": 32,
+     "tussock-01": 38,
+     "cushion-01": 27,
+     "flower-01": 54,
+     "flower-02": 33
+    },
+    "nearestBerryBushM": 3.44,
+    "plantPatchM": 2,
+    "sampleBerryId": "F:shrub:128:85"
+   },
+   "Kin-B1": {
+    "within60m": {
+     "shrub-01": 338,
+     "broadleaf-01": 232,
+     "berry-01": 123,
+     "grass-02": 4508,
+     "grass-01": 4365,
+     "flower-01": 64,
+     "flower-02": 45,
+     "alpine-shrub-01": 54,
+     "tussock-01": 88,
+     "cushion-01": 11
+    },
+    "nearestBerryBushM": 7.828,
+    "plantPatchM": 2.561,
+    "sampleBerryId": "B:shrub:115:113"
+   },
+   "Kin-B2": {
+    "within60m": {
+     "berry-01": 127,
+     "shrub-01": 343,
+     "broadleaf-01": 236,
+     "grass-01": 4397,
+     "grass-02": 4537,
+     "tussock-01": 89,
+     "flower-01": 64,
+     "flower-02": 45,
+     "alpine-shrub-01": 54,
+     "cushion-01": 11
+    },
+    "nearestBerryBushM": 7.791,
+    "plantPatchM": 3.479,
+    "sampleBerryId": "B:shrub:121:108"
+   }
+  },
+  "queryMs": 6276.042
+ }
+}

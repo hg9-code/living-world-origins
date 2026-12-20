@@ -1,0 +1,11 @@
+typecheck rc=0 4.2s
+test rc=1 119.1s
+build rc=0 7.5s
+host-cli rc=0 7.3s
+assets rc=0 0.6s
+host rc=0 37.7s
+ecology-host rc=0 39.4s
+mig5 rc=0 36.2s
+mig6 rc=0 35.7s
+mig7 rc=0 45.9s
+DONE
