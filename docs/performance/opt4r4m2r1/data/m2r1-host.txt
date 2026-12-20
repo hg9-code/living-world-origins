@@ -1,0 +1,6 @@
+PASS planner bundle self-contained 127 KiB, no imports, no Vite; worker imports only node:worker_threads + bundle
+PASS route digest identical: TS inline, bundle in-process, bundled worker thread 4e3b2b79 (371 m, 204 nodes, 3570 poses, ready 20 ticks after filing); failing request 6cb54724 (no coast/ocean route for the 9 m hull at); worker search 2090 ms
+PASS worker memory (mean of 2 fresh processes) workerRssReadyMB vite 118.3 → bundled 25.5; workerRssAfterMB vite 318.9 → bundled 71.8; workerHeapReadyMB vite 25.3 → bundled 6.7; workerHeapAfterMB vite 156.4 → bundled 18.4; startMs vite 489.5 → bundled 72; searchMs vite 2554 → bundled 2075.5
+PASS GET /metrics worker host: planner workers, 1 live worker(s), heap ["10 MB"], step p50/p95/max 37.5/53.9/91.9 ms; inline host step p50/p95/max 53.8/79/195.1 ms, max slice 84.6 ms
+PASS two hosts (worker thread vs inline) made the same planning decisions 2 decisions up to tick 137: 37 Plan-7 stale authority epoch changed: replanning | 57 Plan-9 accepted 371 m, 204 nodes, 0 repairs #4e3b2b79; paused at ticks 137 / 137
+check-m2r1-host: all checks passed

@@ -1,0 +1,292 @@
+{
+ "runs": [
+  {
+   "command": true,
+   "commandMs": 42.5,
+   "accepted": {
+    "id": "Plan-7",
+    "vessel": "Vessel-1",
+    "outcome": "accepted",
+    "detail": "424 m, 1098 nodes, 0 repairs #504e30b7",
+    "tick": 54,
+    "digest": "504e30b7",
+    "ready": 54,
+    "late": 0
+   },
+   "ticks": 37,
+   "wallMs": 11153.59999999404,
+   "longTasks": {
+    "n": 8,
+    "totalMs": 1134,
+    "max": 718
+   },
+   "rafGapMs": {
+    "p50": 233.29999999999927,
+    "p95": 483.39999999999964,
+    "max": 716.6000000000004,
+    "frames": 46
+   },
+   "advanceMs": {
+    "p50": 31.099999994039536,
+    "max": 72.5
+   },
+   "planner": {
+    "kind": "browser-worker",
+    "submitted": 1,
+    "finished": 1,
+    "failed": 0,
+    "timeouts": 0,
+    "cancelled": 0,
+    "queued": 0,
+    "running": 0,
+    "searchMs": [
+     5373.2
+    ],
+    "queueMs": [
+     30
+    ],
+    "maxSliceMs": 0,
+    "crashes": 0,
+    "ignored": 0,
+    "workers": 1,
+    "fallback": "",
+    "transferredBytes": 240,
+    "maxHandlerMs": 0.09999999403953552
+   },
+   "mode": "worker",
+   "repeat": 0,
+   "pageWorkers": [
+    "terrain-worker-BC1fRLOX.js",
+    "terrain-worker-BC1fRLOX.js",
+    "plan-worker-DnDI3VCk.js"
+   ],
+   "errors": []
+  },
+  {
+   "command": true,
+   "commandMs": 61.10000002384186,
+   "accepted": {
+    "id": "Plan-7",
+    "vessel": "Vessel-1",
+    "outcome": "accepted",
+    "detail": "424 m, 1098 nodes, 0 repairs #504e30b7",
+    "tick": 54,
+    "digest": "504e30b7",
+    "ready": 54,
+    "late": 0
+   },
+   "ticks": 37,
+   "wallMs": 11400.300000011921,
+   "longTasks": {
+    "n": 12,
+    "totalMs": 1509,
+    "max": 719
+   },
+   "rafGapMs": {
+    "p50": 250,
+    "p95": 516.7000000000007,
+    "max": 733.3000000000002,
+    "frames": 43
+   },
+   "advanceMs": {
+    "p50": 26.69999998807907,
+    "max": 70.30000001192093
+   },
+   "planner": {
+    "kind": "inline",
+    "submitted": 1,
+    "finished": 1,
+    "failed": 0,
+    "timeouts": 0,
+    "cancelled": 0,
+    "queued": 0,
+    "running": 0,
+    "searchMs": [
+     4272.3
+    ],
+    "queueMs": [
+     7.3
+    ],
+    "maxSliceMs": 121.09999999403954
+   },
+   "mode": "inline",
+   "repeat": 0,
+   "pageWorkers": [
+    "terrain-worker-BC1fRLOX.js",
+    "terrain-worker-BC1fRLOX.js"
+   ],
+   "errors": []
+  },
+  {
+   "command": true,
+   "commandMs": 39,
+   "accepted": {
+    "id": "Plan-7",
+    "vessel": "Vessel-1",
+    "outcome": "accepted",
+    "detail": "424 m, 1098 nodes, 0 repairs #504e30b7",
+    "tick": 54,
+    "digest": "504e30b7",
+    "ready": 54,
+    "late": 0
+   },
+   "ticks": 37,
+   "wallMs": 11424.90000000596,
+   "longTasks": {
+    "n": 9,
+    "totalMs": 1408,
+    "max": 872
+   },
+   "rafGapMs": {
+    "p50": 266.59999999999854,
+    "p95": 866.6000000000004,
+    "max": 999.7999999999993,
+    "frames": 40
+   },
+   "advanceMs": {
+    "p50": 29.400000005960464,
+    "max": 99.5
+   },
+   "planner": {
+    "kind": "browser-worker",
+    "submitted": 1,
+    "finished": 1,
+    "failed": 0,
+    "timeouts": 0,
+    "cancelled": 0,
+    "queued": 0,
+    "running": 0,
+    "searchMs": [
+     6761
+    ],
+    "queueMs": [
+     30.2
+    ],
+    "maxSliceMs": 0,
+    "crashes": 0,
+    "ignored": 0,
+    "workers": 1,
+    "fallback": "",
+    "transferredBytes": 240,
+    "maxHandlerMs": 0.09999999403953552
+   },
+   "mode": "worker",
+   "repeat": 1,
+   "pageWorkers": [
+    "terrain-worker-BC1fRLOX.js",
+    "terrain-worker-BC1fRLOX.js",
+    "plan-worker-DnDI3VCk.js"
+   ],
+   "errors": []
+  },
+  {
+   "command": true,
+   "commandMs": 29.599999994039536,
+   "accepted": {
+    "id": "Plan-7",
+    "vessel": "Vessel-1",
+    "outcome": "accepted",
+    "detail": "424 m, 1098 nodes, 0 repairs #504e30b7",
+    "tick": 54,
+    "digest": "504e30b7",
+    "ready": 54,
+    "late": 0
+   },
+   "ticks": 37,
+   "wallMs": 11481.299999982119,
+   "longTasks": {
+    "n": 12,
+    "totalMs": 1439,
+    "max": 731
+   },
+   "rafGapMs": {
+    "p50": 250,
+    "p95": 516.6000000000004,
+    "max": 733.3000000000002,
+    "frames": 43
+   },
+   "advanceMs": {
+    "p50": 28.100000023841858,
+    "max": 59.5
+   },
+   "planner": {
+    "kind": "inline",
+    "submitted": 1,
+    "finished": 1,
+    "failed": 0,
+    "timeouts": 0,
+    "cancelled": 0,
+    "queued": 0,
+    "running": 0,
+    "searchMs": [
+     4339.1
+    ],
+    "queueMs": [
+     2.6
+    ],
+    "maxSliceMs": 134.5
+   },
+   "mode": "inline",
+   "repeat": 1,
+   "pageWorkers": [
+    "terrain-worker-BC1fRLOX.js",
+    "terrain-worker-BC1fRLOX.js"
+   ],
+   "errors": []
+  }
+ ],
+ "summary": {
+  "worker": {
+   "longTaskTotalMs": [
+    1134,
+    1408
+   ],
+   "longTaskMaxMs": [
+    718,
+    872
+   ],
+   "rafGapMaxMs": [
+    717,
+    1000
+   ],
+   "rafGapP95Ms": [
+    483,
+    867
+   ],
+   "acceptedTick": [
+    54,
+    54
+   ],
+   "late": [
+    0,
+    0
+   ]
+  },
+  "inline": {
+   "longTaskTotalMs": [
+    1509,
+    1439
+   ],
+   "longTaskMaxMs": [
+    719,
+    731
+   ],
+   "rafGapMaxMs": [
+    733,
+    733
+   ],
+   "rafGapP95Ms": [
+    517,
+    517
+   ],
+   "acceptedTick": [
+    54,
+    54
+   ],
+   "late": [
+    0,
+    0
+   ]
+  }
+ }
+}

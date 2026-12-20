@@ -1,0 +1,738 @@
+{
+ "machine": {
+  "node": "v24.24.0",
+  "cpus": "Intel(R) Core(TM) i7-8650U CPU @ 1.90GHz"
+ },
+ "scenarios": {
+  "sailboat7": {
+   "ticks": 1106,
+   "advanceMs": {
+    "p50": 13.2,
+    "p95": 24.2,
+    "max": 119.4
+   },
+   "driverPlanWaitMs": [
+    2941.5,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    4759.1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    761.2,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "maxStepM": 4.880151290926163,
+   "stats": {
+    "launched": 1,
+    "boarded": 2,
+    "landed": 1,
+    "loaded": 4,
+    "unloaded": 1,
+    "rejected": 1,
+    "collisions": 0,
+    "exhausted": 0,
+    "crossings": 8,
+    "arrivals": 3,
+    "walks": 2
+   },
+   "held": 0,
+   "replans": 3,
+   "planner": {
+    "kind": "inline",
+    "submitted": 3,
+    "finished": 3,
+    "failed": 0,
+    "timeouts": 0,
+    "cancelled": 0,
+    "queued": 0,
+    "running": 0,
+    "searchMs": [
+     2701.2,
+     4345.3,
+     762.7
+    ],
+    "queueMs": [
+     1.4,
+     1.4,
+     1.7
+    ],
+    "maxSliceMs": 55.76932900000065
+   },
+   "outcomes": [
+    "54 Plan-7 accepted: 424 m, 1098 nodes, 0 repairs #504e30b7",
+    "511 Plan-13 accepted: 293 m, 4551 nodes, 0 repairs #7c7a9135",
+    "930 Plan-15 accepted: 212 m, 130 nodes, 0 repairs #c27f29e5"
+   ],
+   "wallS": 29.1,
+   "legs": [
+    {
+     "dest": "CONTINENT_B",
+     "ticks": 227,
+     "arrived": true,
+     "berthM": 0.8,
+     "planned": "424 m, 1098 nodes, 0 repairs #504e30b7"
+    },
+    {
+     "dest": "CONTINENT_C",
+     "ticks": 409,
+     "arrived": true,
+     "berthM": 0.7,
+     "planned": "293 m, 4551 nodes, 0 repairs #7c7a9135"
+    },
+    {
+     "dest": "CONTINENT_A",
+     "ticks": 176,
+     "arrived": true,
+     "berthM": 0.3,
+     "planned": "212 m, 130 nodes, 0 repairs #c27f29e5"
+    }
+   ],
+   "results": {
+    "launch": "ok",
+    "provision": "ok",
+    "walk Kin-A1": "ok",
+    "walk Kin-A2": "ok",
+    "board Kin-A1": "ok",
+    "board Kin-A2": "ok",
+    "load stone-axe": "ok",
+    "load log": "ok",
+    "load berries": "ok",
+    "load grain": "ok",
+    "disembark Kin-A2": "ok",
+    "unload log": "ok"
+   },
+   "voyageCommandMs": [
+    14,
+    13.8,
+    19.1
+   ]
+  },
+  "boat7": {
+   "ticks": 130,
+   "advanceMs": {
+    "p50": 10.8,
+    "p95": 13.7,
+    "max": 50.1
+   },
+   "driverPlanWaitMs": [
+    232.2,
+    0,
+    0,
+    0
+   ],
+   "maxStepM": 1.6719078545629136,
+   "stats": {
+    "launched": 1,
+    "boarded": 2,
+    "landed": 2,
+    "loaded": 0,
+    "unloaded": 0,
+    "rejected": 2,
+    "collisions": 0,
+    "exhausted": 0,
+    "crossings": 0,
+    "arrivals": 1,
+    "walks": 3
+   },
+   "held": 0,
+   "replans": 2,
+   "planner": {
+    "kind": "inline",
+    "submitted": 5,
+    "finished": 5,
+    "failed": 1,
+    "timeouts": 0,
+    "cancelled": 0,
+    "queued": 0,
+    "running": 0,
+    "searchMs": [
+     2701.2,
+     4345.3,
+     762.7,
+     245.7,
+     30.3
+    ],
+    "queueMs": [
+     1.4,
+     1.4,
+     1.7,
+     1.3,
+     1.1
+    ],
+    "maxSliceMs": 55.76932900000065
+   },
+   "outcomes": [
+    "54 Plan-7 accepted: 424 m, 1098 nodes, 0 repairs #504e30b7",
+    "511 Plan-13 accepted: 293 m, 4551 nodes, 0 repairs #7c7a9135",
+    "930 Plan-15 accepted: 212 m, 130 nodes, 0 repairs #c27f29e5",
+    "77 Plan-2 failed: no river/lake/coast route for the 5 m hull at 0.80 m draft within 1485 m",
+    "79 Plan-4 accepted: 21 m, 7 nodes, 0 repairs #1db4adea"
+   ],
+   "wallS": 6.2,
+   "results": {
+    "launch": "ok",
+    "walk Kin-B1": "ok",
+    "board Kin-B1": "ok",
+    "walk Hare-10": "ok",
+    "board Hare-10": "ok",
+    "ocean voyage": "failed: no river/lake/coast route for the 5 m hull at 0.80 m draft within 1485 m",
+    "voyage": "ok",
+    "disembark Hare-10": "ok",
+    "disembark Kin-B1": "ok",
+    "walk Hare-10 inland": "ok"
+   }
+  },
+  "raft7": {
+   "ticks": 121,
+   "advanceMs": {
+    "p50": 15.6,
+    "p95": 22.5,
+    "max": 63.2
+   },
+   "driverPlanWaitMs": [
+    159.6,
+    21.1
+   ],
+   "maxStepM": 0.920820294725589,
+   "stats": {
+    "launched": 1,
+    "boarded": 2,
+    "landed": 2,
+    "loaded": 0,
+    "unloaded": 0,
+    "rejected": 2,
+    "collisions": 0,
+    "exhausted": 0,
+    "crossings": 0,
+    "arrivals": 1,
+    "walks": 2
+   },
+   "held": 0,
+   "replans": 2,
+   "planner": {
+    "kind": "inline",
+    "submitted": 7,
+    "finished": 7,
+    "failed": 2,
+    "timeouts": 0,
+    "cancelled": 0,
+    "queued": 0,
+    "running": 0,
+    "searchMs": [
+     2701.2,
+     4345.3,
+     762.7,
+     245.7,
+     30.3,
+     211.2,
+     73.8
+    ],
+    "queueMs": [
+     1.4,
+     1.4,
+     1.7,
+     1.3,
+     1.1,
+     1.1,
+     1.2
+    ],
+    "maxSliceMs": 55.76932900000065
+   },
+   "outcomes": [
+    "54 Plan-7 accepted: 424 m, 1098 nodes, 0 repairs #504e30b7",
+    "511 Plan-13 accepted: 293 m, 4551 nodes, 0 repairs #7c7a9135",
+    "930 Plan-15 accepted: 212 m, 130 nodes, 0 repairs #c27f29e5",
+    "77 Plan-2 failed: no river/lake/coast route for the 5 m hull at 0.80 m draft within 1485 m",
+    "79 Plan-4 accepted: 21 m, 7 nodes, 0 repairs #1db4adea",
+    "73 Plan-2 failed: no river/lake route for the 3 m hull at 0.30 m draft within 95 m",
+    "75 Plan-4 accepted: 22 m, 18 nodes, 0 repairs #dfa6ebe7"
+   ],
+   "wallS": 4.9,
+   "results": {
+    "launch": "ok",
+    "walk Kin-B1": "ok",
+    "walk Kin-B2": "ok",
+    "board Kin-B1": "ok",
+    "board Kin-B2": "ok",
+    "ocean voyage": "destination water coast not allowed for RAFT",
+    "voyage": "ok",
+    "disembark Kin-B1": "ok",
+    "disembark Kin-B2": "ok"
+   }
+  },
+  "sailboat6": {
+   "ticks": 1017,
+   "advanceMs": {
+    "p50": 14.8,
+    "p95": 46.7,
+    "max": 124.6
+   },
+   "driverPlanWaitMs": [],
+   "maxStepM": 4.8851650093863705,
+   "stats": {
+    "launched": 1,
+    "boarded": 2,
+    "landed": 1,
+    "loaded": 4,
+    "unloaded": 1,
+    "rejected": 0,
+    "collisions": 26,
+    "exhausted": 0,
+    "crossings": 8,
+    "arrivals": 3,
+    "walks": 2
+   },
+   "held": 26,
+   "replans": 0,
+   "planner": {
+    "kind": "inline",
+    "submitted": 0,
+    "finished": 0,
+    "failed": 0,
+    "timeouts": 0,
+    "cancelled": 0,
+    "queued": 0,
+    "running": 0,
+    "searchMs": [],
+    "queueMs": [],
+    "maxSliceMs": 0
+   },
+   "outcomes": [],
+   "wallS": 30.4,
+   "legs": [
+    {
+     "dest": "CONTINENT_B",
+     "ticks": 596,
+     "arrived": true,
+     "berthM": 0.7
+    },
+    {
+     "dest": "CONTINENT_C",
+     "ticks": 238,
+     "arrived": true,
+     "berthM": 0.8
+    },
+    {
+     "dest": "CONTINENT_A",
+     "ticks": 166,
+     "arrived": true,
+     "berthM": 0.8
+    }
+   ],
+   "voyageCommandMs": [
+    3095.4,
+    2369.3,
+    537.6
+   ]
+  }
+ },
+ "planning": {
+  "hullCheck": {
+   "route": "A to B (mid-voyage order)",
+   "poses": 2495,
+   "ms": 788.3,
+   "usPerPose": 316,
+   "ok": true,
+   "detail": null
+  }
+ },
+ "hostTick": {
+  "inline": {
+   "voyageCommandMs": 15.3,
+   "request": {
+    "request": "Plan-13",
+    "due": 452,
+    "deadline": 690
+   },
+   "outcome": "accepted at tick 511: 293 m, 4551 nodes, 0 repairs #7c7a9135",
+   "secondsToOutcome": 6,
+   "ticks": 61,
+   "tickMs": {
+    "p50": 33.8,
+    "p95": 50.6,
+    "max": 118.6
+   },
+   "planner": {
+    "kind": "inline",
+    "submitted": 1,
+    "finished": 1,
+    "failed": 0,
+    "timeouts": 0,
+    "cancelled": 0,
+    "queued": 0,
+    "running": 0,
+    "searchMs": [
+     4457
+    ],
+    "queueMs": [
+     1.5
+    ],
+    "maxSliceMs": 55.40122600000177
+   },
+   "rssDeltaMB": 3.2
+  },
+  "workers": {
+   "voyageCommandMs": 40.4,
+   "request": {
+    "request": "Plan-13",
+    "due": 452,
+    "deadline": 690
+   },
+   "outcome": "accepted at tick 524: 293 m, 4551 nodes, 0 repairs #7c7a9135 late 13",
+   "secondsToOutcome": 4.6,
+   "ticks": 74,
+   "tickMs": {
+    "p50": 10.6,
+    "p95": 12.9,
+    "max": 18.7
+   },
+   "planner": {
+    "kind": "workers",
+    "submitted": 1,
+    "finished": 1,
+    "failed": 0,
+    "timeouts": 0,
+    "cancelled": 0,
+    "crashes": 0,
+    "queued": 0,
+    "running": 0,
+    "searchMs": [
+     4493
+    ],
+    "queueMs": [
+     37.6
+    ],
+    "cpuMs": [
+     4489.3
+    ],
+    "maxSliceMs": 0
+   },
+   "rssDeltaMB": 13.3
+  }
+ },
+ "checkpoints": {
+  "restoreSealMsMedian": 2.4,
+  "views": {
+   "r01-shoal-avoidance": {
+    "radius": 128,
+    "world": "natural7",
+    "tick": 282,
+    "bytes": 33143,
+    "gzip": 7486,
+    "leastDepthNearHullM": 0,
+    "requiredDepthM": 1.5
+   },
+   "r03-harbour-approach": {
+    "radius": 128,
+    "world": "natural7",
+    "tick": 817,
+    "bytes": 35811,
+    "gzip": 8162,
+    "metresToBerth": 13.4
+   },
+   "r06-npc-seated": {
+    "radius": 128,
+    "world": "natural7",
+    "tick": 17,
+    "bytes": 27586,
+    "gzip": 5730,
+    "label": "sailboat loaded at A"
+   },
+   "r04-reserved-landing": {
+    "radius": 128,
+    "world": "natural7",
+    "tick": 450,
+    "bytes": 33679,
+    "gzip": 7500,
+    "label": "unloaded at B"
+   },
+   "r09-cargo-unloading": {
+    "radius": 128,
+    "world": "natural7",
+    "tick": 450,
+    "bytes": 33679,
+    "gzip": 7500,
+    "label": "unloaded at B"
+   },
+   "r10-ocean-voyage": {
+    "radius": 128,
+    "world": "natural7",
+    "tick": 283,
+    "bytes": 33147,
+    "gzip": 7486,
+    "label": "open ocean A to B"
+   },
+   "r11-cross-region": {
+    "radius": 128,
+    "world": "natural7",
+    "tick": 258,
+    "bytes": 32982,
+    "gzip": 7387,
+    "label": "first region crossing",
+    "crossing": {
+     "tick": 258,
+     "region": "E"
+    }
+   },
+   "r12-mid-voyage-restore": {
+    "radius": 128,
+    "world": "natural7",
+    "tick": 114,
+    "bytes": 31960,
+    "gzip": 7245,
+    "label": "mid-voyage A to B"
+   },
+   "harbours": {
+    "A": {
+     "up": [
+      -0.6968932697861299,
+      -0.34394980617305315,
+      0.6293157405947476
+     ],
+     "forward": [
+      -0.6702063464014405,
+      1.064780928427051e-17,
+      -0.742174813129112
+     ],
+     "landing": [
+      -0.6930043217460193,
+      -0.31402166371941265,
+      0.6489494624053802
+     ],
+     "metres": 20
+    },
+    "B": {
+     "up": [
+      0.5152159048111024,
+      0.6711070861947901,
+      -0.5330739632441409
+     ],
+     "forward": [
+      0.16320079968005619,
+      -0.6874200907131364,
+      -0.7076857479614336
+     ],
+     "landing": [
+      0.4971833527211851,
+      0.6857883331362183,
+      -0.5315101842026819
+     ],
+     "metres": 47
+    },
+    "C": {
+     "up": [
+      0.7305474152835377,
+      -0.15042062668826775,
+      0.6660886645854676
+     ],
+     "forward": [
+      0.11276149974030805,
+      0.9886192745133037,
+      0.09958300174781502
+     ],
+     "landing": [
+      0.7430270731140596,
+      -0.1041205557169865,
+      0.6611124552576061
+     ],
+     "metres": 10
+    }
+   },
+   "r07-animal-transport": {
+    "radius": 128,
+    "world": "natural7",
+    "tick": 73,
+    "bytes": 29565,
+    "gzip": 6339,
+    "label": "boat with a hare aboard"
+   },
+   "r02-narrow-water": {
+    "radius": 512,
+    "world": "natural7",
+    "tick": 80,
+    "bytes": 30089,
+    "gzip": 6809,
+    "river": true
+   },
+   "r05-npc-boarding": {
+    "radius": 128,
+    "world": "natural7",
+    "tick": 5,
+    "bytes": 24214,
+    "gzip": 5123,
+    "board": {
+     "kind": "board",
+     "vessel": "Vessel-1",
+     "entity": "Kin-C1"
+    },
+    "look": [
+     0.7505717640682508,
+     -0.11406675897980323,
+     0.6508692660429726
+    ]
+   },
+   "r08-cargo-quantities": {
+    "radius": 128,
+    "world": "natural7",
+    "tick": 5,
+    "bytes": 24724,
+    "gzip": 5137,
+    "cargo": [
+     {
+      "type": "log",
+      "qty": 10,
+      "slot": 2,
+      "kg": 220
+     },
+     {
+      "type": "grain",
+      "qty": 6,
+      "slot": 1,
+      "kg": 30
+     },
+     {
+      "type": "berries",
+      "qty": 12,
+      "slot": 1,
+      "kg": 12
+     },
+     {
+      "type": "stone",
+      "qty": 4,
+      "slot": 1,
+      "kg": 36
+     }
+    ],
+    "payloadKg": 298,
+    "results": {
+     "launch": "ok",
+     "provision": "ok",
+     "walk": "ok",
+     "board": "ok",
+     "load 10 log": "ok",
+     "load 6 grain": "ok",
+     "load 12 berries": "ok",
+     "load 4 stone": "ok"
+    }
+   }
+  }
+ },
+ "capacity7": {
+  "launch": "ok",
+  "provision": "ok",
+  "walk": "ok",
+  "board": "ok",
+  "load 10 log": "ok",
+  "load 6 grain": "ok",
+  "load 12 berries": "ok",
+  "load 4 stone": "ok"
+ },
+ "vesselStep": {
+  "ticks": 200,
+  "p50": 3.7,
+  "p95": 6,
+  "max": 9.1,
+  "note": "stepTransport only (helm v2, 4 physics substeps, reservations), one underway SAILBOAT"
+ },
+ "memory": {
+  "rssMB": 527.2,
+  "heapMB": 138.2
+ }
+}

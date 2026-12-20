@@ -113,6 +113,14 @@ Since then, the performance and LOD work has added:
   - Open: worker memory (~230 MB per worker with its module loader), inline slices up to ~65 ms in the browser, no vehicle RL, no physical GPU or device measurements.
   - Not started: OPT.5, Phase 12A.2.
 
+- OPT.4R.4-M2R.1 ([report](performance/PHASE_12A_M2R1_REPORT.md)):
+  - bundled planner workers (about a quarter of the memory per worker, start 73 ms);
+  - plan acceptance at a tick computed from the search's own work (`work-1`); two hosts with worker and inline executors made identical decisions;
+  - browser planner in a module Web Worker with main-thread fallback;
+  - `npm run demo:lan`: one world, read-only 3D viewers on the local network, host and viewer metrics, worker monitor.
+  - Open: no physical second device, phone or GPU tested (all viewers ran on one machine with software WebGL); late results (slower than the work budget) are accepted when they arrive.
+  - Not started: OPT.5, Phase 12A.2.
+
 R = 128 is the primary candidate scale for new worlds and R = 512 stays experimental. Existing worlds change only through an explicit migration.
 
 The gate remains open: there are no physical GPU or mobile measurements and no texture maps, and R = 512 performance is unproven on real hardware. **OPT.5 and Phase 12A.2 have not started.**

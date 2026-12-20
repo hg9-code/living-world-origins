@@ -1,0 +1,243 @@
+{
+ "base": "http://192.168.2.179:4190/",
+ "checks": [],
+ "views": {
+  "v12-animal-passenger-raft": {
+   "camera": "stand 7 m from Vessel-1, eye 4.5 m, bearing 150\u00b0",
+   "fps": 0.5,
+   "frameMs": 1333.2,
+   "draws": 153,
+   "triangles": 114956,
+   "patches": 30,
+   "tick": 1173,
+   "quality": "DESKTOP_HIGH",
+   "aboard": {
+    "type": "RAFT",
+    "status": "moored",
+    "passengers": [
+     {
+      "id": "Kin-B1",
+      "seat": 0
+     },
+     {
+      "id": "Kin-B2",
+      "seat": 1
+     }
+    ],
+    "animals": [
+     {
+      "id": "Hare-9",
+      "kind": "hare",
+      "pen": 0
+     }
+    ],
+    "cargo": []
+   }
+  },
+  "v08-raft-river": {
+   "camera": "stand 12 m from Vessel-1, eye 5.0 m, bearing 150\u00b0",
+   "fps": 0.6,
+   "frameMs": 1483.2,
+   "draws": 139,
+   "triangles": 96704,
+   "patches": 30,
+   "tick": 1283,
+   "quality": "DESKTOP_HIGH",
+   "aboard": {
+    "type": "RAFT",
+    "status": "moored",
+    "passengers": [
+     {
+      "id": "Kin-B1",
+      "seat": 0
+     },
+     {
+      "id": "Kin-B2",
+      "seat": 1
+     }
+    ],
+    "animals": [],
+    "cargo": []
+   }
+  },
+  "v13-cargo-sailboat": {
+   "camera": "stand 7 m from Vessel-2, eye 4.5 m, bearing 100\u00b0",
+   "fps": 0.6,
+   "frameMs": 1350,
+   "draws": 150,
+   "triangles": 102679,
+   "patches": 36,
+   "tick": 1382,
+   "quality": "DESKTOP_HIGH",
+   "aboard": {
+    "type": "SAILBOAT",
+    "status": "moored",
+    "passengers": [
+     {
+      "id": "Kin-C1",
+      "seat": 6
+     },
+     {
+      "id": "Kin-C2",
+      "seat": 7
+     }
+    ],
+    "animals": [],
+    "cargo": [
+     {
+      "type": "log",
+      "qty": 3,
+      "slot": 4,
+      "kg": 66
+     },
+     {
+      "type": "berries",
+      "qty": 8,
+      "slot": 4,
+      "kg": 8
+     },
+     {
+      "type": "grain",
+      "qty": 6,
+      "slot": 4,
+      "kg": 30
+     },
+     {
+      "type": "stone-axe",
+      "qty": 2,
+      "slot": 4,
+      "kg": 2.4
+     }
+    ]
+   }
+  },
+  "v11-npc-passengers": {
+   "camera": "stand 5.5 m from Vessel-2, eye 2.8 m, bearing 115\u00b0",
+   "fps": 0.6,
+   "frameMs": 1500,
+   "draws": 140,
+   "triangles": 94355,
+   "patches": 36,
+   "tick": 1516,
+   "quality": "DESKTOP_HIGH",
+   "aboard": {
+    "type": "SAILBOAT",
+    "status": "moored",
+    "passengers": [
+     {
+      "id": "Kin-C1",
+      "seat": 6
+     },
+     {
+      "id": "Kin-C2",
+      "seat": 7
+     }
+    ],
+    "animals": [],
+    "cargo": [
+     {
+      "type": "log",
+      "qty": 3,
+      "slot": 4,
+      "kg": 66
+     },
+     {
+      "type": "berries",
+      "qty": 8,
+      "slot": 4,
+      "kg": 8
+     },
+     {
+      "type": "grain",
+      "qty": 6,
+      "slot": 4,
+      "kg": 30
+     },
+     {
+      "type": "stone-axe",
+      "qty": 2,
+      "slot": 4,
+      "kg": 2.4
+     }
+    ]
+   }
+  },
+  "v10-sailboat-sea": {
+   "camera": "stand 20 m from Vessel-2, eye 6.0 m, bearing 135\u00b0",
+   "fps": 0.6,
+   "frameMs": 1483.2,
+   "draws": 135,
+   "triangles": 87629,
+   "patches": 36,
+   "tick": 1630,
+   "quality": "DESKTOP_HIGH",
+   "aboard": {
+    "type": "SAILBOAT",
+    "status": "moored",
+    "passengers": [
+     {
+      "id": "Kin-C1",
+      "seat": 6
+     },
+     {
+      "id": "Kin-C2",
+      "seat": 7
+     }
+    ],
+    "animals": [],
+    "cargo": [
+     {
+      "type": "log",
+      "qty": 3,
+      "slot": 4,
+      "kg": 66
+     },
+     {
+      "type": "berries",
+      "qty": 8,
+      "slot": 4,
+      "kg": 8
+     },
+     {
+      "type": "grain",
+      "qty": 6,
+      "slot": 4,
+      "kg": 30
+     },
+     {
+      "type": "stone-axe",
+      "qty": 2,
+      "slot": 4,
+      "kg": 2.4
+     }
+    ]
+   }
+  },
+  "v09-boat-coast": {
+   "camera": "stand 12 m from Vessel-8, eye 5.0 m, bearing 140\u00b0",
+   "fps": 0.7,
+   "frameMs": 1333.2,
+   "draws": 126,
+   "triangles": 86493,
+   "patches": 24,
+   "tick": 1730,
+   "quality": "DESKTOP_HIGH",
+   "aboard": {
+    "type": "BOAT",
+    "status": "moored",
+    "passengers": [
+     {
+      "id": "Kin-A1",
+      "seat": 0
+     },
+     {
+      "id": "Kin-A2",
+      "seat": 1
+     }
+    ],
+    "animals": [],
+    "cargo": []
+   }
+  }
+ }
+}
