@@ -121,6 +121,8 @@ Since then, the performance and LOD work has added:
   - Open: no physical second device, phone or GPU tested (all viewers ran on one machine with software WebGL); late results (slower than the work budget) are accepted when they arrive.
   - Not started: OPT.5, Phase 12A.2.
 
+- Phase 12A-S1 survival audit ([audit](FOOD_SURVIVAL_AUDIT.md), [S2 plan](FOOD_SURVIVAL_S2_PLAN.md)): audit only. Food and water are abstract region patches, not the visible plants or terrain water; animals need no food. S2 (natural8, `survival-1`) is planned, not started.
+
 R = 128 is the primary candidate scale for new worlds and R = 512 stays experimental. Existing worlds change only through an explicit migration.
 
 The gate remains open: there are no physical GPU or mobile measurements and no texture maps, and R = 512 performance is unproven on real hardware. **OPT.5 and Phase 12A.2 have not started.**

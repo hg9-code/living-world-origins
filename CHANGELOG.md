@@ -1,5 +1,11 @@
 # Changelog
 
+## Phase 12A-S1 · Food, water, foraging and survival audit (no rule changes)
+
+- Audit of NPC and animal survival on natural5/6/7: [docs/FOOD_SURVIVAL_AUDIT.md](docs/FOOD_SURVIVAL_AUDIT.md), [test matrix](docs/FOOD_SURVIVAL_TEST_MATRIX.md), [S2 plan](docs/FOOD_SURVIVAL_S2_PLAN.md).
+- Read-only probe `scripts/audit/s1-survival.mjs` (real engine, seed 73, R128); results in `docs/performance/s1/`.
+- Main findings: food and water are two abstract patches per region (the water patch lies on dry land); visible berry bushes are decorative; wildlife has energy only; Nova's vitals are frozen and it walks through deep water in non-ecology worlds; deer die of exhaustion; two founders starve beside food with ecology. Depletion, exclusivity, regrowth and checkpoint determinism work for the patches.
+
 ## Phase 12A.1R.2-OPT.4R.4-M2R.1 · Bundled planner workers, deterministic plan acceptance, browser planner worker, LAN 3D demo
 
 - **Bundled host planner** (`scripts/host/bundle-planner.mjs`, `src/transport/plan-entry.ts`): the voyage planner is built once into `dist-host/planner-core.mjs` (Vite SSR build, no imports, sha-256 manifest of its sources; `npm run build:planner`, part of `npm run build`). `scripts/host/planner-worker.mjs` imports the bundle: no Vite or TypeScript loader at runtime. The pool rebuilds a stale bundle before starting (`ensurePlannerBundle`) and refuses a stale one otherwise. Same protocol, crash recovery, timeouts and bounded pool. Measured per worker: 25.6 MB RSS ready (Vite loader: 118.6 MB), 72 MB after a search (318 MB), start 73 ms (483 ms). The old worker is kept as `scripts/bench/legacy-planner-worker.mjs` for the benchmark only.
