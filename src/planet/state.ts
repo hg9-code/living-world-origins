@@ -39,6 +39,7 @@ import {
   type Wild,
 } from '../biosphere/wildlife';
 import { populationRecords } from '../biosphere/populations';
+import { founderIds, founderSites } from '../biosphere/founders';
 import { pinned } from '../workers/protocol';
 
 export function check(ok: unknown): asserts ok {
@@ -54,7 +55,7 @@ const vector = (v: V) =>
 function pose(a: View['actors'][number]) {
   check(
     typeof a.id === 'string' &&
-      /^(Nova|Scout[1-3]|Fern-[EF]|Deer-([EF]|[1-9]\d{0,9}))$/.test(a.id) &&
+      /^(Nova|Scout[1-3]|Fern-[EF]|Kin-[ABC][1-3]|Deer-([EF]|[1-9]\d{0,9}))$/.test(a.id) &&
       vector(a.up) &&
       vector(a.forward) &&
       Math.abs(dot(a.up, a.forward)) < 1e-8 &&
@@ -154,6 +155,8 @@ export function validateRegion(
   for (const a of r.actors) {
     pose(a);
     if (!ecology) check(!/^Deer-\d/.test(a.id));
+    // Continental founders (M1) exist only in founders-1 worlds.
+    if (!model.population) check(!/^Kin-/.test(a.id));
     check(
       exact(
         a,
@@ -167,7 +170,7 @@ export function validateRegion(
     );
     ids.add(a.id);
     if (a.brain) {
-      check(a.policy === pinned && /^(Fern-|Scout)/.test(a.id));
+      check(a.policy === pinned && /^(Fern-|Kin-|Scout)/.test(a.id));
       validateMind(a.brain, a.id, r.tick);
     }
     if (a.policy === 'survey') {
@@ -192,7 +195,7 @@ export function validateRegion(
       a.policy ===
         (a.id.startsWith('Deer')
           ? 'grazer'
-          : a.brain || a.id.startsWith('Fern')
+          : a.brain || a.id.startsWith('Fern') || a.id.startsWith('Kin-')
             ? pinned
             : a.trail
               ? 'survey'
@@ -309,13 +312,13 @@ const validPopulations = (p: Planet) =>
 /** Continent records a world must carry (continents-3 and continents-4). */
 export function expectedContinents(p: Planet) {
   const model = planetModel(p);
-  if (model.geography !== 'continents-3' && model.geography !== 'continents-4') return undefined;
+  if (!['continents-3', 'continents-4', 'continents-5'].includes(model.geography)) return undefined;
   const g = geography(p.regions[0].seed, model.geography);
   return continentRecords(g.atlas!);
 }
 export function validateWorld(p: Planet) {
   const geo = p.version === 2 ? (p.world as WorldModel | undefined)?.geography : undefined;
-  const continental = geo === 'continents-3' || geo === 'continents-4';
+  const continental = geo === 'continents-3' || geo === 'continents-4' || geo === 'continents-5';
   const wild = p.version === 2 && !!(p.world as WorldModel | undefined)?.fauna;
   check(
     exact(
@@ -353,7 +356,9 @@ export function validateWorld(p: Planet) {
       ids.add(a.id);
     }
   });
-  if (p.life) check(validLife(p.life, ids, first.tick));
+  const model = planetModel(p);
+  const founders = model.population ? founderIds(founderSites(first.seed, first.radius, model)) : [];
+  if (p.life) check(validLife(p.life, ids, first.tick, 5 + founders.length));
   if (continental)
     check(JSON.stringify(p.continents) === JSON.stringify(expectedContinents(p)));
   if (wild) {
@@ -373,7 +378,7 @@ export function validateWorld(p: Planet) {
     'Nova',
     'Fern-E',
     'Fern-F',
-    ...(p.life ? [] : ['Deer-E', 'Deer-F']),
+    ...(p.life ? [] : ['Deer-E', 'Deer-F', ...founders]),
   ])
     check(ids.has(id));
   for (const m of p.events)

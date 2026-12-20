@@ -23,7 +23,7 @@ import * as T from 'three';
 import { faces, type SphericalWorld, type V } from '../planet/geometry';
 import { floraOf, modelOf } from './authority';
 import { flooded } from './geography';
-import { fromFace, faceCoordinates, type Placement } from './flora';
+import { floraRuleOf, fromFace, faceCoordinates, type Placement } from './flora';
 import { buildMorph, nestedIndex } from './patch-morph';
 import { buildMaterial } from './patch-material';
 import type { ReliefSample } from './relief';
@@ -378,7 +378,7 @@ export function terrainTiles(world: SphericalWorld, options: TileOptions = {}) {
       geography: geographyId,
       terrain: rules.terrain,
       collision:
-        rules.collision === 'trunks-3' ? 'trunks-3' : rules.collision === 'trunks-2' ? 'trunks-2' : 'trunks-1',
+        floraRuleOf(rules.collision),
       radius: R,
     },
     render: (options.geomorph ?? true) ? 'geomorph' : 'full',
@@ -651,6 +651,9 @@ export function terrainTiles(world: SphericalWorld, options: TileOptions = {}) {
   }
 
   // ----------------------------------------------------------- props ----
+  // Alpine vegetation exists only under trunks-4 (M1); older worlds keep
+  // their exact prop requests.
+  const alpineLayer = floraRuleOf(rules.collision) === 'trunks-4' ? ['alpine'] : [];
   function propsFor(n: Node, limit: number, camera: T.Vector3) {
     if (!library || n.depth < Math.max(1, limit - 1)) return '';
     const distance = camera.distanceTo(n.centre) * R;
@@ -658,9 +661,9 @@ export function terrainTiles(world: SphericalWorld, options: TileOptions = {}) {
     const sparse = options.sparse;
     const layers =
       finest && distance < (sparse ? 7 : 18)
-        ? ['tree', 'rock', 'wood', 'shrub', 'grass']
+        ? ['tree', 'rock', 'wood', 'shrub', 'grass', ...alpineLayer]
         : finest
-          ? ['tree', 'rock', 'wood', 'shrub']
+          ? ['tree', 'rock', 'wood', 'shrub', ...alpineLayer]
           : ['tree', 'rock'];
     const lod: Lod = !finest
       ? 'low'
@@ -703,7 +706,8 @@ export function terrainTiles(world: SphericalWorld, options: TileOptions = {}) {
         (mesh.instanceMatrix.array as Float32Array).set(matrices);
         mesh.instanceMatrix.needsUpdate = true;
         mesh.computeBoundingSphere();
-        mesh.castShadow = !g.asset.startsWith('grass');
+        // Grass, flowers and cushion plants are too low to cast useful shadows.
+        mesh.castShadow = !/^(grass|flower|cushion)/.test(g.asset);
         mesh.receiveShadow = true;
         props.add(mesh);
       }

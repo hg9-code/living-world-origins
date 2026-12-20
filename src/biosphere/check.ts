@@ -4,7 +4,8 @@ import type { Life } from './population';
 const nat = (x: number) => Number.isSafeInteger(x) && x >= 0;
 const unit = (x: number) => Number.isFinite(x) && x >= 0 && x <= 1;
 const cell = (x: number) => nat(x) && x < 6 * size * size;
-export function validLife(l: Life, ids: Set<string>, tick: number) {
+/** `founders`: actors a world starts with (5, plus founders-1 founders). */
+export function validLife(l: Life, ids: Set<string>, tick: number, founders = 5) {
   return (
     exact(
       l,
@@ -17,7 +18,7 @@ export function validLife(l: Life, ids: Set<string>, tick: number) {
     nat(l.lifeSpan) &&
     l.lifeSpan > 0 &&
     [l.births, l.deaths, l.migrations].every(nat) &&
-    ids.size === 5 + l.births - l.deaths &&
+    ids.size === founders + l.births - l.deaths &&
     !Array.isArray(l.trips) &&
     !Array.isArray(l.genes) &&
     Object.keys(l.genes).length === ids.size &&

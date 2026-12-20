@@ -497,6 +497,14 @@ function bird(detail) {
       return { c: [x, 0.14, 0.03 - 0.06 * t - chord * 0.2], a: [0, 0, 1], b: [0, 1, 0], ra: chord / 2, rb: 0.008 * (1 - 0.6 * t) + 0.002, w };
     });
     parts.push(loft(stations, Math.max(4, ring - 2), "Feathers"));
+    // M1: primary feathers fanning from the hand (wing_*3): a fingered tip
+    // that reads in flight and folds with the hand.
+    for (let k = 0; k < (detail === 2 ? 2 : 4); k++) {
+      const f = detail === 2 ? k * 2 + 0.5 : k;
+      const root = [side * (0.36 + 0.012 * f), 0.14, -0.012 - 0.022 * f];
+      const tip = add(root, [side * (0.07 - 0.008 * f), 0, -0.02 - 0.03 * f]);
+      parts.push(loft(segment(root, tip, 0.012, 0.004, 2, only("wing_" + L + "3"), [0, 1, 0], 0.18), 4, "Feathers"));
+    }
     // Legs with a foot.
     parts.push(loft(segment([side * 0.025, 0.075, 0.01], [side * 0.025, 0.0, 0.015], 0.006, 0.004, 2, only("leg_" + L)), 4, "Beak"));
     parts.push(loft(segment([side * 0.025, 0.003, -0.01], [side * 0.025, 0.003, 0.04], 0.005, 0.003, 1, only("leg_" + L), [0, 1, 0], 0.5), 4, "Beak"));
@@ -619,9 +627,12 @@ function quadruped(id, detail) {
   const ring = [10, 7, 5][detail],
     st = [8, 5, 3][detail];
   const P = {
-    "deer-01": { L: 1.5, H: 0.95, girth: 0.2, leg: 0.05, neck: 0.85, head: 0.28, fur: [[0.55, 0.36, 0.2], [0.86, 0.78, 0.66]], tail: 0.12, hop: false },
-    "ibex-01": { L: 1.25, H: 0.8, girth: 0.21, leg: 0.055, neck: 0.62, head: 0.26, fur: [[0.5, 0.43, 0.33], [0.78, 0.72, 0.62]], tail: 0.08, hop: false },
-    "hare-01": { L: 0.5, H: 0.26, girth: 0.085, leg: 0.022, neck: 0.1, head: 0.11, fur: [[0.6, 0.5, 0.36], [0.9, 0.87, 0.8]], tail: 0.04, hop: true },
+    // M1 silhouettes: slimmer deer legs and a heavier neck base, a stockier
+    // ibex, and a rounder hare with long ears and long hind feet (it read
+    // as a small deer before). Joints, names and clips are unchanged.
+    "deer-01": { L: 1.5, H: 0.95, girth: 0.2, leg: 0.044, neck: 0.85, head: 0.28, fur: [[0.55, 0.36, 0.2], [0.86, 0.78, 0.66]], tail: 0.12, hop: false, neckBase: 0.6, ear: 0.13 },
+    "ibex-01": { L: 1.25, H: 0.8, girth: 0.23, leg: 0.06, neck: 0.62, head: 0.26, fur: [[0.5, 0.43, 0.33], [0.78, 0.72, 0.62]], tail: 0.08, hop: false, neckBase: 0.58, ear: 0.1 },
+    "hare-01": { L: 0.46, H: 0.24, girth: 0.1, leg: 0.022, neck: 0.1, head: 0.12, fur: [[0.6, 0.5, 0.36], [0.9, 0.87, 0.8]], tail: 0.05, hop: true, neckBase: 0.5, ear: 0.1 },
   }[id];
   const { L, H } = P;
   const hipZ = -L * 0.32,
@@ -661,7 +672,7 @@ function quadruped(id, detail) {
   // Neck and head.
   const nk = joints[3].position,
     hd = joints[4].position;
-  parts.push(loft(segment(nk, hd, P.girth * 0.5, P.girth * 0.32, Math.max(2, st - 3), blend("neck", "head", 0.7)), ring, "Fur"));
+  parts.push(loft(segment(nk, hd, P.girth * P.neckBase, P.girth * 0.32, Math.max(2, st - 3), blend("neck", "head", 0.7)), ring, "Fur"));
   const snout = add(hd, [0, -P.head * 0.25, P.head * 0.9]);
   parts.push(loft(segment(add(hd, [0, 0, -P.head * 0.2]), snout, P.head * 0.36, P.head * 0.16, Math.max(2, st - 3), only("head")), ring, "Fur"));
   // Legs: one continuous loft from inside the body to the hoof, skinned
@@ -691,15 +702,24 @@ function quadruped(id, detail) {
     ww.push({ [name + "_lower"]: 1 });
     parts.push(path(stations, rr, (t) => ww[Math.round(t * (ww.length - 1))], Math.max(5, ring - 3), "Fur", [0, 0, 1]));
     parts.push(loft(segment(hoof, foot, P.leg * 0.66, P.leg * 0.72, 1, only(name + "_lower")), Math.max(5, ring - 3), P.hop ? "Fur" : "Horn"));
+    // Hare: long flat hind feet along the ground (heel to toe), short paws.
+    if (P.hop && name[0] === "H")
+      parts.push(loft(segment(add(foot, [0, P.leg * 0.9, -P.girth * 0.7]), add(foot, [0, P.leg * 0.75, P.girth * 0.55]), P.leg * 1.1, P.leg * 0.8, 2, only(name + "_lower"), [0, 1, 0], 0.55), Math.max(5, ring - 3), "Fur"));
   }
   // Tail.
   const tl = joints[5].position;
-  parts.push(loft(segment(tl, add(tl, [0, -P.tail * 0.5, -P.tail]), P.tail * 0.35, P.tail * 0.15, 2, only("tail")), Math.max(5, ring - 3), "Fur"));
+  parts.push(
+    P.hop
+      ? // A round scut.
+        loft(segment(add(tl, [0, P.tail * 0.1, P.tail * 0.2]), add(tl, [0, -P.tail * 0.1, -P.tail * 0.55]), P.tail * 0.55, P.tail * 0.3, 2, only("tail")), Math.max(5, ring - 3), "Fur")
+      : loft(segment(tl, add(tl, [0, -P.tail * 0.5, -P.tail]), P.tail * 0.35, P.tail * 0.15, 2, only("tail")), Math.max(5, ring - 3), "Fur"),
+  );
   // Ears, antlers, horns.
   for (const sx of [1, -1]) {
     if (id === "hare-01")
-      parts.push(loft(segment(add(hd, [sx * P.head * 0.2, P.head * 0.25, -P.head * 0.1]), add(hd, [sx * P.head * 0.35, P.head * 1.25, -P.head * 0.45]), P.head * 0.16, P.head * 0.08, Math.max(2, st - 4), only("head"), [0, 0, 1], 0.35), Math.max(5, ring - 3), "Fur"));
-    else parts.push(loft(segment(add(hd, [sx * P.head * 0.25, P.head * 0.2, -P.head * 0.15]), add(hd, [sx * P.head * 0.6, P.head * 0.45, -P.head * 0.3]), P.head * 0.1, P.head * 0.04, 2, only("head"), [0, 0, 1], 0.4), Math.max(5, ring - 3), "Fur"));
+      // Long upright ears, swept back, broad and flat.
+      parts.push(loft(segment(add(hd, [sx * P.head * 0.18, P.head * 0.25, -P.head * 0.12]), add(hd, [sx * P.head * 0.38, P.head * 1.75, -P.head * 0.8]), P.head * 0.19, P.head * 0.07, Math.max(2, st - 4), only("head"), [0, 0, 1], 0.32), Math.max(5, ring - 3), "Fur"));
+    else parts.push(loft(segment(add(hd, [sx * P.head * 0.25, P.head * 0.2, -P.head * 0.15]), add(hd, [sx * P.head * 0.62, P.head * 0.5, -P.head * 0.32]), P.head * P.ear, P.head * 0.04, 2, only("head"), [0, 0, 1], 0.4), Math.max(5, ring - 3), "Fur"));
     if (id === "deer-01") {
       const base = add(hd, [sx * P.head * 0.18, P.head * 0.35, -P.head * 0.1]);
       const beam = [base, add(base, [sx * 0.08, 0.14, -0.05]), add(base, [sx * 0.15, 0.3, -0.02]), add(base, [sx * 0.18, 0.45, 0.04])];
@@ -716,9 +736,13 @@ function quadruped(id, detail) {
         const a = (i / (Math.max(4, st) - 1)) * 2.1;
         return add(base, [sx * 0.03 * a, 0.28 * Math.sin(a), -0.28 * (1 - Math.cos(a))]);
       });
-      parts.push(path(pts, pts.map((_, i) => 0.035 * (1 - i / pts.length) + 0.004), only("head"), Math.max(5, ring - 3), "Horn"));
+      // Ridged: the radius swells at each annual ring.
+      parts.push(path(pts, pts.map((_, i) => (0.04 * (1 - i / pts.length) + 0.004) * (1 + 0.1 * (i % 2))), only("head"), Math.max(5, ring - 3), "Horn"));
     }
   }
+  // Ibex beard under the chin.
+  if (id === "ibex-01")
+    parts.push(loft(segment(add(hd, [0, -P.head * 0.32, P.head * 0.5]), add(hd, [0, -P.head * 0.78, P.head * 0.38]), P.head * 0.09, P.head * 0.025, 2, only("head")), Math.max(5, ring - 3), "Fur"));
   // Clips.
   const s = Math.sin,
     TAU = Math.PI * 2;
@@ -806,7 +830,7 @@ function quadruped(id, detail) {
       translation: {
         // Folded legs take about a quarter of the drop (checked by
         // scripts/assets/creature-pose-check.mjs: nothing below the ground).
-        hips: () => [0, -(hindH - P.girth * 1.05) * (P.hop ? 0.5 : 0.72), 0],
+        hips: () => [0, -(hindH - P.girth * 1.05) * (P.hop ? 0.36 : 0.72), 0],
         chest: () => [0, -(foreH - hindH) * 1, 0],
       },
     },

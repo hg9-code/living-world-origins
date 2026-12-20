@@ -27,6 +27,13 @@ MATERIALS = {
     'Leather': ((.12, .071, .039), .79, .10),
     'Hair': ((.073, .038, .022), .74, .10),
     'Eye': ((.069, .11, .073), .44, .01),
+    # Alpine vegetation (Phase 12A.1R.2-OPT.4R.4-M1).
+    'PetalWarm': ((.80, .62, .08), .62, .04),
+    'PetalCool': ((.36, .22, .66), .60, .04),
+    'Pollen': ((.86, .55, .07), .70, .03),
+    'Moss': ((.12, .25, .06), .93, .22),
+    'Needles': ((.05, .16, .07), .78, .12),
+    'DryGrass': ((.47, .40, .20), .88, .09),
 }
 LEVELS = {'high': (12, 34), 'medium': (8, 20), 'low': (5, 9)}
 CLIPS = ('IDLE WALK RUN SPRINT CROUCH CRAWL STEP_OVER JUMP_PREPARE JUMP_TAKEOFF '
@@ -179,7 +186,7 @@ def tree(mesh, rng, sides, detail, species, variant):
         'candidate':True,'climbable':True,'anchors':[[.09,size*.38,0],[.12,size*.57,0]]}
 
 
-def stone(mesh,rng,sides,width,depth,high,x,y,mat, layers=6):
+def stone(mesh,rng,sides,width,depth,high,x,y,mat, layers=6, accent='Stone'):
     rings=[]
     for row in range(layers):
         t=row/(layers-1)
@@ -196,7 +203,7 @@ def stone(mesh,rng,sides,width,depth,high,x,y,mat, layers=6):
         for j in range(sides):
             k=(j+1)%sides
             mesh.face((lower[j],lower[k],upper[j]), mat)
-            mesh.face((upper[j],lower[k],upper[k]), 'Stone' if rng.random()<.30 else mat)
+            mesh.face((upper[j],lower[k],upper[k]), accent if rng.random()<.30 else mat)
     mesh.face(tuple(reversed(rings[0])),mat)
     mesh.face(tuple(rings[-1]),mat)
 
@@ -225,6 +232,8 @@ def nature(mesh,rng,sides,detail,kind,variant):
             mesh.tube([(loc,.04,r),(loc+.13,.22,r*1.6),(loc+.27,.37,r*1.24)],[r*.42,r*.27,r*.12],sides,'Bark',rng)
         return ({'shape':'capsule','from':[-end/2,r,0],'to':[end/2,r*.81,-.01],'radius':r}
                 if kind=='log' else None), {'candidate':True,'graspable':True,'anchors':[[0,r*1.5,0]]}
+    if kind in ('flower','alpine-shrub','cushion','tussock'):
+        return alpine(mesh,rng,sides,detail,kind,variant)
     for i in range(detail):
         a=rng.uniform(0,math.tau)
         x,y=rng.uniform(-.31,.31),rng.uniform(-.31,.31)
@@ -248,6 +257,84 @@ def nature(mesh,rng,sides,detail,kind,variant):
     if kind=='grass':
         stone(mesh,rng,sides,.85,.67,.085,0,0,'Soil',4)
     return None, {'candidate':kind=='berry','edibleCandidate':kind=='berry','anchors':[[0,.27,0]] if kind=='berry' else []}
+
+
+def lift(mesh, start, dz):
+    for n in range(start, len(mesh.vertices)):
+        a, b, c = mesh.vertices[n]
+        mesh.vertices[n] = (a, b, c + dz)
+
+
+def alpine(mesh, rng, sides, detail, kind, variant):
+    """Low alpine plants (M1): every base sits at z = 0 (never floating)."""
+    # One layout per asset (the entry seed), shared by all LODs, so the
+    # three LODs keep the same silhouette and bounds; detail only thins.
+    layout = random.Random(rng.getrandbits(32))
+    if kind == 'flower':
+        # Basal rosette, slender stems and five-petal heads (warm / cool).
+        petal = 'PetalWarm' if variant == 1 else 'PetalCool'
+        rosette = [(i * math.tau / 8 + layout.uniform(-.2, .2), layout.uniform(.08, .14)) for i in range(8)]
+        for a, length in rosette[:max(4, detail // 4)]:
+            mesh.leaf((0, 0, .004), (math.cos(a), math.sin(a), .18), length, .028, 'Leaves')
+        stems = []
+        for i in range(7):
+            a = i * math.tau / 7 + layout.uniform(-.3, .3)
+            r = .16 if i < 4 else layout.uniform(.03, .13)
+            stems.append((a, r, layout.uniform(.14, .27), [layout.uniform(-.15, .15) for _ in range(6)]))
+        petals = 6 if detail > 20 else 4 if detail > 9 else 3
+        for a, r, h, jitter in stems:
+            x, y = r * math.cos(a), r * math.sin(a)
+            tip = (x * 1.25, y * 1.25, h)
+            mesh.tube([(x * .3, y * .3, 0), (x, y, h * .55), tip], [.006, .005, .003], 4 if detail > 20 else 3, 'Grass', rng, .05)
+            for k in range(petals):
+                b = k * math.tau / petals + jitter[k]
+                mesh.leaf(tip, (math.cos(b), math.sin(b), .35), .04, .02, petal)
+            start = len(mesh.vertices)
+            stone(mesh, rng, 4, .016, .016, .012, tip[0], tip[1], 'Pollen', 3, 'Pollen')
+            lift(mesh, start, tip[2] - .002)
+        return None, {'candidate': False, 'anchors': []}
+    if kind == 'alpine-shrub':
+        # Dwarf mountain shrub: a low mound of spreading woody stems
+        # carrying dense needle clusters (one always at each stem tip).
+        stems = []
+        for i in range(6):
+            a = i * math.tau / 6 + layout.uniform(-.25, .25)
+            stems.append((a, layout.uniform(.3, .44), layout.uniform(.18, .32)))
+        clusters = max(2, detail // 6)
+        for a, reach, h in stems:
+            pts = [(0, 0, 0), (math.cos(a) * reach * .4, math.sin(a) * reach * .4, h * .7),
+                   (math.cos(a) * reach, math.sin(a) * reach, h)]
+            mesh.tube(pts, [.024, .015, .007], max(3, sides // 3), 'Bark', rng, .15)
+            for k in range(clusters):
+                t = 1 if k == 0 else layout.uniform(.25, .9)
+                p = (pts[1][0] + (pts[2][0] - pts[1][0]) * t, pts[1][1] + (pts[2][1] - pts[1][1]) * t,
+                     pts[1][2] + (pts[2][2] - pts[1][2]) * t)
+                for m in range(3):
+                    b = a + (m - 1) * 1.1
+                    mesh.leaf(p, (math.cos(b), math.sin(b), .6), .12, .03, 'Needles')
+        return None, {'candidate': False, 'anchors': []}
+    if kind == 'cushion':
+        # Cushion plant: a flattened moss dome dotted with tiny flowers.
+        stone(mesh, rng, sides, .52, .44, .13, 0, 0, 'Moss', max(4, sides // 2), 'Grass')
+        for i in range(max(4, detail // 3)):
+            a = rng.uniform(0, math.tau)
+            r = rng.uniform(0, .17)
+            x, y = r * math.cos(a), r * .85 * math.sin(a)
+            start = len(mesh.vertices)
+            dot_mat = 'PetalCool' if i % 3 else 'PetalWarm'
+            stone(mesh, rng, 4, .028, .028, .016, x, y, dot_mat, 3, dot_mat)
+            lift(mesh, start, .13 * max(0.15, 1 - (r / .26) ** 2) - .006)
+        return None, {'candidate': False, 'anchors': []}
+    # Tussock: a dense grass cluster, green blades over dry straw.
+    blades = int(detail * 1.6)
+    for i in range(blades):
+        a = rng.uniform(0, math.tau)
+        r = rng.uniform(0, .09)
+        x, y = r * math.cos(a), r * math.sin(a)
+        lean = rng.uniform(.25, .7)
+        mesh.leaf((x, y, 0), (lean * math.cos(a), lean * math.sin(a), 1), rng.uniform(.26, .6), .016,
+                  'DryGrass' if i % 3 == 0 else 'Grass')
+    return None, {'candidate': False, 'anchors': []}
 
 
 def humanoid(mesh, rng, sides):
@@ -389,6 +476,9 @@ def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('--seed',type=int,default=73021)
     parser.add_argument('--out',type=Path,default=Path('public/assets/origins'))
+    # Regenerate only these ids and merge them into the existing catalog
+    # (other GLBs and entries are left byte for byte).
+    parser.add_argument('--only',default='')
     options=parser.parse_args(sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else [])
     out=options.out.resolve()
     out.mkdir(parents=True,exist_ok=True)
@@ -402,8 +492,15 @@ def main():
         ('stone-01','rock','stone',1),('boulder-01','rock','boulder',1),('talus-01','rock','talus',1),('cliff-01','rock','cliff',1),
         ('grass-01','vegetation','grass',1),('grass-02','vegetation','grass',2),('shrub-01','vegetation','shrub',1),
         ('broadleaf-01','vegetation','broadleaf',1),('berry-01','vegetation','berry',1),('log-01','wood','log',1),
-        ('branch-01','wood','branch',1),('humanoid-01','character','humanoid',1)]
+        ('branch-01','wood','branch',1),('humanoid-01','character','humanoid',1),
+        # Alpine vegetation (M1), appended so earlier seeds are unchanged.
+        ('flower-01','vegetation','flower',1),('flower-02','vegetation','flower',2),
+        ('alpine-shrub-01','vegetation','alpine-shrub',1),('cushion-01','vegetation','cushion',1),
+        ('tussock-01','vegetation','tussock',1)]
+    only=[x for x in options.only.split(',') if x]
     for index,(asset,category,kind,variant) in enumerate(catalog):
+        if only and asset not in only:
+            continue
         entry={'id':asset,'category':category,'version':1,'lod':{},'animations': CLIPS if kind=='humanoid' else [],
                'source':'scripts/assets/generate.py','license':'CC0-1.0','seed':options.seed+index*67}
         for level,(sides,detail) in LEVELS.items():
@@ -436,6 +533,12 @@ def main():
                 interaction=candidates(asset,obj.data,interaction,reach_rig)
                 entry.update(dimensions=entry['lod'][level]['dimensions'],materials=names,collision=collision,interaction=interaction)
         entries.append(entry)
+    if only:
+        old=json.loads((out/'catalog.json').read_text())
+        kept=[a for a in old['assets'] if a['id'] not in only]
+        old['assets']=kept+entries
+        (out/'catalog.json').write_text(json.dumps(old,indent=2)+'\n')
+        return
     (out/'catalog.json').write_text(json.dumps({'version':1,'units':'m','up':'Y','assets':entries},indent=2)+'\n')
 
 if __name__=='__main__':

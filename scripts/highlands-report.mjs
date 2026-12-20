@@ -6,10 +6,13 @@
 // waterfalls, rapids, mouths, estuaries, tarn cells), the highest river
 // level, the number of river links that run uphill (must be 0) and the
 // highland biome areas. Deterministic.
-//   node scripts/highlands-report.mjs [seeds=73,1,...,9] > report.json
+//   node scripts/highlands-report.mjs [seeds=73,1,...,9] [geography=continents-4] > report.json
+// (M1: geography continents-5 reports the broader CONTINENT_B plateaus.)
 import { createServer } from "vite";
 
 const seeds = (process.argv[2] ?? "73,1,2,3,4,5,6,7,8,9").split(",").map(Number);
+const geographyId = process.argv[3] ?? "continents-4";
+if (!["continents-4", "continents-5"].includes(geographyId)) throw Error("Unsupported geography " + geographyId);
 const v = await createServer({
   configFile: false,
   logLevel: "error",
@@ -24,7 +27,7 @@ const round = (x, d = 4) => Math.round(x * 10 ** d) / 10 ** d;
 const out = [];
 for (const seed of seeds) {
   const t = performance.now();
-  const g = G.geography(seed, "continents-4");
+  const g = G.geography(seed, geographyId);
   const a = g.atlas;
   const ms = performance.now() - t;
   const count = (f) => {
@@ -46,6 +49,7 @@ for (const seed of seeds) {
     if (habitats[n].continent !== null) biomes[habitats[n].biome] = (biomes[habitats[n].biome] ?? 0) + a.area[n];
   out.push({
     seed,
+    geography: geographyId,
     generationMs: Math.round(ms),
     valid: a.valid,
     ocean: round(a.ocean),

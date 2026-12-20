@@ -43,6 +43,7 @@ import {
 } from '../rl/policy';
 import { validateAction } from '../safety';
 import { stepWildlife, type Fauna, type Wild } from '../biosphere/wildlife';
+import { founderSites } from '../biosphere/founders';
 import { pinned } from '../workers/protocol';
 import type { NPCObservation } from '../agent/protocol';
 
@@ -117,9 +118,13 @@ export function initial(
   owner: string,
   model: WorldModel = legacyModel,
 ): Region {
-  const { up, forward } = siteFrame(w.seed, model, f);
+  const { up, forward } = siteFrame(w.seed, model, f, w.radius);
   const point = (d: number) => w.travel({ up, forward }, d).up;
   const actors: Actor[] = [];
+  // founders-1 (M1): this region's continental founders, placed once.
+  const founders = model.population
+    ? founderSites(w.seed, w.radius, model).find((s) => s.face === f)?.founders ?? []
+    : [];
   // Nova's heading: +z (tangent at the E face centre), projected onto the
   // tangent plane of a geography site.
   const novaForward: V =
@@ -136,6 +141,7 @@ export function initial(
       ),
     );
   }
+  for (const x of founders) actors.push(actor(x.id, pinned, x.up, x.forward));
   return {
     id: f,
     radius: w.radius,
@@ -152,8 +158,17 @@ export function initial(
     ...(model.fauna ? { wildlife: [] } : {}),
   };
 }
-/** Anchor direction and tangent heading of a region's resource site. */
-export function siteFrame(seed: number, model: WorldModel, f: Face): { up: V; forward: V } {
+/**
+ * Anchor direction and tangent heading of a region's resource site. In a
+ * founders-1 world (M1) a region hosting a continent's founders uses that
+ * founder site (which depends on the radius); other regions are unchanged.
+ */
+export function siteFrame(seed: number, model: WorldModel, f: Face, radius?: number): { up: V; forward: V } {
+  if (model.population) {
+    if (radius === undefined) throw Error('siteFrame: founders-1 sites need the radius');
+    const s = founderSites(seed, radius, model).find((x) => x.face === f);
+    if (s) return { up: s.up, forward: s.forward };
+  }
   const centre = axes[f];
   const base: V = f === 'N' || f === 'S' ? [1, 0, 0] : [0, 1, 0];
   const up = geography(seed, model.geography).site(f);

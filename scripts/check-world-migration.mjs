@@ -5,7 +5,10 @@
 // adoption of the migrated checkpoint by a fresh host (fork --import).
 // OPT.4R: the same checks with natural3 (three continents; the migrated
 // checkpoint must record its continents) as the target.
-//   node scripts/check-world-migration.mjs [natural2|natural3]
+// M1: natural5 (founders-1) additionally migrates a natural4 checkpoint
+// (wildlife, NPC identity and memory preserved; founders added on all three
+// continents, reported) and checks that founders exist exactly once.
+//   node scripts/check-world-migration.mjs [natural2|natural3|natural4|natural5]
 import { createServer } from "vite";
 import { spawn, spawnSync } from "node:child_process";
 import {
@@ -28,7 +31,8 @@ const results = [];
 // Target preset: natural2 (OPT.4, default) or natural3 (OPT.4R), e.g.
 //   node scripts/check-world-migration.mjs natural3
 const target = process.argv[2] ?? "natural2";
-if (!["natural2", "natural3", "natural4"].includes(target)) throw new Error("target must be natural2, natural3 or natural4");
+if (!["natural2", "natural3", "natural4", "natural5"].includes(target)) throw new Error("target must be natural2, natural3, natural4 or natural5");
+const founder = (id) => /^Kin-[ABC][1-3]$/.test(id);
 const pass = (n, name, detail = "") => {
   results.push({ n, name, result: "PASS", detail });
   console.log("PASS", n, name, detail);
@@ -70,25 +74,38 @@ assert.equal(readFileSync(summary.backup, "utf8"), raw, "backup equals source");
 assert.equal((statSync(summary.backup).mode & 0o777).toString(8), "600");
 const migrated = await sim.restore(JSON.parse(readFileSync(out, "utf8")));
 assert.deepEqual(migrated.world, models[target]);
-if (target === "natural3" || target === "natural4")
+if (["natural3", "natural4", "natural5"].includes(target))
   assert.deepEqual(migrated.continents.map((c) => c.id), ["CONTINENT_A", "CONTINENT_B", "CONTINENT_C"]);
-if (target === "natural4") assert.ok(migrated.fauna && migrated.regions.some((r) => r.wildlife.length), "natural4 wildlife founders");
+if (target === "natural4" || target === "natural5") assert.ok(migrated.fauna && migrated.regions.some((r) => r.wildlife.length), target + " wildlife founders");
 assert.ok(migrated.regions.every((r) => r.radius === 128));
 const report = JSON.parse(readFileSync(out + ".report.json", "utf8"));
 assert.equal(report.format, "world-migration-1");
 assert.equal(report.patches.length, 12);
 assert.equal(report.stranded.length, 0);
-const ids = (p) => p.regions.flatMap((r) => r.actors.map((a) => a.id)).sort();
+const ids = (p) => p.regions.flatMap((r) => r.actors.map((a) => a.id)).filter((id) => !founder(id)).sort();
 assert.deepEqual(ids(migrated), ids(legacy));
+const added = migrated.regions.flatMap((r) => r.actors.map((a) => a.id)).filter(founder).sort();
+if (target === "natural5") {
+  assert.deepEqual(added, [...(report.founders?.added ?? [])].sort(), "founders reported");
+  assert.deepEqual([...new Set(added.map((id) => id[4]))].sort(), ["A", "B", "C"], "founders on A, B and C");
+} else assert.equal(added.length, 0);
 for (const [i, r] of migrated.regions.entries())
   for (const a of r.actors) {
+    if (founder(a.id)) continue;
     const before = legacy.regions.flatMap((q) => q.actors).find((x) => x.id === a.id);
     assert.deepEqual(a.memory, before.memory, a.id + " memory");
     assert.deepEqual(a.brain, before.brain, a.id + " brain");
     assert.deepEqual(a.vitals, before.vitals, a.id + " vitals");
     void i;
   }
-assert.deepEqual(migrated.life, legacy.life);
+if (target === "natural5") {
+  // Founder genomes are added; every existing life record is unchanged.
+  const { genes, ...rest } = migrated.life;
+  const { genes: oldGenes, ...oldRest } = legacy.life;
+  assert.deepEqual(rest, oldRest);
+  for (const [id, g] of Object.entries(oldGenes)) assert.deepEqual(genes[id], g, id + " genes");
+  assert.deepEqual(Object.keys(genes).filter(founder).sort(), added);
+} else assert.deepEqual(migrated.life, legacy.life);
 pass(3, `legacy → ${target} (R 128) migration`, `${report.relocated.length} relocated, ${report.unchanged.length} unchanged, 12 patches re-anchored`);
 pass(9, "resource identity", "same kinds and stock per region; only anchors moved (reported)");
 pass(10, "NPC state", `${ids(legacy).length} actors: ids, memory, brain, vitals, life unchanged`);
@@ -152,6 +169,39 @@ for (const ms of [150, 400, 800, 1200, 1600, 2000, 2600]) {
 }
 assert.equal(readFileSync(source, "utf8"), raw, "source never touched");
 pass(12, "interrupted migration recovery", `${kills} SIGKILLs at 0.15–2.6 s (${finished} had already completed): no partial final file; stale .partial removed; reruns identical`);
+
+// M1: natural4 → natural5 keeps every NPC and wildlife entity (identity,
+// memory, brain, vitals) and adds the founders; natural5 → natural4 lists
+// the founders as removed (the backup keeps them).
+if (target === "natural5") {
+  let n4 = await sim.create("11111111-2222-4333-8444-555555555555", 73, false, { model: models.natural4, radius: 128 });
+  for (let i = 0; i < 10; i++) n4 = await sim.advance(n4);
+  const n4file = join(root, "natural4.json");
+  writeFileSync(n4file, JSON.stringify(n4), { mode: 0o600 });
+  const before = await sim.restore(n4);
+  const up = migrate("--import", n4file, "--out", join(root, "n4-to-n5.json"), "--model", "natural5");
+  assert.equal(up.status, 0, up.stderr);
+  const after = await sim.restore(JSON.parse(readFileSync(join(root, "n4-to-n5.json"), "utf8")));
+  const rep5 = JSON.parse(readFileSync(join(root, "n4-to-n5.json.report.json"), "utf8"));
+  const all = (p) => p.regions.flatMap((r) => r.actors);
+  for (const a of all(before)) {
+    const b = all(after).find((x) => x.id === a.id);
+    assert.ok(b, a.id + " kept");
+    for (const k of ["memory", "brain", "vitals", "age", "meals"]) assert.deepEqual(b[k], a[k], a.id + " " + k);
+  }
+  const wild = (p) => p.regions.flatMap((r) => r.wildlife.map((x) => x.id)).sort();
+  assert.deepEqual(wild(after), wild(before), "wildlife identities");
+  assert.equal(rep5.founders.added.length, all(after).filter((a) => founder(a.id)).length);
+  assert.equal(rep5.wildlife.added.length + rep5.wildlife.removed.length, 0);
+  const down = migrate("--import", join(root, "n4-to-n5.json"), "--out", join(root, "n5-to-n4.json"), "--model", "natural4");
+  assert.equal(down.status, 0, down.stderr);
+  const back = await sim.restore(JSON.parse(readFileSync(join(root, "n5-to-n4.json"), "utf8")));
+  const repBack = JSON.parse(readFileSync(join(root, "n5-to-n4.json.report.json"), "utf8"));
+  assert.deepEqual(repBack.founders.removed.sort(), rep5.founders.added.sort());
+  assert.deepEqual(all(back).map((a) => a.id).sort(), all(before).map((a) => a.id).sort());
+  assert.deepEqual(wild(back), wild(before));
+  pass("13", "natural4 → natural5 → natural4", `${all(before).length} NPCs and ${wild(before).length} wildlife kept; ${rep5.founders.added.length} founders added (${rep5.founders.sites.map((x) => x.continent.slice(-1) + "@" + x.face).join(" ")}), then listed as removed`);
+}
 
 // Adoption: a fresh host imports the migrated checkpoint (fork --import).
 process.env.HOST_VAULT = join(root, "vault");

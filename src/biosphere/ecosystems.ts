@@ -706,17 +706,25 @@ export type SpawnRegion = {
  * the highest summed suitability (ties by cell index). Prepared for future
  * independent populations; today's founders still start at the E/F sites.
  */
-export function spawnRegions(g: Geography): SpawnRegion[] {
+/**
+ * Best spawn region per continent. `centre` (M1, founders-1) restricts the
+ * centre cells considered (e.g. to one face or to plateau cells); without
+ * it the result is the natural4 one. Continents without any allowed centre
+ * throw unless `optional` (then their entry is undefined).
+ */
+export function spawnRegions(g: Geography): SpawnRegion[];
+export function spawnRegions(g: Geography, centre: (n: number) => boolean, optional: true): (SpawnRegion | undefined)[];
+export function spawnRegions(g: Geography, centre?: (n: number) => boolean, optional = false): (SpawnRegion | undefined)[] {
   const a = g.atlas!;
   const count = faces.length * size * size;
-  const score = new Float64Array(count);
-  for (let n = 0; n < count; n++) score[n] = spawnSuitability(g, n);
+  const score = spawnScores(g);
   return continentIds.map((id, ci) => {
     let best = -1,
       bestScore = -1,
       bestCells: number[] = [];
     for (let n = 0; n < count; n++) {
       if (a.continent[n] !== ci || score[n] < 0.5) continue;
+      if (centre && !centre(n)) continue;
       const near = new Set<number>([n]);
       for (let dy = -2; dy <= 2; dy++)
         for (let dx = -2; dx <= 2; dx++) near.add(locate(point(n, dx, dy)));
@@ -728,9 +736,24 @@ export function spawnRegions(g: Geography): SpawnRegion[] {
         bestCells = cells.sort((x, y) => x - y);
       }
     }
-    if (best < 0) throw Error("No suitable spawn region on " + id);
+    if (best < 0) {
+      if (optional) return undefined;
+      throw Error("No suitable spawn region on " + id);
+    }
     return { continent: id, cell: best, up: point(best), score: score[best], cells: bestCells };
   });
+}
+const scoreCache = new WeakMap<Geography, Float64Array>();
+/** Spawn suitability of every cell (cached per geography). */
+function spawnScores(g: Geography) {
+  let score = scoreCache.get(g);
+  if (!score) {
+    const count = faces.length * size * size;
+    score = new Float64Array(count);
+    for (let n = 0; n < count; n++) score[n] = spawnSuitability(g, n);
+    scoreCache.set(g, score);
+  }
+  return score;
 }
 
 /** Ecosystem summary per continent (all values measured from the atlas). */

@@ -3202,41 +3202,322 @@
       }
     },
     {
+      "id": "flower-01",
+      "category": "vegetation",
+      "version": 1,
+      "lod": {
+        "high": {
+          "file": "flower-01.high.glb",
+          "triangles": 480,
+          "bytes": 41288,
+          "dimensions": [
+            0.45787,
+            0.2804,
+            0.3056
+          ]
+        },
+        "medium": {
+          "file": "flower-01.medium.glb",
+          "triangles": 370,
+          "bytes": 35868,
+          "dimensions": [
+            0.45781,
+            0.2797,
+            0.31462
+          ]
+        },
+        "low": {
+          "file": "flower-01.low.glb",
+          "triangles": 338,
+          "bytes": 33752,
+          "dimensions": [
+            0.44685,
+            0.2797,
+            0.30673
+          ]
+        }
+      },
+      "animations": [],
+      "source": "scripts/assets/generate.py",
+      "license": "CC0-1.0",
+      "seed": 74093,
+      "dimensions": [
+        0.45787,
+        0.2804,
+        0.3056
+      ],
+      "materials": [
+        "Leaves",
+        "Grass",
+        "PetalWarm",
+        "Pollen"
+      ],
+      "collision": null,
+      "interaction": {
+        "candidate": false,
+        "anchors": []
+      }
+    },
+    {
+      "id": "flower-02",
+      "category": "vegetation",
+      "version": 1,
+      "lod": {
+        "high": {
+          "file": "flower-02.high.glb",
+          "triangles": 480,
+          "bytes": 41284,
+          "dimensions": [
+            0.42734,
+            0.27973,
+            0.34355
+          ]
+        },
+        "medium": {
+          "file": "flower-02.medium.glb",
+          "triangles": 370,
+          "bytes": 35868,
+          "dimensions": [
+            0.42709,
+            0.27973,
+            0.33854
+          ]
+        },
+        "low": {
+          "file": "flower-02.low.glb",
+          "triangles": 338,
+          "bytes": 33756,
+          "dimensions": [
+            0.41648,
+            0.27973,
+            0.32715
+          ]
+        }
+      },
+      "animations": [],
+      "source": "scripts/assets/generate.py",
+      "license": "CC0-1.0",
+      "seed": 74160,
+      "dimensions": [
+        0.42734,
+        0.27973,
+        0.34355
+      ],
+      "materials": [
+        "Leaves",
+        "Grass",
+        "PetalCool",
+        "Pollen"
+      ],
+      "collision": null,
+      "interaction": {
+        "candidate": false,
+        "anchors": []
+      }
+    },
+    {
+      "id": "alpine-shrub-01",
+      "category": "vegetation",
+      "version": 1,
+      "lod": {
+        "high": {
+          "file": "alpine-shrub-01.high.glb",
+          "triangles": 480,
+          "bytes": 37580,
+          "dimensions": [
+            0.90555,
+            0.39875,
+            0.92566
+          ]
+        },
+        "medium": {
+          "file": "alpine-shrub-01.medium.glb",
+          "triangles": 300,
+          "bytes": 27284,
+          "dimensions": [
+            0.90555,
+            0.39687,
+            0.92566
+          ]
+        },
+        "low": {
+          "file": "alpine-shrub-01.low.glb",
+          "triangles": 228,
+          "bytes": 22532,
+          "dimensions": [
+            0.90555,
+            0.39687,
+            0.92566
+          ]
+        }
+      },
+      "animations": [],
+      "source": "scripts/assets/generate.py",
+      "license": "CC0-1.0",
+      "seed": 74227,
+      "dimensions": [
+        0.90555,
+        0.39875,
+        0.92566
+      ],
+      "materials": [
+        "Bark",
+        "Needles"
+      ],
+      "collision": null,
+      "interaction": {
+        "candidate": false,
+        "anchors": []
+      }
+    },
+    {
+      "id": "cushion-01",
+      "category": "vegetation",
+      "version": 1,
+      "lod": {
+        "high": {
+          "file": "cushion-01.high.glb",
+          "triangles": 360,
+          "bytes": 32084,
+          "dimensions": [
+            0.56253,
+            0.14032,
+            0.46742
+          ]
+        },
+        "medium": {
+          "file": "cushion-01.medium.glb",
+          "triangles": 180,
+          "bytes": 22104,
+          "dimensions": [
+            0.49797,
+            0.14063,
+            0.44762
+          ]
+        },
+        "low": {
+          "file": "cushion-01.low.glb",
+          "triangles": 116,
+          "bytes": 18484,
+          "dimensions": [
+            0.55177,
+            0.14074,
+            0.37632
+          ]
+        }
+      },
+      "animations": [],
+      "source": "scripts/assets/generate.py",
+      "license": "CC0-1.0",
+      "seed": 74294,
+      "dimensions": [
+        0.56253,
+        0.14032,
+        0.46742
+      ],
+      "materials": [
+        "Moss",
+        "Grass",
+        "PetalWarm",
+        "PetalCool"
+      ],
+      "collision": null,
+      "interaction": {
+        "candidate": false,
+        "anchors": []
+      }
+    },
+    {
+      "id": "tussock-01",
+      "category": "vegetation",
+      "version": 1,
+      "lod": {
+        "high": {
+          "file": "tussock-01.high.glb",
+          "triangles": 216,
+          "bytes": 20120,
+          "dimensions": [
+            0.62319,
+            0.5639,
+            0.6252
+          ]
+        },
+        "medium": {
+          "file": "tussock-01.medium.glb",
+          "triangles": 128,
+          "bytes": 14308,
+          "dimensions": [
+            0.58642,
+            0.53624,
+            0.55238
+          ]
+        },
+        "low": {
+          "file": "tussock-01.low.glb",
+          "triangles": 56,
+          "bytes": 9548,
+          "dimensions": [
+            0.58642,
+            0.53624,
+            0.4521
+          ]
+        }
+      },
+      "animations": [],
+      "source": "scripts/assets/generate.py",
+      "license": "CC0-1.0",
+      "seed": 74361,
+      "dimensions": [
+        0.62319,
+        0.5639,
+        0.6252
+      ],
+      "materials": [
+        "DryGrass",
+        "Grass"
+      ],
+      "collision": null,
+      "interaction": {
+        "candidate": false,
+        "anchors": []
+      }
+    },
+    {
       "id": "bird-01",
       "category": "creature",
       "version": 1,
       "dimensions": [
-        0.87182,
+        0.891381,
         0.202622,
         0.453
       ],
       "lod": {
         "high": {
           "file": "bird-01.high.glb",
-          "triangles": 1066,
-          "bytes": 93228,
+          "triangles": 1258,
+          "bytes": 101456,
           "dimensions": [
-            0.87182,
+            0.891381,
             0.202622,
             0.453
           ]
         },
         "medium": {
           "file": "bird-01.medium.glb",
-          "triangles": 492,
-          "bytes": 73812,
+          "triangles": 684,
+          "bytes": 82040,
           "dimensions": [
-            0.87182,
+            0.891381,
             0.20328,
             0.453
           ]
         },
         "low": {
           "file": "bird-01.low.glb",
-          "triangles": 316,
-          "bytes": 67656,
+          "triangles": 412,
+          "bytes": 71772,
           "dimensions": [
-            0.87182,
+            0.887079,
             0.202622,
             0.453
           ]
@@ -3273,7 +3554,7 @@
       "version": 1,
       "dimensions": [
         0.471533,
-        2.235221,
+        2.233709,
         2.007638
       ],
       "lod": {
@@ -3283,7 +3564,7 @@
           "bytes": 129156,
           "dimensions": [
             0.471533,
-            2.235221,
+            2.233709,
             2.007638
           ]
         },
@@ -3293,7 +3574,7 @@
           "bytes": 94840,
           "dimensions": [
             0.471533,
-            2.235549,
+            2.234037,
             2.007446
           ]
         },
@@ -3303,7 +3584,7 @@
           "bytes": 92304,
           "dimensions": [
             0.471533,
-            2.235549,
+            2.234037,
             2.007446
           ]
         }
@@ -3338,39 +3619,39 @@
       "category": "creature",
       "version": 1,
       "dimensions": [
-        0.429651,
-        1.727813,
-        1.70243
+        0.46971,
+        1.732744,
+        1.73243
       ],
       "lod": {
         "high": {
           "file": "ibex-01.high.glb",
-          "triangles": 1874,
-          "bytes": 127616,
+          "triangles": 1916,
+          "bytes": 129224,
           "dimensions": [
-            0.429651,
-            1.727813,
-            1.70243
+            0.46971,
+            1.732744,
+            1.73243
           ]
         },
         "medium": {
           "file": "ibex-01.medium.glb",
-          "triangles": 826,
-          "bytes": 91580,
+          "triangles": 856,
+          "bytes": 92800,
           "dimensions": [
-            0.425552,
-            1.728976,
-            1.702302
+            0.464866,
+            1.734041,
+            1.732302
           ]
         },
         "low": {
           "file": "ibex-01.low.glb",
-          "triangles": 730,
-          "bytes": 88296,
+          "triangles": 760,
+          "bytes": 89520,
           "dimensions": [
-            0.423676,
-            1.72794,
-            1.702302
+            0.462811,
+            1.731544,
+            1.732302
           ]
         }
       },
@@ -3404,39 +3685,39 @@
       "category": "creature",
       "version": 1,
       "dimensions": [
-        0.17296,
-        0.424652,
-        0.630123
+        0.1948,
+        0.48209,
+        0.627326
       ],
       "lod": {
         "high": {
           "file": "hare-01.high.glb",
-          "triangles": 1706,
-          "bytes": 107880,
+          "triangles": 1790,
+          "bytes": 111056,
           "dimensions": [
-            0.17296,
-            0.424652,
-            0.630123
+            0.1948,
+            0.48209,
+            0.627326
           ]
         },
         "medium": {
           "file": "hare-01.medium.glb",
-          "triangles": 726,
-          "bytes": 74172,
+          "triangles": 786,
+          "bytes": 76584,
           "dimensions": [
-            0.171111,
-            0.424686,
-            0.630059
+            0.193272,
+            0.482084,
+            0.627326
           ]
         },
         "low": {
           "file": "hare-01.low.glb",
-          "triangles": 650,
-          "bytes": 71636,
+          "triangles": 710,
+          "bytes": 74048,
           "dimensions": [
-            0.170352,
-            0.424686,
-            0.630059
+            0.192379,
+            0.482084,
+            0.627326
           ]
         }
       },

@@ -30,6 +30,12 @@ const environment: AssetId[] = [
   'berry-01',
   'log-01',
   'branch-01',
+  // trunks-4 alpine vegetation (M1).
+  'flower-01',
+  'flower-02',
+  'alpine-shrub-01',
+  'cushion-01',
+  'tussock-01',
 ];
 const lods: Lod[] = ['high', 'medium', 'low'];
 /** Skinned wildlife (OPT.4R highlands): one rig per body plan. */

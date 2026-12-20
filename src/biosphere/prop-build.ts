@@ -62,6 +62,7 @@ export const sink: Partial<Record<AssetId, number>> = {
 /** Grass and pebbles always use their lightest model. */
 export const assetLod = (asset: AssetId, lod: Lod): Lod =>
   asset.startsWith("grass") || asset === "stone-01" ? "low" : lod;
+// Alpine plants (trunks-4) use all three LODs like shrubs.
 
 const clock = () =>
   typeof performance === "undefined" ? Date.now() : performance.now();

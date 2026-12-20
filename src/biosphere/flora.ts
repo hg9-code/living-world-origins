@@ -16,7 +16,7 @@ import {
 import { continents4Config } from "./continents3";
 import { geography, type GeographyId } from "./geography";
 import { relief, type ReliefSample } from "./relief";
-import { adjacent, basis, decode, point, size, type Kind } from "./terrain";
+import { adjacent, basis, decode, locate, point, size, type Kind } from "./terrain";
 
 export type AssetId =
   | "pine-01"
@@ -33,7 +33,13 @@ export type AssetId =
   | "broadleaf-01"
   | "berry-01"
   | "log-01"
-  | "branch-01";
+  | "branch-01"
+  // trunks-4 alpine vegetation (M1), decorative (no collision proxy).
+  | "flower-01"
+  | "flower-02"
+  | "alpine-shrub-01"
+  | "cushion-01"
+  | "tussock-01";
 
 export type Placement = {
   /** Stable identifier: face, layer and grid index, or the authored cell. */
@@ -55,7 +61,7 @@ export type Placement = {
    */
   tilt?: V;
 };
-export type LayerName = "tree" | "rock" | "wood" | "shrub" | "grass";
+export type LayerName = "tree" | "rock" | "wood" | "shrub" | "grass" | "alpine";
 
 // Collision proxies at scale 1 from catalog.json `collision` metadata
 // (tests/flora.test.ts checks this table against the catalog): capsules use
@@ -187,8 +193,17 @@ const layers: Layer[] = [
       };
     },
   },
+  {
+    // trunks-4 only (M1): alpine flowers, mountain shrubs, cushion plants
+    // and grass tussocks. Older rules never place this layer.
+    name: "alpine",
+    density: 2,
+    choose: () => undefined,
+  },
 ];
 export const layerNames = layers.map((l) => l.name);
+/** Alpine vegetation assets (trunks-4). */
+export const alpineAssets: AssetId[] = ["flower-01", "flower-02", "alpine-shrub-01", "cushion-01", "tussock-01"];
 /**
  * Tree geometry at scale 1 from catalog.json (dimensions and the trunk
  * capsule top): full height, trunk top (where a bird perches) and canopy
@@ -249,7 +264,10 @@ export function fromFace(face: Face, a: number, b: number): V {
  */
 export const floraDensity = (radius: number) =>
   Math.max(1, Math.round(Math.pow(Math.max(32, radius) / 32, 0.75)));
-export type FloraRule = "trunks-1" | "trunks-2" | "trunks-3";
+export type FloraRule = "trunks-1" | "trunks-2" | "trunks-3" | "trunks-4";
+/** Flora rule of a collision rule (cells-1 worlds use trunks-1 props). */
+export const floraRuleOf = (collision: string): FloraRule =>
+  collision === "trunks-4" ? "trunks-4" : collision === "trunks-3" ? "trunks-3" : collision === "trunks-2" ? "trunks-2" : "trunks-1";
 
 /**
  * trunks-3 (OPT.4R highlands) vegetation and rock rules, per layer: the
@@ -269,7 +287,17 @@ type Layer3 = {
     h: Habitat,
     random: () => number,
   ): { asset: AssetId; scale: number } | undefined;
+  /**
+   * M1, optional: an upper bound of the probability `choose` compares its
+   * first random draw with (`random() > p` rejects), from the cell alone
+   * (`h.cold` here only from the cell kind); −1 when `choose` rejects
+   * before drawing. A candidate whose first draw exceeds it is rejected
+   * without sampling the relief — exactly as `choose` would reject it.
+   */
+  bound?(h: Habitat): number;
 };
+/** Margin on probability bounds (float rounding of p = a + b·field). */
+const slack = 1e-9;
 // LANDFORM values (continents3.ts): plain 1, hills 2, range 3, plateau 4,
 // mesa 5, valley 6, meadow 7, lake 8.
 const MEADOW = 7,
@@ -304,6 +332,22 @@ const layers3: Layer3[] = [
         ? pick<AssetId>(["pine-01", "pine-02"], random())
         : pick<AssetId>(["oak-01", "oak-02", "pine-01"], random());
       return { asset, scale: 0.62 + random() * 0.38 };
+    },
+    bound(h) {
+      if (h.aboveTreeline || h.cold || h.landform === MEADOW) return -1;
+      return (
+        (h.kind === "forest"
+          ? 0.62
+          : h.kind === "grass"
+            ? h.landform === VALLEY
+              ? 0.42
+              : 0.24
+            : h.kind === "scree"
+              ? 0.08
+              : h.kind === "ridge" || h.kind === "pass"
+                ? 0.03
+                : 0) + slack
+      );
     },
   },
   {
@@ -352,6 +396,10 @@ const layers3: Layer3[] = [
       return random() < 0.45
         ? { asset: "log-01", scale: 0.55 + random() * 0.35 }
         : { asset: "branch-01", scale: 0.7 + random() * 0.5 };
+    },
+    bound(h) {
+      if (h.aboveTreeline) return -1;
+      return (h.kind === "forest" ? 0.16 : 0.02) + slack;
     },
   },
   {
@@ -408,7 +456,66 @@ const layers3: Layer3[] = [
         : { asset: random() < 0.5 ? "grass-01" : "grass-02", scale: 0.6 + random() * 0.7 };
     },
   },
+  {
+    // Alpine vegetation (trunks-4, M1): flowers and tussocks on meadows,
+    // above the treeline and on plateau grassland; cushion plants and dwarf
+    // shrubs on scree, ridges and passes; flowers along highland valleys.
+    // Slope-aware (support samples, base at the lowest point: never
+    // floating) and following the ground. Never on ice, cold ground,
+    // water or cliffs; sparse in forests.
+    slope: 38,
+    support: 0.18,
+    spread: 0.14,
+    follow: 1,
+    choose(s, h, random) {
+      if (s.land < 0.12 || h.cold || h.kind === "cliff") return;
+      const meadow = h.landform === MEADOW || h.aboveTreeline;
+      const rocky = h.kind === "scree" || h.kind === "ridge" || h.kind === "pass";
+      const p = alpineChance(h);
+      if (random() > p) return;
+      const r = random();
+      const asset: AssetId = meadow
+        ? r < 0.34
+          ? "flower-01"
+          : r < 0.6
+            ? "flower-02"
+            : r < 0.75
+              ? "cushion-01"
+              : r < 0.9
+                ? "tussock-01"
+                : "alpine-shrub-01"
+        : rocky
+          ? r < 0.55
+            ? "cushion-01"
+            : r < 0.82
+              ? "alpine-shrub-01"
+              : "tussock-01"
+          : r < 0.24
+            ? "flower-01"
+            : r < 0.45
+              ? "flower-02"
+              : r < 0.8
+                ? "tussock-01"
+                : "alpine-shrub-01";
+      const size = asset === "alpine-shrub-01" ? 0.55 + random() * 0.45 : 0.7 + random() * 0.6;
+      return { asset, scale: size };
+    },
+    bound(h) {
+      if (h.cold || h.kind === "cliff") return -1;
+      return alpineChance(h) + slack;
+    },
+  },
 ];
+/** Alpine layer probability from the habitat alone (trunks-4). */
+function alpineChance(h: Habitat) {
+  if (h.landform === MEADOW || h.aboveTreeline) return 0.55;
+  if (h.kind === "scree") return 0.22;
+  if (h.kind === "ridge" || h.kind === "pass") return 0.14;
+  if (h.landform === PLATEAU || h.landform === MESA) return h.kind === "forest" ? 0.04 : 0.32;
+  if (h.landform === VALLEY) return h.kind === "forest" ? 0.03 : 0.2;
+  if (h.landform === 2 /* hills */ && h.kind === "grass") return 0.06;
+  return 0;
+}
 /** trunks-3 layers that outrank each other for space (lower index wins). */
 const solid = (a: AssetId) => footprint[a] !== undefined;
 
@@ -420,13 +527,18 @@ export function flora(
   rule: FloraRule = "trunks-1",
 ) {
   const ground = relief(seed, geo, terrain, worldRadius);
-  const v3 = rule === "trunks-3";
+  const v4 = rule === "trunks-4";
+  const v3 = rule === "trunks-3" || v4;
   const v2 = rule === "trunks-2" || v3;
   const scale = v2 ? floraDensity(worldRadius) : 1;
   // trunks-2: clearings around each region's resource site (geography
   // sites, e.g. continents-2), not around the face centre.
   const g = geography(seed, geo);
-  const memo = new Map<string, Placement | null>();
+  // M1: numeric memo keys (face, layer, cell) instead of string keys; the
+  // grid is at most 33 × 3 × 8 = 792 cells per face axis (< 4096).
+  const keyOf = (face: Face, layer: number, i: number, j: number) =>
+    ((faces.indexOf(face) * 8 + layer) * 4096 + i) * 4096 + j;
+  const memo = new Map<number, Placement | null>();
   // Authored landmarks: the solid rock cell holds one boulder at its centre
   // and the bridge cell carries a deck of three logs across the channel.
   const landmarks: Placement[] = [];
@@ -513,7 +625,7 @@ export function flora(
     return (Math.atan(g) * 180) / Math.PI;
   }
   function candidate(face: Face, layer: number, i: number, j: number) {
-    const key = face + layer + ":" + i + ":" + j;
+    const key = keyOf(face, layer, i, j);
     const known = memo.get(key);
     if (known !== undefined) return known;
     const L = layers[layer];
@@ -568,7 +680,7 @@ export function flora(
     const n: V = [v[1] * e[2] - v[2] * e[1], v[2] * e[0] - v[0] * e[2], v[0] * e[1] - v[1] * e[0]];
     return { e, n };
   };
-  const base3memo = new Map<string, Placement | null>();
+  const base3memo = new Map<number, Placement | null>();
   /**
    * One trunks-3 candidate before spacing: (1) sample the authoritative
    * relief, (2) habitat from the cell kind, landform and treeline, (3) the
@@ -579,7 +691,7 @@ export function flora(
    * deterministic yaw. Spacing (collision) is `candidate3`.
    */
   function base3(face: Face, layer: number, i: number, j: number) {
-    const key = face + layer + ":" + i + ":" + j;
+    const key = keyOf(face, layer, i, j);
     const known = base3memo.get(key);
     if (known !== undefined) return known;
     const L = layers[layer],
@@ -589,7 +701,24 @@ export function flora(
     const a = -1 + (i + 0.5 + (random() - 0.5) * 0.9) * cellSize,
       b = -1 + (j + 0.5 + (random() - 0.5) * 0.9) * cellSize;
     let result: Placement | null = null;
-    if (Math.abs(a) < 1 && Math.abs(b) < 1) {
+    let cheap = false;
+    if (Math.abs(a) < 1 && Math.abs(b) < 1 && L3.bound) {
+      // M1: reject from the cell before sampling the relief (see `bound`).
+      const up = fromFace(face, a, b);
+      const n = locate(normal(up));
+      const kind = ground.kinds[n];
+      const bound = L3.bound({
+        kind,
+        landform: atlas?.landform?.[n] ?? 0,
+        aboveTreeline: !!atlas && atlas.height[n] >= treeline(n),
+        cold: kind === "ice" || kind === "cold",
+      });
+      const peek = generator(hash(seed, faces.indexOf(face), layer, i, j));
+      peek();
+      peek();
+      cheap = peek() > bound;
+    }
+    if (!cheap && Math.abs(a) < 1 && Math.abs(b) < 1) {
       const up = fromFace(face, a, b);
       const s = ground.sample(up);
       const site = g.site(face);
@@ -602,8 +731,13 @@ export function flora(
         aboveTreeline: !!atlas && atlas.height[n] >= treeline(n),
         cold: s.kind === "ice" || s.kind === "cold" || s.cold > 0.5,
       };
-      const slope = s.land >= 0 && !clear ? slopeOf(up, s.height) : Infinity;
-      const choice = slope <= L3.slope ? L3.choose(s, h, random) : undefined;
+      // M1: the habitat choice first, the slope (two ground samples) only
+      // for a chosen prop. `choose` does not read the slope and the slope
+      // draws no random numbers, so every kept placement is identical to
+      // slope-first order (byte gates); a slope of at most 90° never
+      // rejects, so the 90° rock layer skips it.
+      let choice = s.land >= 0 && !clear ? L3.choose(s, h, random) : undefined;
+      if (choice && L3.slope < 90 && slopeOf(up, s.height) > L3.slope) choice = undefined;
       if (choice) {
         const r = Math.max(0.15, L3.support * choice.scale) / worldRadius;
         const { e, n: north } = tangentFrame(up);
@@ -657,7 +791,7 @@ export function flora(
   /** Rank for space: rocks outrank trees, trees outrank fallen wood. */
   const rank: Partial<Record<LayerName, number>> = { rock: 0, tree: 1, wood: 2 };
   const order3 = (p: Placement) => hash(seed, ...Array.from(p.id, (c) => c.charCodeAt(0)));
-  const spacedMemo = new Map<string, Placement | null>();
+  const spacedMemo = new Map<number, Placement | null>();
   /**
    * trunks-3 spacing: a solid prop (trunk, log, large rock) is dropped when
    * its collision footprint plus 0.2 m overlaps a higher-ranked solid prop
@@ -666,7 +800,7 @@ export function flora(
   function candidate3(face: Face, layer: number, i: number, j: number) {
     const p = base3(face, layer, i, j);
     if (!p || !solid(p.asset)) return p;
-    const key = face + layer + ":" + i + ":" + j;
+    const key = keyOf(face, layer, i, j);
     const known = spacedMemo.get(key);
     if (known !== undefined) return known;
     const mine = footprint[p.asset]! * p.scale;
@@ -717,7 +851,7 @@ export function flora(
         out.push(p);
     }
     for (const [index, L] of layers.entries()) {
-      if (!include.includes(L.name)) continue;
+      if (!include.includes(L.name) || (L.name === "alpine" && !v4)) continue;
       const n = size * L.density * scale,
         cellSize = 2 / n;
       const i0 = Math.max(0, Math.floor((a0 + 1) / cellSize) - 1),
@@ -735,12 +869,13 @@ export function flora(
     }
     return out;
   }
+  type Proxy = { id: string; up: V; radius: number; asset: AssetId; height: number; scale: number };
   /** Solid collision proxies (trunks, logs, large rocks) near a point. */
   function obstacles(v: V, metres: number, include: LayerName[] = ["tree", "rock", "wood"]) {
     const c = faceCoordinates(v);
     const span =
       (metres + 3) / worldRadius / Math.abs(dot(v, basis(c.face).up)) ** 2;
-    const result: { id: string; up: V; radius: number; asset: AssetId; height: number; scale: number }[] = [];
+    const result: Proxy[] = [];
     for (const p of within(
       c.face,
       c.a - span,
@@ -748,8 +883,14 @@ export function flora(
       c.b - span,
       c.b + span,
       include,
-    )) {
-      if (p.deck) continue;
+    ))
+      proxies(p, result);
+    return result;
+  }
+  /** The collision proxies of one placement (none for decks and decoration). */
+  function proxies(p: Placement, result: Proxy[]) {
+    {
+      if (p.deck) return;
       if (p.asset === "log-01") {
         // Capsule along the log axis, approximated by three circles.
         const ref: V = Math.abs(p.up[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0];
@@ -780,7 +921,7 @@ export function flora(
             scale: p.scale,
           });
         }
-        continue;
+        return;
       }
       const r = footprint[p.asset];
       if (r)
@@ -793,9 +934,82 @@ export function flora(
           scale: p.scale,
         });
     }
+  }
+  /**
+   * Trees whose base lies within `metres` of a point on the point's own
+   * face (M1): the same placements `obstacles(v, …, ["tree"])` returns
+   * within that distance, from only the tree-layer cells that can hold
+   * them. Gnomonic face coordinates stretch by at most 1/d² (d = cos of
+   * the angle to the face axis), so the box below contains the disc; the
+   * distance filter then keeps exactly the trees inside it.
+   */
+  const treeLayer = layerNames.indexOf("tree");
+  /** Placement before spacing (trunks-3) or the placement itself (older rules). */
+  const preOf = (face: Face, layer: number, i: number, j: number) => (v3 ? base3(face, layer, i, j) : candidate(face, layer, i, j));
+  /**
+   * Grid cells of a layer that can hold a base within `metres` of `v` on its
+   * face: a candidate always lies inside its own cell (jitter ±0.45 cell),
+   * and gnomonic coordinates stretch by at most 1/d², so cells overlapping
+   * the box below hold every such base.
+   */
+  function cellsNear(c: { face: Face; a: number; b: number }, v: V, metres: number, layer: number) {
+    const d = Math.abs(dot(v, basis(c.face).up));
+    const span = (metres + 0.5) / worldRadius / (d * d);
+    const n = size * layers[layer].density * scale,
+      cellSize = 2 / n;
+    return {
+      i0: Math.max(0, Math.floor((c.a - span + 1) / cellSize)),
+      i1: Math.min(n - 1, Math.floor((c.a + span + 1) / cellSize)),
+      j0: Math.max(0, Math.floor((c.b - span + 1) / cellSize)),
+      j1: Math.min(n - 1, Math.floor((c.b + span + 1) / cellSize)),
+    };
+  }
+  const near = (p: Placement, face: Face, v: V, metres: number) =>
+    region(p.up) === face && Math.acos(Math.min(1, dot(p.up, v))) * worldRadius <= metres;
+  /**
+   * Trees whose base lies within `metres` of a point on the point's own
+   * face (M1): the same trees `obstacles(v, …, ["tree"])` returns within
+   * that distance. Spacing (`candidate3`) runs only for bases in the disc.
+   */
+  function trees(v: V, metres: number) {
+    const c = faceCoordinates(v);
+    const { i0, i1, j0, j1 } = cellsNear(c, v, metres, treeLayer);
+    const out: { id: string; up: V; asset: AssetId; height: number; scale: number }[] = [];
+    for (let j = j0; j <= j1; j++)
+      for (let i = i0; i <= i1; i++) {
+        const q = preOf(c.face, treeLayer, i, j);
+        if (!q || q.deck || footprint[q.asset] === undefined || !near(q, c.face, v, metres)) continue;
+        const p = candidateOf(c.face, treeLayer, i, j);
+        if (!p) continue;
+        out.push({ id: p.id, up: p.up, asset: p.asset, height: p.height, scale: p.scale });
+      }
+    return out;
+  }
+  /**
+   * Collision proxies of the placements whose base lies within `metres` of
+   * a point on its face (M1), in `obstacles` order: landmarks, then layers
+   * in order, cells row by row. Every proxy `obstacles` returns whose base
+   * is in the disc is here, in the same relative order, so the first proxy
+   * meeting a distance test is the same.
+   */
+  function solids(v: V, metres: number, include: LayerName[] = ["tree", "rock", "wood"]) {
+    const c = faceCoordinates(v);
+    const result: Proxy[] = [];
+    for (const p of landmarks) if (include.includes(p.layer) && near(p, c.face, v, metres)) proxies(p, result);
+    for (const [index, L] of layers.entries()) {
+      if (!include.includes(L.name) || (L.name === "alpine" && !v4)) continue;
+      const { i0, i1, j0, j1 } = cellsNear(c, v, metres, index);
+      for (let j = j0; j <= j1; j++)
+        for (let i = i0; i <= i1; i++) {
+          const q = preOf(c.face, index, i, j);
+          if (!q || !near(q, c.face, v, metres)) continue;
+          const p = candidateOf(c.face, index, i, j);
+          if (p) proxies(p, result);
+        }
+    }
     return result;
   }
-  return { within, obstacles, relief: ground };
+  return { within, obstacles, trees, solids, relief: ground };
 }
 
 const shared = new Map<string, ReturnType<typeof flora>>();
