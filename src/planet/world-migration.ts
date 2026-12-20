@@ -47,6 +47,7 @@ import { createMind } from "../cognition/memory";
 import { pinned } from "../workers/protocol";
 import { airborne } from "../biosphere/wildlife";
 import {
+  addTransport,
   addWildlife,
   expectedContinents,
   expectedPopulations,
@@ -78,6 +79,13 @@ export type MigrationReport = {
     added: string[];
     removed: string[];
     sites: { continent: string; face: string; plateau: boolean; landform: string; biome: string }[];
+  };
+  /** Present when the source or the target has the vessels-1 / cargo-1 rules (M2). */
+  transport?: {
+    added: boolean;
+    removedVessels: string[];
+    removedStores: string[];
+    removedUnits: number;
   };
   /** Present when the source or the target has a fauna rule. */
   wildlife?: {
@@ -300,6 +308,30 @@ export function migrateWorld(
         }
     }
     report.wildlife = wild;
+  }
+  if (model.transport || from.transport) {
+    const tr = { added: false, removedVessels: [] as string[], removedStores: [] as string[], removedUnits: 0 };
+    if (!from.transport) {
+      addTransport(p);
+      tr.added = true;
+      report.notes.push(`Transport ${model.transport} / ${model.cargo}: empty fleet and stores added; no vessel, store or item exists until a command creates one.`);
+    } else if (!model.transport) {
+      // Nobody may be left floating: everyone must have disembarked first.
+      const aboard = p.regions.flatMap((r) => (r.vessels ?? []).flatMap((v) => [...v.passengers, ...v.animals].map((x) => x.id)));
+      if (aboard.length || p.transport!.walks.length)
+        throw Error("Cannot drop vessels-1 while entities are aboard or walking (" + [...aboard, ...p.transport!.walks.map((k) => k.entity)].join(", ") + "); disembark them first or restore the backup");
+      for (const r of p.regions) {
+        tr.removedVessels.push(...r.vessels!.map((v) => v.id));
+        tr.removedStores.push(...r.stores!.map((x) => x.id));
+        delete r.vessels;
+        delete r.stores;
+      }
+      tr.removedUnits = Object.values(p.transport!.totals).reduce((a, b) => a + b, 0);
+      delete p.transport;
+      report.notes.push(`Transport rules removed: ${tr.removedVessels.length} vessels, ${tr.removedStores.length} stores and ${tr.removedUnits} item units listed as removed (kept in the verified backup).`);
+    } else if (P.radius !== oldRadius && p.regions.some((r) => r.vessels!.length))
+      throw Error("Cannot change the radius of a world with vessels afloat (their water would change); restore the backup instead");
+    report.transport = tr;
   }
   validateWorld(p);
   return { planet: p, report };

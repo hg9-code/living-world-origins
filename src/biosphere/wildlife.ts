@@ -260,10 +260,15 @@ function spawnSpot(
 
 // -------------------------------------------------------------- step ----
 /** One tick of every wildlife entity of a region (the region owner's step). */
-export function stepWildlife(list: Wild[], w: ModelWorld, tick: number, fauna?: Fauna) {
+export function stepWildlife(list: Wild[], w: ModelWorld, tick: number, fauna?: Fauna, held?: ReadonlySet<string>) {
   const A = authority(w);
   for (const x of list) {
     x.age++;
+    // Led by a host-guided approach walk (vessels-1 worlds, M2): the walk moves it.
+    if (held?.has(x.id)) {
+      Object.assign(x, clean(x));
+      continue;
+    }
     if (isBird(x.species)) stepBird(x, A, w, tick, fauna);
     else stepWalker(x, A, w, tick);
     Object.assign(x, clean(x));

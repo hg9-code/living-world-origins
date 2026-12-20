@@ -16,6 +16,17 @@ import {
 import { migrateWorld, type MigrationPolicy } from '../planet/world-migration';
 import { initial, borders, simulate, publicView } from '../planet/simulation';
 import { wildlifeTurnover } from '../biosphere/wildlife';
+import { worldOf } from '../biosphere/authority';
+import { region as faceOf } from '../planet/geometry';
+import {
+  applyCommand,
+  commandRegions,
+  heldIds,
+  stepTransport,
+  type Command,
+  type CommandResult,
+} from '../transport/vessels';
+import { fenceVessels } from '../transport/check';
 import {
   migrate,
   RegionAuthorityManager,
@@ -23,6 +34,7 @@ import {
   check,
   expectedContinents,
   addWildlife,
+  addTransport,
   planetModel,
   RegionSnapshotManager,
   type Planet,
@@ -83,6 +95,7 @@ export async function engine(checkpoint: string) {
       const continents = expectedContinents(p);
       if (continents) p.continents = continents;
       if (world.model?.fauna) addWildlife(p);
+      if (world.model?.transport) addTransport(p);
       upgradeMinds(p);
       if (ecology) {
         p.life = initialize(p.regions);
@@ -114,6 +127,8 @@ export async function engine(checkpoint: string) {
     async advance(s: Snapshot) {
       const p = await snapshots.restore(s);
       const prior = p.regions;
+      // Passengers and guided walkers are moved by the transport rules (M2).
+      const held = p.transport ? heldIds(p) : undefined;
       p.regions = p.regions.map((r) =>
         simulate(
           r,
@@ -123,6 +138,7 @@ export async function engine(checkpoint: string) {
           p.life,
           planetModel(p),
           p.fauna,
+          held,
         ),
       );
       p.revision++;
@@ -132,6 +148,14 @@ export async function engine(checkpoint: string) {
         );
       if (p.life) turnover(p);
       if (p.fauna) wildlifeTurnover(p.regions, p.fauna);
+      if (p.transport) {
+        const before = structuredClone({ regions: prior });
+        const { seed, radius } = p.regions[0];
+        const w = worldOf(radius, seed, planetModel(p));
+        stepTransport(p, w);
+        // No teleport: every hull moved within its speed and current limits.
+        fenceVessels(before, p, (a, b) => w.distance(a, b));
+      }
       const events = migrate(p);
       if (p.life) p.life.migrations += events.length;
       return snapshots.seal(p);
@@ -166,6 +190,34 @@ export async function engine(checkpoint: string) {
         ...(p.life ? { ecology: report(p) } : {}),
         seasons: p.regions.map((r) => seasonAt(r.tick, r.seed, r.id).season),
       };
+    },
+    /**
+     * One authoritative transport transaction (vessels-1 worlds, M2):
+     * launch, provision, walk, board, disembark, load, unload, voyage or
+     * stop. Authority fencing: `peer` must own every region the command
+     * touches, at the epochs the issuer saw (`epochs`, by face). A rejected
+     * command changes nothing but the rejection counter and log.
+     */
+    async command(
+      s: Snapshot,
+      peer: string,
+      cmd: Command,
+      epochs?: Partial<Record<string, number>>,
+    ): Promise<{ snapshot: Snapshot; result: CommandResult }> {
+      const p = await snapshots.restore(s);
+      check(!!p.transport);
+      const touched = commandRegions(p, cmd);
+      for (const f of touched) {
+        const r = p.regions.find((x) => x.id === f)!;
+        if (r.owner !== peer) return { snapshot: s, result: { ok: false, reason: 'not the owner of region ' + f } };
+        if (epochs && epochs[f] !== undefined && epochs[f] !== r.epoch)
+          return { snapshot: s, result: { ok: false, reason: 'stale authority epoch for region ' + f } };
+      }
+      const { seed, radius } = p.regions[0];
+      const result = applyCommand(p, worldOf(radius, seed, planetModel(p)), cmd);
+      void faceOf;
+      p.revision++;
+      return { snapshot: await snapshots.seal(p), result };
     },
     restore: (s: Snapshot) => snapshots.restore(s),
   };

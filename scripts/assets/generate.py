@@ -34,6 +34,10 @@ MATERIALS = {
     'Moss': ((.12, .25, .06), .93, .22),
     'Needles': ((.05, .16, .07), .78, .12),
     'DryGrass': ((.47, .40, .20), .88, .09),
+    # Vessels and cargo (Phase 12A.1R.2-OPT.4R.4-M2).
+    'Planks': ((.36, .20, .085), .78, .24),
+    'Canvas': ((.80, .74, .60), .90, .07),
+    'Rope': ((.46, .36, .21), .95, .16),
 }
 LEVELS = {'high': (12, 34), 'medium': (8, 20), 'low': (5, 9)}
 CLIPS = ('IDLE WALK RUN SPRINT CROUCH CRAWL STEP_OVER JUMP_PREPARE JUMP_TAKEOFF '
@@ -472,6 +476,224 @@ def skin(obj, mesh, bones):
     return rig
 
 
+# Vessels (M2). Hull frame of src/transport/catalog.ts: x to starboard, y up
+# from the empty waterline, z toward the bow. Blender is Z-up and exports
+# Y-up (Blender (x, y, z) -> glTF (x, z, -y)); GLBs face +Z and the renderer
+# turns them by pi about Y, so hull (x, y, z) -> glTF (-x, y, z) -> Blender
+# (-x, -z, y).
+def H(x, y, z):
+    return (-x, -z, y)
+
+VESSELS = {
+    # length, beam, empty draft, sheer (gunwale height above the waterline)
+    'raft': (3.0, 1.6, .10, .18),
+    'boat': (5.0, 1.8, .25, .50),
+    'sailboat': (9.0, 2.8, .70, .95),
+}
+
+
+def box(mesh, centre, size, mat, rot=0.0):
+    """An axis box in the hull frame (centre, size = (x, y, z)), yawed by rot about y."""
+    cx, cy, cz = centre
+    sx, sy, sz = (n / 2 for n in size)
+    c, s = math.cos(rot), math.sin(rot)
+    corners = []
+    for dx, dy, dz in [(-1,-1,-1),(1,-1,-1),(1,1,-1),(-1,1,-1),(-1,-1,1),(1,-1,1),(1,1,1),(-1,1,1)]:
+        x, z = dx*sx, dz*sz
+        corners.append(H(cx + c*x + s*z, cy + dy*sy, cz - s*x + c*z))
+    # Four own vertices per face with a full UV square (valid tangents for
+    # the normal map). H() is a reflection (det -1): hull-frame windings are
+    # reversed so the Blender normals point outward.
+    for f in [(0,3,2,1),(4,5,6,7),(0,1,5,4),(2,3,7,6),(1,2,6,5),(3,0,4,7)]:
+        ids = [mesh.vertex(corners[i], uv) for i, uv in zip(f, ((0,0),(1,0),(1,1),(0,1)))]
+        mesh.face(tuple(reversed(ids)), mat, False)
+
+
+def rope(mesh, rng, a, b, radius=.012):
+    mesh.tube([H(*a), H(*b)], [radius, radius], 4, 'Rope', rng, 0)
+
+
+def hull(mesh, length, beam, draft, sheer, sections, around, transom=.55, deck=None):
+    """A lofted round-bilge plank hull, open at the top, with a gunwale rim."""
+    rows_out, rows_in = [], []
+    for i in range(sections + 1):
+        s = i / sections                       # 0 stern .. 1 bow
+        z = -length/2 + s*length
+        half = beam/2 * max(.03, (math.sin(math.pi*(.5*transom + (1-.5*transom)*s)) ** .75)) if s < 1 else beam/2*.03
+        depth = draft * (.55 + .45*math.sin(math.pi*min(1, .15 + .85*s)))
+        top = sheer * (1 + .35*s*s)
+        out, inn = [], []
+        for j in range(-around, around + 1):
+            t = abs(j) / around * math.pi/2
+            side = 1 if j >= 0 else -1
+            x = side * half * math.sin(t) ** .55
+            y = -depth + (depth + top) * (1 - math.cos(t)) ** 1.1
+            out.append(mesh.vertex(H(x, y, z), ((j+around)/(2*around), s)))
+            inn.append(mesh.vertex(H(x*.94, y + .035, z - .02*(2*s-1)), ((j+around)/(2*around), s)))
+        rows_out.append(out)
+        rows_in.append(inn)
+    # Windings are reversed for the reflection in H() (outer shell faces
+    # out, inner shell faces into the boat).
+    for rows, flip in ((rows_out, True), (rows_in, False)):
+        for a, b in zip(rows, rows[1:]):
+            for j in range(len(a) - 1):
+                q = (a[j], a[j+1], b[j+1], b[j])
+                mesh.face(tuple(reversed(q)) if flip else q, 'Planks')
+    # Gunwale rims, the transom and the stem.
+    for i in range(sections):
+        for k in (0, -1):
+            q = (rows_out[i][k], rows_out[i+1][k], rows_in[i+1][k], rows_in[i][k])
+            mesh.face(tuple(reversed(q)) if k == 0 else q, 'Wood')
+    stern_o, stern_i = rows_out[0], rows_in[0]
+    for j in range(len(stern_o) - 1):
+        mesh.face((stern_i[j+1], stern_i[j], stern_o[j], stern_o[j+1]), 'Wood')
+    # A solid transom panel (both windings: seen from astern and from aboard).
+    mesh.face(tuple(stern_o), 'Planks', False)
+    mesh.face(tuple(reversed(stern_o)), 'Planks', False)
+    bow_o, bow_i = rows_out[-1], rows_in[-1]
+    for j in range(len(bow_o) - 1):
+        mesh.face((bow_i[j], bow_i[j+1], bow_o[j+1], bow_o[j]), 'Wood')
+    if deck is not None:
+        # A flat deck (sole) at height `deck` between 8 % and 92 % of the length.
+        for i in range(sections):
+            s0, s1 = i/sections, (i+1)/sections
+            if s0 < .08 or s1 > .92:
+                continue
+            def w(s):
+                return beam/2*.9*max(.05, math.sin(math.pi*(.5*transom + (1-.5*transom)*s)) ** .75)
+            z0, z1 = -length/2 + s0*length, -length/2 + s1*length
+            a = [mesh.vertex(H(x, deck, z), (u, v)) for x, z, u, v in
+                 ((-w(s0), z0, 0, s0), (w(s0), z0, 1, s0), (w(s1), z1, 1, s1), (-w(s1), z1, 0, s1))]
+            mesh.face((a[0], a[1], a[2], a[3]), 'Wood', False)
+
+
+def vessel(mesh, rng, sides, detail, kind):
+    L, B, draft, sheer = VESSELS[kind]
+    sections = max(6, detail)
+    around = max(2, sides // 2)
+    if kind == 'raft':
+        logs = 7
+        r = B / logs / 2
+        for i in range(logs):
+            x = -B/2 + r + i*2*r
+            l = L * (1 - .04*rng.random())
+            off = .05*(rng.random()-.5)
+            mesh.tube([H(x, -draft + r, -l/2 + off), H(x + .01, -draft + r*1.02, off), H(x, -draft + r, l/2 + off)],
+                      [r*.96, r, r*.94], sides, 'Bark', rng, .12)
+            mesh.tube([H(x, -draft + r, l/2 + off), H(x, -draft + r, l/2 + off + .01)], [r*.8, r*.78], sides, 'Wood', rng, .03)
+        top = -draft + 2*r
+        for z in (-1.05, 0.0, 1.05):
+            mesh.tube([H(-B/2 - .03, top + .04, z), H(B/2 + .03, top + .04, z)], [.05, .05], max(5, sides//2), 'Wood', rng, .06)
+            for i in range(0, logs, 2):
+                x = -B/2 + r + i*2*r
+                mesh.tube([H(x, top + .07, z - .06), H(x, top - r*1.6, z - .06), H(x, top - r*1.6, z + .06), H(x, top + .07, z + .06)],
+                          [.012]*4, 4, 'Rope', rng, 0)
+        mesh.tube([H(.55, top + .1, -1.4), H(.5, top + .1, 1.4)], [.025, .022], max(5, sides//2), 'Wood', rng, .03)
+        return
+    deck = .2 if kind == 'boat' else .6
+    hull(mesh, L, B, draft, sheer, sections, around, .55 if kind == 'boat' else .45, deck)
+    if kind == 'boat':
+        # Thwarts (seats), a keelson, oars on their rowlocks.
+        for z in (-1.55, -.55, .65):
+            box(mesh, (0, .25, z), (B*.86, .04, .22), 'Wood')
+        box(mesh, (0, deck + .02, 0), (.12, .05, L*.8), 'Wood')
+        for side in (1, -1):
+            x = side * B*.47
+            mesh.tube([H(x, sheer + .05, -1.0), H(x + side*1.6, -.05, -1.25)], [.025, .02], max(5, sides//2), 'Wood', rng, .02)
+            box(mesh, (x + side*1.55, -.02, -1.24), (.04, .14, .3), 'Wood', side*.12)
+        return
+    # Sailboat: keel fin, rudder, mast, boom, sail, stays and a bow cleat.
+    box(mesh, (0, -draft - .35, .2), (.16, .7, L*.42), 'Planks')
+    box(mesh, (0, -.15, -L/2 - .06), (.06, 1.0, .5), 'Wood')
+    mesh.tube([H(0, .5, -L/2 + .05), H(0, 1.2, -L/2 - .2), H(0, 1.25, -L/2 + .9)], [.03, .03, .025], max(5, sides//2), 'Wood', rng, .02)
+    mast_z, mast_h = .9, 7.2
+    mesh.tube([H(0, deck, mast_z), H(0, deck + mast_h*.5, mast_z), H(0, deck + mast_h, mast_z)], [.09, .075, .05], sides, 'Wood', rng, .03)
+    boom_y = deck + 1.35
+    mesh.tube([H(0, boom_y, mast_z), H(0, boom_y, mast_z - 3.6)], [.055, .045], max(5, sides//2), 'Wood', rng, .03)
+    rows, cols = max(3, detail // 5), max(3, detail // 6)
+    grid = []
+    for i in range(rows + 1):
+        u = i / rows                              # 0 foot .. 1 head
+        row = []
+        for j in range(cols + 1):
+            v = j / cols                          # 0 luff .. 1 leech
+            span = (1 - u) * 3.5
+            y = boom_y + .05 + u * (mast_h - 1.6) + v * (1 - u) * .1
+            z = mast_z - .08 - v * span
+            belly = .28 * math.sin(math.pi * v) * math.sin(math.pi * min(1, u*1.15 + .05)) * (1 - u*.6)
+            row.append(mesh.vertex(H(belly, y, z), (v, u)))
+        grid.append(row)
+    for a, b in zip(grid, grid[1:]):
+        for j in range(cols):
+            mesh.face((a[j], a[j+1], b[j+1], b[j]), 'Canvas')
+            mesh.face((b[j], b[j+1], a[j+1], a[j]), 'Canvas')
+    top = deck + mast_h - .05
+    rope(mesh, rng, (0, top, mast_z), (0, sheer*1.3, L/2 - .1), .014)
+    for side in (1, -1):
+        rope(mesh, rng, (0, top - .4, mast_z), (side*B*.46, sheer, mast_z - .3), .012)
+    rope(mesh, rng, (0, boom_y, mast_z - 3.5), (0, sheer + .1, -L/2 + .4), .012)
+    box(mesh, (0, sheer*1.3, L/2 - .45), (.08, .08, .25), 'Wood')
+
+
+def vessel_points(kind):
+    """Hull-frame points of src/transport/catalog.ts in glTF coordinates
+    ((x, y, z) -> (-x, y, z)); the GLB origin is the empty waterline."""
+    path = Path(__file__).resolve().parents[2] / 'src' / 'transport' / 'catalog.ts'
+    text = path.read_text()
+    key = {'raft': 'RAFT', 'boat': 'BOAT', 'sailboat': 'SAILBOAT'}[kind]
+    block = text[text.index('    ' + key + ': {'):]
+    block = block[:block.index('\n    },')]
+    import re
+    out = {'type': key, 'origin': 'waterline'}
+    for name in ('boarding', 'seats', 'pens', 'cargoSlots'):
+        start = block.index(name + ': [') + len(name) + 2
+        depth, end = 0, start
+        for end in range(start, len(block)):
+            depth += {'[': 1, ']': -1}.get(block[end], 0)
+            if depth == 0:
+                break
+        part = block[start:end + 1]
+        nums = [[float(a) for a in m] for m in re.findall(r'\[(-?[\d.]+), (-?[\d.]+), (-?[\d.]+)\]', part)]
+        out[name] = [[round(-x, 4) + 0.0, round(y, 4) + 0.0, round(z, 4) + 0.0] for x, y, z in nums]
+    return out
+
+
+def cargo(mesh, rng, sides, detail, kind):
+    if kind == 'crate':
+        w, h = .6, .42
+        slats = 3 if detail >= 30 else 2 if detail >= 15 else 1
+        for y in [h*(i + .5)/slats for i in range(slats)]:
+            for side in (1, -1):
+                box(mesh, (side*w/2, y, 0), (.025, h*.78/slats, w), 'Wood')
+                box(mesh, (0, y, side*w/2), (w, h*.78/slats, .025), 'Wood')
+        box(mesh, (0, .012, 0), (w, .025, w), 'Planks')
+        for sx in (1, -1):
+            for sz in (1, -1):
+                box(mesh, (sx*(w/2-.02), h/2, sz*(w/2-.02)), (.05, h, .05), 'Planks')
+        return {'shape':'bounds','padding':.01}
+    if kind == 'sack':
+        n = max(4, detail // 4)
+        pts = [(0, .02 + .5*i/n, 0) for i in range(n + 1)]
+        radii = [.2*(.55 + .45*math.sin(math.pi*min(1, .1 + .9*i/n))) for i in range(n + 1)]
+        radii[-1] = .06
+        mesh.tube([H(*p) for p in pts], radii, sides, 'Canvas', rng, .1)
+        mesh.tube([H(0, .5, 0), H(0, .58, 0)], [.05, .035], max(4, sides//2), 'Rope', rng, .05)
+        return {'shape':'bounds','padding':.01}
+    # basket: woven open cylinder with a rim and two handles
+    n = max(3, detail // 6)
+    for i in range(n + 1):
+        y = .02 + .3*i/n
+        r = .2 + .04*i/n
+        mesh.tube([H(r*math.cos(a), y, r*math.sin(a)) for a in [k*math.tau/sides for k in range(sides + 1)]], [.012]*(sides + 1), 4, 'DryGrass', rng, .1)
+    for k in range(sides):
+        a = k*math.tau/sides
+        mesh.tube([H(.2*math.cos(a), .02, .2*math.sin(a)), H(.24*math.cos(a), .33, .24*math.sin(a))], [.01, .01], 4, 'DryGrass', rng, .05)
+    mesh.tube([H(0, .02, -.2), H(0, .02, .2)], [.012, .012], 4, 'DryGrass', rng, .05)
+    for side in (1, -1):
+        mesh.tube([H(side*.24, .3, -.06), H(side*.3, .42, 0), H(side*.24, .3, .06)], [.012]*3, 4, 'Rope', rng, .05)
+    return {'shape':'bounds','padding':.01}
+
+
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('--seed',type=int,default=73021)
@@ -496,7 +718,10 @@ def main():
         # Alpine vegetation (M1), appended so earlier seeds are unchanged.
         ('flower-01','vegetation','flower',1),('flower-02','vegetation','flower',2),
         ('alpine-shrub-01','vegetation','alpine-shrub',1),('cushion-01','vegetation','cushion',1),
-        ('tussock-01','vegetation','tussock',1)]
+        ('tussock-01','vegetation','tussock',1),
+        # Vessels and cargo containers (M2), appended so earlier seeds are unchanged.
+        ('raft-01','vessel','raft',1),('boat-01','vessel','boat',1),('sailboat-01','vessel','sailboat',1),
+        ('crate-01','cargo','crate',1),('sack-01','cargo','sack',1),('basket-01','cargo','basket',1)]
     only=[x for x in options.only.split(',') if x]
     for index,(asset,category,kind,variant) in enumerate(catalog):
         if only and asset not in only:
@@ -515,6 +740,13 @@ def main():
                 bones=humanoid(mesh,rng,sides)
                 collision={'shape':'capsule','from':[0,.275,0],'to':[0,1.51,0],'radius':.275}
                 interaction={'candidate':False,'anchors':[]}
+            elif category=='vessel':
+                vessel(mesh,rng,sides,detail,kind)
+                collision={'shape':'bounds','padding':.02}
+                interaction={'candidate':False,'anchors':[]}
+            elif category=='cargo':
+                collision=cargo(mesh,rng,sides,detail,kind)
+                interaction={'candidate':False,'graspable':True,'anchors':[]}
             else:
                 collision,interaction=nature(mesh,rng,sides,detail,kind,variant)
             obj,names=mesh.build(asset,mats)
@@ -532,6 +764,8 @@ def main():
             if level=='high':
                 interaction=candidates(asset,obj.data,interaction,reach_rig)
                 entry.update(dimensions=entry['lod'][level]['dimensions'],materials=names,collision=collision,interaction=interaction)
+                if category=='vessel':
+                    entry['vessel']=vessel_points(kind)
         entries.append(entry)
     if only:
         old=json.loads((out/'catalog.json').read_text())

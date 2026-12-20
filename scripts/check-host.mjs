@@ -51,6 +51,17 @@ const expectedRules = {
     fauna: 'wildlife-1',
     population: 'founders-1',
   },
+  natural6: {
+    geography: 'continents-5',
+    terrain: 'relief-3',
+    collision: 'trunks-4',
+    ecosystem: 'ecosystems-2',
+    species: 'species-2',
+    fauna: 'wildlife-1',
+    population: 'founders-1',
+    transport: 'vessels-1',
+    cargo: 'cargo-1',
+  },
 }[worldName];
 /** Continent records seen on the first host (continents-3 worlds). */
 let continentsSeen;

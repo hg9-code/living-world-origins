@@ -41,6 +41,8 @@ import {
 import { populationRecords } from '../biosphere/populations';
 import { founderIds, founderSites } from '../biosphere/founders';
 import { pinned } from '../workers/protocol';
+import { emptyTransport, type TransportRecord } from '../transport/vessels';
+import { animalsAboard, validateTransport } from '../transport/check';
 
 export function check(ok: unknown): asserts ok {
   if (!ok) throw Error('Invalid or stale region transition');
@@ -65,7 +67,7 @@ function pose(a: View['actors'][number]) {
 }
 export function validateView(v: View, ecology = false) {
   check(
-    exact(v, 'id tick epoch owner ambient stock actors' + (v.wildlife ? ' wildlife' : '')) &&
+    exact(v, 'id tick epoch owner ambient stock actors' + (v.wildlife ? ' wildlife' : '') + (v.vessels ? ' vessels stores' : '')) &&
       faces.includes(v.id) &&
       nat(v.tick) &&
       nat(v.epoch) &&
@@ -100,6 +102,16 @@ export function validateView(v: View, ecology = false) {
           region(x.up) === v.id,
       );
   }
+  if (v.vessels) {
+    check(Array.isArray(v.vessels) && v.vessels.length <= 16 && Array.isArray(v.stores) && v.stores!.length <= 32);
+    for (const x of v.vessels)
+      check(
+        exact(x, 'id type up forward alt speed draft heel status energy durability payload passengers animals cargo') &&
+          region(x.up) === v.id &&
+          vector(x.up) &&
+          vector(x.forward),
+      );
+  }
 }
 export function validatePatch(p: Patch) {
   check(
@@ -119,7 +131,7 @@ export function validateRegion(
 ) {
   const wild = !!model.fauna;
   check(
-    exact(r, 'id seed radius tick epoch owner ambient patches actors' + (wild ? ' wildlife' : '')) &&
+    exact(r, 'id seed radius tick epoch owner ambient patches actors' + (wild ? ' wildlife' : '') + (model.transport ? ' vessels stores' : '')) &&
       faces.includes(r.id) &&
       nat(r.tick) &&
       nat(r.epoch) &&
@@ -260,6 +272,8 @@ export type Planet = {
    * verified on every restore.
    */
   populations?: import('../biosphere/populations').PopulationRecord[];
+  /** Maritime vehicles and cargo record (vessels-1 / cargo-1 worlds, M2). */
+  transport?: TransportRecord;
   session: string;
   revision: number;
   regions: Region[];
@@ -282,6 +296,19 @@ export function addWildlife(p: Planet) {
   for (const x of founders) p.regions[faces.indexOf(region(x.up))].wildlife!.push(x);
   p.fauna = faunaRecord(founders.length);
   p.populations = expectedPopulations(p);
+}
+
+/**
+ * Empty vessel and cargo state of a world with the vessels-1 / cargo-1
+ * rules (natural6, M2): no vessel, store or item exists until a command
+ * creates it.
+ */
+export function addTransport(p: Planet) {
+  p.transport = emptyTransport();
+  for (const r of p.regions) {
+    r.vessels = [];
+    r.stores = [];
+  }
 }
 
 /**
@@ -320,6 +347,7 @@ export function validateWorld(p: Planet) {
   const geo = p.version === 2 ? (p.world as WorldModel | undefined)?.geography : undefined;
   const continental = geo === 'continents-3' || geo === 'continents-4' || geo === 'continents-5';
   const wild = p.version === 2 && !!(p.world as WorldModel | undefined)?.fauna;
+  const shipping = p.version === 2 && !!(p.world as WorldModel | undefined)?.transport;
   check(
     exact(
       p,
@@ -327,7 +355,8 @@ export function validateWorld(p: Planet) {
         (p.life ? ' life' : '') +
         (p.version === 2 ? ' world' : '') +
         (continental ? ' continents' : '') +
-        (wild ? ' fauna populations' : ''),
+        (wild ? ' fauna populations' : '') +
+        (shipping ? ' transport' : ''),
     ) &&
       (p.version === 1 || (p.version === 2 && validModel(p.world))) &&
       (p.version === 1 ||
@@ -370,9 +399,16 @@ export function validateWorld(p: Planet) {
         ids.add(x.id);
         top = Math.max(top, Number(x.id.split('-')[1]));
       }
+    // Animals carried in a vessel's hold keep their unique ids (M2).
+    for (const x of animalsAboard(p)) {
+      check(!ids.has(x.id));
+      ids.add(x.id);
+      top = Math.max(top, Number(x.id.split('-')[1]));
+    }
     check(p.fauna!.next >= top);
     check(validPopulations(p));
   }
+  if (shipping) validateTransport(p, neighbours);
 
   for (const id of [
     'Nova',
@@ -547,6 +583,22 @@ export function migrate(next: Planet) {
     for (const x of moving) {
       next.regions[faces.indexOf(region(x.up))].wildlife!.push(x);
       next.fauna.crossings++;
+    }
+  }
+  // Vessels crossing a region boundary move with everything aboard; their
+  // passengers follow below as ordinary actor migrations (same direction,
+  // so the same destination region), in the same atomic commit.
+  if (next.transport) {
+    const moving: NonNullable<Region['vessels']> = [];
+    for (const r of next.regions)
+      r.vessels = r.vessels!.filter((v) => {
+        if (region(v.up) === r.id) return true;
+        moving.push(v);
+        return false;
+      });
+    for (const v of moving) {
+      next.regions[faces.indexOf(region(v.up))].vessels!.push(v);
+      next.transport.stats.crossings++;
     }
   }
   const incoming: { a: Actor; dest: Region }[] = [];

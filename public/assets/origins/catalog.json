@@ -3744,6 +3744,596 @@
       "source": "scripts/assets/generate-fauna.mjs",
       "license": "CC0-1.0",
       "seed": 9203
+    },
+    {
+      "id": "raft-01",
+      "category": "vessel",
+      "version": 1,
+      "lod": {
+        "high": {
+          "file": "raft-01.high.glb",
+          "triangles": 1200,
+          "bytes": 75936,
+          "dimensions": [
+            1.66,
+            0.36195,
+            2.99592
+          ]
+        },
+        "medium": {
+          "file": "raft-01.medium.glb",
+          "triangles": 904,
+          "bytes": 61292,
+          "dimensions": [
+            1.66,
+            0.35995,
+            2.99593
+          ]
+        },
+        "low": {
+          "file": "raft-01.low.glb",
+          "triangles": 694,
+          "bytes": 50960,
+          "dimensions": [
+            1.66,
+            0.33978,
+            2.99605
+          ]
+        }
+      },
+      "animations": [],
+      "source": "scripts/assets/generate.py",
+      "license": "CC0-1.0",
+      "seed": 74428,
+      "dimensions": [
+        1.66,
+        0.36195,
+        2.99592
+      ],
+      "materials": [
+        "Bark",
+        "Wood",
+        "Rope"
+      ],
+      "collision": {
+        "shape": "bounds",
+        "padding": 0.02
+      },
+      "interaction": {
+        "candidate": false,
+        "anchors": []
+      },
+      "vessel": {
+        "type": "RAFT",
+        "origin": "waterline",
+        "boarding": [
+          [
+            -0.85,
+            0.18,
+            0.0
+          ],
+          [
+            0.85,
+            0.18,
+            0.0
+          ],
+          [
+            0.0,
+            0.18,
+            1.45
+          ]
+        ],
+        "seats": [
+          [
+            -0.35,
+            0.18,
+            -0.6
+          ],
+          [
+            0.35,
+            0.18,
+            -0.6
+          ]
+        ],
+        "pens": [
+          [
+            0.0,
+            0.18,
+            0.85
+          ]
+        ],
+        "cargoSlots": [
+          [
+            -0.4,
+            0.18,
+            0.35
+          ],
+          [
+            0.4,
+            0.18,
+            0.35
+          ]
+        ]
+      }
+    },
+    {
+      "id": "boat-01",
+      "category": "vessel",
+      "version": 1,
+      "lod": {
+        "high": {
+          "file": "boat-01.high.glb",
+          "triangles": 1995,
+          "bytes": 89608,
+          "dimensions": [
+            4.90621,
+            0.96,
+            5.0
+          ]
+        },
+        "medium": {
+          "file": "boat-01.medium.glb",
+          "triangles": 895,
+          "bytes": 50284,
+          "dimensions": [
+            4.90604,
+            0.95994,
+            5.0
+          ]
+        },
+        "low": {
+          "file": "boat-01.low.glb",
+          "triangles": 317,
+          "bytes": 27656,
+          "dimensions": [
+            4.90604,
+            0.95957,
+            5.0
+          ]
+        }
+      },
+      "animations": [],
+      "source": "scripts/assets/generate.py",
+      "license": "CC0-1.0",
+      "seed": 74495,
+      "dimensions": [
+        4.90621,
+        0.96,
+        5.0
+      ],
+      "materials": [
+        "Planks",
+        "Wood"
+      ],
+      "collision": {
+        "shape": "bounds",
+        "padding": 0.02
+      },
+      "interaction": {
+        "candidate": false,
+        "anchors": []
+      },
+      "vessel": {
+        "type": "BOAT",
+        "origin": "waterline",
+        "boarding": [
+          [
+            -0.95,
+            0.4,
+            -0.6
+          ],
+          [
+            0.95,
+            0.4,
+            -0.6
+          ],
+          [
+            0.0,
+            0.45,
+            2.4
+          ]
+        ],
+        "seats": [
+          [
+            -0.42,
+            0.25,
+            -1.55
+          ],
+          [
+            0.42,
+            0.25,
+            -1.55
+          ],
+          [
+            -0.42,
+            0.25,
+            -0.55
+          ],
+          [
+            0.42,
+            0.25,
+            -0.55
+          ]
+        ],
+        "pens": [
+          [
+            -0.3,
+            0.2,
+            0.65
+          ],
+          [
+            0.3,
+            0.2,
+            0.65
+          ]
+        ],
+        "cargoSlots": [
+          [
+            -0.35,
+            0.2,
+            1.45
+          ],
+          [
+            0.35,
+            0.2,
+            1.45
+          ],
+          [
+            0.0,
+            0.2,
+            0.1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "sailboat-01",
+      "category": "vessel",
+      "version": 1,
+      "lod": {
+        "high": {
+          "file": "sailboat-01.high.glb",
+          "triangles": 2151,
+          "bytes": 102448,
+          "dimensions": [
+            2.79998,
+            9.2,
+            9.31
+          ]
+        },
+        "medium": {
+          "file": "sailboat-01.medium.glb",
+          "triangles": 987,
+          "bytes": 59888,
+          "dimensions": [
+            2.79985,
+            9.2,
+            9.31
+          ]
+        },
+        "low": {
+          "file": "sailboat-01.low.glb",
+          "triangles": 383,
+          "bytes": 35856,
+          "dimensions": [
+            2.79712,
+            9.2,
+            9.31
+          ]
+        }
+      },
+      "animations": [],
+      "source": "scripts/assets/generate.py",
+      "license": "CC0-1.0",
+      "seed": 74562,
+      "dimensions": [
+        2.79998,
+        9.2,
+        9.31
+      ],
+      "materials": [
+        "Planks",
+        "Wood",
+        "Canvas",
+        "Rope"
+      ],
+      "collision": {
+        "shape": "bounds",
+        "padding": 0.02
+      },
+      "interaction": {
+        "candidate": false,
+        "anchors": []
+      },
+      "vessel": {
+        "type": "SAILBOAT",
+        "origin": "waterline",
+        "boarding": [
+          [
+            -1.45,
+            0.75,
+            -2.2
+          ],
+          [
+            1.45,
+            0.75,
+            -2.2
+          ],
+          [
+            0.0,
+            0.85,
+            4.4
+          ]
+        ],
+        "seats": [
+          [
+            -0.8,
+            0.75,
+            -3.3
+          ],
+          [
+            0.8,
+            0.75,
+            -3.3
+          ],
+          [
+            -0.8,
+            0.75,
+            -2.5
+          ],
+          [
+            0.8,
+            0.75,
+            -2.5
+          ],
+          [
+            -0.8,
+            0.75,
+            -1.7
+          ],
+          [
+            0.8,
+            0.75,
+            -1.7
+          ],
+          [
+            -0.6,
+            0.75,
+            2.6
+          ],
+          [
+            0.6,
+            0.75,
+            2.6
+          ]
+        ],
+        "pens": [
+          [
+            -0.65,
+            0.6,
+            0.9
+          ],
+          [
+            0.65,
+            0.6,
+            0.9
+          ],
+          [
+            -0.65,
+            0.6,
+            1.8
+          ],
+          [
+            0.65,
+            0.6,
+            1.8
+          ]
+        ],
+        "cargoSlots": [
+          [
+            -0.7,
+            0.6,
+            -0.6
+          ],
+          [
+            0.7,
+            0.6,
+            -0.6
+          ],
+          [
+            -0.7,
+            0.6,
+            0.1
+          ],
+          [
+            0.7,
+            0.6,
+            0.1
+          ],
+          [
+            0.0,
+            0.6,
+            3.4
+          ]
+        ]
+      }
+    },
+    {
+      "id": "crate-01",
+      "category": "cargo",
+      "version": 1,
+      "lod": {
+        "high": {
+          "file": "crate-01.high.glb",
+          "triangles": 204,
+          "bytes": 27384,
+          "dimensions": [
+            0.625,
+            0.4205,
+            0.625
+          ]
+        },
+        "medium": {
+          "file": "crate-01.medium.glb",
+          "triangles": 156,
+          "bytes": 22484,
+          "dimensions": [
+            0.625,
+            0.4205,
+            0.625
+          ]
+        },
+        "low": {
+          "file": "crate-01.low.glb",
+          "triangles": 108,
+          "bytes": 17580,
+          "dimensions": [
+            0.625,
+            0.4205,
+            0.625
+          ]
+        }
+      },
+      "animations": [],
+      "source": "scripts/assets/generate.py",
+      "license": "CC0-1.0",
+      "seed": 74629,
+      "dimensions": [
+        0.625,
+        0.4205,
+        0.625
+      ],
+      "materials": [
+        "Wood",
+        "Planks"
+      ],
+      "collision": {
+        "shape": "bounds",
+        "padding": 0.01
+      },
+      "interaction": {
+        "candidate": false,
+        "graspable": true,
+        "anchors": []
+      }
+    },
+    {
+      "id": "sack-01",
+      "category": "cargo",
+      "version": 1,
+      "lod": {
+        "high": {
+          "file": "sack-01.high.glb",
+          "triangles": 232,
+          "bytes": 15432,
+          "dimensions": [
+            0.40794,
+            0.56,
+            0.42252
+          ]
+        },
+        "medium": {
+          "file": "sack-01.medium.glb",
+          "triangles": 104,
+          "bytes": 10856,
+          "dimensions": [
+            0.40689,
+            0.56,
+            0.41849
+          ]
+        },
+        "low": {
+          "file": "sack-01.low.glb",
+          "triangles": 58,
+          "bytes": 9136,
+          "dimensions": [
+            0.39455,
+            0.56,
+            0.34946
+          ]
+        }
+      },
+      "animations": [],
+      "source": "scripts/assets/generate.py",
+      "license": "CC0-1.0",
+      "seed": 74696,
+      "dimensions": [
+        0.40794,
+        0.56,
+        0.42252
+      ],
+      "materials": [
+        "Canvas",
+        "Rope"
+      ],
+      "collision": {
+        "shape": "bounds",
+        "padding": 0.01
+      },
+      "interaction": {
+        "candidate": false,
+        "graspable": true,
+        "anchors": []
+      }
+    },
+    {
+      "id": "basket-01",
+      "category": "cargo",
+      "version": 1,
+      "lod": {
+        "high": {
+          "file": "basket-01.high.glb",
+          "triangles": 796,
+          "bytes": 45368,
+          "dimensions": [
+            0.62383,
+            0.42443,
+            0.50338
+          ]
+        },
+        "medium": {
+          "file": "basket-01.medium.glb",
+          "triangles": 420,
+          "bytes": 28804,
+          "dimensions": [
+            0.624,
+            0.42519,
+            0.5035
+          ]
+        },
+        "low": {
+          "file": "basket-01.low.glb",
+          "triangles": 288,
+          "bytes": 22540,
+          "dimensions": [
+            0.62449,
+            0.4252,
+            0.47973
+          ]
+        }
+      },
+      "animations": [],
+      "source": "scripts/assets/generate.py",
+      "license": "CC0-1.0",
+      "seed": 74763,
+      "dimensions": [
+        0.62383,
+        0.42443,
+        0.50338
+      ],
+      "materials": [
+        "DryGrass",
+        "Rope"
+      ],
+      "collision": {
+        "shape": "bounds",
+        "padding": 0.01
+      },
+      "interaction": {
+        "candidate": false,
+        "graspable": true,
+        "anchors": []
+      }
     }
   ]
 }

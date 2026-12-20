@@ -59,6 +59,12 @@ test('collision proxies follow the catalog collision metadata', async () => {
   const list = Array.isArray(catalog) ? catalog : catalog.assets;
   for (const a of list) {
     if (a.id === 'humanoid-01') continue;
+    // Vessels and cargo (M2) are never placed by flora: their collision is the
+    // transport hull outline (vesselCatalog), so they have no flora footprint.
+    if (a.category === 'vessel' || a.category === 'cargo') {
+      expect(footprint[a.id as keyof typeof footprint]).toBeUndefined();
+      continue;
+    }
     const c = a.collision;
     const expected = !c
       ? undefined

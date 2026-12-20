@@ -23,13 +23,16 @@ import { basename } from "node:path";
 import { createHash } from "node:crypto";
 
 const usage = `Usage: npm run world:migrate -- --import <checkpoint.json> --out <file>
-  --model compatible|natural|natural2|natural3|natural4|natural5
+  --model compatible|natural|natural2|natural3|natural4|natural5|natural6
                                Target rules (fixture+relief-1+trunks-1, continents-1,
                                OPT.4 continents-2+relief-2+trunks-2, OPT.4R natural3
                                or natural4: continents-4 highlands, relief-3 water,
                                trunks-3 vegetation and wildlife-1; natural5 (M1):
                                continents-5 plateaus, trunks-4 alpine plants and
-                               founders-1 continental founders, R >= 128)
+                               founders-1 continental founders, R >= 128);
+                               natural6 (M2): natural5 plus vessels-1 and
+                               cargo-1 transport (an empty fleet is added;
+                               leaving it is refused while anyone is aboard)
   [--radius 32|128|512]        Planet radius (default: keep)
   [--stranded hold|nearest|anchor]
                                Actors that cannot stand under the new rules (default hold;
@@ -73,8 +76,8 @@ if (values.rollback) {
 } else {
   if (!values.import || (!values.out && !values["dry-run"]))
     fail("--import and --out are required");
-  if (!["compatible", "natural", "natural2", "natural3", "natural4", "natural5"].includes(values.model))
-    fail("--model must be compatible, natural, natural2, natural3, natural4 or natural5");
+  if (!["compatible", "natural", "natural2", "natural3", "natural4", "natural5", "natural6"].includes(values.model))
+    fail("--model must be compatible, natural, natural2, natural3, natural4, natural5 or natural6");
 }
 if (values.radius && !["32", "128", "512"].includes(values.radius))
   fail("--radius must be 32, 128 or 512");

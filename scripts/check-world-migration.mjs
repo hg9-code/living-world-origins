@@ -8,7 +8,9 @@
 // M1: natural5 (founders-1) additionally migrates a natural4 checkpoint
 // (wildlife, NPC identity and memory preserved; founders added on all three
 // continents, reported) and checks that founders exist exactly once.
-//   node scripts/check-world-migration.mjs [natural2|natural3|natural4|natural5]
+//   node scripts/check-world-migration.mjs [natural2|natural3|natural4|natural5|natural6]
+// M2: natural6 (vessels-1, cargo-1) adds an empty fleet and migrates a
+// natural5 checkpoint to natural6 and back.
 import { createServer } from "vite";
 import { spawn, spawnSync } from "node:child_process";
 import {
@@ -31,7 +33,8 @@ const results = [];
 // Target preset: natural2 (OPT.4, default) or natural3 (OPT.4R), e.g.
 //   node scripts/check-world-migration.mjs natural3
 const target = process.argv[2] ?? "natural2";
-if (!["natural2", "natural3", "natural4", "natural5"].includes(target)) throw new Error("target must be natural2, natural3, natural4 or natural5");
+if (!["natural2", "natural3", "natural4", "natural5", "natural6"].includes(target)) throw new Error("target must be natural2, natural3, natural4, natural5 or natural6");
+const founders5 = target === "natural5" || target === "natural6";
 const founder = (id) => /^Kin-[ABC][1-3]$/.test(id);
 const pass = (n, name, detail = "") => {
   results.push({ n, name, result: "PASS", detail });
@@ -74,9 +77,9 @@ assert.equal(readFileSync(summary.backup, "utf8"), raw, "backup equals source");
 assert.equal((statSync(summary.backup).mode & 0o777).toString(8), "600");
 const migrated = await sim.restore(JSON.parse(readFileSync(out, "utf8")));
 assert.deepEqual(migrated.world, models[target]);
-if (["natural3", "natural4", "natural5"].includes(target))
+if (["natural3", "natural4", "natural5", "natural6"].includes(target))
   assert.deepEqual(migrated.continents.map((c) => c.id), ["CONTINENT_A", "CONTINENT_B", "CONTINENT_C"]);
-if (target === "natural4" || target === "natural5") assert.ok(migrated.fauna && migrated.regions.some((r) => r.wildlife.length), target + " wildlife founders");
+if (target === "natural4" || founders5) assert.ok(migrated.fauna && migrated.regions.some((r) => r.wildlife.length), target + " wildlife founders");
 assert.ok(migrated.regions.every((r) => r.radius === 128));
 const report = JSON.parse(readFileSync(out + ".report.json", "utf8"));
 assert.equal(report.format, "world-migration-1");
@@ -85,7 +88,7 @@ assert.equal(report.stranded.length, 0);
 const ids = (p) => p.regions.flatMap((r) => r.actors.map((a) => a.id)).filter((id) => !founder(id)).sort();
 assert.deepEqual(ids(migrated), ids(legacy));
 const added = migrated.regions.flatMap((r) => r.actors.map((a) => a.id)).filter(founder).sort();
-if (target === "natural5") {
+if (founders5) {
   assert.deepEqual(added, [...(report.founders?.added ?? [])].sort(), "founders reported");
   assert.deepEqual([...new Set(added.map((id) => id[4]))].sort(), ["A", "B", "C"], "founders on A, B and C");
 } else assert.equal(added.length, 0);
@@ -98,7 +101,7 @@ for (const [i, r] of migrated.regions.entries())
     assert.deepEqual(a.vitals, before.vitals, a.id + " vitals");
     void i;
   }
-if (target === "natural5") {
+if (founders5) {
   // Founder genomes are added; every existing life record is unchanged.
   const { genes, ...rest } = migrated.life;
   const { genes: oldGenes, ...oldRest } = legacy.life;
@@ -201,6 +204,48 @@ if (target === "natural5") {
   assert.deepEqual(all(back).map((a) => a.id).sort(), all(before).map((a) => a.id).sort());
   assert.deepEqual(wild(back), wild(before));
   pass("13", "natural4 → natural5 → natural4", `${all(before).length} NPCs and ${wild(before).length} wildlife kept; ${rep5.founders.added.length} founders added (${rep5.founders.sites.map((x) => x.continent.slice(-1) + "@" + x.face).join(" ")}), then listed as removed`);
+}
+
+// M2: natural5 → natural6 adds an empty fleet and keeps every NPC and
+// animal; natural6 → natural5 with an empty fleet lists nothing removed
+// and restores the natural5 world exactly (except the revision).
+if (target === "natural6") {
+  assert.ok(migrated.transport, "natural6 transport record");
+  assert.ok(migrated.regions.every((r) => Array.isArray(r.vessels) && r.vessels.length === 0 && Array.isArray(r.stores)), "empty fleet");
+  let n5 = await sim.create("11111111-2222-4333-8444-555555555555", 73, false, { model: models.natural5, radius: 128 });
+  for (let i = 0; i < 10; i++) n5 = await sim.advance(n5);
+  const n5file = join(root, "natural5.json");
+  writeFileSync(n5file, JSON.stringify(n5), { mode: 0o600 });
+  const before = await sim.restore(n5);
+  const up = migrate("--import", n5file, "--out", join(root, "n5-to-n6.json"), "--model", "natural6");
+  assert.equal(up.status, 0, up.stderr);
+  const after = await sim.restore(JSON.parse(readFileSync(join(root, "n5-to-n6.json"), "utf8")));
+  const all = (p) => p.regions.flatMap((r) => r.actors);
+  for (const a of all(before)) {
+    const b = all(after).find((x) => x.id === a.id);
+    assert.ok(b, a.id + " kept");
+    for (const k of ["memory", "brain", "vitals", "age", "meals"]) assert.deepEqual(b[k], a[k], a.id + " " + k);
+  }
+  const wild = (p) => p.regions.flatMap((r) => r.wildlife.map((x) => x.id)).sort();
+  assert.deepEqual(wild(after), wild(before), "wildlife identities");
+  assert.ok(after.transport && after.transport.next === 0, "empty transport record");
+  const down = migrate("--import", join(root, "n5-to-n6.json"), "--out", join(root, "n6-to-n5.json"), "--model", "natural5");
+  assert.equal(down.status, 0, down.stderr);
+  const back = await sim.restore(JSON.parse(readFileSync(join(root, "n6-to-n5.json"), "utf8")));
+  assert.equal(back.transport, undefined);
+  const differs = Object.keys({ ...before, ...back }).filter((k) => k !== "revision" && JSON.stringify(back[k]) !== JSON.stringify(before[k]));
+  // Wildlife heights are re-sampled from the terrain by every migration
+  // (pre-existing behaviour, < 1 mm); everything else must be identical.
+  const noAlt = (r) => ({ ...r, wildlife: r.wildlife.map(({ alt, ...x }) => x) });
+  const regionDiffs = before.regions.flatMap((r, i) => {
+    const x = noAlt(r), y = noAlt(back.regions[i]);
+    return Object.keys({ ...x, ...y }).filter((k) => JSON.stringify(x[k]) !== JSON.stringify(y[k])).map((k) => r.id + "." + k);
+  });
+  let altMax = 0;
+  before.regions.forEach((r, i) => r.wildlife.forEach((x, j) => (altMax = Math.max(altMax, Math.abs(x.alt - back.regions[i].wildlife[j].alt)))));
+  assert.deepEqual([...differs.filter((k) => k !== "regions"), ...regionDiffs], [], "natural6 → natural5 restores the natural5 world");
+  assert.ok(altMax < 1e-3, "wildlife heights within 1 mm");
+  pass("14", "natural5 → natural6 → natural5", `${all(before).length} NPCs and ${wild(before).length} wildlife kept; empty fleet added, then removed with nothing aboard; wildlife heights re-sampled within ${(altMax * 1000).toFixed(3)} mm`);
 }
 
 // Adoption: a fresh host imports the migrated checkpoint (fork --import).

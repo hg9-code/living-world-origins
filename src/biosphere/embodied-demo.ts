@@ -44,7 +44,7 @@ export async function demo(exploration = false) {
   <label>Góc nhìn <select id="camera"><option value="planet">Hành tinh</option><option value="region">Khu vực</option>
   <option value="follow">Theo NPC</option><option value="first">Mắt NPC</option><option value="free">Tự do</option>${exploration ? '<option value="ground">Mặt đất</option>' : ''}</select></label>
   <label>NPC <select id="actor"><option>Nova</option><option>Fern-E</option><option>Fern-F</option>${founderIdsOf().map((id) => '<option>' + id + '</option>').join('')}</select></label>
-  ${exploration && (rules === 'natural3' || rules === 'natural4' || rules === 'natural5') ? '<label>Lớp chẩn đoán <select id="overlay"><option value="">Không</option><option value="continents">Lục địa</option><option value="species">Phân bố loài</option><option value="spawn">Độ phù hợp spawn</option>' + (rules === 'natural4' || rules === 'natural5' ? '<option value="landforms">Địa hình cao nguyên</option>' : '') + '</select></label><p id="legend"></p>' : ''}
+  ${exploration && (rules === 'natural3' || rules === 'natural4' || rules === 'natural5' || rules === 'natural6') ? '<label>Lớp chẩn đoán <select id="overlay"><option value="">Không</option><option value="continents">Lục địa</option><option value="species">Phân bố loài</option><option value="spawn">Độ phù hợp spawn</option>' + (rules === 'natural4' || rules === 'natural5' || rules === 'natural6' ? '<option value="landforms">Địa hình cao nguyên</option>' : '') + '</select></label><p id="legend"></p>' : ''}
   ${exploration ? '<label>Địa điểm <select id="landmark"><option value="">Gần NPC</option><option value="0,5">Rừng</option><option value="2,2">Bờ sông</option><option value="11,0">Bờ biển</option><option value="-3,-2">Đèo</option></select></label>' : ''}
   <button id="run">Chạy</button><button id="step">+1 tick</button>
   <p>Kéo để xoay hành tinh. Cuộn để thu phóng. ${exploration ? 'WASD để di chuyển, Q/E để hạ hoặc nâng độ cao khi bay.' : ''}</p>${exploration ? '<details><summary>Chẩn đoán địa hình</summary><output id="metrics"></output></details>' : ''}<pre id="state"></pre></section></article>`;
@@ -277,6 +277,30 @@ export async function demo(exploration = false) {
         show();
         return frame.regions[0].tick;
       },
+      /**
+       * Evidence tooling (M2): adopt a sealed checkpoint of the same rules
+       * and radius (restored and validated by the engine; it becomes this
+       * page's authoritative world).
+       */
+      load: async (sealed: typeof snapshot) => {
+        const restored = await sim.restore(sealed);
+        if (restored.regions[0].radius !== frame.radius) throw Error('radius mismatch');
+        snapshot = sealed;
+        frame = await sim.view(snapshot);
+        show();
+        return frame.regions[0].tick;
+      },
+      /** A transport command as the owner of the regions it touches (M2). */
+      transport: async (cmd: Parameters<typeof sim.command>[2]) => {
+        const owner = (await sim.restore(snapshot)).regions[0].owner;
+        const r = await sim.command(snapshot, owner, cmd);
+        snapshot = r.snapshot;
+        frame = await sim.view(snapshot);
+        show();
+        return r.result;
+      },
+      /** Vessel views of the current frame and their rendered poses (M2). */
+      vessels: () => ({ views: frame.regions.flatMap((r) => r.vessels ?? []), rendered: screen.vessels() }),
       overlay: (mode: OverlayMode | null) => showOverlay(mode),
       terrain: () => screen.terrain(),
       warmup: () => screen.warmup(),

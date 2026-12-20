@@ -27,6 +27,11 @@ export type FaunaRule = (typeof faunaRules)[number];
 /** Population rules (M1): founders-1 continental founder groups. */
 export const populationRules = ["founders-1"] as const;
 export type PopulationRule = (typeof populationRules)[number];
+/** Maritime vehicle and cargo rules (M2): vessels-1 vehicles, cargo-1 items. */
+export const transportRules = ["vessels-1"] as const;
+export type TransportRule = (typeof transportRules)[number];
+export const cargoRules = ["cargo-1"] as const;
+export type CargoRule = (typeof cargoRules)[number];
 export type WorldModel = {
   geography: GeographyId;
   terrain: (typeof terrainRules)[number];
@@ -39,8 +44,11 @@ export type WorldModel = {
   species?: SpeciesRule;
   /** Wildlife entities (continents-4/5 worlds only). */
   fauna?: FaunaRule;
-  /** Continental founder populations (natural5 only, M1). */
+  /** Continental founder populations (natural5 and natural6, M1). */
   population?: PopulationRule;
+  /** Maritime vehicles and their cargo (natural6 only, M2). */
+  transport?: TransportRule;
+  cargo?: CargoRule;
 };
 export const legacyModel: WorldModel = Object.freeze({
   geography: "fixture-1",
@@ -116,6 +124,17 @@ export const natural5Model: WorldModel = Object.freeze({
   fauna: "wildlife-1",
   population: "founders-1",
 });
+/**
+ * Phase 12A.1R.2-OPT.4R.4-M2, the successor of natural5: every natural5 rule
+ * unchanged plus vessels-1 maritime vehicles (raft, boat, sailboat with fixed
+ * capacity, payload, speed, depth, water and range limits) and cargo-1 item
+ * types. natural5 worlds change only by explicit migration.
+ */
+export const natural6Model: WorldModel = Object.freeze({
+  ...natural5Model,
+  transport: "vessels-1",
+  cargo: "cargo-1",
+});
 export const models = {
   legacy: legacyModel,
   compatible: compatibleModel,
@@ -124,11 +143,18 @@ export const models = {
   natural3: natural3Model,
   natural4: natural4Model,
   natural5: natural5Model,
+  natural6: natural6Model,
 };
 
 export function validModel(m: unknown): m is WorldModel {
   if (!m || typeof m !== "object") return false;
   const o = m as Record<string, unknown>;
+  // vessels-1 / cargo-1 exist only as natural6 (M2).
+  if ("transport" in o || "cargo" in o)
+    return (
+      Object.keys(o).sort().join() === "cargo,collision,ecosystem,fauna,geography,population,species,terrain,transport" &&
+      sameModel(o as WorldModel, natural6Model)
+    );
   // continents-5 / trunks-4 / founders-1 exist only as natural5 (M1).
   if (o.geography === "continents-5" || o.collision === "trunks-4" || "population" in o)
     return (
@@ -162,7 +188,9 @@ export const sameModel = (a: WorldModel, b: WorldModel) =>
   a.ecosystem === b.ecosystem &&
   a.species === b.species &&
   a.fauna === b.fauna &&
-  a.population === b.population;
+  a.population === b.population &&
+  a.transport === b.transport &&
+  a.cargo === b.cargo;
 
 /** Planetary scale presets. Cells stay 33×33 per face, so cells grow with R. */
 export const scales = {
