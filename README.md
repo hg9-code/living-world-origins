@@ -4,6 +4,10 @@
 
 Phase 10 passed local host checks. Physical LAN deployment remains unverified.
 
+## Phase 12A-S2 · Grounded food, water and survival (natural8)
+
+`natural8` (`survival-1`, `forage-1`, `fauna-diet-1`) makes food and water physical. NPCs harvest the berries and nuts of the visible plants, carry them (≤ 3 kg), eat them, and drink only fresh terrain water within arm's reach. Animals get hunger and thirst, graze per-cell biomass, and birds feed after landing. Transported food is edible. natural5–7 are unchanged. Status: **partial**. The mechanics pass their checks, but only 4 of 11 actors survive 2400 ticks; the others die of thirst, including everyone on continent C. Open `?PHASE_12A1R_REALISTIC_PLANET_DEMO&world=natural8&radius=128`, or start a host with `npm run sim:host -- start --world natural8 --radius 128`. [Report](docs/PHASE_12A_S2_REPORT.md) · [architecture](docs/FOOD_SURVIVAL_ARCHITECTURE.md) · [resource model](docs/FOOD_RESOURCE_MODEL.md) · [observations](docs/SURVIVAL_OBSERVATIONS.md)
+
 ## Phase 12A.1R.2 · Continuous terrain (partial)
 
 Open `?PHASE_12A1R_REALISTIC_PLANET_DEMO` to see the planet rebuilt from continuous deterministic relief, with streamed LOD patches, water at the authoritative level, catalog GLB trees, rocks, logs and grass, and skinned NPCs. The phase gate is still open. [Architecture, evidence and limitations](docs/PHASE_12A1R2_TERRAIN.md)

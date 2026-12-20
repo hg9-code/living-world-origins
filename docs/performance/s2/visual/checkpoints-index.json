@@ -1,0 +1,246 @@
+{
+ "v01-npc-sees-bush": {
+  "radius": 128,
+  "bytes": 38271,
+  "focus": "Kin-B1",
+  "look": [
+   0.29167971294123135,
+   0.5695479598204195,
+   -0.7684647464411877
+  ],
+  "target": "B:shrub:136:172",
+  "event": {
+   "tick": 228,
+   "kind": "harvest",
+   "entity": "Kin-B1",
+   "target": "B:shrub:136:172",
+   "detail": "1 berries"
+  },
+  "label": "NPC sees a berry bush (≈30 ticks before harvest)"
+ },
+ "v02-npc-approaches": {
+  "radius": 128,
+  "bytes": 37730,
+  "focus": "Kin-B1",
+  "look": [
+   0.29167971294123135,
+   0.5695479598204195,
+   -0.7684647464411877
+  ],
+  "target": "B:shrub:136:172",
+  "event": {
+   "tick": 228,
+   "kind": "harvest",
+   "entity": "Kin-B1",
+   "target": "B:shrub:136:172",
+   "detail": "1 berries"
+  },
+  "label": "NPC approaches (≈8 ticks before harvest)"
+ },
+ "v03-npc-harvests": {
+  "radius": 128,
+  "bytes": 38032,
+  "focus": "Kin-B1",
+  "look": [
+   0.29167971294123135,
+   0.5695479598204195,
+   -0.7684647464411877
+  ],
+  "target": "B:shrub:136:172",
+  "event": {
+   "tick": 228,
+   "kind": "harvest",
+   "entity": "Kin-B1",
+   "target": "B:shrub:136:172",
+   "detail": "1 berries"
+  },
+  "label": "NPC harvests one unit"
+ },
+ "v04-bush-depleted": {
+  "radius": 128,
+  "bytes": 37116,
+  "focus": null,
+  "look": [
+   0.251019231071113,
+   0.5279166421829317,
+   -0.8113527990577006
+  ],
+  "target": "B:shrub:129:163",
+  "tick": 150,
+  "label": "Berry bush harvested bare (units 0)"
+ },
+ "v05-npc-eats": {
+  "radius": 128,
+  "bytes": 26203,
+  "focus": "Kin-A1",
+  "look": null,
+  "event": {
+   "tick": 3,
+   "kind": "eat",
+   "entity": "Kin-A1",
+   "target": "Item-1",
+   "detail": "1 berries"
+  },
+  "label": "NPC eats harvested berries"
+ },
+ "v06-npc-drinks-river": {
+  "radius": 128,
+  "bytes": 41116,
+  "focus": "Kin-B1",
+  "look": [
+   0.3113062985802528,
+   0.6303526632391332,
+   -0.7111567396935746
+  ],
+  "event": {
+   "tick": 381,
+   "kind": "drink",
+   "entity": "Kin-B1",
+   "target": "6458:33",
+   "detail": "0.06 m"
+  },
+  "label": "NPC drinks at fresh water"
+ },
+ "v07-deer-grazes": {
+  "radius": 128,
+  "bytes": 40368,
+  "focus": "Deer-F",
+  "look": null,
+  "tick": 508,
+  "label": "Deer grazes"
+ },
+ "v08-ibex-feeds": {
+  "radius": 128,
+  "bytes": 38488,
+  "focus": "Ibex-6",
+  "look": null,
+  "tick": 241,
+  "species": "ibex",
+  "state": "graze",
+  "label": "Ibex feeds"
+ },
+ "v09-hare-forages": {
+  "radius": 128,
+  "bytes": 38488,
+  "focus": "Hare-9",
+  "look": null,
+  "tick": 241,
+  "species": "hare",
+  "state": "graze",
+  "label": "Hare forages"
+ },
+ "v10-bird-feeds": {
+  "radius": 128,
+  "bytes": 37773,
+  "focus": "Bird-27",
+  "look": null,
+  "tick": 277,
+  "species": "gull",
+  "state": "rest",
+  "label": "Bird lands and feeds"
+ },
+ "v11-food-regrows": {
+  "radius": 128,
+  "bytes": 37990,
+  "focus": null,
+  "look": [
+   0.251019231071113,
+   0.5279166421829317,
+   -0.8113527990577006
+  ],
+  "target": "B:shrub:129:163",
+  "tick": 265,
+  "bareTick": 150,
+  "label": "The same bush regrown"
+ },
+ "v14-continent-A-food": {
+  "radius": 128,
+  "bytes": 38659,
+  "focus": null,
+  "near": "Kin-A1",
+  "look": [
+   -0.6894202562988848,
+   -0.18635829923243538,
+   0.6999787814726772
+  ],
+  "target": "F:shrub:196:72",
+  "continent": "A",
+  "sources20m": 29,
+  "depleted": 2,
+  "label": "Food resources on continent A"
+ },
+ "v15-continent-B-food": {
+  "radius": 128,
+  "bytes": 38659,
+  "focus": null,
+  "near": "Kin-B1",
+  "look": [
+   0.31278493995109763,
+   0.6012108023793971,
+   -0.7353306415770458
+  ],
+  "target": "B:shrub:141:179",
+  "continent": "B",
+  "sources20m": 19,
+  "depleted": 1,
+  "label": "Food resources on continent B"
+ },
+ "v16-continent-C-food": {
+  "radius": 128,
+  "bytes": 38659,
+  "focus": null,
+  "near": "Kin-C1",
+  "look": [
+   0.8133283537520601,
+   -0.025420910321932538,
+   0.5812493150975474
+  ],
+  "target": "E:shrub:169:95",
+  "continent": "C",
+  "sources20m": 63,
+  "depleted": 2,
+  "label": "Food resources on continent C"
+ },
+ "v12-food-loaded": {
+  "radius": 128,
+  "bytes": 34957,
+  "focus": "Kin-B1",
+  "vessel": "Vessel-1",
+  "look": null,
+  "tick": 69,
+  "results": {
+   "launch": "ok",
+   "walk Kin-B1": "ok",
+   "provision": "ok",
+   "load berries": "ok",
+   "load grain": "ok",
+   "board": "ok",
+   "voyage": "ok",
+   "disembark": "ok",
+   "unload": "ok",
+   "ration": "ok"
+  },
+  "label": "Food loaded onto a boat"
+ },
+ "v13-npc-eats-transported": {
+  "radius": 128,
+  "bytes": 38764,
+  "focus": "Kin-B1",
+  "look": null,
+  "tick": 128,
+  "waited": 1,
+  "results": {
+   "launch": "ok",
+   "walk Kin-B1": "ok",
+   "provision": "ok",
+   "load berries": "ok",
+   "load grain": "ok",
+   "board": "ok",
+   "voyage": "ok",
+   "disembark": "ok",
+   "unload": "ok",
+   "ration": "ok"
+  },
+  "label": "NPC eats transported food"
+ }
+}

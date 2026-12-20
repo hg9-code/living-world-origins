@@ -8,7 +8,7 @@
 // M1: natural5 (founders-1) additionally migrates a natural4 checkpoint
 // (wildlife, NPC identity and memory preserved; founders added on all three
 // continents, reported) and checks that founders exist exactly once.
-//   node scripts/check-world-migration.mjs [natural2|natural3|natural4|natural5|natural6|natural7]
+//   node scripts/check-world-migration.mjs [natural2|natural3|natural4|natural5|natural6|natural7|natural8]
 // M2: natural6 (vessels-1, cargo-1) adds an empty fleet and migrates a
 // natural5 checkpoint to natural6 and back.
 import { createServer } from "vite";
@@ -33,8 +33,8 @@ const results = [];
 // Target preset: natural2 (OPT.4, default) or natural3 (OPT.4R), e.g.
 //   node scripts/check-world-migration.mjs natural3
 const target = process.argv[2] ?? "natural2";
-if (!["natural2", "natural3", "natural4", "natural5", "natural6", "natural7"].includes(target)) throw new Error("target must be natural2, natural3, natural4, natural5, natural6 or natural7");
-const founders5 = target === "natural5" || target === "natural6" || target === "natural7";
+if (!["natural2", "natural3", "natural4", "natural5", "natural6", "natural7", "natural8"].includes(target)) throw new Error("target must be natural2, natural3, natural4, natural5, natural6, natural7 or natural8");
+const founders5 = target === "natural5" || target === "natural6" || target === "natural7" || target === "natural8";
 const founder = (id) => /^Kin-[ABC][1-3]$/.test(id);
 const pass = (n, name, detail = "") => {
   results.push({ n, name, result: "PASS", detail });
@@ -79,7 +79,7 @@ assert.equal(readFileSync(summary.backup, "utf8"), raw, "backup equals source");
 assert.equal((statSync(summary.backup).mode & 0o777).toString(8), "600");
 const migrated = await sim.restore(JSON.parse(readFileSync(out, "utf8")));
 assert.deepEqual(migrated.world, models[target]);
-if (["natural3", "natural4", "natural5", "natural6", "natural7"].includes(target))
+if (["natural3", "natural4", "natural5", "natural6", "natural7", "natural8"].includes(target))
   assert.deepEqual(migrated.continents.map((c) => c.id), ["CONTINENT_A", "CONTINENT_B", "CONTINENT_C"]);
 if (target === "natural4" || founders5) assert.ok(migrated.fauna && migrated.regions.some((r) => r.wildlife.length), target + " wildlife founders");
 assert.ok(migrated.regions.every((r) => r.radius === 128));
@@ -299,6 +299,51 @@ if (target === "natural7") {
   assert.match(refused.stderr, /^world:migrate: Migration refused: Cannot drop vessels-2 while routes are being planned/);
   assert.equal(readFileSync(f7, "utf8"), raw7, "source untouched");
   pass("15", "natural6 ⇄ natural7 (CLI)", `voyage order kept (${v6.order.waypoints.length} waypoints), v2 fields added then removed exactly; pending plan refused: ${refused.stderr.split("\n")[0].slice(0, 140)}`);
+}
+
+// S2: natural7 ⇄ natural8 through the CLI. A natural7 world after 40 ticks
+// goes up (food, carries, foraging memory and animal needs added; NPC
+// identity, vitals, minds, memory, wildlife ids and the fleet unchanged); a
+// fresh natural8 world goes back down; a natural8 world with harvested
+// food, carries or learned cues is refused going down (source untouched).
+if (target === "natural8") {
+  assert.ok(migrated.survival, "survival record added to the legacy world");
+  let w7 = await sim.create("11111111-2222-4333-8444-555555555555", 73, false, { model: models.natural7, radius: 128 });
+  for (let i = 0; i < 40; i++) w7 = await sim.advance(w7);
+  const f7 = join(root, "n7.json");
+  writeFileSync(f7, JSON.stringify(w7), { mode: 0o600 });
+  const up = migrate("--import", f7, "--out", join(root, "n7-to-n8.json"), "--model", "natural8");
+  assert.equal(up.status, 0, up.stderr);
+  const n8 = await sim.restore(JSON.parse(readFileSync(join(root, "n7-to-n8.json"), "utf8")));
+  const p7 = await sim.restore(w7);
+  const rep8 = JSON.parse(readFileSync(join(root, "n7-to-n8.json.report.json"), "utf8"));
+  assert.equal(rep8.survival.added, true);
+  const minds = (p) => p.regions.flatMap((r) => r.actors.map(({ id, vitals, memory, brain, up }) => ({ id, vitals, memory, brain, up })));
+  assert.deepEqual(minds(n8), minds(p7), "NPC identity, vitals, memory and minds kept");
+  assert.deepEqual(n8.regions.flatMap((r) => r.wildlife.map((x) => x.id)), p7.regions.flatMap((r) => r.wildlife.map((x) => x.id)));
+  assert.ok(n8.regions.every((r) => r.food.length === 0 && r.actors.every((a) => a.carry.length === 0)));
+  assert.deepEqual(n8.transport, p7.transport, "fleet and cargo unchanged");
+  // Fresh natural8 → natural7: allowed (nothing harvested, carried or learned).
+  const fresh = await sim.create("11111111-2222-4333-8444-555555555555", 73, false, { model: models.natural8, radius: 128 });
+  const f8 = join(root, "n8-fresh.json");
+  writeFileSync(f8, JSON.stringify(fresh), { mode: 0o600 });
+  const down = migrate("--import", f8, "--out", join(root, "n8-to-n7.json"), "--model", "natural7");
+  assert.equal(down.status, 0, down.stderr);
+  const back = await sim.restore(JSON.parse(readFileSync(join(root, "n8-to-n7.json"), "utf8")));
+  assert.equal(back.survival, undefined);
+  assert.ok(back.regions.every((r) => r.food === undefined && r.actors.every((a) => a.carry === undefined)));
+  // natural8 with survival activity → natural7: refused, source untouched.
+  let used = fresh;
+  for (let i = 0; i < 60; i++) used = await sim.advance(used);
+  const fu = join(root, "n8-used.json");
+  const rawU = JSON.stringify(used);
+  writeFileSync(fu, rawU, { mode: 0o600 });
+  const refused = migrate("--import", fu, "--out", join(root, "n8-used-to-n7.json"), "--model", "natural7");
+  assert.notEqual(refused.status, 0);
+  assert.match(refused.stderr, /Cannot drop survival-1/);
+  assert.equal(readFileSync(fu, "utf8"), rawU, "source untouched");
+  assert.ok(!existsSync(join(root, "n8-used-to-n7.json")));
+  pass("16", "natural7 ⇄ natural8 (CLI)", `${minds(p7).length} NPCs kept with vitals, memory and minds; fresh natural8 back to natural7; used world refused: ${refused.stderr.split("\n")[0].slice(0, 140)}`);
 }
 
 // Adoption: a fresh host imports the migrated checkpoint (fork --import).

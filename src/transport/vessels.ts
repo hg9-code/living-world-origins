@@ -47,6 +47,7 @@ import {
   type WaterEnv,
 } from "./catalog";
 import { along, hullWater, turning, walkRoute, waterRoute } from "./route";
+import { refuseCarry as refuseCarryOf } from "../survival/inventory";
 import { waters, windAt } from "./water";
 import { readyTick, routeDigest, type PlanRequest, type PlanResult } from "./plan";
 
@@ -160,13 +161,15 @@ export type TRegion = {
   radius: number;
   owner: string;
   epoch: number;
-  actors: { id: string; up: V; forward: V; policy: string; distance: number; vitals: { health: number } }[];
+  actors: { id: string; up: V; forward: V; policy: string; distance: number; vitals: { health: number }; carry?: CargoEntry[] }[];
   wildlife?: Wild[];
   vessels?: Vessel[];
   stores?: Store[];
 };
 export type TPlanet = {
   regions: TRegion[];
+  /** survival-1 worlds (natural8, S2): carried food may move to and from stores and holds. */
+  survival?: unknown;
   transport?: TransportRecord;
   fauna?: Fauna;
   populations?: { continent: string; founders: string[] }[];
@@ -296,6 +299,93 @@ export function communityOf(p: TPlanet, id: string) {
 const humanoid = (a: { id: string; policy: string }) => !a.id.startsWith("Deer") && a.policy !== "orbit" && a.policy !== "survey";
 const kindOfAnimal = (id: string, species?: string): AnimalKind | null =>
   id.startsWith("Deer-") ? "deer" : species === "hare" ? "hare" : species === "ibex" ? "ibex" : null;
+
+// ------------------------------------------------- survival-1 (S2) ----
+/**
+ * `stow`: an actor puts carried food into its own (or its community's)
+ * store within 2 m, or a new store at its feet. `ration`: an actor takes
+ * edible units from a store within 2 m, or from the hold of a vessel it is
+ * aboard or within reach of, into its carry (3 kg). Units move; none is
+ * created or lost (the conservation check counts carries).
+ */
+function survivalCommand(p: TPlanet, w: ModelWorld, t: TransportRecord, c: Extract<Command, { kind: "stow" | "ration" }>, tick: number): CommandResult {
+  const fail = (reason: string): CommandResult => ({ ok: false, reason });
+  if (!p.survival) return fail("survival rules not active");
+  const found = findActor(p, c.entity);
+  if (!found || !humanoid(found.a) || found.a.vitals.health <= 0 || !found.a.carry) return fail("unknown or unsuitable actor");
+  const a = found.a,
+    carry = a.carry!;
+  if (!posInt(c.qty)) return fail("invalid quantity");
+  const own = (owner: string) => owner === a.id || owner === communityOf(p, a.id);
+  if (c.kind === "stow") {
+    const e = carry.find((x) => x.id === c.item);
+    if (!e || c.qty > e.qty) return fail("item not carried");
+    const A = authority(w);
+    let s = found.r.stores!.find((x) => own(x.owner) && w.distance(x.up, a.up) <= 2);
+    if (!s) {
+      if (!A.standable(a.up, 0.3) || A.depth(a.up) > 0) return fail("no dry ground for a store");
+      if (found.r.stores!.length >= 32) return fail("too many stores");
+      s = { id: "Store-" + ++t.next, up: roundV(a.up), owner: a.id, items: [] };
+      found.r.stores!.push(s);
+    }
+    const moved: CargoEntry = c.qty === e.qty ? e : { ...e, id: "Item-" + ++t.next, qty: c.qty, kg: round(c.qty * e.unitKg) };
+    if (moved !== e) {
+      e.qty -= c.qty;
+      e.kg = round(e.qty * e.unitKg);
+    } else carry.splice(carry.indexOf(e), 1);
+    const merged = s.items.find((x) => x.type === moved.type && x.owner === s!.owner);
+    if (merged) {
+      merged.qty += moved.qty;
+      merged.kg = round(merged.qty * merged.unitKg);
+    } else s.items.push({ ...moved, owner: s.owner });
+    log(t, { tick, kind: "stowed", vessel: "", entity: a.id, detail: `${c.qty} ${moved.type} → ${s.id}` });
+    return { ok: true, detail: { store: s.id } };
+  }
+  // ration
+  let list: CargoEntry[] | undefined,
+    from = "";
+  let drop: (() => void) | undefined;
+  if (c.store) {
+    const st = findStore(p, c.store);
+    if (!st) return fail("unknown store");
+    if (w.distance(st.s.up, a.up) > 2) return fail(`${a.id} is not at hand`);
+    list = st.s.items;
+    from = st.s.id;
+    drop = () => {
+      if (!st.s.items.length) st.r.stores = st.r.stores!.filter((x) => x !== st.s);
+    };
+  } else if (c.vessel) {
+    const fv = findVessel(p, c.vessel);
+    if (!fv) return fail("unknown vessel");
+    const aboard = fv.v.passengers.some((x) => x.id === a.id);
+    if (!aboard && nearestAnchor(w, fv.v, vesselProfile(fv.v.type), a.up).metres > vesselProfile(fv.v.type).reach + 1) return fail(`${a.id} is not at hand`);
+    list = fv.v.cargo;
+    from = fv.v.id;
+  } else return fail("no store or vessel");
+  const e = list.find((x) => x.id === c.item);
+  if (!e || c.qty > e.qty) return fail("item not there");
+  if (!own(e.owner)) return fail(`${a.id} does not own ${e.owner}`);
+  const why = refuseCarryOf(carry, e.type, c.qty);
+  if (why) return fail(why);
+  const whole = c.qty === e.qty;
+  if (whole) list.splice(list.indexOf(e), 1);
+  else {
+    e.qty -= c.qty;
+    e.kg = round(e.qty * e.unitKg);
+  }
+  const mine = carry.find((x) => x.type === e.type);
+  if (mine) {
+    mine.qty += c.qty;
+    mine.kg = round(mine.qty * mine.unitKg);
+  } else {
+    const { slot: _slot, ...plain } = e as CargoEntry & { slot?: number };
+    void _slot;
+    carry.push({ ...plain, id: whole ? e.id : "Item-" + ++t.next, qty: c.qty, kg: round(c.qty * e.unitKg), owner: a.id });
+  }
+  drop?.();
+  log(t, { tick, kind: "rationed", vessel: c.vessel ?? "", entity: a.id, detail: `${c.qty} ${e.type} ← ${from}` });
+  return { ok: true, detail: { from } };
+}
 
 // ------------------------------------------------------------ capacity ----
 export type Addition = { npc?: true; animal?: AnimalKind; cargo?: { kg: number } };
@@ -975,20 +1065,24 @@ export type Command =
   | { kind: "load"; vessel: string; store: string; item: string; qty: number; by: string }
   | { kind: "unload"; vessel: string; item: string; qty: number; by: string; to?: V }
   | { kind: "voyage"; vessel: string; to: V; dest: string; berth?: V }
-  | { kind: "stop"; vessel: string };
+  | { kind: "stop"; vessel: string }
+  // survival-1 (natural8, S2): carried plant food to a store at hand, and
+  // edible units from a store at hand or a vessel's hold into the carry.
+  | { kind: "stow"; entity: string; item: string; qty: number }
+  | { kind: "ration"; entity: string; item: string; qty: number; store?: string; vessel?: string };
 export type CommandResult = { ok: true; detail?: unknown } | { ok: false; reason: string };
 
 /** Regions a command touches (the issuer must own every one at the epoch it saw). */
 export function commandRegions(p: TPlanet, c: Command): Face[] {
   const out = new Set<Face>();
-  const vessel = "vessel" in c ? findVessel(p, c.vessel) : undefined;
+  const vessel = "vessel" in c && c.vessel ? findVessel(p, c.vessel) : undefined;
   if (vessel) out.add(vessel.r.id);
   if ("entity" in c) {
     const a = findActor(p, c.entity) ?? findWild(p, c.entity);
     if (a) out.add(a.r.id);
   }
-  if (c.kind === "load") {
-    const s = findStore(p, c.store);
+  if (c.kind === "load" || (c.kind === "ration" && c.store)) {
+    const s = findStore(p, c.store!);
     if (s) out.add(s.r.id);
   }
   if ((c.kind === "launch" || c.kind === "provision") && c.at) out.add(region(normal(c.at)));
@@ -1026,6 +1120,9 @@ function run(p: TPlanet, w: ModelWorld, t: TransportRecord, c: Command): Command
   const fail = (reason: string): CommandResult => ({ ok: false, reason });
   if (!c || typeof c !== "object") return fail("invalid command");
   switch (c.kind) {
+    case "stow":
+    case "ration":
+      return survivalCommand(p, w, t, c, tick);
     case "launch": {
       if (!vesselTypes.includes(c.type)) return fail("unknown vessel type");
       if (!unitV(c.at) || !unitV(c.forward) || Math.abs(dot(c.at, c.forward)) > 1e-6) return fail("invalid pose");

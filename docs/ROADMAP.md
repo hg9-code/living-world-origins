@@ -121,7 +121,11 @@ Since then, the performance and LOD work has added:
   - Open: no physical second device, phone or GPU tested (all viewers ran on one machine with software WebGL); late results (slower than the work budget) are accepted when they arrive.
   - Not started: OPT.5, Phase 12A.2.
 
-- Phase 12A-S1 survival audit ([audit](FOOD_SURVIVAL_AUDIT.md), [S2 plan](FOOD_SURVIVAL_S2_PLAN.md)): audit only. Food and water are abstract region patches, not the visible plants or terrain water; animals need no food. S2 (natural8, `survival-1`) is planned, not started.
+- Phase 12A-S1 survival audit ([audit](FOOD_SURVIVAL_AUDIT.md), [S2 plan](FOOD_SURVIVAL_S2_PLAN.md)): audit only. Food and water are abstract region patches, not the visible plants or terrain water; animals need no food.
+- Phase 12A-S2 ([report](PHASE_12A_S2_REPORT.md)): natural8 with `survival-1`, `forage-1`, `fauna-diet-1`.
+  - What it adds: food sources are the visible edible plants; harvest, carry, eat and drink are validated by the authority; drinking uses fresh terrain water; animals have diets, grazing biomass and bird feeding; transported food is edible; natural7 ⇄ natural8 migration; bare bushes are drawn without fruit.
+  - Open: NPC survival under natural8 is partial: 4 of 11 actors alive after 2400 ticks, the others dead of thirst, all of continent C (fresh water 50–52 m away). The scripted touch-and-hearing forager cannot plan around steep banks. The cold first tick (2.3 s) is close to the 2.2 s host lease. No real-device GPU test.
+  - Not started: OPT.5, Phase 12A.2.
 
 R = 128 is the primary candidate scale for new worlds and R = 512 stays experimental. Existing worlds change only through an explicit migration.
 

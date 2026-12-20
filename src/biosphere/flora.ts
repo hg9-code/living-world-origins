@@ -1009,7 +1009,41 @@ export function flora(
     }
     return result;
   }
-  return { within, obstacles, trees, solids, relief: ground };
+  /**
+   * Placements of the given layers whose base lies within `metres` of a
+   * point on its face (Phase 12A-S2 food queries): the same placements
+   * `within` returns there, from only the grid cells that can hold them.
+   */
+  function nearby(v: V, metres: number, include: LayerName[]) {
+    const c = faceCoordinates(v);
+    const out: Placement[] = [];
+    for (const [index, L] of layers.entries()) {
+      if (!include.includes(L.name) || (L.name === "alpine" && !v4)) continue;
+      const { i0, i1, j0, j1 } = cellsNear(c, v, metres, index);
+      for (let j = j0; j <= j1; j++)
+        for (let i = i0; i <= i1; i++) {
+          const q = preOf(c.face, index, i, j);
+          if (!q || !near(q, c.face, v, metres)) continue;
+          const p = candidateOf(c.face, index, i, j);
+          if (p) out.push(p);
+        }
+    }
+    return out;
+  }
+  /** The grid placement with id `face:layer:i:j` under these rules, if it exists (S2). */
+  function placement(id: string): Placement | undefined {
+    const m = /^([NSEWFB]):([a-z]+):(\d{1,4}):(\d{1,4})$/.exec(id);
+    if (!m) return;
+    const index = layers.findIndex((L) => L.name === m[2]);
+    if (index < 0 || (layers[index].name === "alpine" && !v4)) return;
+    const n = size * layers[index].density * scale,
+      i = Number(m[3]),
+      j = Number(m[4]);
+    if (i >= n || j >= n) return;
+    const p = candidateOf(m[1] as Face, index, i, j);
+    return p && p.id === id ? p : undefined;
+  }
+  return { within, obstacles, trees, solids, nearby, placement, relief: ground };
 }
 
 const shared = new Map<string, ReturnType<typeof flora>>();

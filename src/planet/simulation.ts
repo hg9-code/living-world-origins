@@ -52,6 +52,23 @@ import {
 import { founderSites } from '../biosphere/founders';
 import { pinned } from '../workers/protocol';
 import type { NPCObservation } from '../agent/protocol';
+import type { CargoEntry } from '../transport/vessels';
+import { faunaDiet1, survival1 } from '../survival/rules';
+import {
+  regrow,
+  regrowPools,
+  type BiomassDelta,
+  type FoodDelta,
+} from '../survival/resources';
+import type { ForageMemory } from '../survival/forage';
+import {
+  newLedger,
+  stepActor,
+  stepHeld,
+  type Ledger,
+  type StepContext,
+  type Survivor,
+} from '../survival/step';
 
 export const period = 120;
 export type Actor = Pose & {
@@ -68,6 +85,9 @@ export type Actor = Pose & {
   memory: string[];
   previous: number | null;
   meals: number;
+  /** survival-1 worlds (natural8): carried plant food and foraging memory. */
+  carry?: CargoEntry[];
+  forage?: ForageMemory;
 };
 export type Patch = { up: V; kind: 'plant' | 'water'; stock: number };
 export type Region = {
@@ -91,7 +111,16 @@ export type Region = {
    */
   vessels?: Vessel[];
   stores?: Store[];
+  /**
+   * survival-1 worlds (natural8, S2): harvested food sources of this region
+   * ([placement id, units, tick of last change], sorted; absent = full) and
+   * grazed cell pools ([cell, pool, remaining ‰, tick]). Deltas only.
+   */
+  food?: FoodDelta[];
+  biomass?: BiomassDelta[];
 };
+/** Survival results of the last `simulate` of a region (settled at planet level). */
+export const ledgers = new WeakMap<Region, Ledger>();
 export type Border = Patch[];
 export function actor(
   id: string,
@@ -225,7 +254,7 @@ export function simulate(
   r: Region,
   table: Table,
   border: Border = [],
-  conditions?: { temperatureOffset: number; growthTicks: number },
+  conditions?: { temperatureOffset: number; growthTicks: number; season?: string },
   life?: Life,
   model?: WorldModel,
   fauna?: Fauna,
@@ -242,17 +271,53 @@ export function simulate(
   next.tick++;
   // Wildlife (fauna rule): every entity's move is validated by the
   // authoritative relief, water and flora of this world.
-  if (next.wildlife) stepWildlife(next.wildlife, w, next.tick, fauna, held);
+  const survival = model?.survival;
+  const ledger = survival ? newLedger() : undefined;
+  const season = conditions?.season ?? 'summer';
+  if (ledger) ledgers.set(next, ledger);
+  if (next.wildlife)
+    stepWildlife(
+      next.wildlife,
+      w,
+      next.tick,
+      fauna,
+      held,
+      ledger && {
+        food: next.food!,
+        biomass: next.biomass!,
+        ledger,
+        region: next.id,
+      },
+    );
   next.ambient =
     22 -
     10 * Math.abs(axes[r.id][1]) +
     3 * Math.sin((next.tick + r.seed) / 80) +
     (conditions?.temperatureOffset ?? 0);
-  const config = configure({
-    ambient: next.ambient,
-    hungerRate: 0.002,
-    thirstRate: 0.003,
-  });
+  const config = survival
+    ? configure({
+        ambient: next.ambient,
+        hungerRate: survival1.hungerRate,
+        thirstRate: survival1.thirstRate,
+        effort: survival1.effort,
+        recovery: survival1.recovery,
+        damage: survival1.damage,
+        hearing: survival1.hearing,
+      })
+    : configure({
+        ambient: next.ambient,
+        hungerRate: 0.002,
+        thirstRate: 0.003,
+      });
+  if (ledger) {
+    // Food and biomass regrowth: season, climate, soil and water of each
+    // source's own habitat (src/survival/resources.ts).
+    const t = conditions?.temperatureOffset ?? 0;
+    const grown = regrow(w, next.food!, next.tick, season, t);
+    const pools = regrowPools(w, next.biomass!, next.tick, season, faunaDiet1.regrow);
+    if (grown) ledger.counts.regrown = grown;
+    if (pools) ledger.counts.poolsRegrown = pools;
+  }
   for (const p of next.patches)
     if (
       next.tick %
@@ -264,6 +329,13 @@ export function simulate(
   for (const a of next.actors) {
     if (a.vitals.health <= 0) continue;
     a.age++;
+    if (ledger) {
+      const d = survivalActor(a as Survivor, next, r, w, table, config, ledger, border, life, held);
+      if (a.memory.length > 8) a.memory.splice(0, a.memory.length - 8);
+      Object.assign(a, w.travel(a, d));
+      a.distance += Math.abs(d);
+      continue;
+    }
     if (held?.has(a.id)) {
       a.action = 'rest';
       a.vitals = evolve(a.vitals, config, a.action);
@@ -441,6 +513,75 @@ export function simulate(
   }
   return next;
 }
+/**
+ * One survival-1 tick of an actor (natural8): every policy perceives food
+ * and water locally, may forage, and walks only where the world allows.
+ * Returns the validated distance walked.
+ */
+function survivalActor(
+  a: Survivor,
+  next: Region,
+  r: Region,
+  w: ReturnType<typeof worldOf>,
+  table: Table,
+  config: ReturnType<typeof configure>,
+  ledger: Ledger,
+  border: Border,
+  life: Life | undefined,
+  held: ReadonlySet<string> | undefined,
+): number {
+  const ctx: StepContext = {
+    w,
+    r: next,
+    config,
+    ledger,
+    base: (x, o, local) => {
+      const blocked = o.touch.includes('blocked');
+      if (x.policy !== pinned)
+        return blocked || (x.policy === 'grazer' && x.age % 24 === 0)
+          ? 'right'
+          : 'move';
+      const d = decide(o, x.previous, table, x.age);
+      if (x.brain) {
+        perceive(x, r.actors, w, local, config, o.vision[0]?.hue);
+        d.action = think(x.brain, x.id, o, d.action);
+      }
+      return d.action;
+    },
+    after: (x, o, local, choice) => {
+      if (!x.brain) return;
+      learn(x.brain, x.id, r.tick, choice, o.physiology, internal.read(local));
+      const body = motion.read(local);
+      integrate(x.brain, r.radius, body.orientation, body.direction * survival1.step);
+    },
+    authorize: life ? (x, d) => authorize(x, w, life, next.tick, d) : undefined,
+  };
+  // Plants and water near a border are perceived through the world, not
+  // the legacy border patches.
+  void border;
+  if (held?.has(a.id)) {
+    stepHeld(ctx, a);
+    return 0;
+  }
+  const trip = life?.trips[a.id];
+  const directed =
+    life &&
+    trip &&
+    (a.policy === 'orbit' ||
+      trip.route.length ||
+      trip.status === 'REPLAN_REQUIRED' ||
+      trip.status === 'PARTIAL_PATH');
+  if (life && directed && Math.max(a.vitals.hunger, a.vitals.thirst) < survival1.needThreshold) {
+    // An ecology trip (navigation.guide, authorised there and below).
+    let distance = guide(a, w, life, next.tick);
+    a.action = distance ? 'move' : 'rest';
+    a.vitals = evolve(a.vitals, config, a.action);
+    distance = authorize(a, w, life, next.tick, distance);
+    a.memory.push(a.action);
+    return distance;
+  }
+  return stepActor(ctx, a);
+}
 export function publicView(r: Region) {
   return {
     id: r.id,
@@ -473,6 +614,9 @@ export function publicView(r: Region) {
       : {}),
     // Maritime vehicles and ground stores (vessels-1 worlds only).
     ...(r.vessels ? { vessels: r.vessels.map(vesselView), stores: (r.stores ?? []).map(storeView) } : {}),
+    // Harvested food sources (natural8): what a viewer needs to draw a
+    // depleted plant. Full sources are absent.
+    ...(r.food ? { food: r.food.map(([id, units]) => [id, units] as [string, number]) } : {}),
   };
 }
 export type View = ReturnType<typeof publicView>;

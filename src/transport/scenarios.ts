@@ -19,7 +19,7 @@ import { landingFrom, walkerOf, type Command, type CommandResult, type PlanOutco
 import type { PlanExecutor } from "./planner";
 
 /** Transport worlds the scenarios run in: natural6 (vessels-1, M2) or natural7 (vessels-2, M2R). */
-export type ShipWorld = "natural6" | "natural7";
+export type ShipWorld = "natural6" | "natural7" | "natural8";
 type Sim = {
   create(owner: string, seed: number, ecology: boolean, options: { model: (typeof models)["natural6"]; radius: number }): Promise<Snapshot>;
   planner?: PlanExecutor;
@@ -467,4 +467,60 @@ export async function demoFleetScenario(sim: Sim, opts: ScenarioOpts & { underwa
   await run.advance(opts.underway ?? 10);
   run.frame("fleet underway");
   return { run, results, legs, vessels: { raft, sail, boat }, harbours: { raft: hr, sail: hs, boat: hb } };
+}
+
+/**
+ * Edible transported food (Phase 12A-S2, natural8 R128): Kin-B1 provisions
+ * berries and grain at a boat berth, loads them, sails along the coast,
+ * lands, unloads into a store, takes a ration into its carry, and eats it
+ * when hungry (forage-1, during ordinary ticks). Units are conserved by the
+ * cargo-1 totals at every step; only eating removes them.
+ */
+export async function foodVoyageScenario(sim: Sim, opts: ScenarioOpts = {}) {
+  const run = await new Run(sim, 128, false, "natural8").start();
+  run.watch = opts.watch;
+  const w = run.w;
+  const A = authority(w);
+  const kin = run.actor("Kin-B1")!.up;
+  // The nearest boat berths around the hare's coast (as boatScenario) that Kin-B1 can walk to.
+  const hb = harbours(w, "BOAT", run.wild("Hare-10")!.up, 60, 400, 8).find((h) => walkRoute(w, A.blocked, 0.275, walker, kin, h.landing, 150).ok);
+  if (!hb) throw new Error("boat harbour not found");
+  const results: Record<string, CommandResult> = {};
+  results.launch = await run.cmd({ kind: "launch", type: "BOAT", at: hb.up, forward: hb.forward, owner: "Kin-B1" });
+  results["walk Kin-B1"] = await run.cmd({ kind: "walk", entity: "Kin-B1", to: hb.landing });
+  await run.walks();
+  results.provision = await run.cmd({ kind: "provision", at: hb.landing, owner: "Kin-B1", items: [{ type: "berries", qty: 3 }, { type: "grain", qty: 2 }] });
+  const prov = results.provision;
+  if (!prov.ok) throw new Error("provision refused: " + prov.reason);
+  const { id: store, items } = prov.detail as { id: string; items: string[] };
+  const [berries, grain] = items;
+  results["load berries"] = await run.cmd({ kind: "load", vessel: "Vessel-1", store, item: berries, qty: 3, by: "Kin-B1" });
+  results["load grain"] = await run.cmd({ kind: "load", vessel: "Vessel-1", store, item: grain, qty: 2, by: "Kin-B1" });
+  run.frame("food loaded onto the boat");
+  results.board = await run.cmd({ kind: "board", vessel: "Vessel-1", entity: "Kin-B1" });
+  const far = harbours(w, "BOAT", hb.up, 200, 400, 12);
+  const dest = far.find((h) => h.metres >= 15 && h.metres <= 60) ?? far[1];
+  results.voyage = await run.voyage({ kind: "voyage", vessel: "Vessel-1", to: dest.up, dest: "coast", berth: dest.forward });
+  const ticks = results.voyage.ok ? await run.sail(800) : 0;
+  run.frame("boat arrived with food");
+  results.disembark = await run.disembark("Vessel-1", "Kin-B1", dest.landing);
+  // Kin-B1's landing reservation (vessels-2, 20 ticks) covers the default
+  // unload spot: unloading there before it expires is refused at sealing
+  // (pre-existing vessels-2 limitation, see docs/PHASE_12A_S2_REPORT.md).
+  await run.advance(21, () => !(run.p.transport?.reservations ?? []).some((r) => r.kind === "landing"));
+  const cargo = run.vessel()!.cargo.find((x) => x.type === "berries");
+  results.unload = cargo ? await run.cmd({ kind: "unload", vessel: "Vessel-1", item: cargo.id, qty: cargo.qty, by: "Kin-B1" }) : { ok: false, reason: "no berries aboard" };
+  run.frame("food unloaded into a store");
+  const st = run.p.regions.flatMap((r) => r.stores ?? []).find((s) => s.items.some((x) => x.type === "berries") && s.owner === "Kin-B1" && w.distance(s.up, run.actor("Kin-B1")!.up) <= 2);
+  const item = st?.items.find((x) => x.type === "berries");
+  results.ration = st && item ? await run.cmd({ kind: "ration", entity: "Kin-B1", store: st.id, item: item.id, qty: 2 }) : { ok: false, reason: "no store at hand" };
+  run.frame("ration carried");
+  // Eaten during ordinary ticks once hungry enough (bounded): an eat event
+  // after the ration and fewer carried berries than were rationed.
+  const rationTick = run.tick();
+  const carried = () => run.actor("Kin-B1")?.carry?.find((x) => x.type === "berries")?.qty ?? 0;
+  const meal = () => (run.p.survival?.log ?? []).some((e) => e.kind === "eat" && e.entity === "Kin-B1" && e.tick > rationTick && e.detail.endsWith("berries")) && carried() < 2;
+  const waited = results.ration.ok ? await run.advance(900, meal) : 0;
+  if (meal()) run.frame("transported food eaten");
+  return { run, results, ticks, waited, ate: meal(), from: hb, to: dest };
 }

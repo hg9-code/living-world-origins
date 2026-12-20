@@ -15,7 +15,7 @@ export type AgentObservation = Readonly<{
   touch: boolean;
 }>;
 export type ProposedAction = Readonly<{
-  kind: Action | 'drink' | 'consume' | 'shield' | 'attack' | 'hunt';
+  kind: Action | 'drink' | 'consume' | 'harvest' | 'eat' | 'shield' | 'attack' | 'hunt';
   targetId?: string;
 }>;
 export type Policy = (observation: AgentObservation) => ProposedAction;
