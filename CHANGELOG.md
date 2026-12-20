@@ -1,5 +1,24 @@
 # Changelog
 
+## Phase 12A.1R.2-OPT.4R.4-M2 · Maritime vehicles, passengers, animals and cargo (natural6)
+
+- **Catalogs** (`src/transport/catalog.ts`): `vessels-1` (RAFT, BOAT, SAILBOAT with the M2 seats, pens, payload, cargo, speed, range, depth and waters) and `cargo-1` (8 categories, plant-only food). Frozen; changes need new ids.
+- **Vessels** (`src/transport/vessels.ts`, `water.ts`, `route.ts`, `harbours.ts`, `check.ts`):
+  - host-authoritative region entities with stable ids, pose, velocity, durability, energy (range), passengers at unique seats, animals in sized pens, and a cargo manifest of `Item-n` entries with owners;
+  - capacity, payload and heel are checked before every board, load and provision;
+  - deterministic 4-substep hull physics: draft from payload, drag, current, wind, and an 11-point hull/shore check that refuses moves (with impact damage);
+  - range exhaustion stops propulsion and the hull drifts;
+  - water-grid voyage planning with surveyed berths (`berthLeg`, `backOff`, `landingFrom`), walking to the boarding point, landing and unloading to shore stores;
+  - fenced commands (`engine.command` checks owner and epoch); vessels and everything aboard migrate with the hull; `fenceVessels` refuses teleports.
+- **natural6 world** = natural5 + `vessels-1` + `cargo-1`:
+  - `sim:host --world natural6`;
+  - `world:migrate --model natural6` (back to natural5 refused while anything is aboard);
+  - `check-host.mjs --world natural6`.
+- **Assets**: `raft-01`, `boat-01`, `sailboat-01` (three LODs, PBR, boarding/seat/pen/cargo anchors in `catalog.json`) and `crate-01`, `sack-01`, `basket-01`. Earlier GLBs are byte-identical.
+- **Renderer**: hulls, passengers, animals and cargo stacks are drawn from the authoritative vessel state, with LOD and 900 ms presentation interpolation. Page hooks: `load`, `transport`, `vessels`.
+- **Tools**: `scripts/m2-scenarios.mjs` (`npm run m2:scenarios`), `scripts/check-m2-host.mjs` (`npm run test:m2-host`), `scripts/check-m2-visual.py`.
+- **Tests**: `tests/m2.test.ts` (10 tests).
+
 ## Phase 12A.1R.2-OPT.4R.4-M1 · Wildlife performance, continental populations and the natural5 world
 
 - **Wildlife host cost** (`src/biosphere/flora.ts`, `authority.ts`, `wildlife.ts`; same results, every world): numeric placement memo keys; habitat choice before the slope samples; cell-level probability bounds that reject candidates without sampling the relief (`Layer3.bound`); exact-disc queries `flora.trees(v, m)` (bird floors, canopy) and `flora.solids(v, m)` (`blocked` / `standable`), which return the same touching proxies in the same order as `obstacles`; one relief sample per `blocked` step for depth and slope. natural4 engine tick p50 30.1 → 11.1 ms, p95 68.3 → 19.3 ms, worst 107.8 → 26.3 ms; wildlife-only p50 5.81 → 3.82 ms. Replay digests and every terrain/props byte fixture are unchanged.

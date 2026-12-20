@@ -223,6 +223,21 @@ These are host-side planning tables, prepared for future independent populations
 - **Migration.** `migrateWorld` to natural5 adds the founders (fresh minds; founder genomes with ecology) at their sites and lists them with the sites; existing actors, wildlife, memories and life records are untouched, patches are re-anchored (reported). Dropping founders-1 lists them as removed; for ecology worlds it is refused (life counts would change), and the verified backup is the rollback.
 - **Collision and wildlife queries (all worlds).** `flora.solids(v, m)` returns the proxies whose base lies within `m` of `v` on its face, in `obstacles` order (landmarks, then layers, rows); `blocked` and `standable` use it with `radius + 2 m` (the largest proxy reach), so the first touching proxy is identical. `flora.trees(v, m)` serves the bird floor and canopy queries the same way. Candidate generation uses numeric memo keys, the habitat choice before the slope, and per-layer cell bounds (`Layer3.bound`) that reject a candidate whose first draw exceeds the best possible probability before any relief sample. Every replay digest and byte fixture is unchanged.
 
+#### Maritime vehicles and cargo (OPT.4R.4-M2, natural6)
+
+`natural6` = natural5 + `vessels-1` + `cargo-1` (`src/transport/`, headless). Only worlds whose model names these rules run the transport step or accept vessel state.
+
+- **State.** `Region.vessels` and `Region.stores` (shore stores) plus `Planet.transport` (id counter, cargo totals, stats, bounded log, active walks). A vessel holds its pose, velocity, durability, energy, odometer, order, passengers (seat index), animals (full wildlife record, pen index) and cargo entries (`Item-n`, type, category, qty, unit mass, owner, slot). Passengers and animals aboard are held out of the actor and wildlife steps.
+- **Commands** (`applyCommand`, via `engine.command`, which checks the owner and epoch of `commandRegions`): launch, provision, walk, board, load, unload, disembark, voyage, stop. Each command validates capacity, reach, current and landing safety before any change, and returns a reason when refused.
+- **Step** (`stepTransport`, after wildlife):
+  - helm: pure pursuit to the route, turning in place, astern escape, guided creep on the final berth leg;
+  - 4 physics substeps on the 11-point hull outline;
+  - range use and regeneration;
+  - walks of NPCs and animals to boarding points;
+  - region migration of the hull with everything aboard.
+- **Validation** (`check.ts`): limits, unique ids, conservation, region ownership, physics sanity; `fenceVessels` (no teleport, no boarding outside a command).
+- **Rendering** reads `vesselView` from `publicView` and never writes back.
+
 #### Terrain materials and LOD (OPT.4)
 
 - Vertex colour and splat weights in geomorph mode come from `patch-material.ts`, a pure function of the surface point: slope by forward differences at a fixed 1.5 m step, plus continuous metric noise. Every patch containing a point gives it the same material at any level, on any face.

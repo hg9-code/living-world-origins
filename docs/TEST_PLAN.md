@@ -373,6 +373,25 @@ The embodiment suite exercises patch allocation, repeat coarsening, geometry dis
   - `node scripts/wildlife-bench.mjs`: host cost of natural4 against natural3.
   - `python scripts/check-highlands-visual.py`: the 20 browser evidence views.
 
+### Maritime vehicles and cargo, natural6 (OPT.4R.4-M2)
+
+- **`tests/m2.test.ts`** (10 tests, seed 73):
+  1. catalog limits;
+  2. pure capacity checks (seats, pen sizes, cargo, payload, heel);
+  3. natural6 rules exist as a whole;
+  4. sailboat A → B → C → A (arrivals, fence, conservation, region ownership, landing, mid-voyage restore replays to the same digest);
+  5. fencing (non-owner, stale epoch);
+  6. coastal boat with a hare (identity kept, ocean refused);
+  7. river raft at R 512 (sea refused, arrival, exhaustion drift);
+  8. tampered checkpoints refused;
+  9. natural5 ⇄ natural6 migration;
+  10. GLB anchors equal the catalog profiles.
+- **`npm run test:m2-host`**: real host from a mid-voyage checkpoint, SIGKILL, recovery, continuation; one vessel, same crew and cargo, no teleport.
+- **`node scripts/check-world-migration.mjs natural6`** and **`node scripts/check-host.mjs --ecology --world natural6 --radius 128`**.
+- **Manual.**
+  - `npm run m2:scenarios -- m2-evidence/checkpoints`: scenario checkpoints and benchmarks.
+  - `python scripts/check-m2-visual.py`: the 13 browser views.
+
 ### Wildlife performance, continental populations and natural5 (OPT.4R.4-M1)
 
 - **`tests/m1.test.ts`** (8 tests, seed 73, R 128):

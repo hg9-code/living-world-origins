@@ -96,6 +96,15 @@ Since then, the performance and LOD work has added:
   - natural4 ⇄ natural5 migration and distributed host checks.
   - Not started: vehicles, M2, OPT.5, Phase 12A.2.
 
+- OPT.4R.4-M2 ([report](performance/PHASE_12A_OPT4R4_M2_REPORT.md)):
+  - the `natural6` world: rafts, boats and sailboats (`vessels-1`) with seats, animal pens and cargo (`cargo-1`);
+  - capacity checked before loading; deterministic hull physics; range exhaustion and drift;
+  - voyages planned on real water (sailboat A → B → C → A, coastal boat, river raft);
+  - fenced commands, region transfer, mid-voyage checkpoints and host recovery;
+  - raft, boat, sailboat and cargo GLBs.
+  - Open: synchronous voyage planning, hull-outline planning, landing reservation, no NPC vehicle decisions (no vehicle RL).
+  - Not started: OPT.5, Phase 12A.2.
+
 R = 128 is the primary candidate scale for new worlds and R = 512 stays experimental. Existing worlds change only through an explicit migration.
 
 The gate remains open: there are no physical GPU or mobile measurements and no texture maps, and R = 512 performance is unproven on real hardware. **OPT.5 and Phase 12A.2 have not started.**

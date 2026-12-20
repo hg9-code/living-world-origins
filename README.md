@@ -27,6 +27,8 @@ Open `?PHASE_12A1R_REALISTIC_PLANET_DEMO` to see the planet rebuilt from continu
   - alpine flowers, dwarf mountain shrubs, cushion plants and grass tussocks as real GLBs (`trunks-4`).
   - The founders are selectable in the NPC menu. Migrate with `--model natural5` (founders added and reported; NPC identity and memory unchanged). Host collision and wildlife queries are cheaper in every world with the same results (natural4 host tick about 2.7× faster). See the [M1 report](docs/performance/PHASE_12A_OPT4R4_M1_REPORT.md).
 
+- **Maritime vehicles (OPT.4R.4-M2, natural6).** `natural6` worlds (`--world natural6`) add rafts, boats and sailboats with seats, animal pens and cargo manifests. Capacity is checked before loading, hull physics are deterministic, range runs out into drift, and voyages are planned on real water. Vessels migrate between regions with everything aboard and survive checkpoints and host restarts. Commands are host-side (no vehicle RL). See the [M2 report](docs/performance/PHASE_12A_OPT4R4_M2_REPORT.md).
+
 [Versions, migration policy and evidence](docs/PHASE_12A1R2_AUTHORITY_MIGRATION.md)
 
 ### Terrain streaming and LOD

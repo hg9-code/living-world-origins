@@ -1,0 +1,1851 @@
+{
+  "quality": "DESKTOP_HIGH",
+  "views": {
+    "v03-sailboat-npcs-goods": {
+      "fps": 18,
+      "summary": "DESKTOP_HIGH \u00b7 1.40\u00d7 \u00b7 229 draws \u00b7 RAF p50/p95 433.3/1449.9 ms",
+      "triangles": 205919,
+      "patches": 186,
+      "terrain": {
+        "builds": 306,
+        "buildMs": 8836.69999986887,
+        "maxBuildMs": 437,
+        "cancelled": 226,
+        "evicted": 0,
+        "pending": 0,
+        "lastLatencyMs": 10523.100000023842,
+        "commits": 389,
+        "stale": 0,
+        "propsPending": 0,
+        "morphing": 0,
+        "stitched": 102,
+        "refineMorphs": 244,
+        "mergeMorphs": 0,
+        "shown": 186,
+        "built": 306,
+        "cached": 60,
+        "predicted": 0,
+        "pinned": 60,
+        "triangles": 1533712,
+        "instances": 3180,
+        "avgBuildMs": 28.87810457473487,
+        "streaming": {
+          "mode": "main",
+          "fallbackReason": "repeated worker errors: Error: Payload props",
+          "workers": 0,
+          "workersReady": 0,
+          "utilization": 0,
+          "queued": 0,
+          "inflight": 0,
+          "ready": 0,
+          "epoch": 1,
+          "requested": 662,
+          "dispatched": 320,
+          "completed": 316,
+          "stale": 46,
+          "cancelled": 226,
+          "overflow": 0,
+          "duplicates": 0,
+          "failures": 3,
+          "retries": 2,
+          "restarts": 0,
+          "workerMs": 8495.299999922514,
+          "mainBuilds": 30,
+          "maxQueue": 166,
+          "maxReady": 102,
+          "props": 89,
+          "propsMs": 688.1999998986721
+        }
+      },
+      "heapMB": 57.506561279296875,
+      "convergedS": 42.34130000001192,
+      "checkpoint": {
+        "radius": 128,
+        "tick": 17,
+        "label": "sailboat loaded at A",
+        "bytes": 27553,
+        "gzip": 5714
+      },
+      "vessel": {
+        "id": "Vessel-1",
+        "type": "SAILBOAT",
+        "up": [
+          -0.6968932697861299,
+          -0.34394980617305315,
+          0.6293157405947476
+        ],
+        "forward": [
+          -0.6702063464014405,
+          -8.481743924790034e-17,
+          -0.742174813129112
+        ],
+        "alt": 0,
+        "speed": 0,
+        "draft": 0.7152927,
+        "heel": 0,
+        "status": "moored",
+        "energy": 10000,
+        "durability": 400,
+        "payload": 250.8,
+        "passengers": [
+          {
+            "id": "Kin-A1",
+            "seat": 6
+          },
+          {
+            "id": "Kin-A2",
+            "seat": 7
+          }
+        ],
+        "animals": [],
+        "cargo": [
+          {
+            "type": "stone-axe",
+            "qty": 4,
+            "slot": 4,
+            "kg": 4.8
+          },
+          {
+            "type": "log",
+            "qty": 3,
+            "slot": 4,
+            "kg": 66
+          },
+          {
+            "type": "berries",
+            "qty": 10,
+            "slot": 4,
+            "kg": 10
+          },
+          {
+            "type": "grain",
+            "qty": 6,
+            "slot": 4,
+            "kg": 30
+          }
+        ]
+      },
+      "rendered": [
+        {
+          "id": "Vessel-1",
+          "lod": "high",
+          "position": [
+            -0.69681000900717,
+            -0.3439087130386714,
+            0.6292405535882929
+          ],
+          "cargo": 4
+        }
+      ],
+      "camera": {
+        "up": [
+          -0.6647756480178693,
+          -0.25789130697269136,
+          0.7011172595153674
+        ],
+        "alt": 5.0,
+        "distance": 15,
+        "bearing": 130
+      }
+    },
+    "v05-unloading": {
+      "fps": 7,
+      "summary": "DESKTOP_HIGH \u00b7 1.40\u00d7 \u00b7 234 draws \u00b7 RAF p50/p95 500.0/1399.9 ms",
+      "triangles": 176186,
+      "patches": 219,
+      "terrain": {
+        "builds": 540,
+        "buildMs": 15323.99999949336,
+        "maxBuildMs": 437,
+        "cancelled": 676,
+        "evicted": 170,
+        "pending": 0,
+        "lastLatencyMs": 106129.20000001788,
+        "commits": 714,
+        "stale": 0,
+        "propsPending": 34,
+        "morphing": 0,
+        "stitched": 102,
+        "refineMorphs": 480,
+        "mergeMorphs": 188,
+        "shown": 219,
+        "built": 370,
+        "cached": 80,
+        "predicted": 0,
+        "pinned": 71,
+        "triangles": 520711,
+        "instances": 1230,
+        "avgBuildMs": 28.377777776839558,
+        "streaming": {
+          "mode": "main",
+          "fallbackReason": "repeated worker errors: Error: Payload props",
+          "workers": 0,
+          "workersReady": 0,
+          "utilization": 0,
+          "queued": 34,
+          "inflight": 0,
+          "ready": 0,
+          "epoch": 1,
+          "requested": 1471,
+          "dispatched": 320,
+          "completed": 316,
+          "stale": 46,
+          "cancelled": 676,
+          "overflow": 0,
+          "duplicates": 0,
+          "failures": 3,
+          "retries": 2,
+          "restarts": 0,
+          "workerMs": 8495.299999922514,
+          "mainBuilds": 264,
+          "maxQueue": 225,
+          "maxReady": 102,
+          "props": 180,
+          "propsMs": 1143.6999998688698
+        }
+      },
+      "heapMB": 57.506561279296875,
+      "convergedS": null,
+      "checkpoint": {
+        "radius": 128,
+        "tick": 613,
+        "label": "unloaded at B",
+        "bytes": 34866,
+        "gzip": 7253
+      },
+      "vessel": {
+        "id": "Vessel-1",
+        "type": "SAILBOAT",
+        "up": [
+          0.5142701013960985,
+          0.6750440563914067,
+          -0.5290007417203516
+        ],
+        "forward": [
+          0.16615713164525803,
+          -0.6835544047020352,
+          -0.7107356635317148
+        ],
+        "alt": 0,
+        "speed": 0,
+        "draft": 0.7083415,
+        "heel": 0.0111995,
+        "status": "moored",
+        "energy": 10000,
+        "durability": 400,
+        "payload": 136.8,
+        "passengers": [
+          {
+            "id": "Kin-A1",
+            "seat": 6
+          }
+        ],
+        "animals": [],
+        "cargo": [
+          {
+            "type": "stone-axe",
+            "qty": 4,
+            "slot": 4,
+            "kg": 4.8
+          },
+          {
+            "type": "log",
+            "qty": 1,
+            "slot": 4,
+            "kg": 22
+          },
+          {
+            "type": "berries",
+            "qty": 10,
+            "slot": 4,
+            "kg": 10
+          },
+          {
+            "type": "grain",
+            "qty": 6,
+            "slot": 4,
+            "kg": 30
+          }
+        ]
+      },
+      "rendered": [
+        {
+          "id": "Vessel-1",
+          "lod": "high",
+          "position": [
+            0.5142365874582018,
+            0.675000065141435,
+            -0.5289662678165464
+          ],
+          "cargo": 4
+        }
+      ],
+      "camera": {
+        "up": [
+          0.6052533902778385,
+          0.6026935896385455,
+          -0.5200276632697409
+        ],
+        "alt": 4.710282029263226,
+        "distance": 15,
+        "bearing": 60
+      }
+    },
+    "v10-ocean-crossing": {
+      "fps": 21,
+      "summary": "DESKTOP_HIGH \u00b7 1.40\u00d7 \u00b7 275 draws \u00b7 RAF p50/p95 500.0/1516.7 ms",
+      "triangles": 238763,
+      "patches": 189,
+      "terrain": {
+        "builds": 676,
+        "buildMs": 18528.69999924302,
+        "maxBuildMs": 437,
+        "cancelled": 863,
+        "evicted": 346,
+        "pending": 0,
+        "lastLatencyMs": 68097.40000000596,
+        "commits": 944,
+        "stale": 0,
+        "propsPending": 0,
+        "morphing": 0,
+        "stitched": 103,
+        "refineMorphs": 616,
+        "mergeMorphs": 364,
+        "shown": 189,
+        "built": 330,
+        "cached": 80,
+        "predicted": 0,
+        "pinned": 61,
+        "triangles": 555240,
+        "instances": 672,
+        "avgBuildMs": 27.409319525507428,
+        "streaming": {
+          "mode": "main",
+          "fallbackReason": "repeated worker errors: Error: Payload props",
+          "workers": 0,
+          "workersReady": 0,
+          "utilization": 0,
+          "queued": 0,
+          "inflight": 0,
+          "ready": 0,
+          "epoch": 1,
+          "requested": 1854,
+          "dispatched": 320,
+          "completed": 316,
+          "stale": 46,
+          "cancelled": 863,
+          "overflow": 0,
+          "duplicates": 0,
+          "failures": 3,
+          "retries": 2,
+          "restarts": 0,
+          "workerMs": 8495.299999922514,
+          "mainBuilds": 400,
+          "maxQueue": 225,
+          "maxReady": 102,
+          "props": 274,
+          "propsMs": 1605.5999998748302
+        }
+      },
+      "heapMB": 57.506561279296875,
+      "convergedS": 90.62119999998808,
+      "checkpoint": {
+        "radius": 128,
+        "tick": 224,
+        "label": "open ocean A to B",
+        "bytes": 31903,
+        "gzip": 7196,
+        "ocean": {
+          "env": "underway"
+        }
+      },
+      "vessel": {
+        "id": "Vessel-1",
+        "type": "SAILBOAT",
+        "up": [
+          0.908789660236987,
+          0.41503075279132695,
+          0.04302124688809002
+        ],
+        "forward": [
+          -0.20097070105622372,
+          0.5257437203183973,
+          -0.8265617447370406
+        ],
+        "alt": 0,
+        "speed": 3.410735,
+        "draft": 0.7152927,
+        "heel": 0,
+        "status": "underway",
+        "energy": 9756.1030146,
+        "durability": 400,
+        "payload": 250.8,
+        "passengers": [
+          {
+            "id": "Kin-A1",
+            "seat": 6
+          },
+          {
+            "id": "Kin-A2",
+            "seat": 7
+          }
+        ],
+        "animals": [],
+        "cargo": [
+          {
+            "type": "stone-axe",
+            "qty": 4,
+            "slot": 4,
+            "kg": 4.8
+          },
+          {
+            "type": "log",
+            "qty": 3,
+            "slot": 4,
+            "kg": 66
+          },
+          {
+            "type": "berries",
+            "qty": 10,
+            "slot": 4,
+            "kg": 10
+          },
+          {
+            "type": "grain",
+            "qty": 6,
+            "slot": 4,
+            "kg": 30
+          }
+        ]
+      },
+      "rendered": [
+        {
+          "id": "Vessel-1",
+          "lod": "high",
+          "position": [
+            0.9086810833023221,
+            0.41498116731637996,
+            0.04301610695822844
+          ],
+          "cargo": 4
+        }
+      ],
+      "camera": {
+        "up": [
+          0.9597497904724571,
+          0.2716100003715339,
+          0.07147270378438028
+        ],
+        "alt": 6.0,
+        "distance": 20,
+        "bearing": 135
+      }
+    },
+    "v11-arrival": {
+      "fps": 10,
+      "summary": "DESKTOP_HIGH \u00b7 1.40\u00d7 \u00b7 196 draws \u00b7 RAF p50/p95 633.4/1350.0 ms",
+      "triangles": 143127,
+      "patches": 216,
+      "terrain": {
+        "builds": 768,
+        "buildMs": 20328.49999922514,
+        "maxBuildMs": 437,
+        "cancelled": 988,
+        "evicted": 402,
+        "pending": 0,
+        "lastLatencyMs": 51153.59999999404,
+        "commits": 1149,
+        "stale": 0,
+        "propsPending": 0,
+        "morphing": 0,
+        "stitched": 106,
+        "refineMorphs": 768,
+        "mergeMorphs": 480,
+        "shown": 216,
+        "built": 366,
+        "cached": 80,
+        "predicted": 0,
+        "pinned": 70,
+        "triangles": 502155,
+        "instances": 162,
+        "avgBuildMs": 26.469401040657733,
+        "streaming": {
+          "mode": "main",
+          "fallbackReason": "repeated worker errors: Error: Payload props",
+          "workers": 0,
+          "workersReady": 0,
+          "utilization": 0,
+          "queued": 0,
+          "inflight": 0,
+          "ready": 0,
+          "epoch": 1,
+          "requested": 2184,
+          "dispatched": 320,
+          "completed": 316,
+          "stale": 46,
+          "cancelled": 988,
+          "overflow": 0,
+          "duplicates": 0,
+          "failures": 3,
+          "retries": 2,
+          "restarts": 0,
+          "workerMs": 8495.299999922514,
+          "mainBuilds": 492,
+          "maxQueue": 225,
+          "maxReady": 102,
+          "props": 387,
+          "propsMs": 1786.9999998807907
+        }
+      },
+      "heapMB": 57.506561279296875,
+      "convergedS": 66.81930000001192,
+      "checkpoint": {
+        "radius": 128,
+        "tick": 613,
+        "label": "sailboat at CONTINENT_B",
+        "bytes": 34442,
+        "gzip": 7106
+      },
+      "vessel": {
+        "id": "Vessel-1",
+        "type": "SAILBOAT",
+        "up": [
+          0.5142701013960985,
+          0.6750440563914067,
+          -0.5290007417203516
+        ],
+        "forward": [
+          0.16615713164525803,
+          -0.6835544047020352,
+          -0.7107356635317148
+        ],
+        "alt": 0,
+        "speed": 0,
+        "draft": 0.7152927,
+        "heel": 0,
+        "status": "moored",
+        "energy": 10000,
+        "durability": 400,
+        "payload": 250.8,
+        "passengers": [
+          {
+            "id": "Kin-A1",
+            "seat": 6
+          },
+          {
+            "id": "Kin-A2",
+            "seat": 7
+          }
+        ],
+        "animals": [],
+        "cargo": [
+          {
+            "type": "stone-axe",
+            "qty": 4,
+            "slot": 4,
+            "kg": 4.8
+          },
+          {
+            "type": "log",
+            "qty": 3,
+            "slot": 4,
+            "kg": 66
+          },
+          {
+            "type": "berries",
+            "qty": 10,
+            "slot": 4,
+            "kg": 10
+          },
+          {
+            "type": "grain",
+            "qty": 6,
+            "slot": 4,
+            "kg": 30
+          }
+        ]
+      },
+      "rendered": [
+        {
+          "id": "Vessel-1",
+          "lod": "high",
+          "position": [
+            0.5142086593775077,
+            0.6749634060301475,
+            -0.5289375397700163
+          ],
+          "cargo": 4
+        }
+      ],
+      "camera": {
+        "up": [
+          0.544630795422503,
+          0.726039985979533,
+          -0.4198133340382263
+        ],
+        "alt": 5.0,
+        "distance": 16,
+        "bearing": 150
+      }
+    },
+    "v12-cross-region": {
+      "fps": 15,
+      "summary": "DESKTOP_HIGH \u00b7 1.40\u00d7 \u00b7 195 draws \u00b7 RAF p50/p95 483.3/1199.9 ms",
+      "triangles": 148549,
+      "patches": 177,
+      "terrain": {
+        "builds": 894,
+        "buildMs": 23539.199999153614,
+        "maxBuildMs": 437,
+        "cancelled": 1254,
+        "evicted": 580,
+        "pending": 0,
+        "lastLatencyMs": 59357.5,
+        "commits": 1354,
+        "stale": 0,
+        "propsPending": 0,
+        "morphing": 0,
+        "stitched": 94,
+        "refineMorphs": 932,
+        "mergeMorphs": 696,
+        "shown": 177,
+        "built": 314,
+        "cached": 80,
+        "predicted": 0,
+        "pinned": 57,
+        "triangles": 722006,
+        "instances": 960,
+        "avgBuildMs": 26.33020134133514,
+        "streaming": {
+          "mode": "main",
+          "fallbackReason": "repeated worker errors: Error: Payload props",
+          "workers": 0,
+          "workersReady": 0,
+          "utilization": 0,
+          "queued": 0,
+          "inflight": 0,
+          "ready": 0,
+          "epoch": 1,
+          "requested": 2655,
+          "dispatched": 320,
+          "completed": 316,
+          "stale": 46,
+          "cancelled": 1254,
+          "overflow": 0,
+          "duplicates": 0,
+          "failures": 3,
+          "retries": 2,
+          "restarts": 0,
+          "workerMs": 8495.299999922514,
+          "mainBuilds": 618,
+          "maxQueue": 225,
+          "maxReady": 102,
+          "props": 466,
+          "propsMs": 2110.0999999940395
+        }
+      },
+      "heapMB": 57.506561279296875,
+      "convergedS": 76.897,
+      "checkpoint": {
+        "radius": 128,
+        "tick": 199,
+        "label": "first region crossing",
+        "bytes": 31898,
+        "gzip": 7147,
+        "crossing": {
+          "tick": 199,
+          "region": "E"
+        }
+      },
+      "vessel": {
+        "id": "Vessel-1",
+        "type": "SAILBOAT",
+        "up": [
+          0.6934249428939688,
+          0.2176091148704351,
+          0.686882902464315
+        ],
+        "forward": [
+          0.4386264293564015,
+          0.628822776672942,
+          -0.6420192917719725
+        ],
+        "alt": 0,
+        "speed": 4.2532064,
+        "draft": 0.7152927,
+        "heel": 0,
+        "status": "underway",
+        "energy": 9826.2750906,
+        "durability": 400,
+        "payload": 250.8,
+        "passengers": [
+          {
+            "id": "Kin-A1",
+            "seat": 6
+          },
+          {
+            "id": "Kin-A2",
+            "seat": 7
+          }
+        ],
+        "animals": [],
+        "cargo": [
+          {
+            "type": "stone-axe",
+            "qty": 4,
+            "slot": 4,
+            "kg": 4.8
+          },
+          {
+            "type": "log",
+            "qty": 3,
+            "slot": 4,
+            "kg": 66
+          },
+          {
+            "type": "berries",
+            "qty": 10,
+            "slot": 4,
+            "kg": 10
+          },
+          {
+            "type": "grain",
+            "qty": 6,
+            "slot": 4,
+            "kg": 30
+          }
+        ]
+      },
+      "rendered": [
+        {
+          "id": "Vessel-1",
+          "lod": "high",
+          "position": [
+            0.6933420964906548,
+            0.2175831161914431,
+            0.6868008376661704
+          ],
+          "cargo": 4
+        }
+      ],
+      "camera": {
+        "up": [
+          0.7250665760665402,
+          0.08168173169761142,
+          0.6838176328364336
+        ],
+        "alt": 6.0,
+        "distance": 18,
+        "bearing": 120
+      }
+    },
+    "v13-restore-mid-voyage": {
+      "fps": 6,
+      "summary": "DESKTOP_HIGH \u00b7 1.40\u00d7 \u00b7 190 draws \u00b7 RAF p50/p95 366.7/1033.2 ms",
+      "triangles": 152063,
+      "patches": 183,
+      "terrain": {
+        "builds": 286,
+        "buildMs": 7744.699999630451,
+        "maxBuildMs": 434.69999998807907,
+        "cancelled": 235,
+        "evicted": 0,
+        "pending": 0,
+        "lastLatencyMs": 27551.69999998808,
+        "commits": 368,
+        "stale": 0,
+        "propsPending": 0,
+        "morphing": 0,
+        "stitched": 101,
+        "refineMorphs": 244,
+        "mergeMorphs": 4,
+        "shown": 183,
+        "built": 286,
+        "cached": 44,
+        "predicted": 0,
+        "pinned": 59,
+        "triangles": 1077343,
+        "instances": 1618,
+        "avgBuildMs": 27.0793706280785,
+        "streaming": {
+          "mode": "main",
+          "fallbackReason": "repeated worker errors: Error: Payload props",
+          "workers": 0,
+          "workersReady": 0,
+          "utilization": 0,
+          "queued": 0,
+          "inflight": 0,
+          "ready": 0,
+          "epoch": 1,
+          "requested": 637,
+          "dispatched": 244,
+          "completed": 240,
+          "stale": 33,
+          "cancelled": 235,
+          "overflow": 0,
+          "duplicates": 0,
+          "failures": 3,
+          "retries": 2,
+          "restarts": 0,
+          "workerMs": 6820.299999713898,
+          "mainBuilds": 73,
+          "maxQueue": 187,
+          "maxReady": 49,
+          "props": 88,
+          "propsMs": 507.3000000715256
+        }
+      },
+      "heapMB": 82.3974609375,
+      "convergedS": 49.959399999976156,
+      "checkpoint": {
+        "radius": 128,
+        "tick": 77,
+        "label": "mid-voyage A to B",
+        "bytes": 30626,
+        "gzip": 6931
+      },
+      "vessel": {
+        "id": "Vessel-1",
+        "type": "SAILBOAT",
+        "up": [
+          -0.6440707259088262,
+          -0.3389944620989527,
+          0.6857518900400635
+        ],
+        "forward": [
+          -0.010156316019638878,
+          -0.892579122675821,
+          -0.45077639579748524
+        ],
+        "alt": 0,
+        "speed": 0.0188077,
+        "draft": 0.7152927,
+        "heel": 0,
+        "status": "underway",
+        "energy": 9993.7726809,
+        "durability": 400,
+        "payload": 250.8,
+        "passengers": [
+          {
+            "id": "Kin-A1",
+            "seat": 6
+          },
+          {
+            "id": "Kin-A2",
+            "seat": 7
+          }
+        ],
+        "animals": [],
+        "cargo": [
+          {
+            "type": "stone-axe",
+            "qty": 4,
+            "slot": 4,
+            "kg": 4.8
+          },
+          {
+            "type": "log",
+            "qty": 3,
+            "slot": 4,
+            "kg": 66
+          },
+          {
+            "type": "berries",
+            "qty": 10,
+            "slot": 4,
+            "kg": 10
+          },
+          {
+            "type": "grain",
+            "qty": 6,
+            "slot": 4,
+            "kg": 30
+          }
+        ]
+      },
+      "rendered": [
+        {
+          "id": "Vessel-1",
+          "lod": "high",
+          "position": [
+            -0.6439937760620285,
+            -0.3389539610004328,
+            0.6856699603687446
+          ],
+          "cargo": 4
+        }
+      ],
+      "camera": {
+        "up": [
+          -0.5656097005395325,
+          -0.29346113374748495,
+          0.7706920459140739
+        ],
+        "alt": 5.0,
+        "distance": 16,
+        "bearing": -130
+      },
+      "restored": {
+        "tickRestored": 77,
+        "tickAfter": 82,
+        "before": [
+          -0.6441200004702069,
+          -0.33963258695178655,
+          0.685389765662355
+        ],
+        "after": [
+          -0.6440707259088262,
+          -0.3389944620989527,
+          0.6857518900400635
+        ],
+        "status": "underway",
+        "odometerNote": "simulated in the page after restore"
+      }
+    },
+    "v02-boat-animals": {
+      "fps": 4,
+      "summary": "DESKTOP_HIGH \u00b7 1.40\u00d7 \u00b7 196 draws \u00b7 RAF p50/p95 616.7/1216.7 ms",
+      "triangles": 140648,
+      "patches": 177,
+      "terrain": {
+        "builds": 479,
+        "buildMs": 13016.199999511242,
+        "maxBuildMs": 434.69999998807907,
+        "cancelled": 794,
+        "evicted": 165,
+        "pending": 0,
+        "lastLatencyMs": 103441.89999997616,
+        "commits": 634,
+        "stale": 0,
+        "propsPending": 17,
+        "morphing": 0,
+        "stitched": 96,
+        "refineMorphs": 436,
+        "mergeMorphs": 204,
+        "shown": 177,
+        "built": 314,
+        "cached": 80,
+        "predicted": 0,
+        "pinned": 57,
+        "triangles": 490918,
+        "instances": 830,
+        "avgBuildMs": 27.17369519730948,
+        "streaming": {
+          "mode": "main",
+          "fallbackReason": "repeated worker errors: Error: Payload props",
+          "workers": 0,
+          "workersReady": 0,
+          "utilization": 0,
+          "queued": 17,
+          "inflight": 0,
+          "ready": 0,
+          "epoch": 1,
+          "requested": 1479,
+          "dispatched": 244,
+          "completed": 240,
+          "stale": 33,
+          "cancelled": 794,
+          "overflow": 0,
+          "duplicates": 0,
+          "failures": 3,
+          "retries": 2,
+          "restarts": 0,
+          "workerMs": 6820.299999713898,
+          "mainBuilds": 266,
+          "maxQueue": 187,
+          "maxReady": 49,
+          "props": 161,
+          "propsMs": 825.2000000476837
+        }
+      },
+      "heapMB": 82.3974609375,
+      "convergedS": null,
+      "checkpoint": {
+        "radius": 128,
+        "tick": 73,
+        "label": "boat with a hare aboard",
+        "bytes": 29532,
+        "gzip": 6327
+      },
+      "vessel": {
+        "id": "Vessel-1",
+        "type": "BOAT",
+        "up": [
+          0.45385749200833336,
+          0.058584603351895734,
+          -0.8891463440840359
+        ],
+        "forward": [
+          0.16111216510334458,
+          0.9759955564379147,
+          0.14654536522578268
+        ],
+        "alt": 0,
+        "speed": 0,
+        "draft": 0.2616667,
+        "heel": 0.0309174,
+        "status": "moored",
+        "energy": 1000,
+        "durability": 150,
+        "payload": 73.5,
+        "passengers": [
+          {
+            "id": "Kin-B1",
+            "seat": 0
+          }
+        ],
+        "animals": [
+          {
+            "id": "Hare-10",
+            "kind": "hare",
+            "pen": 1
+          }
+        ],
+        "cargo": []
+      },
+      "rendered": [
+        {
+          "id": "Vessel-1",
+          "lod": "high",
+          "position": [
+            0.45381612467081767,
+            0.058579263594146336,
+            -0.8890653018680006
+          ],
+          "cargo": 0
+        }
+      ],
+      "camera": {
+        "up": [
+          0.421203566112875,
+          0.029825779740169475,
+          -0.9064755808937645
+        ],
+        "alt": 2.4,
+        "distance": 6,
+        "bearing": 140
+      }
+    },
+    "v09-coastal-voyage": {
+      "fps": 5,
+      "summary": "DESKTOP_HIGH \u00b7 1.40\u00d7 \u00b7 286 draws \u00b7 RAF p50/p95 683.3/1550.0 ms",
+      "triangles": 180390,
+      "patches": 171,
+      "terrain": {
+        "builds": 1245,
+        "buildMs": 33973.599999278784,
+        "maxBuildMs": 437,
+        "cancelled": 1931,
+        "evicted": 939,
+        "pending": 0,
+        "lastLatencyMs": 88151.79999998212,
+        "commits": 1900,
+        "stale": 0,
+        "propsPending": 0,
+        "morphing": 0,
+        "stitched": 95,
+        "refineMorphs": 1280,
+        "mergeMorphs": 1052,
+        "shown": 171,
+        "built": 306,
+        "cached": 80,
+        "predicted": 0,
+        "pinned": 55,
+        "triangles": 538018,
+        "instances": 760,
+        "avgBuildMs": 27.288032127934766,
+        "streaming": {
+          "mode": "main",
+          "fallbackReason": "repeated worker errors: Error: Payload props",
+          "workers": 0,
+          "workersReady": 0,
+          "utilization": 0,
+          "queued": 0,
+          "inflight": 0,
+          "ready": 0,
+          "epoch": 1,
+          "requested": 3878,
+          "dispatched": 320,
+          "completed": 316,
+          "stale": 46,
+          "cancelled": 1931,
+          "overflow": 0,
+          "duplicates": 0,
+          "failures": 3,
+          "retries": 2,
+          "restarts": 0,
+          "workerMs": 8495.299999922514,
+          "mainBuilds": 969,
+          "maxQueue": 225,
+          "maxReady": 102,
+          "props": 661,
+          "propsMs": 2743.300000101328
+        }
+      },
+      "heapMB": 57.506561279296875,
+      "convergedS": 1.643300000011921,
+      "checkpoint": {
+        "radius": 128,
+        "tick": 121,
+        "label": "boat arrived along the coast",
+        "bytes": 30294,
+        "gzip": 6634
+      },
+      "vessel": {
+        "id": "Vessel-1",
+        "type": "BOAT",
+        "up": [
+          0.35015377067600784,
+          0.07138998756913605,
+          -0.9339677759731609
+        ],
+        "forward": [
+          -0.8046292822609974,
+          0.5333918333865959,
+          -0.26089244949717877
+        ],
+        "alt": 0,
+        "speed": 0,
+        "draft": 0.2616667,
+        "heel": 0.0309174,
+        "status": "moored",
+        "energy": 996.0333014,
+        "durability": 150,
+        "payload": 73.5,
+        "passengers": [
+          {
+            "id": "Kin-B1",
+            "seat": 0
+          }
+        ],
+        "animals": [
+          {
+            "id": "Hare-10",
+            "kind": "hare",
+            "pen": 1
+          }
+        ],
+        "cargo": []
+      },
+      "rendered": [
+        {
+          "id": "Vessel-1",
+          "lod": "high",
+          "position": [
+            0.3501218555275989,
+            0.07138348065063625,
+            -0.9338826484586925
+          ],
+          "cargo": 0
+        }
+      ],
+      "camera": {
+        "up": [
+          0.3483807175636088,
+          0.0013115061629836644,
+          -0.9373522046602598
+        ],
+        "alt": 3.2,
+        "distance": 9,
+        "bearing": 120
+      }
+    },
+    "v01-raft-npcs": {
+      "fps": 13,
+      "summary": "DESKTOP_HIGH \u00b7 1.40\u00d7 \u00b7 230 draws \u00b7 RAF p50/p95 800.0/1933.3 ms",
+      "triangles": 179494,
+      "patches": 261,
+      "terrain": {
+        "builds": 427,
+        "buildMs": 16060.799999982119,
+        "maxBuildMs": 522.4000000059605,
+        "cancelled": 346,
+        "evicted": 0,
+        "pending": 0,
+        "lastLatencyMs": 4264.9000000059605,
+        "commits": 503,
+        "stale": 0,
+        "propsPending": 0,
+        "morphing": 0,
+        "stitched": 149,
+        "refineMorphs": 364,
+        "mergeMorphs": 16,
+        "shown": 261,
+        "built": 427,
+        "cached": 81,
+        "predicted": 0,
+        "pinned": 85,
+        "triangles": 500329,
+        "instances": 410,
+        "avgBuildMs": 37.61311475405648,
+        "streaming": {
+          "mode": "main",
+          "fallbackReason": "repeated worker errors: Error: Payload props",
+          "workers": 0,
+          "workersReady": 0,
+          "utilization": 0,
+          "queued": 0,
+          "inflight": 0,
+          "ready": 0,
+          "epoch": 1,
+          "requested": 958,
+          "dispatched": 528,
+          "completed": 524,
+          "stale": 108,
+          "cancelled": 346,
+          "overflow": 0,
+          "duplicates": 0,
+          "failures": 3,
+          "retries": 2,
+          "restarts": 0,
+          "workerMs": 18784.70000010729,
+          "mainBuilds": 5,
+          "maxQueue": 231,
+          "maxReady": 91,
+          "props": 82,
+          "propsMs": 209.99999997019768
+        }
+      },
+      "heapMB": 64.849853515625,
+      "convergedS": 33.19990000000596,
+      "checkpoint": {
+        "radius": 512,
+        "tick": 71,
+        "label": "raft with two founders",
+        "bytes": 28500,
+        "gzip": 6318
+      },
+      "vessel": {
+        "id": "Vessel-1",
+        "type": "RAFT",
+        "up": [
+          0.4340546834937145,
+          0.504502908167412,
+          -0.7463734637484074
+        ],
+        "forward": [
+          -0.0850561043283943,
+          -0.8018374342256924,
+          -0.5914576808114305
+        ],
+        "alt": 6.7558805,
+        "speed": 0,
+        "draft": 0.1325581,
+        "heel": 0,
+        "status": "moored",
+        "energy": 100,
+        "durability": 60,
+        "payload": 140,
+        "passengers": [
+          {
+            "id": "Kin-B1",
+            "seat": 0
+          },
+          {
+            "id": "Kin-B2",
+            "seat": 1
+          }
+        ],
+        "animals": [],
+        "cargo": []
+      },
+      "rendered": [
+        {
+          "id": "Vessel-1",
+          "lod": "high",
+          "position": [
+            0.43975446782253913,
+            0.5111277825880118,
+            -0.7561744587241599
+          ],
+          "cargo": 0
+        }
+      ],
+      "camera": {
+        "up": [
+          0.44472438974670797,
+          0.5071572862762225,
+          -0.7382490800138907
+        ],
+        "alt": 10.671117624893862,
+        "distance": 7,
+        "bearing": 125
+      }
+    },
+    "v08-river-crossing": {
+      "fps": 16,
+      "summary": "DESKTOP_HIGH \u00b7 1.40\u00d7 \u00b7 230 draws \u00b7 RAF p50/p95 866.7/1933.2 ms",
+      "triangles": 178194,
+      "patches": 267,
+      "terrain": {
+        "builds": 459,
+        "buildMs": 17511.400000065565,
+        "maxBuildMs": 522.4000000059605,
+        "cancelled": 354,
+        "evicted": 0,
+        "pending": 0,
+        "lastLatencyMs": 24829.5,
+        "commits": 580,
+        "stale": 0,
+        "propsPending": 0,
+        "morphing": 0,
+        "stitched": 152,
+        "refineMorphs": 396,
+        "mergeMorphs": 40,
+        "shown": 267,
+        "built": 459,
+        "cached": 105,
+        "predicted": 0,
+        "pinned": 87,
+        "triangles": 504521,
+        "instances": 468,
+        "avgBuildMs": 38.151198257223456,
+        "streaming": {
+          "mode": "main",
+          "fallbackReason": "repeated worker errors: Error: Payload props",
+          "workers": 0,
+          "workersReady": 0,
+          "utilization": 0,
+          "queued": 0,
+          "inflight": 0,
+          "ready": 0,
+          "epoch": 1,
+          "requested": 1043,
+          "dispatched": 528,
+          "completed": 524,
+          "stale": 108,
+          "cancelled": 354,
+          "overflow": 0,
+          "duplicates": 0,
+          "failures": 3,
+          "retries": 2,
+          "restarts": 0,
+          "workerMs": 18784.70000010729,
+          "mainBuilds": 37,
+          "maxQueue": 231,
+          "maxReady": 91,
+          "props": 127,
+          "propsMs": 298.0999999642372
+        }
+      },
+      "heapMB": 64.849853515625,
+      "convergedS": 34.99640000000596,
+      "checkpoint": {
+        "radius": 512,
+        "tick": 130,
+        "label": "raft at the river berth",
+        "bytes": 29711,
+        "gzip": 6546
+      },
+      "vessel": {
+        "id": "Vessel-1",
+        "type": "RAFT",
+        "up": [
+          0.43771805618026494,
+          0.48093371267704216,
+          -0.7596747115077918
+        ],
+        "forward": [
+          -0.6440069859544959,
+          -0.4218988646504269,
+          -0.6381663968343105
+        ],
+        "alt": 6.7558805,
+        "speed": 0,
+        "draft": 0.1325581,
+        "heel": 0,
+        "status": "moored",
+        "energy": 55.1849632,
+        "durability": 60,
+        "payload": 140,
+        "passengers": [
+          {
+            "id": "Kin-B1",
+            "seat": 0
+          },
+          {
+            "id": "Kin-B2",
+            "seat": 1
+          }
+        ],
+        "animals": [],
+        "cargo": []
+      },
+      "rendered": [
+        {
+          "id": "Vessel-1",
+          "lod": "high",
+          "position": [
+            0.4434659460474549,
+            0.48724908846484827,
+            -0.7696503716730142
+          ],
+          "cargo": 0
+        }
+      ],
+      "camera": {
+        "up": [
+          0.45167287407976814,
+          0.4782060324682082,
+          -0.7532002425195686
+        ],
+        "alt": 11.45560295559572,
+        "distance": 8,
+        "bearing": 140
+      }
+    },
+    "v04-loading": {
+      "fps": 8,
+      "summary": "DESKTOP_HIGH \u00b7 1.40\u00d7 \u00b7 164 draws \u00b7 RAF p50/p95 783.3/1983.2 ms",
+      "triangles": 127697,
+      "patches": 159,
+      "terrain": {
+        "builds": 643,
+        "buildMs": 18191.799999386072,
+        "maxBuildMs": 434.69999998807907,
+        "cancelled": 1044,
+        "evicted": 334,
+        "pending": 5,
+        "lastLatencyMs": 126537.5,
+        "commits": 800,
+        "stale": 0,
+        "propsPending": 85,
+        "morphing": 0,
+        "stitched": 94,
+        "refineMorphs": 588,
+        "mergeMorphs": 380,
+        "shown": 159,
+        "built": 309,
+        "cached": 80,
+        "predicted": 0,
+        "pinned": 70,
+        "triangles": 320472,
+        "instances": 0,
+        "avgBuildMs": 28.29206842828316,
+        "streaming": {
+          "mode": "main",
+          "fallbackReason": "repeated worker errors: Error: Payload props",
+          "workers": 0,
+          "workersReady": 0,
+          "utilization": 0,
+          "queued": 90,
+          "inflight": 0,
+          "ready": 0,
+          "epoch": 1,
+          "requested": 1968,
+          "dispatched": 244,
+          "completed": 240,
+          "stale": 33,
+          "cancelled": 1044,
+          "overflow": 0,
+          "duplicates": 0,
+          "failures": 3,
+          "retries": 2,
+          "restarts": 0,
+          "workerMs": 6820.299999713898,
+          "mainBuilds": 430,
+          "maxQueue": 187,
+          "maxReady": 49,
+          "props": 163,
+          "propsMs": 844.5000000596046
+        }
+      },
+      "heapMB": 82.3974609375,
+      "convergedS": null,
+      "checkpoint": {
+        "radius": 128,
+        "tick": 5,
+        "label": "loading",
+        "bytes": 24236,
+        "gzip": 5051,
+        "results": {
+          "launch": {
+            "ok": true,
+            "detail": {
+              "id": "Vessel-1"
+            }
+          },
+          "provision": {
+            "ok": true,
+            "detail": {
+              "id": "Store-2",
+              "items": [
+                "Item-3",
+                "Item-4"
+              ]
+            }
+          },
+          "walk": {
+            "ok": true,
+            "detail": {
+              "metres": 5.0734937,
+              "waypoints": 3
+            }
+          },
+          "board": {
+            "ok": true,
+            "detail": {
+              "index": 0,
+              "payload": 70
+            }
+          },
+          "load 13 logs": {
+            "ok": true,
+            "detail": {
+              "item": "Item-5",
+              "kg": 286,
+              "cargoKg": 286,
+              "payload": 356
+            }
+          }
+        }
+      },
+      "vessel": {
+        "id": "Vessel-1",
+        "type": "BOAT",
+        "up": [
+          0.7361226399492679,
+          -0.13615205760338872,
+          0.663012877827033
+        ],
+        "forward": [
+          0.35067760551503047,
+          0.9145528596575909,
+          -0.20153978238146336
+        ],
+        "alt": 0,
+        "speed": 0,
+        "draft": 0.3065079,
+        "heel": 0.0320617,
+        "status": "moored",
+        "energy": 1000,
+        "durability": 150,
+        "payload": 356,
+        "passengers": [
+          {
+            "id": "Kin-C1",
+            "seat": 0
+          }
+        ],
+        "animals": [],
+        "cargo": [
+          {
+            "type": "log",
+            "qty": 13,
+            "slot": 2,
+            "kg": 286
+          }
+        ]
+      },
+      "rendered": [
+        {
+          "id": "Vessel-1",
+          "lod": "high",
+          "position": [
+            0.7357976653826586,
+            -0.13609195083107742,
+            0.6627201788786035
+          ],
+          "cargo": 1
+        }
+      ],
+      "camera": {
+        "up": [
+          0.760603486739053,
+          -0.16896298700499232,
+          0.6268443546708751
+        ],
+        "alt": 2.8,
+        "distance": 7,
+        "bearing": 105
+      }
+    },
+    "v06-maximum-capacity": {
+      "fps": 4,
+      "summary": "DESKTOP_HIGH \u00b7 1.40\u00d7 \u00b7 254 draws \u00b7 RAF p50/p95 1166.7/3733.2 ms",
+      "triangles": 315766,
+      "patches": 162,
+      "terrain": {
+        "builds": 214,
+        "buildMs": 8277.999999701977,
+        "maxBuildMs": 619.7999999821186,
+        "cancelled": 34,
+        "evicted": 0,
+        "pending": 0,
+        "lastLatencyMs": 23024.5,
+        "commits": 299,
+        "stale": 0,
+        "propsPending": 0,
+        "morphing": 0,
+        "stitched": 91,
+        "refineMorphs": 208,
+        "mergeMorphs": 0,
+        "shown": 162,
+        "built": 214,
+        "cached": 0,
+        "predicted": 0,
+        "pinned": 52,
+        "triangles": 992911,
+        "instances": 2344,
+        "avgBuildMs": 38.682242989261574,
+        "streaming": {
+          "mode": "main",
+          "fallbackReason": "repeated worker errors: Error: Payload props",
+          "workers": 0,
+          "workersReady": 0,
+          "utilization": 0,
+          "queued": 0,
+          "inflight": 0,
+          "ready": 0,
+          "epoch": 1,
+          "requested": 350,
+          "dispatched": 188,
+          "completed": 184,
+          "stale": 16,
+          "cancelled": 34,
+          "overflow": 0,
+          "duplicates": 0,
+          "failures": 3,
+          "retries": 2,
+          "restarts": 0,
+          "workerMs": 7463.299999803305,
+          "mainBuilds": 45,
+          "maxQueue": 83,
+          "maxReady": 53,
+          "props": 95,
+          "propsMs": 835.7999999523163
+        }
+      },
+      "heapMB": 48.065185546875,
+      "convergedS": 28.486,
+      "checkpoint": {
+        "radius": 128,
+        "tick": 5,
+        "label": "maximum capacity",
+        "bytes": 24480,
+        "gzip": 5105,
+        "cargoKg": 296,
+        "results": {
+          "launch": "ok",
+          "provision": "ok",
+          "walk": "ok",
+          "board": "ok",
+          "load 13 logs": "ok",
+          "load 1 more log (overload)": "cargo 308 kg exceeds 300 kg",
+          "load 2 grain (to the limit)": "ok"
+        }
+      },
+      "vessel": {
+        "id": "Vessel-1",
+        "type": "BOAT",
+        "up": [
+          0.7361226399492679,
+          -0.13615205760338872,
+          0.663012877827033
+        ],
+        "forward": [
+          0.35067760551503047,
+          0.9145528596575909,
+          -0.20153978238146336
+        ],
+        "alt": 0,
+        "speed": 0,
+        "draft": 0.3080952,
+        "heel": 0.028247,
+        "status": "moored",
+        "energy": 1000,
+        "durability": 150,
+        "payload": 366,
+        "passengers": [
+          {
+            "id": "Kin-C1",
+            "seat": 0
+          }
+        ],
+        "animals": [],
+        "cargo": [
+          {
+            "type": "log",
+            "qty": 13,
+            "slot": 2,
+            "kg": 286
+          },
+          {
+            "type": "grain",
+            "qty": 2,
+            "slot": 1,
+            "kg": 10
+          }
+        ]
+      },
+      "rendered": [
+        {
+          "id": "Vessel-1",
+          "lod": "high",
+          "position": [
+            0.7357976653826586,
+            -0.13609195083107742,
+            0.6627201788786036
+          ],
+          "cargo": 2
+        }
+      ],
+      "camera": {
+        "up": [
+          0.761141752544778,
+          -0.1777233107274421,
+          0.6237608975858787
+        ],
+        "alt": 3.0,
+        "distance": 8,
+        "bearing": 110
+      }
+    },
+    "v07-rejected-overload": {
+      "fps": 9,
+      "summary": "DESKTOP_HIGH \u00b7 1.40\u00d7 \u00b7 259 draws \u00b7 RAF p50/p95 1000.0/2516.5 ms",
+      "triangles": 318491,
+      "patches": 174,
+      "terrain": {
+        "builds": 652,
+        "buildMs": 18411.299999415874,
+        "maxBuildMs": 434.69999998807907,
+        "cancelled": 1054,
+        "evicted": 342,
+        "pending": 0,
+        "lastLatencyMs": 133787.20000001788,
+        "commits": 887,
+        "stale": 0,
+        "propsPending": 0,
+        "morphing": 0,
+        "stitched": 95,
+        "refineMorphs": 616,
+        "mergeMorphs": 388,
+        "shown": 174,
+        "built": 310,
+        "cached": 80,
+        "predicted": 0,
+        "pinned": 56,
+        "triangles": 1045403,
+        "instances": 2318,
+        "avgBuildMs": 28.238190183153183,
+        "streaming": {
+          "mode": "main",
+          "fallbackReason": "repeated worker errors: Error: Payload props",
+          "workers": 0,
+          "workersReady": 0,
+          "utilization": 0,
+          "queued": 0,
+          "inflight": 0,
+          "ready": 0,
+          "epoch": 1,
+          "requested": 1975,
+          "dispatched": 244,
+          "completed": 240,
+          "stale": 33,
+          "cancelled": 1054,
+          "overflow": 0,
+          "duplicates": 0,
+          "failures": 3,
+          "retries": 2,
+          "restarts": 0,
+          "workerMs": 6820.299999713898,
+          "mainBuilds": 439,
+          "maxQueue": 187,
+          "maxReady": 49,
+          "props": 241,
+          "propsMs": 1369.1000000238419
+        }
+      },
+      "heapMB": 82.3974609375,
+      "convergedS": 53.43739999997616,
+      "checkpoint": {
+        "radius": 128,
+        "tick": 5,
+        "label": "",
+        "bytes": 24603,
+        "gzip": 5107,
+        "rejected": {
+          "ok": false,
+          "reason": "cargo 318 kg exceeds 300 kg"
+        },
+        "results": {
+          "launch": "ok",
+          "provision": "ok",
+          "walk": "ok",
+          "board": "ok",
+          "load 13 logs": "ok",
+          "load 1 more log (overload)": "cargo 308 kg exceeds 300 kg",
+          "load 2 grain (to the limit)": "ok",
+          "load overload again": "cargo 318 kg exceeds 300 kg"
+        }
+      },
+      "vessel": {
+        "id": "Vessel-1",
+        "type": "BOAT",
+        "up": [
+          0.7361226399492679,
+          -0.13615205760338872,
+          0.663012877827033
+        ],
+        "forward": [
+          0.35067760551503047,
+          0.9145528596575909,
+          -0.20153978238146336
+        ],
+        "alt": 0,
+        "speed": 0,
+        "draft": 0.3080952,
+        "heel": 0.028247,
+        "status": "moored",
+        "energy": 1000,
+        "durability": 150,
+        "payload": 366,
+        "passengers": [
+          {
+            "id": "Kin-C1",
+            "seat": 0
+          }
+        ],
+        "animals": [],
+        "cargo": [
+          {
+            "type": "log",
+            "qty": 13,
+            "slot": 2,
+            "kg": 286
+          },
+          {
+            "type": "grain",
+            "qty": 2,
+            "slot": 1,
+            "kg": 10
+          }
+        ]
+      },
+      "rendered": [
+        {
+          "id": "Vessel-1",
+          "lod": "high",
+          "position": [
+            0.7357976653826586,
+            -0.13609195083107742,
+            0.6627201788786035
+          ],
+          "cargo": 2
+        }
+      ],
+      "camera": {
+        "up": [
+          0.753932322773507,
+          -0.1819598372977965,
+          0.6312500853765519
+        ],
+        "alt": 3.0,
+        "distance": 7.5,
+        "bearing": 120
+      }
+    }
+  },
+  "errors": []
+}
