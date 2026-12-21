@@ -16,7 +16,10 @@ export class CommittedStateReplication {
       this.store.current.paused === response.paused
     )
       return;
-    await this.engine.restore(snapshot);
+    // warm = restore and validate, then the next tick's read-only sense
+    // queries (S2R): a standby that is elected steps warm, not cold.
+    if (this.engine.warm) this.warmMs = Math.round(await this.engine.warm(snapshot));
+    else await this.engine.restore(snapshot);
     this.store.save({ snapshot, term: response.term, paused: response.paused });
   }
 }

@@ -11,7 +11,7 @@ import { dt } from "../simulation/world";
 
 export const survivalRules = ["survival-1"] as const;
 export type SurvivalRule = (typeof survivalRules)[number];
-export const forageRules = ["forage-1"] as const;
+export const forageRules = ["forage-1", "forage-2"] as const;
 export type ForageRule = (typeof forageRules)[number];
 export const dietRules = ["fauna-diet-1"] as const;
 export type DietRule = (typeof dietRules)[number];

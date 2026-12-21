@@ -9,6 +9,7 @@ import { faunaDiet1, survival1, type DietRule, type ForageRule, type SurvivalRul
 import { pools, sourceById, type BiomassDelta, type FoodDelta } from "./resources";
 import { validCarry, foodUnits } from "./inventory";
 import { maxBlocks, maxDetour, memoryLimit } from "./forage";
+import { navLimits, type CognitiveMap } from "./navigate";
 import { pendingId, type Ledger, type SurvivalEvent } from "./step";
 
 export const statKeys = [
@@ -34,9 +35,9 @@ export type SurvivalRecord = {
 export const logLimit = 16;
 /** Per-region delta limits (checkpoint size stays bounded). */
 export const limits = Object.freeze({ food: 160, biomass: 160 });
-export const emptySurvival = (): SurvivalRecord => ({
+export const emptySurvival = (forage: ForageRule = "forage-1"): SurvivalRecord => ({
   version: "survival-1",
-  forage: "forage-1",
+  forage,
   diet: "fauna-diet-1",
   stats: Object.fromEntries(statKeys.map((k) => [k, 0])) as SurvivalRecord["stats"],
   log: [],
@@ -70,12 +71,12 @@ export function settle(regions: Region[], ledgers: (Ledger | undefined)[], t: Tr
 
 const nat = (x: unknown): x is number => Number.isSafeInteger(x) && (x as number) >= 0;
 const keys = (o: object, k: string) => Object.keys(o).sort().join(" ") === k.split(" ").sort().join(" ");
-export function validRecord(r: SurvivalRecord) {
+export function validRecord(r: SurvivalRecord, forage: ForageRule = "forage-1") {
   return (
     !!r &&
     keys(r, "version forage diet stats log") &&
     r.version === "survival-1" &&
-    r.forage === "forage-1" &&
+    r.forage === forage &&
     r.diet === "fauna-diet-1" &&
     keys(r.stats, statKeys.join(" ")) &&
     Object.values(r.stats).every(nat) &&
@@ -112,12 +113,41 @@ export function validDeltas(w: ModelWorld, r: Region) {
   return true;
 }
 /** Schema of an actor's carry and foraging memory. */
-export function validSurvivor(a: Actor) {
+const unit = (v: unknown) => Array.isArray(v) && v.length === 3 && v.every(Number.isFinite) && Math.abs(Math.hypot(...(v as number[])) - 1) < 1e-5;
+/** Schema of a forage-2 cognitive map (bounded sizes, unit positions, integer counters). */
+export function validMap(m: CognitiveMap) {
+  return (
+    !!m &&
+    keys(m, "places tiles trail side follow escape goal loops pursuit") &&
+    Array.isArray(m.places) &&
+    m.places.length <= navLimits.places &&
+    m.places.every((p) => Array.isArray(p) && p.length === 6 && [0, 1, 2].includes(p[0]) && unit(p.slice(1, 4)) && nat(p[4]) && p[4] <= 255 && nat(p[5])) &&
+    Array.isArray(m.tiles) &&
+    m.tiles.length <= navLimits.tiles &&
+    m.tiles.every(nat) &&
+    new Set(m.tiles).size === m.tiles.length &&
+    Array.isArray(m.trail) &&
+    m.trail.length <= navLimits.trail &&
+    m.trail.every(unit) &&
+    (m.side === 1 || m.side === -1) &&
+    nat(m.follow) &&
+    m.follow <= navLimits.maxFollow &&
+    nat(m.escape) &&
+    m.escape <= navLimits.maxEscape &&
+    (m.goal === null || unit(m.goal)) &&
+    nat(m.loops) &&
+    m.loops <= navLimits.maxLoops &&
+    nat(m.pursuit) &&
+    m.pursuit <= 1e6
+  );
+}
+export function validSurvivor(a: Actor, forage: ForageRule = "forage-1") {
   const m = a.forage;
   return (
     validCarry(a.carry, a.id) &&
     !!m &&
-    keys(m, "cues detour blocks water food") &&
+    keys(m, forage === "forage-2" ? "cues detour blocks water food map" : "cues detour blocks water food") &&
+    (forage !== "forage-2" || validMap(m.map!)) &&
     [m.water, m.food].every((v) => v === null || (Array.isArray(v) && v.length === 3 && v.every(Number.isFinite) && Math.abs(Math.hypot(...v) - 1) < 1e-5)) &&
     Number.isInteger(m.detour) &&
     Math.abs(m.detour) <= maxDetour &&

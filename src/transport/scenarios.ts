@@ -19,7 +19,7 @@ import { landingFrom, walkerOf, type Command, type CommandResult, type PlanOutco
 import type { PlanExecutor } from "./planner";
 
 /** Transport worlds the scenarios run in: natural6 (vessels-1, M2) or natural7 (vessels-2, M2R). */
-export type ShipWorld = "natural6" | "natural7" | "natural8";
+export type ShipWorld = "natural6" | "natural7" | "natural8" | "natural9";
 type Sim = {
   create(owner: string, seed: number, ecology: boolean, options: { model: (typeof models)["natural6"]; radius: number }): Promise<Snapshot>;
   planner?: PlanExecutor;

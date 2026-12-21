@@ -30,7 +30,8 @@ import { faunaDiet1, survival1, type EdibleItem } from "./rules";
 import { foodNear, take, unitsOf, poolAt, graze, type FoodSource } from "./resources";
 import { drinkHere, drinkNear, canDrink, heardWater } from "./water";
 import { addCarry, carryKg, foodUnits, mealOf, refuseCarry, removeCarry } from "./inventory";
-import { band, cueOf, cues, forage, observe, remember, type ForageMemory, type Proposal } from "./forage";
+import { band, cueOf, cues, forage, forage2, observe, remember, type ForageMemory, type Proposal } from "./forage";
+import { navLimits, placeKind, tileOf, type CognitiveMap, type NavView, type Place } from "./navigate";
 
 /** Survival state an actor carries in a survival-1 world. */
 export type Survivor = Actor & { carry: CargoEntry[]; forage: ForageMemory };
@@ -169,6 +170,7 @@ export function resolve(ctx: StepContext, a: Survivor, proposal: Proposal, seen:
     event(l, { tick, kind: "harvest", entity: a.id, target: target.s.id, detail: got + " " + target.s.item });
     a.forage.food = [round7(a.up[0]), round7(a.up[1]), round7(a.up[2])];
     a.forage.blocks = 0;
+    if (a.forage.map) relieved(w, a.forage.map, a.up, placeKind.food, tick);
     return { action: "interact", memory: "harvest" };
   }
   if (proposal === "drink") {
@@ -182,10 +184,103 @@ export function resolve(ctx: StepContext, a: Survivor, proposal: Proposal, seen:
     event(l, { tick, kind: "drink", entity: a.id, target: p.id, detail: (p.depth).toFixed(2) + " m" });
     a.forage.water = [round7(a.up[0]), round7(a.up[1]), round7(a.up[2])];
     a.forage.blocks = 0;
+    if (a.forage.map) relieved(w, a.forage.map, a.up, placeKind.water, tick);
     return { action: "drink", relief: { need: "thirst", amount: survival1.hydration }, memory: "drink" };
   }
   return { action: proposal, memory: proposal };
 }
+// ------------------------------------------- forage-2 memory (host side) ----
+// Idealised path integration of the actor's own body: positions are kept in
+// its private memory; the decision only ever gets bearings and bands.
+const pt = (v: readonly number[]): [number, number, number] => [round7(v[0]), round7(v[1]), round7(v[2])];
+/** Remember a place (merged with a remembered one of the same kind within `navLimits.merge` m). */
+export function notePlace(w: ModelWorld, m: CognitiveMap, at: V, kind: Place[0], tick: number) {
+  const near = m.places.find((p) => p[0] === kind && w.distance(at, [p[1], p[2], p[3]]) < (kind === placeKind.barrier ? 2 : navLimits.merge));
+  if (near) {
+    near[4] = Math.min(255, near[4] + 1);
+    near[5] = tick;
+  } else m.places.push([kind, ...pt(at), 1, tick]);
+  if (m.places.length > navLimits.places) {
+    // Forget the least recently used place.
+    let oldest = 0;
+    for (let i = 1; i < m.places.length; i++) if (m.places[i][5] < m.places[oldest][5]) oldest = i;
+    m.places.splice(oldest, 1);
+  }
+}
+/** A need was relieved here: remember the place and end the pursuit. */
+function relieved(w: ModelWorld, m: CognitiveMap, at: V, kind: Place[0], tick: number) {
+  notePlace(w, m, at, kind, tick);
+  m.loops = 0;
+  m.pursuit = 0;
+  m.follow = 0;
+  m.escape = 0;
+  m.goal = null;
+  m.trail = [];
+}
+/** Sample its own position into the trail and the walked-ground memory. */
+function walked(a: Actor, m: CognitiveMap, R: number, tick: number) {
+  if (tick % navLimits.sample) return;
+  const k = tileOf(a.up, R);
+  const i = m.tiles.indexOf(k);
+  if (i >= 0) m.tiles.splice(i, 1);
+  m.tiles.push(k);
+  if (m.tiles.length > navLimits.tiles) m.tiles.splice(0, m.tiles.length - navLimits.tiles);
+  if (m.pursuit > 0) {
+    m.trail.push(pt(a.up));
+    if (m.trail.length > navLimits.trail) m.trail.splice(0, m.trail.length - navLimits.trail);
+  } else m.trail = [];
+}
+/** Heading rotated by `angle` (positive: towards its left). */
+const rotated = (a: Actor, angle: number) => normal(mix(a.forward, Math.cos(angle), cross(a.up, a.forward), Math.sin(angle)));
+/** Its own memory as bearings and distance bands (no coordinates reach the decision). */
+export function navView(w: ModelWorld, a: Actor, m: CognitiveMap): NavView {
+  const rel = (v: readonly number[]) => {
+    const p = chartPoint(w, a, v as V);
+    return { bearing: Math.atan2(p.y, p.x), distanceBand: band(p.d), d: p.d };
+  };
+  const of = (kind: Place[0]) =>
+    m.places
+      .filter((p) => p[0] === kind)
+      .map((p) => ({ ...rel([p[1], p[2], p[3]]), uses: p[4] }))
+      .sort((x, y) => x.d - y.d || y.uses - x.uses);
+  const strip = <T extends { d: number }>(xs: T[]) => xs.map(({ d: _d, ...x }) => (void _d, x));
+  const barriers = of(placeKind.barrier).filter((x) => x.d < 20);
+  // Loop: barely moved over the last 80 ticks, or little over 160, while pursuing a need.
+  const n = m.trail.length;
+  const span = navLimits.trail >> 1;
+  const stuck =
+    m.pursuit >= span * navLimits.sample &&
+    ((n >= span && w.distance(m.trail[n - span], a.up) < navLimits.loopMetres) ||
+      (n === navLimits.trail && w.distance(m.trail[0], a.up) < 2 * navLimits.loopMetres));
+  // Least-walked of eight directions: walked tiles 4 m and 8 m ahead, and
+  // remembered barriers near the way, count against a direction; ties go
+  // to the smallest turn.
+  const seen = new Set(m.tiles);
+  let novel = 0,
+    best = Infinity;
+  for (let k = 0; k < 8; k++) {
+    const angle = k <= 4 ? (k * Math.PI) / 4 : ((k - 8) * Math.PI) / 4;
+    const f = rotated(a, angle);
+    let score = 0;
+    for (const d of [4, 8]) if (seen.has(tileOf(w.travel({ up: a.up, forward: f }, d).up, w.radius))) score++;
+    const mid = w.travel({ up: a.up, forward: f }, 5).up;
+    if (m.places.some((p) => p[0] === placeKind.barrier && w.distance(mid, [p[1], p[2], p[3]]) < 4)) score += 2;
+    score += Math.abs(angle) * 0.01;
+    if (score < best) {
+      best = score;
+      novel = angle;
+    }
+  }
+  return {
+    water: strip(of(placeKind.water).slice(0, 3)),
+    food: strip(of(placeKind.food).slice(0, 3)),
+    barriers: strip(barriers.slice(0, 3)).map(({ uses: _u, ...x }) => (void _u, x)),
+    goal: m.goal ? (({ d: _d, ...x }) => (void _d, x))(rel(m.goal)) : null,
+    stuck,
+    novel,
+  };
+}
+
 function refused(l: Ledger, a: Actor, kind: string, why: string, tick: number): Outcome {
   count(l, "refused");
   event(l, { tick, kind: "refused:" + kind, entity: a.id, target: "", detail: why.slice(0, 64) });
@@ -232,7 +327,25 @@ export function stepActor(ctx: StepContext, a: Survivor): number {
   // Deer rest until recovered once exhausted (no free energy: resting
   // still costs food and water).
   const deer = a.policy === "grazer";
-  let { proposal } = forage(o2, a.forage, baseChoice, deer);
+  const map = a.forage.map;
+  let proposal: Proposal;
+  if (map) {
+    // forage-2: its own memory first (path integration), then the decision
+    // from bearings and bands only; the host anchors an escape as a point
+    // and records a barrier where the body sensed a loop.
+    walked(a, map, w.radius, r.tick);
+    const view = navView(w, a, map);
+    const f = forage2(o2, a.forage, baseChoice, deer, view);
+    proposal = f.proposal;
+    if (f.nav?.loop) {
+      notePlace(w, map, a.up, placeKind.barrier, r.tick);
+      map.trail = [];
+      count(ctx.ledger, "loops");
+      event(ctx.ledger, { tick: r.tick, kind: "loop", entity: a.id, target: "", detail: f.goal + " escape " + map.escape });
+    }
+    if (f.nav?.escape !== undefined) map.goal = pt(w.travel({ up: a.up, forward: rotated(a, f.nav.escape) }, 12).up);
+    else if (map.escape === 0) map.goal = null;
+  } else proposal = forage(o2, a.forage, baseChoice, deer).proposal;
   if (deer && (a.vitals.energy < 0.3 || (a.action === "rest" && a.vitals.energy < 0.7)) && Math.max(a.vitals.hunger, a.vitals.thirst) < survival1.critical)
     proposal = "rest";
   // A hungry deer grazes the grass under its feet (its own local sense).

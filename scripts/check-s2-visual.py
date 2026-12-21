@@ -10,6 +10,12 @@ Each view loads one sealed checkpoint into the browser engine
 vessels and depleted bushes on screen are the authoritative state the host
 produced; the camera is presentation only. Bare berry bushes are drawn
 without their Fruit part from the public food view (window.__origins.food).
+Phase 12A-S2R views (natural9 loop recovery, water after a loop, a
+remembered drinking place, the natural8 comparison and the unresolved
+continent C case) use the same script with their own checkpoints:
+  node scripts/s2r-scenarios.mjs s2r-evidence/checkpoints
+  WORLD=natural9 SCREENSHOT_DIR=s2r-evidence python scripts/check-s2-visual.py
+(each checkpoint carries its own rules; WORLD only picks the start page).
 Requires Python Playwright with Chromium.
 """
 import json
@@ -22,6 +28,7 @@ base = os.getenv("PREVIEW_URL", "http://localhost:4173/").rstrip("/")
 out = Path(os.getenv("SCREENSHOT_DIR", "s2-evidence"))
 cps = Path(os.getenv("CHECKPOINTS", str(out / "checkpoints")))
 quality = os.getenv("QUALITY", "DESKTOP_HIGH")
+world = os.getenv("WORLD", "natural8")
 settle = int(os.getenv("SETTLE_MS", "4000"))
 converge_s = float(os.getenv("CONVERGE_S", "120"))
 only = set(filter(None, os.getenv("ONLY", "").split(",")))
@@ -65,11 +72,21 @@ SHOTS = {
     "v14-continent-A-food": (2.5, 1.4, 0),
     "v15-continent-B-food": (4.0, 2.4, 0),
     "v16-continent-C-food": (4.0, 2.4, 0),
+    # Phase 12A-S2R (natural9 unless named natural8)
+    "r01-loop-detected": (4.0, 2.4, 150),
+    "r02-recovering": (4.0, 2.4, 150),
+    "r03-water-after-loop": (3.6, 2.0, 150),
+    "r04-remembered-water": (3.0, 2.2, 60),
+    "r05-natural8-same-tick": (4.0, 2.4, 150),
+    "r06-natural8-120-later": (4.0, 2.4, 150),
+    "r07-continent-C-unresolved": (3.5, 2.6, 300),
 }
 
 # Views whose camera is placed with clearNear (subjects among rocks or trees).
 CLEAR = {"v01-npc-sees-bush", "v02-npc-approaches", "v03-npc-harvests", "v10-bird-feeds",
-         "v14-continent-A-food", "v15-continent-B-food", "v16-continent-C-food"}
+         "v14-continent-A-food", "v15-continent-B-food", "v16-continent-C-food",
+         "r01-loop-detected", "r02-recovering", "r03-water-after-loop",
+         "r05-natural8-same-tick", "r06-natural8-120-later"}
 metrics = {"quality": quality, "views": {}}
 with sync_playwright() as runtime:
     browser = runtime.chromium.launch(
@@ -79,7 +96,7 @@ with sync_playwright() as runtime:
     errors = []
     page = browser.new_page(viewport={"width": 1200, "height": 800})
     page.on("pageerror", lambda error: errors.append(str(error)))
-    page.goto(base + "/?PHASE_12A1R_REALISTIC_PLANET_DEMO&quality=" + quality + "&world=natural8&radius=128")
+    page.goto(base + "/?PHASE_12A1R_REALISTIC_PLANET_DEMO&quality=" + quality + "&world=" + world + "&radius=128")
     page.locator("#notice").filter(has_text="Tick 0").wait_for(timeout=300000)
 
     def converged():

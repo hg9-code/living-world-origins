@@ -1,4 +1,4 @@
-# Food and survival architecture (Phase 12A-S2, natural8)
+# Food and survival architecture (Phase 12A-S2 natural8, Phase 12A-S2R natural9)
 
 natural8 is natural7 plus three new rule ids:
 
@@ -7,6 +7,8 @@ natural8 is natural7 plus three new rule ids:
 | `survival` | `survival-1` | NPC need rates, nutrition, drinking, harvest reach, carry limit, energy calibration, authority bounds |
 | `forage` | `forage-1` | The foraging layer over each NPC's base policy (goals from local observations, learned plant cues, obstacle following) |
 | `diet` | `fauna-diet-1` | Animal hunger, thirst, food pools, grazing, bird feeding, starvation and dehydration |
+
+**natural9** (Phase 12A-S2R) is natural8 with `forage` = `forage-2`: private spatial memory, obstacle-loop detection and recovery, and experience-based water navigation ([observations](SURVIVAL_OBSERVATIONS.md#forage-2-private-spatial-memory-and-loop-recovery-natural9-phase-12a-s2r), [report](PHASE_12A_S2R_REPORT.md)). `survival-1` and `fauna-diet-1` are the same ids and tables. natural8 keeps forage-1; its trajectory after the S2R changes is pinned by digest (`tests/s2r-survival.test.ts`).
 
 natural5, natural6 and natural7 keep their exact behaviour. With the same script, their state digests after 100–150 ticks equal those on `main` before S2: `docs/performance/s2/legacy-digests.json`, checked by `tests/s2-survival.test.ts`. The legacy constants (`hungerRate` 0.002, `thirstRate` 0.003, patch relief 0.6) are kept in `legacySurvival` for reference only.
 
@@ -18,8 +20,9 @@ natural5, natural6 and natural7 keep their exact behaviour. With the same script
 | `resources.ts` | Food sources from edible flora placements; depletion and regrowth deltas; per-cell grazing biomass pools |
 | `water.ts` | Drink points from terrain water (`shoreline`, `drinkNear`, `drinkHere`, `canDrink`); heard fresh water from hydrology (`heardWater`); bounded local A* `reach` for validation and reports |
 | `inventory.ts` | `Actor.carry` (cargo-1 entries, plant food only, ≤ 3 kg, ≤ 4 entries) |
-| `forage.ts` | Observation version 2, foraging memory, `forage()` proposal layer |
-| `step.ts` | One NPC tick: perceive, propose, validate, apply, move, learn |
+| `forage.ts` | Observation version 2, foraging memory, `forage()` (forage-1) and `forage2()` (forage-2) proposal layers |
+| `navigate.ts` | forage-2: `CognitiveMap` (per-actor spatial memory), `NavView` (bearings and bands only), `navigate()` (wall following, loop recovery, barrier memory) |
+| `step.ts` | One NPC tick: perceive, propose, validate, apply, move, learn; forage-2 memory updates (`notePlace`, walked tiles, trail) and `navView` |
 | `record.ts` | Planet survival record, settlement of a tick's ledgers, validators, authority fence |
 | `reward.ts` | `survival-reward-1` and the reproducible episode descriptor (no training) |
 
@@ -86,7 +89,20 @@ Conservation (`src/transport/check.ts`) counts stores, holds and carries. Units 
 
   NPC identity, vitals, minds, memory, wildlife and fleet are unchanged. The report lists the actors and animals touched.
 - **natural8 → natural7** is refused when any food was harvested or grazed, any food is carried, or any foraging memory was learned. Otherwise it strips the survival fields exactly.
-- `npm run world:migrate` keeps its backup, report, refusal-to-overwrite and verified-restore behaviour. `node scripts/check-world-migration.mjs natural8` exercises it through the CLI.
+- **natural8 → natural9** adds an empty `CognitiveMap` to every actor's foraging memory and sets the record's forage id; nothing else changes (vitals, minds, carries, cues, food, biomass and wildlife are kept).
+- **natural9 → natural8** is refused when any actor remembers a place, a walked tile or a trail ("Cannot drop forage-2: spatial memory of …"). Otherwise the maps are removed exactly.
+- `npm run world:migrate` keeps its backup, report, refusal-to-overwrite and verified-restore behaviour. `node scripts/check-world-migration.mjs natural8` and `… natural9` exercise it through the CLI.
+
+## Query caches and cold start (S2R)
+
+All water and food queries are deterministic and their caches never change results:
+- `drinkHere` skips cells with no fresh water within two cells before sampling depth;
+- `drinkNear` skips cells whose farthest point plus 1 m lies beyond the radius;
+- `cellsAround` and the heard-water candidates are cached per cell.
+
+Exactness: 4000 random queries compared with the S2 implementation give 0 differences, and the natural8 digests are unchanged.
+
+`engine.warm(snapshot)` restores and validates a checkpoint, then runs the next tick's read-only sense queries (actors' `perceiveFood`; thirsty animals' drinking queries), filling the caches without stepping. It touches no state, planner request or outcome: a warmed and a cold process seal the same digest (measured). The Dedicated Host calls it before its first tick, and a standby member calls it instead of a bare restore when it installs a commit, so a newly elected leader steps warm.
 
 ## Rendering (presentation only)
 

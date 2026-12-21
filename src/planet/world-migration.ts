@@ -46,6 +46,7 @@ import { founder as founderGenome } from "../biosphere/population";
 import { createMind } from "../cognition/memory";
 import { pinned } from "../workers/protocol";
 import { airborne } from "../biosphere/wildlife";
+import { emptyMap } from "../survival/navigate";
 import {
   addSurvival,
   addTransport,
@@ -379,7 +380,7 @@ export function migrateWorld(
       // natural7 → natural8: every plant is full (no delta), carries and
       // foraging memories start empty, wildlife gets hunger and thirst.
       // Vitals, identities, minds, memories, vessels and cargo are kept.
-      addSurvival(p);
+      addSurvival(p, model.forage);
       sv.added = true;
       sv.actors = p.regions.flatMap((r) => r.actors.map((a) => a.id));
       sv.wildlife = p.regions.flatMap((r) => (r.wildlife ?? []).map((x) => x.id));
@@ -397,6 +398,7 @@ export function migrateWorld(
           if (a.carry!.length) lost.push(`carried food of ${a.id}`);
           const m = a.forage!;
           if (m.cues.length || m.water || m.food) lost.push(`foraging memory of ${a.id}`);
+          if (m.map && (m.map.places.length || m.map.tiles.length || m.map.trail.length)) lost.push(`spatial memory of ${a.id}`);
         }
       }
       if (lost.length)
@@ -424,6 +426,31 @@ export function migrateWorld(
       delete p.survival;
       sv.removed = true;
       report.notes.push(`Survival rules removed: no harvest, carry or foraging memory existed; animal hunger and thirst dropped for ${sv.wildlife.length} animals.`);
+    } else if (model.forage !== from.forage) {
+      if (model.forage === "forage-2") {
+        // natural8 → natural9: every actor keeps its foraging memory and
+        // starts an empty private spatial memory (nothing is learned for it).
+        for (const r of p.regions)
+          for (const a of r.actors) {
+            a.forage!.map = emptyMap();
+            sv.actors.push(a.id);
+          }
+        report.notes.push(`Foraging ${from.forage} → ${model.forage}: empty spatial memory for ${sv.actors.length} actors; carries, cues, vitals, minds and memories unchanged.`);
+      } else {
+        // natural9 → natural8: refused while learned spatial memory would be lost.
+        const lost = p.regions.flatMap((r) =>
+          r.actors.filter((a) => a.forage!.map && (a.forage!.map.places.length || a.forage!.map.tiles.length || a.forage!.map.trail.length)).map((a) => a.id),
+        );
+        if (lost.length)
+          throw Error("Cannot drop forage-2: spatial memory of " + lost.slice(0, 6).join(", ") + (lost.length > 6 ? ", …" : "") + " would be lost; restore the backup instead");
+        for (const r of p.regions)
+          for (const a of r.actors) {
+            delete a.forage!.map;
+            sv.actors.push(a.id);
+          }
+        report.notes.push(`Foraging ${from.forage} → ${model.forage}: empty spatial memories removed for ${sv.actors.length} actors.`);
+      }
+      p.survival!.forage = model.forage!;
     }
     report.survival = sv;
   }

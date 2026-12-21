@@ -1,0 +1,93 @@
+{
+ "r01-loop-detected": {
+  "radius": 128,
+  "bytes": 45133,
+  "tick": 290,
+  "thirst": 0.3416666666666677,
+  "memory": {
+   "places": "fb",
+   "tiles": 7,
+   "loops": 1,
+   "escape": 40,
+   "follow": 0
+  },
+  "focus": "Fern-F"
+ },
+ "r02-recovering": {
+  "radius": 128,
+  "bytes": 45633,
+  "tick": 410,
+  "thirst": 0.44166666666667,
+  "memory": {
+   "places": "fbb",
+   "tiles": 9,
+   "loops": 2,
+   "escape": 70,
+   "follow": 111
+  },
+  "focus": "Fern-F",
+  "netM": 4.5
+ },
+ "r03-water-after-loop": {
+  "radius": 128,
+  "bytes": 42917,
+  "tick": 611,
+  "thirst": 0.1591666666666738,
+  "memory": {
+   "places": "fbbw",
+   "tiles": 11,
+   "loops": 0,
+   "escape": 0,
+   "follow": 0
+  },
+  "focus": "Fern-F",
+  "loopTick": 290,
+  "ticksToWater": 321
+ },
+ "r04-remembered-water": {
+  "radius": 128,
+  "bytes": 45046,
+  "tick": 269,
+  "thirst": 0.0008333333333333334,
+  "memory": {
+   "places": "ffw",
+   "tiles": 5,
+   "loops": 0,
+   "escape": 0,
+   "follow": 0
+  },
+  "focus": "Kin-A1"
+ },
+ "r07-continent-C-unresolved": {
+  "radius": 128,
+  "bytes": 43674,
+  "tick": 620,
+  "thirst": 0.616666666666674,
+  "memory": {
+   "places": "fb",
+   "tiles": 8,
+   "loops": 3,
+   "escape": 160,
+   "follow": 0
+  },
+  "focus": "Kin-C1",
+  "loopsSoFar": 3
+ },
+ "r05-natural8-same-tick": {
+  "radius": 128,
+  "bytes": 38621,
+  "tick": 290,
+  "thirst": 0.3416666666666677,
+  "memory": null,
+  "focus": "Fern-F"
+ },
+ "r06-natural8-120-later": {
+  "radius": 128,
+  "bytes": 40622,
+  "tick": 410,
+  "thirst": 0.44166666666667,
+  "memory": null,
+  "focus": "Fern-F",
+  "netM": 11.2
+ }
+}
