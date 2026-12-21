@@ -11,6 +11,8 @@ element('help').onclick = () => {
 
 async function start() {
   const query = new URLSearchParams(location.search);
+  // Phase 12A.3-H1-P2P: the browser P2P world (GitHub Pages).
+  if (query.has('p2p')) return (await import('./p2p/page')).openWorld();
   if (query.has('3D_ASSET_VIEWER') || query.has('PHASE_12A_ASSET_LIBRARY_DEMO'))
     return (await import('./assets/viewer')).viewer();
   // M2R.1 LAN observers (npm run demo:lan): read-only, no Web Crypto needed.

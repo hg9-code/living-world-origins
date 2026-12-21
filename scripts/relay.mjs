@@ -42,6 +42,50 @@ function exchange({ op, room, text }) {
   if (op === 'poll' && result) rooms.delete(room);
   return { text: result ?? '' };
 }
+// Phase 12A.3-H1-P2P mesh mailbox (route /mesh). Rooms are opaque hashes of
+// an invite secret; bodies are AES-GCM ciphertext sealed by the browsers.
+// The relay only forwards: it never sees a world, a snapshot or a session
+// description, executes nothing and forgets everything after two minutes.
+const mesh = new Map();
+const MESH_TTL = 120000;
+function meshOp({ op, room, from, to, kind, body, me, since }) {
+  const now = Date.now();
+  for (const [k, v] of mesh) if (v.touched < now - MESH_TTL) mesh.delete(k);
+  guard(typeof room === 'string' && /^[a-f0-9]{40}$/.test(room));
+  const peer = (x) => typeof x === 'string' && /^[a-f0-9]{32}$/.test(x);
+  let r = mesh.get(room);
+  if (!r) {
+    guard(mesh.size < 256 && op === 'announce');
+    r = { seq: 0, peers: new Map(), messages: [], touched: now };
+    mesh.set(room, r);
+  }
+  r.touched = now;
+  r.messages = r.messages.filter((m) => m.at > now - MESH_TTL);
+  for (const [p, at] of r.peers) if (at < now - 20000) r.peers.delete(p);
+  if (op === 'announce') {
+    guard(peer(from));
+    guard(r.peers.has(from) || r.peers.size < 16);
+    r.peers.set(from, now);
+    return { peers: [...r.peers.keys()] };
+  }
+  if (op === 'leave') {
+    guard(peer(from));
+    r.peers.delete(from);
+    return {};
+  }
+  if (op === 'post') {
+    guard(peer(from) && peer(to) && from !== to && ['offer', 'answer'].includes(kind));
+    guard(typeof body === 'string' && body.length <= 60000 && /^[A-Za-z0-9_.-]+$/.test(body));
+    guard(r.messages.length < 128);
+    r.messages.push({ id: ++r.seq, from, to, kind, body, at: now });
+    return { id: r.seq };
+  }
+  guard(op === 'poll' && peer(me) && Number.isSafeInteger(since) && since >= 0);
+  r.peers.set(me, now);
+  // `since` acknowledges delivery: drop what this peer has already read.
+  r.messages = r.messages.filter((m) => m.to !== me || m.id > since);
+  return { messages: r.messages.filter((m) => m.to === me && m.id > since).map(({ id, from, to, kind, body }) => ({ id, from, to, kind, body })) };
+}
 const keys = (process.env.VOTER_KEYS ?? '').split(',');
 const enabled =
   keys.length === 3 &&
@@ -162,16 +206,23 @@ function elect({ key, boot, op, term, vote, snapshot, installed }) {
         : undefined,
   };
 }
-const origin = process.env.UI_ORIGIN ?? 'http://localhost:4173';
+// UI_ORIGIN: one origin or a comma-separated list (for example the local
+// preview and the GitHub Pages origin of this repository).
+const origins = (process.env.UI_ORIGIN ?? 'http://localhost:4173').split(',').map((o) => o.trim()).filter(Boolean);
 const server = createServer(async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
+  const origin = origins.includes(req.headers.origin) ? req.headers.origin : origins[0];
   res.setHeader('Access-Control-Allow-Origin', origin);
+  res.setHeader('Vary', 'Origin');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  // Private Network Access: an HTTPS page (GitHub Pages) may call a relay on
+  // this machine's loopback after this preflight.
+  if (req.headers['access-control-request-private-network'] === 'true') res.setHeader('Access-Control-Allow-Private-Network', 'true');
   if (req.method === 'OPTIONS') return res.writeHead(204).end();
   try {
     guard(
       req.method === 'POST' &&
-        (!req.headers.origin || req.headers.origin === origin) &&
+        (!req.headers.origin || origins.includes(req.headers.origin)) &&
         req.headers['content-type'] === 'application/json',
     );
     let data = '';
@@ -180,7 +231,7 @@ const server = createServer(async (req, res) => {
       data += part;
       guard(data.length < 100000);
     }
-    guard(req.url === '/vote' || req.url === '/signal');
+    guard(req.url === '/vote' || req.url === '/signal' || req.url === '/mesh');
     let result;
     if (req.url === '/vote') {
       guard(db);
@@ -192,7 +243,8 @@ const server = createServer(async (req, res) => {
         db.exec('ROLLBACK');
         throw e;
       }
-    } else result = exchange(JSON.parse(data));
+    } else if (req.url === '/mesh') result = meshOp(JSON.parse(data));
+    else result = exchange(JSON.parse(data));
     res
       .writeHead(200, { 'Content-Type': 'application/json' })
       .end(JSON.stringify(result));

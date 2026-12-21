@@ -1,5 +1,40 @@
 # Changelog
 
+## Phase 12A.3-H1-P2P · Browser P2P world, host migration and checkpoint replication
+
+Status: **partial**. Everything below was tested on one PC only; no LAN, internet, TURN or mobile test was run. This phase was started at the owner's explicit request, overriding the CLAUDE.md gate (12A.3 after 12A.2).
+
+- **`?p2p`** (`src/p2p/page.ts`): found a world, join by invite (standby replica, observer or training worker), or resume a world kept in this browser. Panels show:
+  - P2P links, primary host and replicas, tick, term (authority epoch) and checkpoints;
+  - worker, network and consensus diagnostics;
+  - the real 3D planet, with NPC and wildlife follow views.
+- **Consensus** (`src/p2p/consensus.ts`): Raft-style replication of world heads.
+  - Majority commit; persisted terms and votes; pre-vote and stickiness; lease step-down (fencing).
+  - Deterministic eligibility, never FPS.
+  - Manual transfer (`TIMEOUT_NOW`); single-step roster changes that need both majorities.
+  - An `authority` head after each election bumps the engine's region epochs.
+  - Replicas replay every tick in their own worker and verify the hash. A mismatch triggers a full install.
+- **Simulation worker** (`src/p2p/sim-worker.ts`): the Dedicated Host engine (`src/host/engine.ts`) runs headless in a Web Worker. Its 50 ms pulse drives consensus and detects throttling.
+- **Links** (`src/p2p/link.ts`, `protocol.ts`, `identity.ts`):
+  - WebRTC DataChannels, authenticated by ECDSA P-256 self-certifying peer ids;
+  - signatures over both nonces and both DTLS fingerprints;
+  - exact schemas, strict per-link sequence (replay protection), size and rate limits;
+  - chunked, hashed state transfer.
+- **Signaling** (`src/p2p/signaling.ts`, relay `/mesh`): sealed (AES-GCM) offer/answer mailbox, pairing only. Delivered messages are deleted on acknowledgement. Manual pairing is the fallback.
+- **Checkpoints** (`src/p2p/store.ts`):
+  - IndexedDB with an atomic commit and integrity hashes; corrupt state is quarantined;
+  - quota and `persist()` reporting; verified backup export;
+  - import as a new forked world.
+- **Training worker** (`src/p2p/train.ts`): the Phase 05 isolated training job on a non-voter peer. Candidates need explicit approval and are never deployed into the live world.
+- **Tests:**
+  - `tests/p2p-consensus.test.ts` (14);
+  - `tests/p2p-protocol.test.ts` (7);
+  - `scripts/check-relay-mesh.mjs` (7);
+  - `scripts/check-p2p.py`: 19 multi-browser scenarios, A–L plus audit, all passing in 5 consecutive runs.
+  - New scripts: `npm run test:p2p` and `test:p2p-browser`.
+  - CI gains a `p2p` job and `test:host-cli`. Pages deploys only after typecheck, assets, tests, host CLI and P2P tests pass, with least-privilege job permissions.
+- **Docs:** [world](docs/P2P_BROWSER_WORLD.md) · [migration](docs/BROWSER_HOST_MIGRATION.md) · [checkpoints](docs/P2P_CHECKPOINT_REPLICATION.md) · [deployment](docs/GITHUB_PAGES_P2P_DEPLOYMENT.md) · [failure report](docs/P2P_FAILURE_TEST_REPORT.md).
+
 ## Phase 12A-S2R · Survival navigation, cognitive memory and performance stabilisation (natural9)
 
 Status: **partial**. [Report](docs/PHASE_12A_S2R_REPORT.md).

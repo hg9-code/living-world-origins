@@ -4,6 +4,21 @@
 
 Phase 10 passed local host checks. Physical LAN deployment remains unverified.
 
+## Phase 12A.3-H1-P2P · Browser P2P world
+
+Open `?p2p`. One browser founds a world and becomes the primary host. Others join by invite as standby replicas, which keep checkpoints and can take over, or as observers.
+
+- The simulation runs in a Web Worker.
+- A Raft-style majority commits every tick.
+- A replica replays and verifies each tick.
+- If the primary disappears, a 3-voter world fails over in about 3 s. A 2-voter world pauses rather than forks.
+
+Pairing uses a small signaling relay (`npm run signal`) or manual copy/paste. It holds no authority.
+
+Status: **partial**. 19/19 multi-browser scenarios pass on one PC. LAN, internet, TURN and mobile are untested.
+
+[World](docs/P2P_BROWSER_WORLD.md) · [migration](docs/BROWSER_HOST_MIGRATION.md) · [checkpoints](docs/P2P_CHECKPOINT_REPLICATION.md) · [deployment](docs/GITHUB_PAGES_P2P_DEPLOYMENT.md) · [failure report](docs/P2P_FAILURE_TEST_REPORT.md)
+
 ## Phase 12A-S2R · Survival navigation and cognitive memory (natural9)
 
 `natural9` is natural8 with `forage-2`. Each NPC keeps a private, bounded spatial memory built from its own body: where it drank, harvested and got stuck, and which ground it has walked. It notices when it is going round in circles and recovers: it switches wall side, escapes towards unwalked ground or along visible water, and prefers remembered water over misleading sound. The decision sees only bearings and distance bands.
