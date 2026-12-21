@@ -55,7 +55,7 @@ Options:
   --seed <number>      Initial world seed (default 73)
   --model ecology      Opt in when creating a solo or coordinator world.
                        Omit to keep existing model or create a legacy world.
-  --world <rules>      legacy (default), compatible, natural, natural2, natural3, natural4, natural5, natural6, natural7 or natural8: authoritative
+  --world <rules>      legacy (default), compatible, natural, natural2, natural3, natural4, natural5, natural6, natural7, natural8 or natural9: authoritative
                        geography/terrain/collision rules of a NEW world.
                        Existing worlds keep theirs; see npm run world:migrate.
   --radius <metres>    32 (default), 128 or 512 for a NEW world.
@@ -127,8 +127,8 @@ function parseCli() {
       );
   if (values.world !== undefined)
     requireOk(
-      ['legacy', 'compatible', 'natural', 'natural2', 'natural3', 'natural4', 'natural5', 'natural6', 'natural7', 'natural8'].includes(values.world),
-      '--world must be legacy, compatible, natural, natural2, natural3, natural4, natural5, natural6, natural7 or natural8',
+      ['legacy', 'compatible', 'natural', 'natural2', 'natural3', 'natural4', 'natural5', 'natural6', 'natural7', 'natural8', 'natural9'].includes(values.world),
+      '--world must be legacy, compatible, natural, natural2, natural3, natural4, natural5, natural6, natural7, natural8 or natural9',
     );
   if (values['planner-workers'] !== undefined)
     requireOk(
@@ -356,7 +356,9 @@ async function launch() {
     queue = Promise.resolve(),
     depth = 0,
     skipped = 0,
-    lastStepMs = 0;
+    lastStepMs = 0,
+    /** Cache warm-up before the first tick (ms, S2R), or null. */
+    warmMs = null;
   /** Recent tick durations (ms, bounded) for GET /metrics. */
   const stepMs = [];
   function serial(task) {
@@ -379,6 +381,7 @@ async function launch() {
       recoveredFrom: store?.recoveredFrom,
       skipped,
       lastStepMs,
+      warmMs: member?.replication?.warmMs ?? member?.warmMs ?? warmMs,
       queueDepth: depth,
       seat: url ? seat : undefined,
       leader: member && !member.ready ? null : a?.leader,
@@ -544,6 +547,10 @@ async function launch() {
       res.end(JSON.stringify({ error: e.message }));
     }
   });
+  // S2R cold start: fill the query caches for the first tick before
+  // stepping (read-only; results unchanged), so the first step of a
+  // freshly started host stays within the lease.
+  if (store?.current?.snapshot && sim.warm) warmMs = Math.round(await sim.warm(store.current.snapshot));
   const timer = setInterval(() => {
     if (closing) return;
     if (running || depth >= 60) {

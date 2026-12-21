@@ -1,0 +1,1819 @@
+{
+  "quality": "DESKTOP_HIGH",
+  "views": {
+    "r01-loop-detected": {
+      "fps": 5,
+      "summary": "DESKTOP_HIGH \u00b7 1.40\u00d7 \u00b7 407 draws \u00b7 RAF p50/p95 883.4/2449.9 ms",
+      "triangles": 613404,
+      "patches": 150,
+      "terrain": {
+        "builds": 238,
+        "buildMs": 8227.00000000652,
+        "maxBuildMs": 454.20000000018626,
+        "cancelled": 96,
+        "evicted": 0,
+        "pending": 0,
+        "lastLatencyMs": 19181.700000000186,
+        "commits": 311,
+        "stale": 0,
+        "propsPending": 0,
+        "morphing": 0,
+        "stitched": 85,
+        "refineMorphs": 200,
+        "mergeMorphs": 8,
+        "shown": 150,
+        "built": 238,
+        "cached": 40,
+        "predicted": 0,
+        "pinned": 48,
+        "triangles": 1616439,
+        "instances": 3308,
+        "avgBuildMs": 34.567226890783694,
+        "streaming": {
+          "mode": "main",
+          "fallbackReason": "repeated worker errors: Error: Payload props",
+          "workers": 0,
+          "workersReady": 0,
+          "utilization": 0,
+          "queued": 0,
+          "inflight": 0,
+          "ready": 0,
+          "epoch": 1,
+          "requested": 444,
+          "dispatched": 243,
+          "completed": 239,
+          "stale": 36,
+          "cancelled": 96,
+          "overflow": 0,
+          "duplicates": 0,
+          "failures": 3,
+          "retries": 2,
+          "restarts": 0,
+          "workerMs": 8149.900000005029,
+          "mainBuilds": 29,
+          "maxQueue": 134,
+          "maxReady": 51,
+          "props": 79,
+          "propsMs": 598.3999999994412
+        }
+      },
+      "food": {
+        "depleted": [
+          [
+            "E:shrub:182:90",
+            1
+          ],
+          [
+            "E:tree:89:44",
+            4
+          ],
+          [
+            "E:tree:89:45",
+            0
+          ],
+          [
+            "E:tree:90:43",
+            4
+          ],
+          [
+            "W:shrub:2:82",
+            2
+          ],
+          [
+            "W:shrub:7:75",
+            2
+          ],
+          [
+            "W:shrub:8:72",
+            1
+          ],
+          [
+            "F:shrub:104:113",
+            2
+          ],
+          [
+            "F:shrub:197:80",
+            3
+          ],
+          [
+            "B:shrub:128:174",
+            0
+          ],
+          [
+            "B:shrub:128:181",
+            3
+          ],
+          [
+            "B:shrub:129:163",
+            1
+          ]
+        ],
+        "survival": {
+          "stats": {
+            "harvests": 31,
+            "meals": 29,
+            "drinks": 5,
+            "refused": 17,
+            "regrown": 5,
+            "poolsRegrown": 239,
+            "grazed": 631,
+            "browsed": 0,
+            "birdFeeds": 430,
+            "animalDrinks": 1
+          },
+          "log": [
+            {
+              "tick": 280,
+              "kind": "graze",
+              "entity": "Hare-12",
+              "target": "cell:6182",
+              "detail": "grass 0.020"
+            },
+            {
+              "tick": 280,
+              "kind": "graze",
+              "entity": "Hare-13",
+              "target": "cell:6267",
+              "detail": "grass 0.020"
+            },
+            {
+              "tick": 290,
+              "kind": "graze",
+              "entity": "Ibex-5",
+              "target": "cell:3",
+              "detail": "browse 0.040"
+            },
+            {
+              "tick": 290,
+              "kind": "bird-feed",
+              "entity": "Bird-20",
+              "target": "cell:577",
+              "detail": "seed 0.010"
+            },
+            {
+              "tick": 290,
+              "kind": "graze",
+              "entity": "Ibex-4",
+              "target": "cell:12",
+              "detail": "browse 0.040"
+            },
+            {
+              "tick": 290,
+              "kind": "graze",
+              "entity": "Ibex-1",
+              "target": "cell:1685",
+              "detail": "browse 0.040"
+            },
+            {
+              "tick": 290,
+              "kind": "graze",
+              "entity": "Ibex-2",
+              "target": "cell:1952",
+              "detail": "browse 0.040"
+            },
+            {
+              "tick": 290,
+              "kind": "graze",
+              "entity": "Hare-7",
+              "target": "cell:1458",
+              "detail": "grass 0.020"
+            },
+            {
+              "tick": 290,
+              "kind": "graze",
+              "entity": "Hare-8",
+              "target": "cell:2678",
+              "detail": "grass 0.020"
+            },
+            {
+              "tick": 290,
+              "kind": "graze",
+              "entity": "Hare-9",
+              "target": "cell:3002",
+              "detail": "grass 0.020"
+            },
+            {
+              "tick": 290,
+              "kind": "bird-feed",
+              "entity": "Bird-27",
+              "target": "cell:3182",
+              "detail": "shore 0.020"
+            },
+            {
+              "tick": 290,
+              "kind": "loop",
+              "entity": "Fern-F",
+              "target": "",
+              "detail": "food escape 40"
+            },
+            {
+              "tick": 290,
+              "kind": "graze",
+              "entity": "Hare-10",
+              "target": "cell:6095",
+              "detail": "grass 0.020"
+            },
+            {
+              "tick": 290,
+              "kind": "graze",
+              "entity": "Hare-11",
+              "target": "cell:6416",
+              "detail": "grass 0.020"
+            },
+            {
+              "tick": 290,
+              "kind": "graze",
+              "entity": "Hare-12",
+              "target": "cell:6182",
+              "detail": "grass 0.020"
+            },
+            {
+              "tick": 290,
+              "kind": "graze",
+              "entity": "Hare-13",
+              "target": "cell:6267",
+              "detail": "grass 0.020"
+            }
+          ]
+        },
+        "rendered": {
+          "bare": 1,
+          "hiddenFruitInstances": 0
+        }
+      },
+      "heapMB": 77.62908935546875,
+      "convergedS": 66.212,
+      "checkpoint": {
+        "radius": 128,
+        "bytes": 45133,
+        "tick": 290,
+        "thirst": 0.3416666666666677,
+        "memory": {
+          "places": "fb",
+          "tiles": 7,
+          "loops": 1,
+          "escape": 40,
+          "follow": 0
+        },
+        "focus": "Fern-F"
+      },
+      "tick": 290,
+      "camera": {
+        "up": [
+          -0.1551976259088616,
+          0.1283974651094834,
+          0.9795038478054652
+        ],
+        "alt": 6.500799992108618,
+        "distance": 4.0,
+        "bearing": 150
+      }
+    },
+    "r02-recovering": {
+      "fps": 10,
+      "summary": "DESKTOP_HIGH \u00b7 1.40\u00d7 \u00b7 406 draws \u00b7 RAF p50/p95 999.9/2999.9 ms",
+      "triangles": 565862,
+      "patches": 156,
+      "terrain": {
+        "builds": 246,
+        "buildMs": 8557.100000006147,
+        "maxBuildMs": 454.20000000018626,
+        "cancelled": 96,
+        "evicted": 0,
+        "pending": 0,
+        "lastLatencyMs": 10611.399999999441,
+        "commits": 338,
+        "stale": 0,
+        "propsPending": 0,
+        "morphing": 0,
+        "stitched": 86,
+        "refineMorphs": 208,
+        "mergeMorphs": 8,
+        "shown": 156,
+        "built": 246,
+        "cached": 40,
+        "predicted": 0,
+        "pinned": 50,
+        "triangles": 1736510,
+        "instances": 3558,
+        "avgBuildMs": 34.78495934961848,
+        "streaming": {
+          "mode": "main",
+          "fallbackReason": "repeated worker errors: Error: Payload props",
+          "workers": 0,
+          "workersReady": 0,
+          "utilization": 0,
+          "queued": 0,
+          "inflight": 0,
+          "ready": 0,
+          "epoch": 1,
+          "requested": 471,
+          "dispatched": 243,
+          "completed": 239,
+          "stale": 36,
+          "cancelled": 96,
+          "overflow": 0,
+          "duplicates": 0,
+          "failures": 3,
+          "retries": 2,
+          "restarts": 0,
+          "workerMs": 8149.900000005029,
+          "mainBuilds": 37,
+          "maxQueue": 134,
+          "maxReady": 51,
+          "props": 98,
+          "propsMs": 663.9999999990687
+        }
+      },
+      "food": {
+        "depleted": [
+          [
+            "E:shrub:182:90",
+            2
+          ],
+          [
+            "E:tree:89:44",
+            4
+          ],
+          [
+            "E:tree:89:45",
+            0
+          ],
+          [
+            "E:tree:90:43",
+            4
+          ],
+          [
+            "W:shrub:7:75",
+            3
+          ],
+          [
+            "W:shrub:8:72",
+            2
+          ],
+          [
+            "N:shrub:184:146",
+            0
+          ],
+          [
+            "F:shrub:104:113",
+            3
+          ],
+          [
+            "B:shrub:128:174",
+            0
+          ],
+          [
+            "B:shrub:128:181",
+            3
+          ],
+          [
+            "B:shrub:129:163",
+            1
+          ],
+          [
+            "B:shrub:133:186",
+            1
+          ]
+        ],
+        "survival": {
+          "stats": {
+            "harvests": 34,
+            "meals": 29,
+            "drinks": 19,
+            "refused": 17,
+            "regrown": 11,
+            "poolsRegrown": 582,
+            "grazed": 680,
+            "browsed": 0,
+            "birdFeeds": 724,
+            "animalDrinks": 2
+          },
+          "log": [
+            {
+              "tick": 380,
+              "kind": "bird-feed",
+              "entity": "Bird-23",
+              "target": "N:shrub:184:146",
+              "detail": "1 berries"
+            },
+            {
+              "tick": 380,
+              "kind": "bird-feed",
+              "entity": "Bird-19",
+              "target": "cell:4143",
+              "detail": "seed 0.010"
+            },
+            {
+              "tick": 386,
+              "kind": "drink",
+              "entity": "Kin-A1",
+              "target": "4817:7",
+              "detail": "0.10 m"
+            },
+            {
+              "tick": 390,
+              "kind": "bird-feed",
+              "entity": "Bird-15",
+              "target": "cell:558",
+              "detail": "seed 0.010"
+            },
+            {
+              "tick": 390,
+              "kind": "drink",
+              "entity": "Kin-A1",
+              "target": "4817:7",
+              "detail": "0.10 m"
+            },
+            {
+              "tick": 394,
+              "kind": "drink",
+              "entity": "Kin-A1",
+              "target": "4817:7",
+              "detail": "0.10 m"
+            },
+            {
+              "tick": 395,
+              "kind": "drink",
+              "entity": "Kin-A1",
+              "target": "4817:7",
+              "detail": "0.10 m"
+            },
+            {
+              "tick": 395,
+              "kind": "drink",
+              "entity": "Kin-B2",
+              "target": "6490:8",
+              "detail": "0.14 m"
+            },
+            {
+              "tick": 400,
+              "kind": "bird-feed",
+              "entity": "Bird-15",
+              "target": "cell:558",
+              "detail": "seed 0.010"
+            },
+            {
+              "tick": 400,
+              "kind": "loop",
+              "entity": "Deer-E",
+              "target": "",
+              "detail": "water escape 80"
+            },
+            {
+              "tick": 400,
+              "kind": "bird-feed",
+              "entity": "Bird-16",
+              "target": "cell:2580",
+              "detail": "seed 0.010"
+            },
+            {
+              "tick": 400,
+              "kind": "loop",
+              "entity": "Fern-F",
+              "target": "",
+              "detail": "water escape 80"
+            },
+            {
+              "tick": 400,
+              "kind": "drink",
+              "entity": "Kin-B1",
+              "target": "6490:here",
+              "detail": "0.10 m"
+            },
+            {
+              "tick": 410,
+              "kind": "bird-feed",
+              "entity": "Bird-15",
+              "target": "cell:558",
+              "detail": "seed 0.010"
+            },
+            {
+              "tick": 410,
+              "kind": "loop",
+              "entity": "Nova",
+              "target": "",
+              "detail": "water escape 40"
+            },
+            {
+              "tick": 410,
+              "kind": "bird-feed",
+              "entity": "Bird-16",
+              "target": "cell:2580",
+              "detail": "seed 0.010"
+            }
+          ]
+        },
+        "rendered": {
+          "bare": 2,
+          "hiddenFruitInstances": 0
+        }
+      },
+      "heapMB": 77.62908935546875,
+      "convergedS": 19.3515,
+      "checkpoint": {
+        "radius": 128,
+        "bytes": 45633,
+        "tick": 410,
+        "thirst": 0.44166666666667,
+        "memory": {
+          "places": "fbb",
+          "tiles": 9,
+          "loops": 2,
+          "escape": 70,
+          "follow": 111
+        },
+        "focus": "Fern-F",
+        "netM": 4.5
+      },
+      "tick": 410,
+      "camera": {
+        "up": [
+          -0.15772990450658705,
+          0.17463105167965065,
+          0.9719183468859933
+        ],
+        "alt": 7.487596479542734,
+        "distance": 4.0,
+        "bearing": 150
+      }
+    },
+    "r03-water-after-loop": {
+      "fps": 10,
+      "summary": "DESKTOP_HIGH \u00b7 1.40\u00d7 \u00b7 293 draws \u00b7 RAF p50/p95 1099.9/3266.6 ms",
+      "triangles": 286131,
+      "patches": 153,
+      "terrain": {
+        "builds": 250,
+        "buildMs": 8657.700000006706,
+        "maxBuildMs": 454.20000000018626,
+        "cancelled": 96,
+        "evicted": 0,
+        "pending": 0,
+        "lastLatencyMs": 5860.200000000186,
+        "commits": 356,
+        "stale": 0,
+        "propsPending": 0,
+        "morphing": 0,
+        "stitched": 82,
+        "refineMorphs": 212,
+        "mergeMorphs": 16,
+        "shown": 153,
+        "built": 250,
+        "cached": 48,
+        "predicted": 0,
+        "pinned": 49,
+        "triangles": 1625811,
+        "instances": 3182,
+        "avgBuildMs": 34.630800000026824,
+        "streaming": {
+          "mode": "main",
+          "fallbackReason": "repeated worker errors: Error: Payload props",
+          "workers": 0,
+          "workersReady": 0,
+          "utilization": 0,
+          "queued": 0,
+          "inflight": 0,
+          "ready": 0,
+          "epoch": 1,
+          "requested": 489,
+          "dispatched": 243,
+          "completed": 239,
+          "stale": 36,
+          "cancelled": 96,
+          "overflow": 0,
+          "duplicates": 0,
+          "failures": 3,
+          "retries": 2,
+          "restarts": 0,
+          "workerMs": 8149.900000005029,
+          "mainBuilds": 41,
+          "maxQueue": 134,
+          "maxReady": 51,
+          "props": 112,
+          "propsMs": 684.6999999983236
+        }
+      },
+      "food": {
+        "depleted": [
+          [
+            "E:tree:89:45",
+            1
+          ],
+          [
+            "E:tree:90:43",
+            5
+          ],
+          [
+            "W:shrub:124:140",
+            0
+          ],
+          [
+            "W:shrub:131:148",
+            2
+          ],
+          [
+            "N:shrub:184:146",
+            1
+          ],
+          [
+            "F:shrub:86:89",
+            3
+          ],
+          [
+            "B:shrub:128:174",
+            1
+          ],
+          [
+            "B:shrub:129:163",
+            2
+          ],
+          [
+            "B:shrub:133:186",
+            1
+          ]
+        ],
+        "survival": {
+          "stats": {
+            "harvests": 35,
+            "meals": 31,
+            "drinks": 184,
+            "refused": 21,
+            "regrown": 24,
+            "poolsRegrown": 1132,
+            "grazed": 684,
+            "browsed": 0,
+            "birdFeeds": 1040,
+            "animalDrinks": 2
+          },
+          "log": [
+            {
+              "tick": 592,
+              "kind": "drink",
+              "entity": "Kin-B2",
+              "target": "6490:13",
+              "detail": "0.17 m"
+            },
+            {
+              "tick": 593,
+              "kind": "drink",
+              "entity": "Kin-A1",
+              "target": "4817:7",
+              "detail": "0.10 m"
+            },
+            {
+              "tick": 594,
+              "kind": "drink",
+              "entity": "Kin-A1",
+              "target": "4817:7",
+              "detail": "0.10 m"
+            },
+            {
+              "tick": 596,
+              "kind": "eat",
+              "entity": "Kin-B1",
+              "target": "Item-31",
+              "detail": "1 berries"
+            },
+            {
+              "tick": 596,
+              "kind": "eat",
+              "entity": "Kin-B2",
+              "target": "Item-30",
+              "detail": "1 berries"
+            },
+            {
+              "tick": 598,
+              "kind": "drink",
+              "entity": "Kin-B1",
+              "target": "6490:here",
+              "detail": "0.09 m"
+            },
+            {
+              "tick": 598,
+              "kind": "drink",
+              "entity": "Kin-B2",
+              "target": "6490:13",
+              "detail": "0.17 m"
+            },
+            {
+              "tick": 600,
+              "kind": "bird-feed",
+              "entity": "Bird-21",
+              "target": "W:shrub:124:140",
+              "detail": "1 berries"
+            },
+            {
+              "tick": 600,
+              "kind": "bird-feed",
+              "entity": "Bird-15",
+              "target": "cell:5153",
+              "detail": "seed 0.010"
+            },
+            {
+              "tick": 610,
+              "kind": "bird-feed",
+              "entity": "Bird-19",
+              "target": "cell:318",
+              "detail": "seed 0.010"
+            },
+            {
+              "tick": 610,
+              "kind": "loop",
+              "entity": "Fern-E",
+              "target": "",
+              "detail": "water escape 320"
+            },
+            {
+              "tick": 610,
+              "kind": "bird-feed",
+              "entity": "Bird-16",
+              "target": "cell:2580",
+              "detail": "seed 0.010"
+            },
+            {
+              "tick": 610,
+              "kind": "bird-feed",
+              "entity": "Bird-20",
+              "target": "cell:4343",
+              "detail": "seed 0.010"
+            },
+            {
+              "tick": 610,
+              "kind": "bird-feed",
+              "entity": "Bird-15",
+              "target": "cell:5153",
+              "detail": "seed 0.010"
+            },
+            {
+              "tick": 610,
+              "kind": "bird-feed",
+              "entity": "Bird-18",
+              "target": "cell:6160",
+              "detail": "seed 0.010"
+            },
+            {
+              "tick": 611,
+              "kind": "drink",
+              "entity": "Fern-F",
+              "target": "4969:here",
+              "detail": "0.07 m"
+            }
+          ]
+        },
+        "rendered": {
+          "bare": 1,
+          "hiddenFruitInstances": 0
+        }
+      },
+      "heapMB": 77.62908935546875,
+      "convergedS": 0.001599999999627471,
+      "checkpoint": {
+        "radius": 128,
+        "bytes": 42917,
+        "tick": 611,
+        "thirst": 0.1591666666666738,
+        "memory": {
+          "places": "fbbw",
+          "tiles": 11,
+          "loops": 0,
+          "escape": 0,
+          "follow": 0
+        },
+        "focus": "Fern-F",
+        "loopTick": 290,
+        "ticksToWater": 321
+      },
+      "tick": 611,
+      "camera": {
+        "up": [
+          -0.19742919772260492,
+          0.12438880684592798,
+          0.9723935091402323
+        ],
+        "alt": 5.32788458384442,
+        "distance": 3.6,
+        "bearing": 150
+      }
+    },
+    "r04-remembered-water": {
+      "fps": 5,
+      "summary": "DESKTOP_HIGH \u00b7 1.40\u00d7 \u00b7 281 draws \u00b7 RAF p50/p95 450.0/1633.3 ms",
+      "triangles": 386308,
+      "patches": 180,
+      "terrain": {
+        "builds": 283,
+        "buildMs": 8617.90000000503,
+        "maxBuildMs": 454.69999999925494,
+        "cancelled": 244,
+        "evicted": 0,
+        "pending": 0,
+        "lastLatencyMs": 20662.699999999255,
+        "commits": 365,
+        "stale": 0,
+        "propsPending": 0,
+        "morphing": 0,
+        "stitched": 101,
+        "refineMorphs": 236,
+        "mergeMorphs": 4,
+        "shown": 180,
+        "built": 283,
+        "cached": 45,
+        "predicted": 0,
+        "pinned": 58,
+        "triangles": 1873122,
+        "instances": 4544,
+        "avgBuildMs": 30.4519434629153,
+        "streaming": {
+          "mode": "main",
+          "fallbackReason": "repeated worker errors: Error: Payload props",
+          "workers": 0,
+          "workersReady": 0,
+          "utilization": 0,
+          "queued": 0,
+          "inflight": 0,
+          "ready": 0,
+          "epoch": 1,
+          "requested": 656,
+          "dispatched": 274,
+          "completed": 270,
+          "stale": 46,
+          "cancelled": 244,
+          "overflow": 0,
+          "duplicates": 0,
+          "failures": 3,
+          "retries": 2,
+          "restarts": 0,
+          "workerMs": 8306.600000006147,
+          "mainBuilds": 53,
+          "maxQueue": 168,
+          "maxReady": 83,
+          "props": 88,
+          "propsMs": 733.0000000037253
+        }
+      },
+      "food": {
+        "depleted": [
+          [
+            "E:shrub:182:90",
+            1
+          ],
+          [
+            "E:tree:89:44",
+            4
+          ],
+          [
+            "E:tree:89:45",
+            0
+          ],
+          [
+            "E:tree:90:43",
+            4
+          ],
+          [
+            "W:shrub:2:82",
+            2
+          ],
+          [
+            "W:shrub:7:75",
+            2
+          ],
+          [
+            "W:shrub:8:72",
+            1
+          ],
+          [
+            "F:shrub:104:113",
+            2
+          ],
+          [
+            "F:shrub:197:80",
+            3
+          ],
+          [
+            "B:shrub:128:174",
+            0
+          ],
+          [
+            "B:shrub:128:181",
+            3
+          ],
+          [
+            "B:shrub:129:163",
+            1
+          ]
+        ],
+        "survival": {
+          "stats": {
+            "harvests": 31,
+            "meals": 29,
+            "drinks": 3,
+            "refused": 17,
+            "regrown": 5,
+            "poolsRegrown": 159,
+            "grazed": 368,
+            "browsed": 0,
+            "birdFeeds": 368,
+            "animalDrinks": 0
+          },
+          "log": [
+            {
+              "tick": 260,
+              "kind": "graze",
+              "entity": "Ibex-4",
+              "target": "cell:12",
+              "detail": "grass 0.040"
+            },
+            {
+              "tick": 260,
+              "kind": "graze",
+              "entity": "Ibex-1",
+              "target": "cell:1685",
+              "detail": "grass 0.040"
+            },
+            {
+              "tick": 260,
+              "kind": "graze",
+              "entity": "Ibex-2",
+              "target": "cell:1952",
+              "detail": "grass 0.040"
+            },
+            {
+              "tick": 260,
+              "kind": "graze",
+              "entity": "Hare-7",
+              "target": "cell:1458",
+              "detail": "grass 0.020"
+            },
+            {
+              "tick": 260,
+              "kind": "bird-feed",
+              "entity": "Bird-14",
+              "target": "cell:1326",
+              "detail": "seed 0.010"
+            },
+            {
+              "tick": 260,
+              "kind": "graze",
+              "entity": "Hare-8",
+              "target": "cell:2678",
+              "detail": "grass 0.020"
+            },
+            {
+              "tick": 260,
+              "kind": "graze",
+              "entity": "Hare-9",
+              "target": "cell:3002",
+              "detail": "grass 0.020"
+            },
+            {
+              "tick": 260,
+              "kind": "bird-feed",
+              "entity": "Bird-15",
+              "target": "cell:5127",
+              "detail": "seed 0.010"
+            },
+            {
+              "tick": 260,
+              "kind": "graze",
+              "entity": "Hare-10",
+              "target": "cell:6095",
+              "detail": "grass 0.020"
+            },
+            {
+              "tick": 260,
+              "kind": "graze",
+              "entity": "Hare-11",
+              "target": "cell:6416",
+              "detail": "grass 0.020"
+            },
+            {
+              "tick": 260,
+              "kind": "graze",
+              "entity": "Hare-12",
+              "target": "cell:6182",
+              "detail": "grass 0.020"
+            },
+            {
+              "tick": 260,
+              "kind": "graze",
+              "entity": "Hare-13",
+              "target": "cell:6267",
+              "detail": "grass 0.020"
+            },
+            {
+              "tick": 267,
+              "kind": "drink",
+              "entity": "Kin-A1",
+              "target": "4817:7",
+              "detail": "0.10 m"
+            },
+            {
+              "tick": 268,
+              "kind": "harvest",
+              "entity": "Kin-B2",
+              "target": "B:shrub:128:181",
+              "detail": "1 berries"
+            },
+            {
+              "tick": 269,
+              "kind": "drink",
+              "entity": "Kin-A1",
+              "target": "4817:7",
+              "detail": "0.10 m"
+            },
+            {
+              "tick": 269,
+              "kind": "eat",
+              "entity": "Kin-B2",
+              "target": "Item-29",
+              "detail": "1 berries"
+            }
+          ]
+        },
+        "rendered": {
+          "bare": 1,
+          "hiddenFruitInstances": 0
+        }
+      },
+      "heapMB": 54.168701171875,
+      "convergedS": 84.74920000000019,
+      "checkpoint": {
+        "radius": 128,
+        "bytes": 45046,
+        "tick": 269,
+        "thirst": 0.0008333333333333334,
+        "memory": {
+          "places": "ffw",
+          "tiles": 5,
+          "loops": 0,
+          "escape": 0,
+          "follow": 0
+        },
+        "focus": "Kin-A1"
+      },
+      "tick": 269,
+      "camera": {
+        "up": [
+          -0.6785280839319529,
+          -0.16531029694829227,
+          0.7157318946634278
+        ],
+        "alt": 4.400669494813519,
+        "distance": 3.0,
+        "bearing": 60
+      }
+    },
+    "r07-continent-C-unresolved": {
+      "fps": 10,
+      "summary": "DESKTOP_HIGH \u00b7 1.40\u00d7 \u00b7 288 draws \u00b7 RAF p50/p95 566.6/1683.3 ms",
+      "triangles": 280752,
+      "patches": 144,
+      "terrain": {
+        "builds": 395,
+        "buildMs": 11742.799999999814,
+        "maxBuildMs": 454.69999999925494,
+        "cancelled": 524,
+        "evicted": 125,
+        "pending": 0,
+        "lastLatencyMs": 63114.89999999944,
+        "commits": 523,
+        "stale": 0,
+        "propsPending": 0,
+        "morphing": 0,
+        "stitched": 87,
+        "refineMorphs": 356,
+        "mergeMorphs": 172,
+        "shown": 144,
+        "built": 270,
+        "cached": 80,
+        "predicted": 0,
+        "pinned": 46,
+        "triangles": 573246,
+        "instances": 1290,
+        "avgBuildMs": 29.728607594936236,
+        "streaming": {
+          "mode": "main",
+          "fallbackReason": "repeated worker errors: Error: Payload props",
+          "workers": 0,
+          "workersReady": 0,
+          "utilization": 0,
+          "queued": 0,
+          "inflight": 0,
+          "ready": 0,
+          "epoch": 1,
+          "requested": 1094,
+          "dispatched": 274,
+          "completed": 270,
+          "stale": 46,
+          "cancelled": 524,
+          "overflow": 0,
+          "duplicates": 0,
+          "failures": 3,
+          "retries": 2,
+          "restarts": 0,
+          "workerMs": 8306.600000006147,
+          "mainBuilds": 165,
+          "maxQueue": 168,
+          "maxReady": 83,
+          "props": 134,
+          "propsMs": 1042.800000003539
+        }
+      },
+      "food": {
+        "depleted": [
+          [
+            "E:tree:89:45",
+            1
+          ],
+          [
+            "E:tree:90:43",
+            5
+          ],
+          [
+            "W:shrub:124:140",
+            0
+          ],
+          [
+            "W:shrub:131:148",
+            2
+          ],
+          [
+            "N:shrub:184:146",
+            1
+          ],
+          [
+            "F:shrub:86:89",
+            3
+          ],
+          [
+            "B:shrub:128:174",
+            1
+          ],
+          [
+            "B:shrub:129:163",
+            2
+          ],
+          [
+            "B:shrub:133:186",
+            1
+          ]
+        ],
+        "survival": {
+          "stats": {
+            "harvests": 35,
+            "meals": 31,
+            "drinks": 185,
+            "refused": 21,
+            "regrown": 24,
+            "poolsRegrown": 1160,
+            "grazed": 684,
+            "browsed": 0,
+            "birdFeeds": 1085,
+            "animalDrinks": 2
+          },
+          "log": [
+            {
+              "tick": 598,
+              "kind": "drink",
+              "entity": "Kin-B2",
+              "target": "6490:13",
+              "detail": "0.17 m"
+            },
+            {
+              "tick": 600,
+              "kind": "bird-feed",
+              "entity": "Bird-21",
+              "target": "W:shrub:124:140",
+              "detail": "1 berries"
+            },
+            {
+              "tick": 600,
+              "kind": "bird-feed",
+              "entity": "Bird-15",
+              "target": "cell:5153",
+              "detail": "seed 0.010"
+            },
+            {
+              "tick": 610,
+              "kind": "bird-feed",
+              "entity": "Bird-19",
+              "target": "cell:318",
+              "detail": "seed 0.010"
+            },
+            {
+              "tick": 610,
+              "kind": "loop",
+              "entity": "Fern-E",
+              "target": "",
+              "detail": "water escape 320"
+            },
+            {
+              "tick": 610,
+              "kind": "bird-feed",
+              "entity": "Bird-16",
+              "target": "cell:2580",
+              "detail": "seed 0.010"
+            },
+            {
+              "tick": 610,
+              "kind": "bird-feed",
+              "entity": "Bird-20",
+              "target": "cell:4343",
+              "detail": "seed 0.010"
+            },
+            {
+              "tick": 610,
+              "kind": "bird-feed",
+              "entity": "Bird-15",
+              "target": "cell:5153",
+              "detail": "seed 0.010"
+            },
+            {
+              "tick": 610,
+              "kind": "bird-feed",
+              "entity": "Bird-18",
+              "target": "cell:6160",
+              "detail": "seed 0.010"
+            },
+            {
+              "tick": 611,
+              "kind": "drink",
+              "entity": "Fern-F",
+              "target": "4969:here",
+              "detail": "0.07 m"
+            },
+            {
+              "tick": 620,
+              "kind": "bird-feed",
+              "entity": "Bird-19",
+              "target": "cell:318",
+              "detail": "seed 0.010"
+            },
+            {
+              "tick": 620,
+              "kind": "loop",
+              "entity": "Kin-C1",
+              "target": "",
+              "detail": "water escape 160"
+            },
+            {
+              "tick": 620,
+              "kind": "bird-feed",
+              "entity": "Bird-16",
+              "target": "cell:2580",
+              "detail": "seed 0.010"
+            },
+            {
+              "tick": 620,
+              "kind": "bird-feed",
+              "entity": "Bird-20",
+              "target": "cell:4343",
+              "detail": "seed 0.010"
+            },
+            {
+              "tick": 620,
+              "kind": "bird-feed",
+              "entity": "Bird-26",
+              "target": "cell:6054",
+              "detail": "shore 0.020"
+            },
+            {
+              "tick": 620,
+              "kind": "drink",
+              "entity": "Kin-B2",
+              "target": "6490:8",
+              "detail": "0.14 m"
+            }
+          ]
+        },
+        "rendered": {
+          "bare": 1,
+          "hiddenFruitInstances": 0
+        }
+      },
+      "heapMB": 54.168701171875,
+      "convergedS": 79.11579999999981,
+      "checkpoint": {
+        "radius": 128,
+        "bytes": 43674,
+        "tick": 620,
+        "thirst": 0.616666666666674,
+        "memory": {
+          "places": "fb",
+          "tiles": 8,
+          "loops": 3,
+          "escape": 160,
+          "follow": 0
+        },
+        "focus": "Kin-C1",
+        "loopsSoFar": 3
+      },
+      "tick": 620,
+      "camera": {
+        "up": [
+          0.8471498815928866,
+          0.006082060474738583,
+          0.5313191947008311
+        ],
+        "alt": 14.198501980087135,
+        "distance": 3.5,
+        "bearing": 300
+      }
+    },
+    "r05-natural8-same-tick": {
+      "fps": 12,
+      "summary": "DESKTOP_HIGH \u00b7 1.40\u00d7 \u00b7 366 draws \u00b7 RAF p50/p95 733.3/1566.7 ms",
+      "triangles": 430512,
+      "patches": 171,
+      "terrain": {
+        "builds": 640,
+        "buildMs": 21277.20000000391,
+        "maxBuildMs": 454.20000000018626,
+        "cancelled": 670,
+        "evicted": 334,
+        "pending": 0,
+        "lastLatencyMs": 80348.79999999981,
+        "commits": 914,
+        "stale": 0,
+        "propsPending": 0,
+        "morphing": 0,
+        "stitched": 95,
+        "refineMorphs": 640,
+        "mergeMorphs": 416,
+        "shown": 171,
+        "built": 306,
+        "cached": 80,
+        "predicted": 0,
+        "pinned": 55,
+        "triangles": 1940572,
+        "instances": 3700,
+        "avgBuildMs": 33.245625000006115,
+        "streaming": {
+          "mode": "main",
+          "fallbackReason": "repeated worker errors: Error: Payload props",
+          "workers": 0,
+          "workersReady": 0,
+          "utilization": 0,
+          "queued": 0,
+          "inflight": 0,
+          "ready": 0,
+          "epoch": 1,
+          "requested": 1621,
+          "dispatched": 243,
+          "completed": 239,
+          "stale": 36,
+          "cancelled": 670,
+          "overflow": 0,
+          "duplicates": 0,
+          "failures": 3,
+          "retries": 2,
+          "restarts": 0,
+          "workerMs": 8149.900000005029,
+          "mainBuilds": 431,
+          "maxQueue": 168,
+          "maxReady": 51,
+          "props": 280,
+          "propsMs": 1484.2999999951571
+        }
+      },
+      "food": {
+        "depleted": [
+          [
+            "E:shrub:187:89",
+            1
+          ],
+          [
+            "E:tree:89:45",
+            0
+          ],
+          [
+            "E:tree:90:43",
+            0
+          ],
+          [
+            "W:shrub:11:70",
+            0
+          ],
+          [
+            "W:shrub:8:72",
+            0
+          ],
+          [
+            "B:shrub:129:163",
+            1
+          ],
+          [
+            "B:shrub:136:172",
+            0
+          ]
+        ],
+        "survival": {
+          "stats": {
+            "harvests": 28,
+            "meals": 23,
+            "drinks": 0,
+            "refused": 35,
+            "regrown": 2,
+            "poolsRegrown": 239,
+            "grazed": 631,
+            "browsed": 0,
+            "birdFeeds": 430,
+            "animalDrinks": 1
+          },
+          "log": [
+            {
+              "tick": 280,
+              "kind": "graze",
+              "entity": "Hare-11",
+              "target": "cell:6416",
+              "detail": "grass 0.020"
+            },
+            {
+              "tick": 280,
+              "kind": "graze",
+              "entity": "Hare-12",
+              "target": "cell:6182",
+              "detail": "grass 0.020"
+            },
+            {
+              "tick": 280,
+              "kind": "graze",
+              "entity": "Hare-13",
+              "target": "cell:6267",
+              "detail": "grass 0.020"
+            },
+            {
+              "tick": 290,
+              "kind": "graze",
+              "entity": "Ibex-5",
+              "target": "cell:3",
+              "detail": "browse 0.040"
+            },
+            {
+              "tick": 290,
+              "kind": "bird-feed",
+              "entity": "Bird-20",
+              "target": "cell:577",
+              "detail": "seed 0.010"
+            },
+            {
+              "tick": 290,
+              "kind": "graze",
+              "entity": "Ibex-4",
+              "target": "cell:12",
+              "detail": "browse 0.040"
+            },
+            {
+              "tick": 290,
+              "kind": "graze",
+              "entity": "Ibex-1",
+              "target": "cell:1685",
+              "detail": "browse 0.040"
+            },
+            {
+              "tick": 290,
+              "kind": "graze",
+              "entity": "Ibex-2",
+              "target": "cell:1952",
+              "detail": "browse 0.040"
+            },
+            {
+              "tick": 290,
+              "kind": "graze",
+              "entity": "Hare-7",
+              "target": "cell:1458",
+              "detail": "grass 0.020"
+            },
+            {
+              "tick": 290,
+              "kind": "graze",
+              "entity": "Hare-8",
+              "target": "cell:2678",
+              "detail": "grass 0.020"
+            },
+            {
+              "tick": 290,
+              "kind": "graze",
+              "entity": "Hare-9",
+              "target": "cell:3002",
+              "detail": "grass 0.020"
+            },
+            {
+              "tick": 290,
+              "kind": "bird-feed",
+              "entity": "Bird-27",
+              "target": "cell:3182",
+              "detail": "shore 0.020"
+            },
+            {
+              "tick": 290,
+              "kind": "graze",
+              "entity": "Hare-10",
+              "target": "cell:6095",
+              "detail": "grass 0.020"
+            },
+            {
+              "tick": 290,
+              "kind": "graze",
+              "entity": "Hare-11",
+              "target": "cell:6416",
+              "detail": "grass 0.020"
+            },
+            {
+              "tick": 290,
+              "kind": "graze",
+              "entity": "Hare-12",
+              "target": "cell:6182",
+              "detail": "grass 0.020"
+            },
+            {
+              "tick": 290,
+              "kind": "graze",
+              "entity": "Hare-13",
+              "target": "cell:6267",
+              "detail": "grass 0.020"
+            }
+          ]
+        },
+        "rendered": {
+          "bare": 3,
+          "hiddenFruitInstances": 0
+        }
+      },
+      "heapMB": 77.62908935546875,
+      "convergedS": 93.76280000000075,
+      "checkpoint": {
+        "radius": 128,
+        "bytes": 38621,
+        "tick": 290,
+        "thirst": 0.3416666666666677,
+        "memory": null,
+        "focus": "Fern-F"
+      },
+      "tick": 290,
+      "camera": {
+        "up": [
+          -0.028428333035150376,
+          0.1725792889592821,
+          0.9845853030099277
+        ],
+        "alt": 7.409680780038473,
+        "distance": 4.0,
+        "bearing": 150
+      }
+    },
+    "r06-natural8-120-later": {
+      "fps": 6,
+      "summary": "DESKTOP_HIGH \u00b7 1.40\u00d7 \u00b7 325 draws \u00b7 RAF p50/p95 733.3/2083.2 ms",
+      "triangles": 473648,
+      "patches": 165,
+      "terrain": {
+        "builds": 640,
+        "buildMs": 21277.20000000391,
+        "maxBuildMs": 454.20000000018626,
+        "cancelled": 670,
+        "evicted": 342,
+        "pending": 0,
+        "lastLatencyMs": 80348.79999999981,
+        "commits": 936,
+        "stale": 0,
+        "propsPending": 0,
+        "morphing": 0,
+        "stitched": 93,
+        "refineMorphs": 640,
+        "mergeMorphs": 424,
+        "shown": 165,
+        "built": 298,
+        "cached": 80,
+        "predicted": 0,
+        "pinned": 53,
+        "triangles": 1917264,
+        "instances": 3310,
+        "avgBuildMs": 33.245625000006115,
+        "streaming": {
+          "mode": "main",
+          "fallbackReason": "repeated worker errors: Error: Payload props",
+          "workers": 0,
+          "workersReady": 0,
+          "utilization": 0,
+          "queued": 0,
+          "inflight": 0,
+          "ready": 0,
+          "epoch": 1,
+          "requested": 1643,
+          "dispatched": 243,
+          "completed": 239,
+          "stale": 36,
+          "cancelled": 670,
+          "overflow": 0,
+          "duplicates": 0,
+          "failures": 3,
+          "retries": 2,
+          "restarts": 0,
+          "workerMs": 8149.900000005029,
+          "mainBuilds": 431,
+          "maxQueue": 168,
+          "maxReady": 51,
+          "props": 302,
+          "propsMs": 1512.6999999955297
+        }
+      },
+      "food": {
+        "depleted": [
+          [
+            "E:shrub:187:89",
+            1
+          ],
+          [
+            "E:tree:89:45",
+            0
+          ],
+          [
+            "E:tree:90:43",
+            0
+          ],
+          [
+            "W:shrub:11:70",
+            1
+          ],
+          [
+            "W:shrub:8:72",
+            1
+          ],
+          [
+            "N:shrub:184:146",
+            0
+          ],
+          [
+            "F:shrub:98:113",
+            1
+          ],
+          [
+            "B:shrub:129:163",
+            1
+          ],
+          [
+            "B:shrub:136:172",
+            0
+          ]
+        ],
+        "survival": {
+          "stats": {
+            "harvests": 32,
+            "meals": 27,
+            "drinks": 2,
+            "refused": 35,
+            "regrown": 5,
+            "poolsRegrown": 581,
+            "grazed": 679,
+            "browsed": 0,
+            "birdFeeds": 724,
+            "animalDrinks": 2
+          },
+          "log": [
+            {
+              "tick": 360,
+              "kind": "bird-feed",
+              "entity": "Bird-23",
+              "target": "N:shrub:184:146",
+              "detail": "1 berries"
+            },
+            {
+              "tick": 360,
+              "kind": "bird-feed",
+              "entity": "Bird-19",
+              "target": "cell:4143",
+              "detail": "seed 0.010"
+            },
+            {
+              "tick": 360,
+              "kind": "bird-feed",
+              "entity": "Bird-26",
+              "target": "cell:4834",
+              "detail": "shore 0.020"
+            },
+            {
+              "tick": 370,
+              "kind": "bird-feed",
+              "entity": "Bird-19",
+              "target": "cell:4143",
+              "detail": "seed 0.010"
+            },
+            {
+              "tick": 379,
+              "kind": "harvest",
+              "entity": "Kin-C2",
+              "target": "E:shrub:187:89",
+              "detail": "1 berries"
+            },
+            {
+              "tick": 380,
+              "kind": "bird-feed",
+              "entity": "Bird-15",
+              "target": "cell:558",
+              "detail": "seed 0.010"
+            },
+            {
+              "tick": 380,
+              "kind": "eat",
+              "entity": "Kin-C2",
+              "target": "Item-28",
+              "detail": "1 berries"
+            },
+            {
+              "tick": 380,
+              "kind": "bird-feed",
+              "entity": "Bird-23",
+              "target": "N:shrub:184:146",
+              "detail": "1 berries"
+            },
+            {
+              "tick": 380,
+              "kind": "bird-feed",
+              "entity": "Bird-19",
+              "target": "cell:4143",
+              "detail": "seed 0.010"
+            },
+            {
+              "tick": 381,
+              "kind": "drink",
+              "entity": "Kin-B1",
+              "target": "6458:33",
+              "detail": "0.06 m"
+            },
+            {
+              "tick": 390,
+              "kind": "bird-feed",
+              "entity": "Bird-15",
+              "target": "cell:558",
+              "detail": "seed 0.010"
+            },
+            {
+              "tick": 400,
+              "kind": "bird-feed",
+              "entity": "Bird-15",
+              "target": "cell:558",
+              "detail": "seed 0.010"
+            },
+            {
+              "tick": 400,
+              "kind": "bird-feed",
+              "entity": "Bird-16",
+              "target": "cell:2580",
+              "detail": "seed 0.010"
+            },
+            {
+              "tick": 408,
+              "kind": "drink",
+              "entity": "Kin-B1",
+              "target": "6458:33",
+              "detail": "0.06 m"
+            },
+            {
+              "tick": 410,
+              "kind": "bird-feed",
+              "entity": "Bird-15",
+              "target": "cell:558",
+              "detail": "seed 0.010"
+            },
+            {
+              "tick": 410,
+              "kind": "bird-feed",
+              "entity": "Bird-16",
+              "target": "cell:2580",
+              "detail": "seed 0.010"
+            }
+          ]
+        },
+        "rendered": {
+          "bare": 2,
+          "hiddenFruitInstances": 0
+        }
+      },
+      "heapMB": 77.62908935546875,
+      "convergedS": 3.505600000000559,
+      "checkpoint": {
+        "radius": 128,
+        "bytes": 40622,
+        "tick": 410,
+        "thirst": 0.44166666666667,
+        "memory": null,
+        "focus": "Fern-F",
+        "netM": 11.2
+      },
+      "tick": 410,
+      "camera": {
+        "up": [
+          0.06906287692100513,
+          0.17767892803873286,
+          0.9816621198571334
+        ],
+        "alt": 7.415138039235432,
+        "distance": 4.0,
+        "bearing": 150
+      }
+    }
+  },
+  "errors": []
+}

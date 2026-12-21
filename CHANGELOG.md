@@ -1,5 +1,21 @@
 # Changelog
 
+## Phase 12A-S2R · Survival navigation, cognitive memory and performance stabilisation (natural9)
+
+Status: **partial**. [Report](docs/PHASE_12A_S2R_REPORT.md).
+
+- **natural9** = natural8 with `forage-2` (`src/biosphere/authority.ts`). natural8 (forage-1) is unchanged; its digest at tick 200 is pinned in `tests/s2r-survival.test.ts`. Host `--world natural9`, migration `--model natural9`, the host check and the demo accept it.
+- **Private spatial memory** (`src/survival/navigate.ts`, `Actor.forage.map`): remembered drinking, harvest and stuck places, walked 4 m tiles and its own trail. Bounded, updated only from the actor's own body, never shared. The decision sees bearings and distance bands only (`NavView`).
+- **Loop detection and recovery:** a body sense of going round in circles; it switches side, remembers a barrier and escapes towards the least-walked direction or along visible water. Bug-style wall following with a fixed budget. Targets behind remembered nearby barriers are not retried.
+- **Experience-based water navigation:** remembered drinking places come before heard water. Heard water is ignored after 3 loops in a row. Scouting starts at thirst 0.15 while no drinking place is known.
+- **Survival** (2400 ticks, seeds 73/11/5, R128): 20/33 alive on natural9 against 16/33 on natural8; continent C 3/9 against 1/9. Two actors alive on natural8 die on natural9. Seed 73 continent C still dies.
+- **Performance** (exact; results unchanged):
+  - fresh-cell prefilter in `drinkHere`; cached `cellsAround` and heard-water candidates; `drinkNear` skips out-of-range cells (warm p50 31 → 19 ms);
+  - new read-only `engine.warm(snapshot)`, which the Dedicated Host runs before its first tick and on each standby install. First tick after a warm-up: 37–68 ms instead of 1.8–2.6 s; crash recovery in the host check 3.3 → 2.4 s.
+- **Migration:** natural8 → natural9 adds empty memories. natural9 → natural8 is refused once anything was remembered. `check-world-migration.mjs natural9` adds block 17.
+- **Tools:** `scripts/audit/s2r-survival.mjs` (natural8 against natural9: survival, loops, no-teleport, replay, snapshot size, cold and warm first tick); `scripts/s2r-scenarios.mjs`; `check-s2-visual.py` gains `WORLD` and 7 S2R views (`docs/performance/s2r/`).
+- **Tests:** `tests/s2r-survival.test.ts` (10 tests). `npm test` 319/319.
+
 ## Phase 12A-S2 · Grounded food, water and survival (natural8)
 
 - **natural8** = natural7 + `survival-1` + `forage-1` + `fauna-diet-1` (`src/biosphere/authority.ts`). natural5, natural6 and natural7 are unchanged: their state digests after 100–150 ticks are identical to main (`docs/performance/s2/legacy-digests.json`, pinned in a test). Host (`--world natural8`), migration CLI (`--model natural8`), host check and the browser demo accept it.

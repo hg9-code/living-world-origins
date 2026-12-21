@@ -20,6 +20,7 @@
 import type { NPCObservation, VisualFeature } from "../agent/protocol";
 import type { Choice } from "../rl/policy";
 import { survival1 } from "./rules";
+import { emptyMap, navigate, navLimits, type CognitiveMap, type NavResult, type NavView } from "./navigate";
 
 /** Observation version 2: the version 1 senses plus a summary of carried food. */
 export type Recall = Readonly<{ bearing: number; distanceBand: 0 | 1 | 2 | 3 }>;
@@ -60,6 +61,8 @@ export type ForageMemory = {
   /** Where it last drank and last harvested (its own path integration; never shown to the policy as coordinates). */
   water: [number, number, number] | null;
   food: [number, number, number] | null;
+  /** forage-2 (natural9, S2R) only: its private cognitive spatial memory. */
+  map?: CognitiveMap;
 };
 export const memoryLimit = 6;
 export const detourTicks = 20;
@@ -67,7 +70,8 @@ export const maxBlocks = 15;
 /** Detour length after the n-th block in a row (20, 20, 40, 40, 80, 80, 160…). */
 export const detourOf = (blocks: number) => detourTicks * 2 ** Math.min(3, (Math.max(1, blocks) - 1) >> 1);
 export const maxDetour = detourOf(maxBlocks);
-export const emptyMemory = (): ForageMemory => ({ cues: [], detour: 0, blocks: 0, water: null, food: null });
+export const emptyMemory = (forage2 = false): ForageMemory =>
+  forage2 ? { cues: [], detour: 0, blocks: 0, water: null, food: null, map: emptyMap() } : { cues: [], detour: 0, blocks: 0, water: null, food: null };
 export function cueValue(m: ForageMemory, cue: number) {
   const e = m.cues.find((x) => x[0] === cue);
   return e ? (e[2] + 1) / (e[1] + 2) : 0.5;
@@ -166,4 +170,63 @@ function decideForage(o: SurvivalObservation, memory: ForageMemory, base: Choice
   const back = o.recall.water;
   if (back && back.distanceBand > 0) return { proposal: blocked ? "left" : steer(back.bearing), goal: "water" };
   return { proposal: explore(), goal: "water" };
+}
+
+/**
+ * forage-2 (natural9, Phase 12A-S2R): the same needs, cues and validated
+ * proposals as forage-1, with movement from its own cognitive memory
+ * (`navigate`): remembered drinking and harvest places before heard water,
+ * the least-walked direction when nothing is known, one wall-following
+ * side per pursuit, and an escape when its own body senses a loop. `view`
+ * holds bearings and distance bands only.
+ */
+export function forage2(o: SurvivalObservation, memory: ForageMemory, base: Choice, instinct: boolean, view: NavView): { proposal: Proposal; goal: Goal; nav?: NavResult } {
+  const m = memory.map!;
+  const p = o.physiology;
+  const calm = () => {
+    m.pursuit = 0;
+    m.follow = 0;
+    m.escape = 0;
+  };
+  if (p.hunger >= survival1.eatThreshold && o.carry.food > 0) return { proposal: "eat", goal: "eat" };
+  const need = Math.max(p.hunger, p.thirst);
+  if (p.energy < survival1.spent || (p.energy < survival1.exhausted && need < survival1.critical)) return { proposal: "rest", goal: "rest" };
+  // Knowing no drinking place yet, it starts looking for water earlier.
+  const thirsty = p.thirst >= (view.water.length ? survival1.needThreshold : navLimits.scout);
+  const hungry = p.hunger >= survival1.needThreshold;
+  if (!thirsty && !hungry) {
+    calm();
+    if (base === "consume") {
+      const near = o.vision.some((f) => !isWater(f) && f.angularSize >= plantReach && cueValue(memory, cueOf(f.hue)) >= 0.3);
+      return { proposal: near ? "harvest" : "left", goal: "none" };
+    }
+    if (base === "drink") return { proposal: o.vision.some((f) => isWater(f) && f.angularSize >= waterReach) ? "drink" : "left", goal: "none" };
+    return { proposal: base, goal: "none" };
+  }
+  m.pursuit = Math.min(1e6, m.pursuit + 1);
+  const blocked = o.touch.includes("blocked");
+  let target: number | null = null;
+  let hint: number | undefined;
+  let goal: Goal;
+  if (hungry && (!thirsty || p.hunger >= p.thirst)) {
+    goal = "food";
+    const f = o.vision
+      .filter((x) => !isWater(x) && (instinct ? cueOf(x.hue) === cueOf(cues.ripe) : cueValue(memory, cueOf(x.hue)) >= 0.3))
+      .sort(nearest)[0];
+    if (f && f.angularSize >= plantReach) return { proposal: "harvest", goal };
+    const known = view.food.find((x) => x.distanceBand > 0);
+    target = f ? f.bearing : known ? known.bearing : null;
+  } else {
+    goal = "water";
+    const water = o.vision.filter(isWater).sort(nearest)[0];
+    if (water && water.angularSize >= waterReach) return { proposal: "drink", goal };
+    const known = view.water.find((x) => x.distanceBand > 0);
+    if (water) target = hint = water.bearing;
+    else if (known) target = known.bearing;
+    // A sound that has led it into dead ends again and again is not
+    // followed any more: it explores until it finds or remembers water.
+    else if (o.hearing[0] && m.loops < navLimits.deaf) target = o.hearing[0].bearing;
+  }
+  const nav = navigate(m, view, target, blocked, hint);
+  return { proposal: nav.proposal, goal, nav };
 }

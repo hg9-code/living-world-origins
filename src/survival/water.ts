@@ -118,10 +118,29 @@ export function shoreline(w: ModelWorld, cell: number, reach = 1): DrinkPoint[] 
   return out;
 }
 
+/** Largest distance (m) from a cell's centre to its corners. */
+const circum = new Map<string, number>();
+export function circumradius(w: ModelWorld, cell: number) {
+  const k = w.radius + ":" + cell;
+  let r = circum.get(k);
+  if (r === undefined) {
+    const c = point(cell);
+    r = Math.max(...[[-0.5, -0.5], [0.5, -0.5], [-0.5, 0.5], [0.5, 0.5]].map(([dx, dy]) => w.distance(c, point(cell, dx, dy))));
+    if (circum.size > 65536) circum.clear();
+    circum.set(k, r);
+  }
+  return r;
+}
 /** Terrain cells whose area can hold a point within `metres` of `v` (fixed order). */
+const around = new Map<string, number[]>();
 export function cellsAround(w: ModelWorld, v: V, metres: number) {
   const r = Math.ceil(metres / cellMetres(w)) + 1;
   const centre = locate(v);
+  // The cells depend only on the centre cell and the ring count: cached
+  // (S2R; the same list in the same order).
+  const k = w.radius + ":" + centre + ":" + r;
+  const hit = around.get(k);
+  if (hit) return hit;
   const seen = new Set<number>();
   const out: number[] = [];
   for (let dy = -r; dy <= r; dy++)
@@ -132,6 +151,8 @@ export function cellsAround(w: ModelWorld, v: V, metres: number) {
         out.push(n);
       }
     }
+  if (around.size > 8192) around.clear();
+  around.set(k, out);
   return out;
 }
 
@@ -154,8 +175,12 @@ export function drinkNear(w: ModelWorld, v: V, metres: number, salt = false): (D
     // Fresh-only queries skip cells with no river or lake within two cells
     // (their banks can only be salt): the same points (checked against the
     // unfiltered query on 2000 land points), without sampling sea shores.
+    // Cells that cannot hold a point within `r` are skipped (S2R): every
+    // bank lies inside its cell and its water within 1 m of the bank, so a
+    // cell whose farthest corner plus 1 m is beyond `r` contributes nothing.
     for (const n of cellsAround(w, centre, r))
-      if (salt || freshCell(w, n)) for (const p of shoreline(w, n)) if (w.distance(centre, p.water) <= r) list.push(p);
+      if ((salt || freshCell(w, n)) && w.distance(centre, point(n)) - circumradius(w, n) - 1.05 <= r)
+        for (const p of shoreline(w, n)) if (w.distance(centre, p.water) <= r) list.push(p);
     if (near.size > 8192) near.clear();
     near.set(k, list);
   }
@@ -175,15 +200,24 @@ export function drinkNear(w: ModelWorld, v: V, metres: number, salt = false): (D
  * bank samples. A heard point is a direction to walk, not a drinking
  * point: drinking always needs a bank from `drinkNear`/`drinkHere`.
  */
+const heard = new Map<string, { cell: number; at: V }[]>();
 export function heardWater(w: ModelWorld, v: V, metres: number): { cell: number; at: V; metres: number }[] {
   const atlas = geography(w.seed, w.model.geography).atlas;
   if (!atlas) return [];
+  // River and lake cells around the centre cell, cached (S2R): a query is
+  // a distance filter of the cached list (same result, same order).
+  const k = keyOf(w) + ":" + locate(v) + ":" + metres;
+  let list = heard.get(k);
+  if (!list) {
+    list = [];
+    for (const n of cellsAround(w, v, metres)) if (atlas.hydro[n] & (HYDRO.river | HYDRO.lake)) list.push({ cell: n, at: point(n) });
+    if (heard.size > 8192) heard.clear();
+    heard.set(k, list);
+  }
   const out: { cell: number; at: V; metres: number }[] = [];
-  for (const n of cellsAround(w, v, metres)) {
-    if (!(atlas.hydro[n] & (HYDRO.river | HYDRO.lake))) continue;
-    const at = point(n);
-    const m = w.distance(v, at);
-    if (m <= metres) out.push({ cell: n, at, metres: m });
+  for (const c of list) {
+    const m = w.distance(v, c.at);
+    if (m <= metres) out.push({ cell: c.cell, at: c.at, metres: m });
   }
   return out.sort((a, b) => a.metres - b.metres || a.cell - b.cell);
 }
@@ -214,8 +248,14 @@ export function canDrink(w: ModelWorld, at: V, p: DrinkPoint, reach: number, sal
  * same water, depth and current test); the body must not stand in deep
  * water. Deterministic (fixed directions from the local tangent frame).
  */
+/** Test hook: disable the fresh-cell prefilter of `drinkHere` (exactness checks only). */
+let freshFilter = true;
+export const setFreshFilter = (on: boolean) => void (freshFilter = on);
 export function drinkHere(w: ModelWorld, at: V, reach: number, salt = false): (DrinkPoint & { metres: number }) | undefined {
   const A = authority(w);
+  // Fresh water lies only in or near cells with a river or lake within two
+  // cells (S2R: same result as sampling, checked on bank neighbourhoods).
+  if (!salt && freshFilter && !freshCell(w, locate(at))) return undefined;
   if (A.depth(at) > walker.wade) return undefined;
   const base = tangent(at, Math.abs(at[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0]);
   const side = cross(at, base);

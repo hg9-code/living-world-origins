@@ -125,6 +125,15 @@ Since then, the performance and LOD work has added:
 - Phase 12A-S2 ([report](PHASE_12A_S2_REPORT.md)): natural8 with `survival-1`, `forage-1`, `fauna-diet-1`.
   - What it adds: food sources are the visible edible plants; harvest, carry, eat and drink are validated by the authority; drinking uses fresh terrain water; animals have diets, grazing biomass and bird feeding; transported food is edible; natural7 ⇄ natural8 migration; bare bushes are drawn without fruit.
   - Open: NPC survival under natural8 is partial: 4 of 11 actors alive after 2400 ticks, the others dead of thirst, all of continent C (fresh water 50–52 m away). The scripted touch-and-hearing forager cannot plan around steep banks. The cold first tick (2.3 s) is close to the 2.2 s host lease. No real-device GPU test.
+- Phase 12A-S2R ([report](PHASE_12A_S2R_REPORT.md)): natural9 with `forage-2`. Status: **partial**.
+  - What it adds: private spatial memory from the actor's own experience; loop detection and recovery; remembered water before heard water; exact query caches; `engine.warm`, used by the Dedicated Host before its first tick and on standby installs; natural8 ⇄ natural9 migration.
+  - Results: 20/33 alive against 16/33 on natural8 (seeds 73, 11, 5); continent C 3/9 against 1/9.
+  - Open:
+    - seed 73 continent C still dies (the actors end in pockets where the host-truth probe finds no route);
+    - two per-actor regressions against natural8;
+    - the cold first tick without a warm-up is still 1.8–2.6 s;
+    - software GL evidence only.
+  - OPT.5 and 12A.2 are not started.
   - Not started: OPT.5, Phase 12A.2.
 
 R = 128 is the primary candidate scale for new worlds and R = 512 stays experimental. Existing worlds change only through an explicit migration.

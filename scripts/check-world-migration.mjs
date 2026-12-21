@@ -33,8 +33,8 @@ const results = [];
 // Target preset: natural2 (OPT.4, default) or natural3 (OPT.4R), e.g.
 //   node scripts/check-world-migration.mjs natural3
 const target = process.argv[2] ?? "natural2";
-if (!["natural2", "natural3", "natural4", "natural5", "natural6", "natural7", "natural8"].includes(target)) throw new Error("target must be natural2, natural3, natural4, natural5, natural6, natural7 or natural8");
-const founders5 = target === "natural5" || target === "natural6" || target === "natural7" || target === "natural8";
+if (!["natural2", "natural3", "natural4", "natural5", "natural6", "natural7", "natural8", "natural9"].includes(target)) throw new Error("target must be natural2, natural3, natural4, natural5, natural6, natural7, natural8 or natural9");
+const founders5 = ["natural5", "natural6", "natural7", "natural8", "natural9"].includes(target);
 const founder = (id) => /^Kin-[ABC][1-3]$/.test(id);
 const pass = (n, name, detail = "") => {
   results.push({ n, name, result: "PASS", detail });
@@ -79,7 +79,7 @@ assert.equal(readFileSync(summary.backup, "utf8"), raw, "backup equals source");
 assert.equal((statSync(summary.backup).mode & 0o777).toString(8), "600");
 const migrated = await sim.restore(JSON.parse(readFileSync(out, "utf8")));
 assert.deepEqual(migrated.world, models[target]);
-if (["natural3", "natural4", "natural5", "natural6", "natural7", "natural8"].includes(target))
+if (["natural3", "natural4", "natural5", "natural6", "natural7", "natural8", "natural9"].includes(target))
   assert.deepEqual(migrated.continents.map((c) => c.id), ["CONTINENT_A", "CONTINENT_B", "CONTINENT_C"]);
 if (target === "natural4" || founders5) assert.ok(migrated.fauna && migrated.regions.some((r) => r.wildlife.length), target + " wildlife founders");
 assert.ok(migrated.regions.every((r) => r.radius === 128));
@@ -344,6 +344,55 @@ if (target === "natural8") {
   assert.equal(readFileSync(fu, "utf8"), rawU, "source untouched");
   assert.ok(!existsSync(join(root, "n8-used-to-n7.json")));
   pass("16", "natural7 ⇄ natural8 (CLI)", `${minds(p7).length} NPCs kept with vitals, memory and minds; fresh natural8 back to natural7; used world refused: ${refused.stderr.split("\n")[0].slice(0, 140)}`);
+}
+
+// S2R: natural8 ⇄ natural9 through the CLI. A natural8 world after 60
+// ticks (harvests, carries, learned cues) goes up: only an empty spatial
+// memory is added (vitals, minds, carries, cues, food and wildlife
+// unchanged). A fresh natural9 world goes back down; a natural9 world with
+// remembered places or walked ground is refused going down (source
+// untouched).
+if (target === "natural9") {
+  assert.ok(migrated.survival, "survival record added to the legacy world");
+  assert.equal(migrated.survival.forage, "forage-2");
+  let w8 = await sim.create("11111111-2222-4333-8444-555555555555", 73, false, { model: models.natural8, radius: 128 });
+  for (let i = 0; i < 60; i++) w8 = await sim.advance(w8);
+  const f8 = join(root, "n8.json");
+  writeFileSync(f8, JSON.stringify(w8), { mode: 0o600 });
+  const up = migrate("--import", f8, "--out", join(root, "n8-to-n9.json"), "--model", "natural9");
+  assert.equal(up.status, 0, up.stderr);
+  const n9 = await sim.restore(JSON.parse(readFileSync(join(root, "n8-to-n9.json"), "utf8")));
+  const p8 = await sim.restore(w8);
+  const kept = (p) => p.regions.flatMap((r) => r.actors.map(({ id, vitals, memory, brain, up, carry, forage }) => ({ id, vitals, memory, brain, up, carry, cues: forage.cues, water: forage.water, food: forage.food })));
+  assert.deepEqual(kept(n9), kept(p8), "identity, vitals, minds, carries and foraging memory kept");
+  assert.ok(n9.regions.every((r) => r.actors.every((a) => a.forage.map && a.forage.map.places.length === 0 && a.forage.map.tiles.length === 0)));
+  // Every fauna migration re-seats animal altitudes on the ground (< 1 mm here).
+  const noAlt = (p) => p.regions.map((r) => [r.food, r.biomass, r.wildlife.map(({ alt: _a, ...x }) => x)]);
+  assert.deepEqual(noAlt(n9), noAlt(p8), "food, biomass and wildlife unchanged");
+  const alts = (p) => p.regions.flatMap((r) => r.wildlife.map((x) => x.alt));
+  assert.ok(alts(n9).every((a, i) => Math.abs(a - alts(p8)[i]) < 1e-3), "animal re-seat < 1 mm");
+  assert.equal(n9.survival.forage, "forage-2");
+  // Fresh natural9 → natural8: allowed (nothing remembered).
+  const fresh = await sim.create("11111111-2222-4333-8444-555555555555", 73, false, { model: models.natural9, radius: 128 });
+  const f9 = join(root, "n9-fresh.json");
+  writeFileSync(f9, JSON.stringify(fresh), { mode: 0o600 });
+  const down = migrate("--import", f9, "--out", join(root, "n9-to-n8.json"), "--model", "natural8");
+  assert.equal(down.status, 0, down.stderr);
+  const back = await sim.restore(JSON.parse(readFileSync(join(root, "n9-to-n8.json"), "utf8")));
+  assert.equal(back.survival.forage, "forage-1");
+  assert.ok(back.regions.every((r) => r.actors.every((a) => a.forage.map === undefined)));
+  // natural9 with spatial memory → natural8: refused, source untouched.
+  let used = fresh;
+  for (let i = 0; i < 60; i++) used = await sim.advance(used);
+  const fu = join(root, "n9-used.json");
+  const rawU = JSON.stringify(used);
+  writeFileSync(fu, rawU, { mode: 0o600 });
+  const refused = migrate("--import", fu, "--out", join(root, "n9-used-to-n8.json"), "--model", "natural8");
+  assert.notEqual(refused.status, 0);
+  assert.match(refused.stderr, /Cannot drop forage-2/);
+  assert.equal(readFileSync(fu, "utf8"), rawU, "source untouched");
+  assert.ok(!existsSync(join(root, "n9-used-to-n8.json")));
+  pass("17", "natural8 ⇄ natural9 (CLI)", `${kept(p8).length} NPCs kept with vitals, minds, carries and cues; fresh natural9 back to natural8; used world refused: ${refused.stderr.split("\n")[0].slice(0, 140)}`);
 }
 
 // Adoption: a fresh host imports the migrated checkpoint (fork --import).

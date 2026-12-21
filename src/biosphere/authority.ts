@@ -172,6 +172,17 @@ export const natural8Model: WorldModel = Object.freeze({
   forage: "forage-1",
   diet: "fauna-diet-1",
 });
+/**
+ * Phase 12A-S2R, the successor of natural8: every natural8 rule unchanged
+ * except forage-2 (private cognitive spatial memory of places it used and
+ * where it got stuck, obstacle-loop detection and recovery, experience-
+ * based water and food navigation; still no map, no hidden locations and
+ * no routes). natural8 worlds change only by explicit migration.
+ */
+export const natural9Model: WorldModel = Object.freeze({
+  ...natural8Model,
+  forage: "forage-2",
+});
 export const models = {
   legacy: legacyModel,
   compatible: compatibleModel,
@@ -183,16 +194,18 @@ export const models = {
   natural6: natural6Model,
   natural7: natural7Model,
   natural8: natural8Model,
+  natural9: natural9Model,
 };
 
 export function validModel(m: unknown): m is WorldModel {
   if (!m || typeof m !== "object") return false;
   const o = m as Record<string, unknown>;
-  // survival-1 / forage-1 / fauna-diet-1 exist only as natural8 (S2).
+  // survival-1 / fauna-diet-1 exist only as natural8 (forage-1, S2) and
+  // natural9 (forage-2, S2R).
   if ("survival" in o || "forage" in o || "diet" in o)
     return (
       Object.keys(o).sort().join() === "cargo,collision,diet,ecosystem,fauna,forage,geography,population,species,survival,terrain,transport" &&
-      sameModel(o as WorldModel, natural8Model)
+      (sameModel(o as WorldModel, natural8Model) || sameModel(o as WorldModel, natural9Model))
     );
   // vessels-1 / cargo-1 exist only as natural6 (M2), vessels-2 only as natural7 (M2R).
   if ("transport" in o || "cargo" in o)

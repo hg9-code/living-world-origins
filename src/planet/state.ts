@@ -51,6 +51,7 @@ import {
   type SurvivalRecord,
 } from '../survival/record';
 import { emptyMemory } from '../survival/forage';
+import type { ForageRule } from '../survival/rules';
 
 export function check(ok: unknown): asserts ok {
   if (!ok) throw Error('Invalid or stale region transition');
@@ -193,7 +194,7 @@ export function validateRegion(
           (a.brain ? ' brain' : '') +
           (model.survival ? ' carry forage' : ''),
       ) &&
-        (!model.survival || validSurvivor(a)) &&
+        (!model.survival || validSurvivor(a, model.forage)) &&
         !ids.has(a.id) &&
         (region(a.up) === r.id ||
           (departures && neighbours(r.id).includes(region(a.up)))),
@@ -338,13 +339,13 @@ export function addTransport(p: Planet) {
  * memories, wildlife hunger and thirst, and the survival record. Vitals,
  * ids and minds are untouched.
  */
-export function addSurvival(p: Planet) {
+export function addSurvival(p: Planet, forage: ForageRule = "forage-1") {
   for (const r of p.regions) {
     r.food = [];
     r.biomass = [];
     for (const a of r.actors) {
       a.carry = [];
-      a.forage = emptyMemory();
+      a.forage = emptyMemory(forage === "forage-2");
     }
     for (const x of r.wildlife ?? []) {
       x.hunger = 0.2;
@@ -353,7 +354,7 @@ export function addSurvival(p: Planet) {
   }
   for (const v of p.regions.flatMap((r) => r.vessels ?? []))
     for (const x of v.animals) if (x.wild) Object.assign(x.wild, { hunger: 0.2, thirst: 0.2 });
-  p.survival = emptySurvival();
+  p.survival = emptySurvival(forage);
 }
 /**
  * Continental populations a natural4 world must carry: spawn regions from
@@ -404,7 +405,7 @@ export function validateWorld(p: Planet) {
         (shipping ? ' transport' : '') +
         (grounded ? ' survival' : ''),
     ) &&
-      (!grounded || validRecord(p.survival!)) &&
+      (!grounded || validRecord(p.survival!, (p.world as WorldModel).forage)) &&
       (p.version === 1 || (p.version === 2 && validModel(p.world))) &&
       (p.version === 1 ||
         Object.values(scales).includes(

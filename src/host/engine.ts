@@ -19,6 +19,10 @@ import { fenceSurvival, settle } from '../survival/record';
 import { emptyMemory } from '../survival/forage';
 import { wildlifeTurnover } from '../biosphere/wildlife';
 import { worldOf } from '../biosphere/authority';
+import { perceiveFood } from '../survival/step';
+import { drinkNear } from '../survival/water';
+import { faunaDiet1 } from '../survival/rules';
+import { wildlifeConfig } from '../biosphere/wildlife';
 import { region as faceOf } from '../planet/geometry';
 import {
   applyCommand,
@@ -115,7 +119,7 @@ export async function engine(checkpoint: string, options: { planner?: PlanExecut
       if (world.model?.fauna) addWildlife(p);
       if (world.model?.transport) addTransport(p);
       upgradeMinds(p);
-      if (world.model?.survival) addSurvival(p);
+      if (world.model?.survival) addSurvival(p, world.model.forage);
       if (ecology) {
         p.life = initialize(p.regions);
         for (const r of p.regions)
@@ -179,7 +183,7 @@ export async function engine(checkpoint: string, options: { planner?: PlanExecut
           for (const a of r.actors) {
             // Ecology births (deer) join with an empty carry and memory.
             a.carry ??= [];
-            a.forage ??= emptyMemory();
+            a.forage ??= emptyMemory(planetModel(p).forage === 'forage-2');
           }
       if (p.fauna) wildlifeTurnover(p.regions, p.fauna);
       if (p.transport) {
@@ -265,5 +269,35 @@ export async function engine(checkpoint: string, options: { planner?: PlanExecut
       return { snapshot, result };
     },
     restore: (s: Snapshot) => snapshots.restore(s),
+    /**
+     * Fill this process's query caches for the next tick of a checkpoint
+     * without stepping it (S2R cold start): restore and validate, then the
+     * same read-only sense queries the next tick makes (edible flora and
+     * drinking places in sight, water within hearing, animal drinking
+     * places). No state, planner request or outcome is touched, and the
+     * caches never change results (exactness tests, pinned digests), so a
+     * warmed and a cold process seal identical ticks. The Dedicated Host
+     * calls it before its first tick and before a standby proposes one.
+     */
+    async warm(s: Snapshot) {
+      const t = performance.now();
+      const p = await snapshots.restore(s);
+      const model = planetModel(p);
+      if (p.version === 2 && model.survival)
+        for (const r of p.regions) {
+          const w = worldOf(r.radius, r.seed, model);
+          for (const a of r.actors) if (a.vitals.health > 0) perceiveFood(w, r, a);
+          // Animals look for water only when thirsty (tryDrink, stepWild,
+          // dietLanding: birds within 30 m).
+          for (const x of r.wildlife ?? []) {
+            if ((x.thirst ?? 0) < faunaDiet1.need) continue;
+            const bird = x.species === 'finch' || x.species === 'chough' || x.species === 'gull';
+            const range = wildlifeConfig.perception[x.species];
+            drinkNear(w, x.up, faunaDiet1.reach, x.species === 'gull');
+            drinkNear(w, x.up, bird ? Math.min(30, range) : range, x.species === 'gull');
+          }
+        }
+      return performance.now() - t;
+    },
   };
 }

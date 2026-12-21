@@ -55,12 +55,13 @@ export function survivalReward(a: SurvivalObservation, b: SurvivalObservation, o
  */
 export type SurvivalEpisode = Readonly<{
   format: "survival-episode-1";
-  world: "natural8";
+  /** natural8 (forage-1) or natural9 (forage-2, S2R); the same reward table. */
+  world: "natural8" | "natural9";
   seed: number;
   radius: number;
   actor: string;
   ticks: number;
   rewards: typeof survivalRewardRules[number];
 }>;
-export const survivalEpisode = (actor: string, ticks: number, seed = 73, radius = 128): SurvivalEpisode =>
-  Object.freeze({ format: "survival-episode-1", world: "natural8", seed, radius, actor, ticks, rewards: "survival-reward-1" });
+export const survivalEpisode = (actor: string, ticks: number, seed = 73, radius = 128, world: SurvivalEpisode["world"] = "natural8"): SurvivalEpisode =>
+  Object.freeze({ format: "survival-episode-1", world, seed, radius, actor, ticks, rewards: "survival-reward-1" });

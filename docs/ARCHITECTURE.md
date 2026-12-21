@@ -113,16 +113,18 @@ Version 1 checkpoints keep the legacy rules: fixture cells with cell-only collis
 
 Migration is explicit and reported (`npm run world:migrate`), and a radius is chosen per world from fixed presets. See [authority migration](PHASE_12A1R2_AUTHORITY_MIGRATION.md).
 
-#### Survival rules (natural8, Phase 12A-S2)
+#### Survival rules (natural8, Phase 12A-S2; natural9, Phase 12A-S2R)
 
-`natural8` adds three keys: `survival` (`survival-1`), `forage` (`forage-1`) and `diet` (`fauna-diet-1`). They exist only together and only on natural8; `validModel` refuses any other mix.
+`natural8` adds three keys: `survival` (`survival-1`), `forage` (`forage-1`) and `diet` (`fauna-diet-1`). They exist only together. `validModel` accepts them only as natural8, or as natural9 (`forage-2`), and refuses any other mix.
+
+`natural9` replaces forage-1 by `forage-2`: each actor's foraging memory gains a private, bounded `CognitiveMap` (remembered drinking, harvest and stuck places, walked 4 m tiles, its own recent trail, wall-following and escape state). The decision reads it only as bearings and distance bands (`NavView`); nothing of it comes from the world, and it is never shared.
 
 - Food is the edible flora: sources are keyed by placement id, and only depletion deltas are stored (`Region.food`).
 - Grazing uses per-cell biomass deltas (`Region.biomass`).
 - NPCs carry food in `Actor.carry` and keep a foraging memory in `Actor.forage`. Animals carry `hunger` and `thirst`. The planet keeps one `survival` record.
 - The abstract S1 patches still exist in the checkpoint but are not used for food or water on natural8.
 
-See [FOOD_SURVIVAL_ARCHITECTURE.md](FOOD_SURVIVAL_ARCHITECTURE.md) for the tick order, fences and migration.
+See [FOOD_SURVIVAL_ARCHITECTURE.md](FOOD_SURVIVAL_ARCHITECTURE.md) for the tick order, fences, migration and the cold-start cache warm-up (`engine.warm`).
 
 #### Resource sites and natural geography (OPT.4)
 
