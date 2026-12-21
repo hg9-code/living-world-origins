@@ -4,6 +4,12 @@
 
 Phase 10 passed local host checks. Physical LAN deployment remains unverified.
 
+## Phase 12A-S2R.1 · Safe habitats and finite emergency reserves (natural10, natural11)
+
+`natural10` starts founders and animals only where a real walking path leads to plant food and fresh water. It refuses worlds without such a place and never moves a living NPC. `natural11` also gives every NPC and animal one finite emergency reserve: a plant ration, a water skin and energy for humans, physiological reserves for animals. It is used only in a crisis and never refills. NPCs still find food and water from their own senses and memory.
+
+Status: **partial**. 22 of 33 actors survive 2400 ticks on natural10 and natural11, against 20 of 33 on natural9. Reserves delay deaths but do not change the total. Start a host with `npm run sim:host -- start --world natural11 --radius 128`. [Report](docs/PHASE_12A_S2R1_REPORT.md)
+
 ## Phase 12A-S2R · Survival navigation and cognitive memory (natural9)
 
 `natural9` is natural8 with `forage-2`. Each NPC keeps a private, bounded spatial memory built from its own body: where it drank, harvested and got stuck, and which ground it has walked. It notices when it is going round in circles and recovers: it switches wall side, escapes towards unwalked ground or along visible water, and prefers remembered water over misleading sound. The decision sees only bearings and distance bands.

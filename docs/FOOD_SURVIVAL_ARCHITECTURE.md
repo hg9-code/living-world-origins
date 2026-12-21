@@ -1,4 +1,4 @@
-# Food and survival architecture (Phase 12A-S2 natural8, Phase 12A-S2R natural9)
+# Food and survival architecture (Phase 12A-S2 natural8, Phase 12A-S2R natural9, Phase 12A-S2R.1 natural10/11)
 
 natural8 is natural7 plus three new rule ids:
 
@@ -9,6 +9,8 @@ natural8 is natural7 plus three new rule ids:
 | `diet` | `fauna-diet-1` | Animal hunger, thirst, food pools, grazing, bird feeding, starvation and dehydration |
 
 **natural9** (Phase 12A-S2R) is natural8 with `forage` = `forage-2`: private spatial memory, obstacle-loop detection and recovery, and experience-based water navigation ([observations](SURVIVAL_OBSERVATIONS.md#forage-2-private-spatial-memory-and-loop-recovery-natural9-phase-12a-s2r), [report](PHASE_12A_S2R_REPORT.md)). `survival-1` and `fauna-diet-1` are the same ids and tables. natural8 keeps forage-1; its trajectory after the S2R changes is pinned by digest (`tests/s2r-survival.test.ts`).
+
+**natural10** (Phase 12A-S2R.1) is natural9 with `habitat` = `habitat-1`: founders, shared-region NPCs and animals start at host-validated safe habitats ([design](SAFE_HABITAT_INITIALISATION.md)). **natural11** adds `reserve` = `reserve-1`: finite emergency reserves, used only in a critical state and never refilled ([design](EMERGENCY_SURVIVAL_RESERVES.md)). Survival rules, forage-2 and diets are the same ids.
 
 natural5, natural6 and natural7 keep their exact behaviour. With the same script, their state digests after 100–150 ticks equal those on `main` before S2: `docs/performance/s2/legacy-digests.json`, checked by `tests/s2-survival.test.ts`. The legacy constants (`hungerRate` 0.002, `thirstRate` 0.003, patch relief 0.6) are kept in `legacySurvival` for reference only.
 
@@ -91,6 +93,7 @@ Conservation (`src/transport/check.ts`) counts stores, holds and carries. Units 
 - **natural8 → natural7** is refused when any food was harvested or grazed, any food is carried, or any foraging memory was learned. Otherwise it strips the survival fields exactly.
 - **natural8 → natural9** adds an empty `CognitiveMap` to every actor's foraging memory and sets the record's forage id; nothing else changes (vitals, minds, carries, cues, food, biomass and wildlife are kept).
 - **natural9 → natural8** is refused when any actor remembers a place, a walked tile or a trail ("Cannot drop forage-2: spatial memory of …"). Otherwise the maps are removed exactly.
+- **natural9 → natural10** changes only the rule id: habitat-1 applies at creation, so nobody is moved. **→ natural11** grants each actor and animal one reserve (a humanoid's trimmed to its free carry capacity). **natural11 → natural10** is refused once any reserve is below its profile; same-rule migrations are refused (`check-world-migration.mjs natural11`, block 18).
 - `npm run world:migrate` keeps its backup, report, refusal-to-overwrite and verified-restore behaviour. `node scripts/check-world-migration.mjs natural8` and `… natural9` exercise it through the CLI.
 
 ## Query caches and cold start (S2R)

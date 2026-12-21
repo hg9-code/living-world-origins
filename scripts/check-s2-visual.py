@@ -15,6 +15,9 @@ remembered drinking place, the natural8 comparison and the unresolved
 continent C case) use the same script with their own checkpoints:
   node scripts/s2r-scenarios.mjs s2r-evidence/checkpoints
   WORLD=natural9 SCREENSHOT_DIR=s2r-evidence python scripts/check-s2-visual.py
+Phase 12A-S2R.1 views (natural11 safe habitats and reserves):
+  node scripts/s2r1-scenarios.mjs s2r1-evidence/checkpoints
+  WORLD=natural11 SCREENSHOT_DIR=s2r1-evidence python scripts/check-s2-visual.py
 (each checkpoint carries its own rules; WORLD only picks the start page).
 Requires Python Playwright with Chromium.
 """
@@ -80,13 +83,22 @@ SHOTS = {
     "r05-natural8-same-tick": (4.0, 2.4, 150),
     "r06-natural8-120-later": (4.0, 2.4, 150),
     "r07-continent-C-unresolved": (3.5, 2.6, 300),
+    # Phase 12A-S2R.1 (natural11: safe habitats and finite reserves)
+    "h01-founders-A": (5.0, 2.6, 150),
+    "h02-founders-B": (5.0, 2.6, 150),
+    "h03-founders-C": (5.0, 2.6, 150),
+    "h04-shared-region": (5.0, 2.6, 150),
+    "h05-first-natural-drink": (3.6, 2.0, 150),
+    "h06-reserve-use": (3.6, 2.2, 150),
+    "h07-animal-spawn": (3.0, 1.6, 60),
 }
 
 # Views whose camera is placed with clearNear (subjects among rocks or trees).
 CLEAR = {"v01-npc-sees-bush", "v02-npc-approaches", "v03-npc-harvests", "v10-bird-feeds",
          "v14-continent-A-food", "v15-continent-B-food", "v16-continent-C-food",
          "r01-loop-detected", "r02-recovering", "r03-water-after-loop",
-         "r05-natural8-same-tick", "r06-natural8-120-later"}
+         "r05-natural8-same-tick", "r06-natural8-120-later",
+         "h01-founders-A", "h02-founders-B", "h03-founders-C", "h04-shared-region", "h05-first-natural-drink", "h06-reserve-use"}
 metrics = {"quality": quality, "views": {}}
 with sync_playwright() as runtime:
     browser = runtime.chromium.launch(

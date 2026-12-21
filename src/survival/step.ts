@@ -32,6 +32,7 @@ import { drinkHere, drinkNear, canDrink, heardWater } from "./water";
 import { addCarry, carryKg, foodUnits, mealOf, refuseCarry, removeCarry } from "./inventory";
 import { band, cueOf, cues, forage, forage2, observe, remember, type ForageMemory, type Proposal } from "./forage";
 import { navLimits, placeKind, tileOf, type CognitiveMap, type NavView, type Place } from "./navigate";
+import { profileKind, reserveKg, useReserve } from "./reserve";
 
 /** Survival state an actor carries in a survival-1 world. */
 export type Survivor = Actor & { carry: CargoEntry[]; forage: ForageMemory };
@@ -153,7 +154,7 @@ export function resolve(ctx: StepContext, a: Survivor, proposal: Proposal, seen:
       return refused(l, a, "harvest", "plant in another region", tick);
     }
     if (!grazer) {
-      const why = refuseCarry(a.carry, target.s.item, survival1.harvestUnits);
+      const why = refuseCarry(a.carry, target.s.item, survival1.harvestUnits, reserveKg(a.reserve, profileKind(a)));
       if (why) return refused(l, a, "harvest", why, tick);
     }
     const got = take(r.food!, target.s, survival1.harvestUnits, tick);
@@ -304,6 +305,20 @@ export function validateMove(w: ModelWorld, a: Actor, proposed: number, ctx?: St
 /** One survival-1 tick of a non-held actor (any policy). Returns the distance walked. */
 export function stepActor(ctx: StepContext, a: Survivor): number {
   const { w, r, config } = ctx;
+  // reserve-1 (natural11): in a critical state the actor uses its own
+  // finite reserve (plant ration, water skin, body energy), only as much as
+  // brings the need back just past its threshold; it never refills.
+  if (a.reserve && a.vitals.health > 0) {
+    const u = useReserve(a.reserve, a.vitals);
+    if (u.used.length) {
+      a.reserve = u.reserve;
+      a.vitals = { ...a.vitals, hunger: u.hunger, thirst: u.thirst, energy: u.energy };
+      for (const e of u.used) {
+        count(ctx.ledger, "reserve-" + e.need);
+        event(ctx.ledger, { tick: r.tick, kind: "reserve", entity: a.id, target: e.need, detail: e.amount.toFixed(4) });
+      }
+    }
+  }
   const seen = perceiveFood(w, r, a);
   const local: World = {
     tick: r.tick - 1,

@@ -19,12 +19,13 @@ export const carryKg = (carry: readonly CargoEntry[]) => round(carry.reduce((n, 
 export const foodUnits = (carry: readonly CargoEntry[]) => carry.reduce((n, e) => n + (isEdible(e.type) ? e.qty : 0), 0);
 
 /** Why `qty` units of `type` cannot join this carry (empty string: they can). */
-export function refuseCarry(carry: readonly CargoEntry[], type: string, qty: number): string {
+export function refuseCarry(carry: readonly CargoEntry[], type: string, qty: number, reserveKg = 0): string {
   if (!(type in cargoCatalog.items)) return "unknown item " + type;
   if (!isEdible(type)) return "only plant food is carried";
   if (!Number.isSafeInteger(qty) || qty <= 0) return "invalid quantity";
   const kg = qty * cargoCatalog.items[type].kg;
-  if (carryKg(carry) + kg > survival1.carryKg + 1e-9) return `carry limit ${survival1.carryKg} kg`;
+  // reserve-1: the carried emergency ration and water skin count too.
+  if (carryKg(carry) + reserveKg + kg > survival1.carryKg + 1e-9) return `carry limit ${survival1.carryKg} kg`;
   if (!carry.some((e) => e.type === type) && carry.length >= maxEntries) return "too many carried items";
   return "";
 }

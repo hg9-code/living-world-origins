@@ -133,6 +133,18 @@ Since then, the performance and LOD work has added:
     - two per-actor regressions against natural8;
     - the cold first tick without a warm-up is still 1.8–2.6 s;
     - software GL evidence only.
+- Phase 12A-S2R.1 ([report](PHASE_12A_S2R1_REPORT.md)): natural10 (`habitat-1`) and natural11 (+ `reserve-1`). Status: **partial**.
+  - What it adds:
+    - safe initial habitats on A, B and C (A* paths ≤ 20 m to food and ≤ 25 m to water) and for animals;
+    - structured refusal when no safe habitat exists;
+    - finite species reserves that are never refilled and are fenced by the authority;
+    - natural9 → natural10 → natural11 migration.
+  - Results: 22/33 alive on both, against 20/33 on natural9.
+  - Open:
+    - NPCs still fail to reach water 3–25 m away in some cases;
+    - cold creation takes 13–19 s;
+    - R512 refused for seed 73;
+    - no policy training.
   - OPT.5 and 12A.2 are not started.
   - Not started: OPT.5, Phase 12A.2.
 

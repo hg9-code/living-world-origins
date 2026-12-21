@@ -117,6 +117,8 @@ Migration is explicit and reported (`npm run world:migrate`), and a radius is ch
 
 `natural8` adds three keys: `survival` (`survival-1`), `forage` (`forage-1`) and `diet` (`fauna-diet-1`). They exist only together. `validModel` accepts them only as natural8, or as natural9 (`forage-2`), and refuses any other mix.
 
+`natural10` adds `habitat: "habitat-1"` (host-side safe initial habitats, [design](SAFE_HABITAT_INITIALISATION.md)); `natural11` adds `reserve: "reserve-1"` (finite emergency reserves on `Actor.reserve` and `Wild.reserve`, fenced against refills, [design](EMERGENCY_SURVIVAL_RESERVES.md)). `validModel` accepts these keys only as exactly natural10 or natural11.
+
 `natural9` replaces forage-1 by `forage-2`: each actor's foraging memory gains a private, bounded `CognitiveMap` (remembered drinking, harvest and stuck places, walked 4 m tiles, its own recent trail, wall-following and escape state). The decision reads it only as bearings and distance bands (`NavView`); nothing of it comes from the world, and it is never shared.
 
 - Food is the edible flora: sources are keyed by placement id, and only depletion deltas are stored (`Region.food`).

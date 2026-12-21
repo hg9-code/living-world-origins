@@ -278,9 +278,9 @@ const unreachable = new Map<string, true>();
  * `authority.blocked` (walker limits, trunks, rocks, logs). At most
  * `budget` expanded nodes; failures are cached by start cell and goal.
  */
-export function reach(w: ModelWorld, from: V, to: V, goalMetres = 0.6, budget = 2000) {
+export function reach(w: ModelWorld, from: V, to: V, goalMetres = 0.6, budget = 2000, maxMetres = Infinity) {
   const t0 = performance.now();
-  const key = keyOf(w) + ":" + locate(from) + ":" + to.map((x) => x.toFixed(7)).join(",") + ":" + budget;
+  const key = keyOf(w) + ":" + locate(from) + ":" + to.map((x) => x.toFixed(7)).join(",") + ":" + budget + (maxMetres < Infinity ? ":" + maxMetres : "");
   if (unreachable.has(key)) return { ok: false, metres: null as number | null, expanded: 0, ms: performance.now() - t0, cached: true };
   const A = authority(w);
   const step = 0.5;
@@ -311,9 +311,13 @@ export function reach(w: ModelWorld, from: V, to: V, goalMetres = 0.6, budget = 
       if (region(v) !== region(from) && region(v) !== region(to)) continue;
       const g = n.g + w.distance(n.v, v);
       if ((best.get(k) ?? Infinity) <= g) continue;
+      // Bounded search (habitat-1): a node that cannot lie on a path of at
+      // most `maxMetres` is not opened (h never overestimates).
+      const f = g + h(v);
+      if (f > maxMetres) continue;
       if (A.blocked(n.v, v, 0.3)) continue;
       best.set(k, g);
-      open.push({ x, y, g, f: g + h(v), v });
+      open.push({ x, y, g, f, v });
     }
   }
   if (unreachable.size > 4096) unreachable.clear();
