@@ -20,7 +20,7 @@ jobs:
       - run: npm run typecheck
       - run: npm run assets:validate
       - run: npm run assets:poses
-      - name: Unit, worker, checkpoint and peer protocol tests
+      - name: Unit, worker, checkpoint, peer and P2P consensus/protocol tests
         run: npm run test
       - run: npm run build
   dedicated-host:
@@ -33,3 +33,33 @@ jobs:
           node-version: '24'
       - run: npm ci
       - run: npm run test:host
+      - run: npm run test:host-cli
+  # Phase 12A.3-H1-P2P: consensus, protocol and relay tests, then the
+  # multi-browser scenarios (independent Chromium processes on one runner).
+  p2p:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci
+      - run: npm run test:p2p
+      - run: npm run build
+      - run: pip install playwright==1.66.1 && python -m playwright install --with-deps chromium
+      - name: Multi-browser P2P scenarios
+        run: |
+          npx vite preview --port 4173 --strictPort --host localhost &
+          UI_ORIGIN=http://localhost:4173 node scripts/relay.mjs &
+          sleep 3
+          OUT=p2p-evidence python scripts/check-p2p.py
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: p2p-evidence
+          path: p2p-evidence
+          if-no-files-found: ignore

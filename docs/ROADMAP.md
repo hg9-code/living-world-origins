@@ -139,3 +139,20 @@ Since then, the performance and LOD work has added:
 R = 128 is the primary candidate scale for new worlds and R = 512 stays experimental. Existing worlds change only through an explicit migration.
 
 The gate remains open: there are no physical GPU or mobile measurements and no texture maps, and R = 512 performance is unproven on real hardware. **OPT.5 and Phase 12A.2 have not started.**
+
+## Phase 12A.3-H1-P2P · Partial implementation
+
+Started at the owner's explicit request, ahead of the 12A.2 gate.
+
+**Delivered:**
+- browser P2P worlds with Raft-style replication, automatic and manual host migration, fencing, IndexedDB checkpoints and a training-worker role;
+- tests on one PC: 19/19 multi-browser scenarios, 14 consensus tests, 7 protocol tests, 7 relay tests.
+
+**Open:**
+- LAN, internet, STUN/TURN and mobile tests;
+- the Pages deployment, which follows a merge;
+- long background-throttling soak;
+- deploying approved policies through a versioned world rule;
+- more than 3 voters in browsers.
+
+See [the failure report](P2P_FAILURE_TEST_REPORT.md).

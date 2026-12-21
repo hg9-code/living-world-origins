@@ -1,0 +1,425 @@
+{
+ "results": [
+  {
+   "scenario": "01 world creation (A, natural9 R128 seed 73)",
+   "result": "PASS",
+   "detail": {
+    "createSeconds": 4.5,
+    "world": "fdd04506-4e02-4e79-b1c6-3d50f843de9a",
+    "role": "PRIMARY_HOST",
+    "seconds": 4.5
+   }
+  },
+  {
+   "scenario": "L. duplicate tab of the primary's browser cannot use its identity or checkpoints",
+   "result": "PASS",
+   "detail": {
+    "secondTab": {
+     "kind": "memory",
+     "id": "73a48caca8c78a958d8952cbc396146c",
+     "persistent": false
+    },
+    "primaryId": "ad34fcb3",
+    "seconds": 0.3
+   }
+  },
+  {
+   "scenario": "02 peers join (B, C standby replicas; O observer)",
+   "result": "PASS",
+   "detail": {
+    "BJoinSeconds": 4.0,
+    "CJoinSeconds": 2.9,
+    "roster": [
+     "ad34fcb3",
+     "45693bcc",
+     "8855ab3d"
+    ],
+    "installs": {
+     "sent": 1,
+     "received": 0,
+     "bytes": 30494,
+     "ms": {
+      "n": 1,
+      "p50": 0.5,
+      "p95": 0.5,
+      "max": 0.5
+     }
+    },
+    "seconds": 9.0
+   }
+  },
+  {
+   "scenario": "03 state replication (same committed hash on every voter)",
+   "result": "PASS",
+   "detail": {
+    "seq": 45,
+    "tick": 42,
+    "hash": "e806de6e959fa95e",
+    "replayMismatches": [
+     0,
+     0,
+     0
+    ],
+    "seconds": 0.0
+   }
+  },
+  {
+   "scenario": "04 NPC and wildlife consistency (observer frame = primary's view of the same head)",
+   "result": "PASS",
+   "detail": {
+    "tick": 42,
+    "actors": 11,
+    "wildlife": 29,
+    "identical": true,
+    "seconds": 0.0
+   }
+  },
+  {
+   "scenario": "05 benchmark (30 s steady state)",
+   "result": "PASS",
+   "detail": {
+    "A": {
+     "role": "PRIMARY_HOST",
+     "ticksPerSecond": 2.73,
+     "outKBps": 44.1,
+     "cpuShare": 0.068
+    },
+    "B": {
+     "role": "STANDBY_REPLICA",
+     "ticksPerSecond": 2.73,
+     "outKBps": 3.9,
+     "cpuShare": 0.052
+    },
+    "C": {
+     "role": "STANDBY_REPLICA",
+     "ticksPerSecond": 2.73,
+     "outKBps": 3.9,
+     "cpuShare": 0.053
+    },
+    "O": {
+     "role": "OBSERVER",
+     "ticksPerSecond": null,
+     "outKBps": 1.8,
+     "cpuShare": 0.102
+    },
+    "seconds": 30.1
+   }
+  },
+  {
+   "scenario": "06 manual host transfer A \u2192 B \u2192 A",
+   "result": "PASS",
+   "detail": {
+    "A_to_B_seconds": 4.73,
+    "B_to_A_seconds": 1.12,
+    "terms": [
+     1,
+     4,
+     4
+    ],
+    "seconds": 5.9
+   }
+  },
+  {
+   "scenario": "C. replica disconnects and reconnects (world continues)",
+   "result": "PASS",
+   "detail": {
+    "ticksWhileCDown": 23,
+    "CInstalls": 3,
+    "seconds": 10.4
+   }
+  },
+  {
+   "scenario": "B. primary loses network (fenced; majority elects; rejoins as standby)",
+   "result": "PASS",
+   "detail": {
+    "newPrimary": "B",
+    "electedAfterSeconds": 3.48,
+    "isolatedPrimaryFencedAfterSeconds": 3.51,
+    "term": 5,
+    "seconds": 9.6
+   }
+  },
+  {
+   "scenario": "A/9. primary crashes (SIGKILL): automatic failover, observer follows",
+   "result": "PASS",
+   "detail": {
+    "crashed": "B",
+    "newPrimary": "A",
+    "failoverSeconds": 2.48,
+    "term": 7,
+    "npcs": 11,
+    "wildlifeBefore": 29,
+    "wildlifeAfter": 29,
+    "observerFrameTick": 244,
+    "crashedName": "B",
+    "seconds": 9.3
+   }
+  },
+  {
+   "scenario": "D/14. crashed primary restarts (same profile): rejoins as standby, no duplicate authority",
+   "result": "PASS",
+   "detail": {
+    "restarted": "B",
+    "role": "STANDBY_REPLICA",
+    "term": 7,
+    "primaries": [
+     "A"
+    ],
+    "seconds": 8.9
+   }
+  },
+  {
+   "scenario": "E. browser reload (standby and observer)",
+   "result": "PASS",
+   "detail": {
+    "standby": "B",
+    "observerFrameTick": 288,
+    "seconds": 13.5
+   }
+  },
+  {
+   "scenario": "F. corrupted checkpoint detected, quarantined, repaired from the primary",
+   "result": "PASS",
+   "detail": {
+    "peer": "C",
+    "detected": true,
+    "rejectedLog": [
+     "checkpoint 93f7e8991b4a rejected: Corrupt checkpoint 93f7e8991b4a"
+    ],
+    "afterRepair": "replicating",
+    "seconds": 8.5
+   }
+  },
+  {
+   "scenario": "G. two peers attempt leadership at once (after a primary loss)",
+   "result": "PASS",
+   "detail": {
+    "newPrimary": "B",
+    "electedSeconds": 3.44,
+    "termsLed": {
+     "1": [
+      "ad34fcb3"
+     ],
+     "4": [
+      "ad34fcb3"
+     ],
+     "3": [
+      "45693bcc"
+     ],
+     "5": [
+      "45693bcc"
+     ],
+     "6": [
+      "ad34fcb3"
+     ],
+     "7": [
+      "ad34fcb3"
+     ],
+     "8": [
+      "45693bcc"
+     ]
+    },
+    "seconds": 10.5
+   }
+  },
+  {
+   "scenario": "I. storage unavailable: the peer can observe but never vote or found a world",
+   "result": "PASS",
+   "detail": {
+    "role": "OBSERVER",
+    "storage": {
+     "kind": "memory",
+     "durable": false,
+     "error": null,
+     "quarantined": false
+    },
+    "note": [
+     "no durable storage: joining as observer (a replica must keep checkpoints)",
+     "IndexedDB unavailable (IndexedDB disabled for this page (storage=memory)): this page can only observe."
+    ],
+    "seconds": 23.5
+   }
+  },
+  {
+   "scenario": "K. two-voter world: losing the primary pauses safely (no election, no commits)",
+   "result": "PASS",
+   "detail": {
+    "survivorHealth": "paused: no majority (1/2 voters reachable)",
+    "survivorSeqFrozen": true,
+    "resumedPrimary": "A",
+    "seconds": 27.2
+   }
+  },
+  {
+   "scenario": "J/16. all peers disconnect, then restart: resume from the last committed state",
+   "result": "PASS",
+   "detail": {
+    "lastTickBefore": 390,
+    "tickAfter": 400,
+    "resumeSeconds": 6.6,
+    "primary": "A",
+    "seconds": 13.2
+   }
+  },
+  {
+   "scenario": "11. training worker runs an isolated job; the live world is untouched",
+   "result": "PASS",
+   "detail": {
+    "result": [
+     "candidate 9f5bc1528a74 from 54788de9 (schema and counters valid; bytes not transferred (reproduce locally before deployment))"
+    ],
+    "seconds": 13.1
+   }
+  },
+  {
+   "scenario": "Audit: no committed fork, one primary per term",
+   "result": "PASS",
+   "detail": {
+    "committedSeqsAudited": 426,
+    "forks": {},
+    "termsWithTwoPrimaries": {},
+    "terms": [
+     1,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10
+    ]
+   }
+  }
+ ],
+ "bench": {
+  "steady": {
+   "A": {
+    "role": "PRIMARY_HOST",
+    "ticksPerSecond": 2.73,
+    "stepMs": {
+     "n": 185,
+     "p50": 51.5,
+     "p95": 107.3,
+     "max": 708.6
+    },
+    "commitLatencyMs": {
+     "n": 184,
+     "p50": 115.8,
+     "p95": 214.2,
+     "max": 711.8
+    },
+    "inKBps": 6.0,
+    "outKBps": 44.1,
+    "cpuShare": 0.068,
+    "jsHeapMB": 9.3,
+    "workerPulse": {
+     "last": 67772.20000000019,
+     "maxGap": 779,
+     "gaps": 0,
+     "stalled": false
+    },
+    "mainLag": {
+     "max": 112.6000000005588,
+     "gaps": 0
+    }
+   },
+   "B": {
+    "role": "STANDBY_REPLICA",
+    "ticksPerSecond": 2.73,
+    "stepMs": {
+     "n": 162,
+     "p50": 48.5,
+     "p95": 117.7,
+     "max": 197.2
+    },
+    "commitLatencyMs": {
+     "n": 157,
+     "p50": 70.6,
+     "p95": 136.5,
+     "max": 208.6
+    },
+    "inKBps": 5.8,
+    "outKBps": 3.9,
+    "cpuShare": 0.052,
+    "jsHeapMB": 7.8,
+    "workerPulse": {
+     "last": 67215.89999999944,
+     "maxGap": 1206.1000000005588,
+     "gaps": 1,
+     "stalled": false
+    },
+    "mainLag": {
+     "max": 133.79999999981374,
+     "gaps": 0
+    }
+   },
+   "C": {
+    "role": "STANDBY_REPLICA",
+    "ticksPerSecond": 2.73,
+    "stepMs": {
+     "n": 149,
+     "p50": 52.8,
+     "p95": 126,
+     "max": 189.3
+    },
+    "commitLatencyMs": {
+     "n": 149,
+     "p50": 72.5,
+     "p95": 143.1,
+     "max": 226.3
+    },
+    "inKBps": 5.8,
+    "outKBps": 3.9,
+    "cpuShare": 0.053,
+    "jsHeapMB": 5.3,
+    "workerPulse": {
+     "last": 66549.79999999981,
+     "maxGap": 1159.5999999996275,
+     "gaps": 1,
+     "stalled": false
+    },
+    "mainLag": {
+     "max": 125.70000000018626,
+     "gaps": 0
+    }
+   },
+   "O": {
+    "role": "OBSERVER",
+    "ticksPerSecond": null,
+    "stepMs": {
+     "n": 0
+    },
+    "commitLatencyMs": {
+     "n": 0
+    },
+    "inKBps": 36.0,
+    "outKBps": 1.8,
+    "cpuShare": 0.102,
+    "jsHeapMB": 20.6,
+    "workerPulse": {
+     "last": 65983.29999999981,
+     "maxGap": 848.6000000005588,
+     "gaps": 0,
+     "stalled": false
+    },
+    "mainLag": {
+     "max": 876.2999999998137,
+     "gaps": 0
+    },
+    "render": {
+     "fps": 4,
+     "triangles": 77880,
+     "memory": {
+      "geometries": 340,
+      "textures": 269
+     },
+     "metrics": "AUTO \u00b7 0.65\u00d7 \u00b7 115 draws \u00b7 RAF p50/p95 333.3/916.7 ms"
+    },
+    "fps": 4.480571123465871
+   }
+  },
+  "failoverSeconds": 2.48
+ },
+ "base": "http://localhost:4173/"
+}
