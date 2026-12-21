@@ -56,7 +56,7 @@ export function survivalReward(a: SurvivalObservation, b: SurvivalObservation, o
 export type SurvivalEpisode = Readonly<{
   format: "survival-episode-1";
   /** natural8 (forage-1) or natural9 (forage-2, S2R); the same reward table. */
-  world: "natural8" | "natural9";
+  world: "natural8" | "natural9" | "natural10" | "natural11";
   seed: number;
   radius: number;
   actor: string;

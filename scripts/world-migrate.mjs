@@ -23,7 +23,7 @@ import { basename } from "node:path";
 import { createHash } from "node:crypto";
 
 const usage = `Usage: npm run world:migrate -- --import <checkpoint.json> --out <file>
-  --model compatible|natural|natural2|natural3|natural4|natural5|natural6|natural7|natural8|natural9
+  --model compatible|natural|natural2|natural3|natural4|natural5|natural6|natural7|natural8|natural9|natural10|natural11
                                Target rules (fixture+relief-1+trunks-1, continents-1,
                                OPT.4 continents-2+relief-2+trunks-2, OPT.4R natural3
                                or natural4: continents-4 highlands, relief-3 water,
@@ -43,7 +43,12 @@ const usage = `Usage: npm run world:migrate -- --import <checkpoint.json> --out 
                                food was harvested, grazed, carried or learned);
                                natural9 (S2R): natural8 with forage-2 (private
                                spatial memory, loop recovery); leaving natural9
-                               is refused once anything was remembered
+                               is refused once anything was remembered;
+                               natural10 (S2R.1): natural9 with habitat-1 (safe
+                               spawn sites for entities created later; nobody
+                               moves); natural11: natural10 plus reserve-1
+                               (finite reserves granted once; leaving it is
+                               refused once any reserve was used)
   [--radius 32|128|512]        Planet radius (default: keep)
   [--stranded hold|nearest|anchor]
                                Actors that cannot stand under the new rules (default hold;
@@ -87,8 +92,8 @@ if (values.rollback) {
 } else {
   if (!values.import || (!values.out && !values["dry-run"]))
     fail("--import and --out are required");
-  if (!["compatible", "natural", "natural2", "natural3", "natural4", "natural5", "natural6", "natural7", "natural8", "natural9"].includes(values.model))
-    fail("--model must be compatible, natural, natural2, natural3, natural4, natural5, natural6, natural7, natural8 or natural9");
+  if (!["compatible", "natural", "natural2", "natural3", "natural4", "natural5", "natural6", "natural7", "natural8", "natural9", "natural10", "natural11"].includes(values.model))
+    fail("--model must be compatible, natural, natural2, natural3, natural4, natural5, natural6, natural7, natural8, natural9, natural10 or natural11");
 }
 if (values.radius && !["32", "128", "512"].includes(values.radius))
   fail("--radius must be 32, 128 or 512");

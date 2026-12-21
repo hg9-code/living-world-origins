@@ -34,6 +34,25 @@ Status: **partial**. Everything below was tested on one PC only; no LAN, interne
   - New scripts: `npm run test:p2p` and `test:p2p-browser`.
   - CI gains a `p2p` job and `test:host-cli`. Pages deploys only after typecheck, assets, tests, host CLI and P2P tests pass, with least-privilege job permissions.
 - **Docs:** [world](docs/P2P_BROWSER_WORLD.md) · [migration](docs/BROWSER_HOST_MIGRATION.md) · [checkpoints](docs/P2P_CHECKPOINT_REPLICATION.md) · [deployment](docs/GITHUB_PAGES_P2P_DEPLOYMENT.md) · [failure report](docs/P2P_FAILURE_TEST_REPORT.md).
+## Phase 12A-S2R.1 · Safe habitat initialisation and finite emergency reserves (natural10, natural11)
+
+Status: **partial**. [Report](docs/PHASE_12A_S2R1_REPORT.md) · [habitat](docs/SAFE_HABITAT_INITIALISATION.md) · [reserves](docs/EMERGENCY_SURVIVAL_RESERVES.md).
+
+- **natural10** = natural9 + `habitat-1`; **natural11** = natural10 + `reserve-1` (`src/biosphere/authority.ts`). natural5–natural9 are unchanged: the natural8 and natural9 digests at ticks 100 and 300 equal the S2R commit's (tick 100 pinned in `tests/s2r1-survival.test.ts`).
+- **habitat-1** (host-side, at creation only): founders on CONTINENT_A, B and C, and the NPCs of the shared regions, start where the authoritative A* finds a walking path of at most 20 m to an edible plant and 25 m to fresh water. Walking animals need a path of at most 40 m to fresh water; birds need water within 30 m. No safe habitat → `HabitatError` with rejection reasons per continent. Nothing reaches the NPCs; nobody is ever moved.
+- **reserve-1:** one finite reserve per NPC and animal (humanoid: a plant ration 0.20, a water skin 0.25, energy 0.20; species profiles for deer, ibex, hare, finch, chough, gull). Used only at hunger ≥ 0.85, thirst ≥ 0.85 or energy ≤ 0.15, and only down to 0.05 past the threshold. It is logged, counts against the 3 kg carry, and is never refilled: the authority refuses any increase, and restore, host migration and region transfer copy it unchanged.
+- **Migration:**
+  - natural9 → natural10 → natural11 grants reserves once and moves nobody;
+  - same-rule migration is refused;
+  - dropping a used reserve is refused;
+  - `check-world-migration.mjs` adds block 18.
+- **Results** (2400 ticks, seeds 73/11/5, R128): 20/33 alive on natural9, 22/33 on natural10, 22/33 on natural11. Reserves delay deaths by thirst by 300 ticks but do not change the total. Cold world creation takes 13–19 s, against about 1 s for natural9.
+- **Tools:**
+  - `scripts/audit/s2r1-survival.mjs` (A/B/C comparison);
+  - `scripts/s2r1-scenarios.mjs`;
+  - `check-s2-visual.py` h01–h07 views;
+  - `docs/performance/s2r1/`.
+- **Tests:** `tests/s2r1-survival.test.ts`.
 
 ## Phase 12A-S2R · Survival navigation, cognitive memory and performance stabilisation (natural9)
 

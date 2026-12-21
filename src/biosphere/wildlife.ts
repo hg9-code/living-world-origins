@@ -35,7 +35,9 @@ import { cellHabitats, species2Config, suitability, type Species } from "./ecosy
 import { treeShape } from "./flora";
 import { geography } from "./geography";
 import { adjacent, locate, point, size } from "./terrain";
-import { faunaDiet1 } from "../survival/rules";
+import { faunaDiet1, habitat1 } from "../survival/rules";
+import { birdWater, reject, waterPath, type Rejections } from "./habitat";
+import { grantReserve, useReserve, validReserve, type Reserve } from "../survival/reserve";
 import { foodNear, graze, poolAt, take, unitsOf, type BiomassDelta, type FoodDelta, type Pool } from "../survival/resources";
 import { canDrink, drinkNear } from "../survival/water";
 import type { Ledger } from "../survival/step";
@@ -87,6 +89,8 @@ export type Wild = {
   /** fauna-diet-1 worlds (natural8): hunger and thirst (0–1). */
   hunger?: number;
   thirst?: number;
+  /** reserve-1 worlds (natural11): remaining emergency reserve (granted once, never refilled). */
+  reserve?: Reserve;
 };
 /** A region's food state and survival ledger for fauna-diet-1 (natural8). */
 export type DietContext = { food: FoodDelta[]; biomass: BiomassDelta[]; ledger: Ledger; region: Face };
@@ -188,7 +192,7 @@ function treesNear(A: ReturnType<typeof authority>, v: V, metres: number): Tree[
  * a finch perches on a tree of the cell, a chough nests on a cliff-top
  * point, a gull rests on a dry shore point.
  */
-export function spawnWildlife(w: ModelWorld): Wild[] {
+export function spawnWildlife(w: ModelWorld, report?: WildHabitatReport): Wild[] {
   const A = authority(w);
   const g = geography(w.seed, w.model.geography);
   const a = g.atlas!;
@@ -213,8 +217,19 @@ export function spawnWildlife(w: ModelWorld): Wild[] {
         if (placed.some((p) => Math.acos(Math.min(1, dot(p, c))) * w.radius < 4 * cellMetres)) continue;
         const spot = spawnSpot(A, w, sid, n);
         if (!spot) continue;
+        // habitat-1 (S2R.1): walkers need a walking path to fresh water,
+        // birds fresh (gull: also salt) water within flight range. Food is
+        // the cell's own suitable habitat (biomass pools, ≥ 0.5 above).
+        if (w.model.habitat) {
+          const ok = isBird(sid) ? birdWater(w, spot.up, sid === "gull") : !!waterPath(w, spot.up, habitat1, habitat1.wildWaterPath, habitat1.wildWaterSearch);
+          if (!ok) {
+            if (report) reject((report.rejected[sid] ??= {}), isBird(sid) ? "no-water-in-flight-range" : "water-path");
+            continue;
+          }
+        }
         placed.push(c);
         count++;
+        if (report) report.placed[sid] = (report.placed[sid] ?? 0) + 1;
         const id = (isBird(sid) ? "Bird-" : sid === "ibex" ? "Ibex-" : "Hare-") + ++next;
         const forward = tangent(spot.up, normal([spot.up[1], -spot.up[0] + 0.3, spot.up[2] + 0.1]));
         out.push(
@@ -235,10 +250,13 @@ export function spawnWildlife(w: ModelWorld): Wild[] {
           }),
         );
       }
+      if (report && count < want) report.short.push({ species: sid, continent: cid, wanted: want, placed: count });
     }
   }
   return out;
 }
+/** habitat-1 wildlife spawn outcome: placed per species, rejections, and shortfalls against wildlife-1's founders. */
+export type WildHabitatReport = { placed: Record<string, number>; rejected: Record<string, Rejections>; short: { species: string; continent: string; wanted: number; placed: number }[] };
 function spawnSpot(
   A: ReturnType<typeof authority>,
   w: ModelWorld,
@@ -274,7 +292,7 @@ export function stepWildlife(list: Wild[], w: ModelWorld, tick: number, fauna?: 
   for (const x of list) {
     x.age++;
     // fauna-diet-1: needs rise every tick, also while carried or guided.
-    if (diet) needs(x);
+    if (diet) needs(x, diet, tick);
     // Led by a host-guided approach walk (vessels-1 worlds, M2): the walk moves it.
     if (held?.has(x.id)) {
       Object.assign(x, clean(x));
@@ -290,10 +308,25 @@ export function stepWildlife(list: Wild[], w: ModelWorld, tick: number, fauna?: 
 // --------------------------------------------------- fauna-diet-1 ----
 const dietOf = (sid: WildSpecies) => faunaDiet1.species[sid];
 /** Hunger and thirst rise; an unmet need drains energy (starvation, dehydration). */
-function needs(x: Wild) {
+function needs(x: Wild, c?: DietContext, tick = 0) {
   const d = dietOf(x.species);
   x.hunger = Math.min(1, (x.hunger ?? 0) + d.hunger);
   x.thirst = Math.min(1, (x.thirst ?? 0) + d.thirst);
+  // reserve-1 (natural11): a bounded physiological reserve, used only in a
+  // critical state and only as much as needed; it never refills.
+  if (x.reserve) {
+    const u = useReserve(x.reserve, { hunger: x.hunger, thirst: x.thirst, energy: x.energy });
+    if (u.used.length) {
+      x.reserve = u.reserve;
+      x.hunger = u.hunger;
+      x.thirst = u.thirst;
+      x.energy = u.energy;
+      if (c) for (const e of u.used) {
+        tally(c, "animalReserve");
+        note(c, tick, "reserve", x, e.need, e.amount.toFixed(4));
+      }
+    }
+  }
   if (x.hunger >= 1 || x.thirst >= 1) x.energy = Math.max(0, x.energy - faunaDiet1.starve);
 }
 const tally = (c: DietContext, k: string) => (c.ledger.counts[k] = (c.ledger.counts[k] ?? 0) + 1);
@@ -792,6 +825,7 @@ export function clean(x: Wild): Wild {
       ref: x.target.ref,
     },
     ...(x.hunger !== undefined ? { hunger: round(Math.max(0, Math.min(1, x.hunger))), thirst: round(Math.max(0, Math.min(1, x.thirst ?? 0))) } : {}),
+    ...(x.reserve ? { reserve: { food: x.reserve.food, water: x.reserve.water, energy: x.reserve.energy } } : {}),
   };
 }
 const unitV = (v: unknown) =>
@@ -804,7 +838,10 @@ export function validWild(x: Wild) {
     typeof x === "object" &&
     (exactKeys(x, "id species up forward alt speed climb energy state age home homeAlt target") ||
       (exactKeys(x, "id species up forward alt speed climb energy state age home homeAlt target hunger thirst") &&
-        [x.hunger!, x.thirst!].every((n) => Number.isFinite(n) && n >= 0 && n <= 1))) &&
+        [x.hunger!, x.thirst!].every((n) => Number.isFinite(n) && n >= 0 && n <= 1)) ||
+      (exactKeys(x, "id species up forward alt speed climb energy state age home homeAlt target hunger thirst reserve") &&
+        [x.hunger!, x.thirst!].every((n) => Number.isFinite(n) && n >= 0 && n <= 1) &&
+        validReserve(x.reserve, x.species))) &&
     /^(Ibex|Hare|Bird)-[1-9]\d*$/.test(x.id) &&
     wildSpecies.includes(x.species) &&
     (x.id.startsWith("Bird") === isBird(x.species)) &&
@@ -884,7 +921,8 @@ export function wildlifeTurnover(regions: { id: Face; tick: number; seed: number
       const id = (sid === "ibex" ? "Ibex-" : "Hare-") + ++fauna.next;
       fauna.births++;
       r.wildlife.push(
-        clean({ ...parent, id, age: 0, energy: 0.6, state: "rest", speed: 0, climb: 0, target: null, home: parent.up, homeAlt: parent.alt }),
+        // reserve-1: a newborn gets its own reserve once (never the parent's remainder).
+        clean({ ...parent, id, age: 0, energy: 0.6, state: "rest", speed: 0, climb: 0, target: null, home: parent.up, homeAlt: parent.alt, ...(parent.reserve ? { reserve: grantReserve(sid) } : {}) }),
       );
     }
   }

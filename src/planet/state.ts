@@ -51,7 +51,9 @@ import {
   type SurvivalRecord,
 } from '../survival/record';
 import { emptyMemory } from '../survival/forage';
-import type { ForageRule } from '../survival/rules';
+import { survival1, type ForageRule } from '../survival/rules';
+import { fitReserve, grantReserve, profileKind, reserveKg, validReserve } from '../survival/reserve';
+import { carryKg } from '../survival/inventory';
 
 export function check(ok: unknown): asserts ok {
   if (!ok) throw Error('Invalid or stale region transition');
@@ -175,6 +177,7 @@ export function validateRegion(
       check(
         validWild(x) &&
           (x.hunger !== undefined) === !!model.diet &&
+          (x.reserve !== undefined) === !!model.reserve &&
           !seen.has(x.id) &&
           (seen.add(x.id), true) &&
           (region(x.up) === r.id || (departures && neighbours(r.id).includes(region(x.up)))),
@@ -192,9 +195,13 @@ export function validateRegion(
         'id policy up forward body vitals contacts action distance age memory previous meals' +
           (a.policy === 'survey' ? ' trail' : '') +
           (a.brain ? ' brain' : '') +
-          (model.survival ? ' carry forage' : ''),
+          (model.survival ? ' carry forage' : '') +
+          (model.reserve ? ' reserve' : ''),
       ) &&
         (!model.survival || validSurvivor(a, model.forage)) &&
+        (!model.reserve ||
+          (validReserve(a.reserve, profileKind(a)) &&
+            carryKg(a.carry!) + reserveKg(a.reserve, profileKind(a)) <= survival1.carryKg + 1e-9)) &&
         !ids.has(a.id) &&
         (region(a.up) === r.id ||
           (departures && neighbours(r.id).includes(region(a.up)))),
@@ -339,6 +346,22 @@ export function addTransport(p: Planet) {
  * memories, wildlife hunger and thirst, and the survival record. Vitals,
  * ids and minds are untouched.
  */
+/**
+ * reserve-1 (natural11): give every entity that has none its finite
+ * reserve, once: at world creation, or by the one explicit migration that
+ * introduces the rule. Entities that already hold a reserve keep its
+ * remaining amounts (restore, host migration and region transfer never
+ * call this).
+ */
+export function addReserves(p: Planet) {
+  for (const r of p.regions) {
+    // A humanoid's ration and water skin must fit in its carry (3 kg).
+    for (const a of r.actors) a.reserve ??= fitReserve(grantReserve(profileKind(a)), profileKind(a), survival1.carryKg - carryKg(a.carry ?? []));
+    for (const x of r.wildlife ?? []) x.reserve ??= grantReserve(x.species);
+  }
+  for (const v of p.regions.flatMap((r) => r.vessels ?? []))
+    for (const x of v.animals) if (x.wild) x.wild.reserve ??= grantReserve(x.wild.species);
+}
 export function addSurvival(p: Planet, forage: ForageRule = "forage-1") {
   for (const r of p.regions) {
     r.food = [];

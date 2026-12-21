@@ -50,7 +50,7 @@ import {
   type Store,
   type Vessel,
 } from '../transport/vessels';
-import { founderSites } from '../biosphere/founders';
+import { founderSites, sharedSite } from '../biosphere/founders';
 import { pinned } from '../workers/protocol';
 import type { NPCObservation } from '../agent/protocol';
 import type { CargoEntry } from '../transport/vessels';
@@ -89,6 +89,8 @@ export type Actor = Pose & {
   /** survival-1 worlds (natural8): carried plant food and foraging memory. */
   carry?: CargoEntry[];
   forage?: ForageMemory;
+  /** reserve-1 worlds (natural11): remaining emergency reserve (granted once, never refilled). */
+  reserve?: import('../survival/reserve').Reserve;
 };
 export type Patch = { up: V; kind: 'plant' | 'water'; stock: number };
 export type Region = {
@@ -211,6 +213,9 @@ export function siteFrame(seed: number, model: WorldModel, f: Face, radius?: num
     if (radius === undefined) throw Error('siteFrame: founders-1 sites need the radius');
     const s = founderSites(seed, radius, model).find((x) => x.face === f);
     if (s) return { up: s.up, forward: s.forward };
+    // habitat-1 (S2R.1): the shared regions' NPCs start at a safe habitat.
+    const h = sharedSite(seed, radius, model, f);
+    if (h) return { up: h.up, forward: h.forward };
   }
   const centre = axes[f];
   const base: V = f === 'N' || f === 'S' ? [1, 0, 0] : [0, 1, 0];

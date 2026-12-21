@@ -1,0 +1,3285 @@
+{
+ "ticks": 2400,
+ "seeds": [
+  73,
+  11,
+  5,
+  2026
+ ],
+ "worlds": [
+  "natural9",
+  "natural10",
+  "natural11"
+ ],
+ "node": "v24.24.0",
+ "radius": 128,
+ "runs": {
+  "natural9:73": {
+   "model": "natural9",
+   "seed": 73,
+   "createMs": 590,
+   "habitat": null,
+   "alive": 6,
+   "actors": 11,
+   "survivors": [
+    "Kin-A1",
+    "Kin-A2",
+    "Fern-F",
+    "Deer-F",
+    "Kin-B1",
+    "Kin-B2"
+   ],
+   "fate": {
+    "Nova": {
+     "policy": "orbit",
+     "continent": "CONTINENT_C",
+     "region": "E",
+     "drinks": 0,
+     "reserveUsed": {
+      "food": 0,
+      "water": 0,
+      "energy": 0
+     },
+     "died": 1329,
+     "cause": "thirst",
+     "thirst": 1,
+     "hunger": 0.838,
+     "meals": 0,
+     "loops": 7,
+     "reserveLeft": null
+    },
+    "Fern-E": {
+     "policy": "3a28b64063b8bf9a64e4b1b6ec37915a22986286524bbe10338a83c353eb53b1",
+     "continent": "CONTINENT_C",
+     "region": "E",
+     "drinks": 0,
+     "reserveUsed": {
+      "food": 0,
+      "water": 0,
+      "energy": 0
+     },
+     "firstMeal": 16,
+     "died": 1329,
+     "cause": "thirst",
+     "thirst": 1,
+     "hunger": 0.088,
+     "meals": 5,
+     "loops": 8,
+     "reserveLeft": null
+    },
+    "Deer-E": {
+     "policy": "grazer",
+     "continent": "CONTINENT_C",
+     "region": "E",
+     "drinks": 0,
+     "reserveUsed": {
+      "food": 0,
+      "water": 0,
+      "energy": 0
+     },
+     "died": 1329,
+     "cause": "thirst",
+     "thirst": 1,
+     "hunger": 0.838,
+     "meals": 0,
+     "loops": 8,
+     "reserveLeft": null
+    },
+    "Kin-C1": {
+     "policy": "3a28b64063b8bf9a64e4b1b6ec37915a22986286524bbe10338a83c353eb53b1",
+     "continent": "CONTINENT_C",
+     "region": "E",
+     "drinks": 0,
+     "reserveUsed": {
+      "food": 0,
+      "water": 0,
+      "energy": 0
+     },
+     "firstMeal": 48,
+     "died": 1329,
+     "cause": "thirst",
+     "thirst": 1,
+     "hunger": 0.708,
+     "meals": 4,
+     "loops": 8,
+     "reserveLeft": null
+    },
+    "Kin-C2": {
+     "policy": "3a28b64063b8bf9a64e4b1b6ec37915a22986286524bbe10338a83c353eb53b1",
+     "continent": "CONTINENT_C",
+     "region": "E",
+     "drinks": 0,
+     "reserveUsed": {
+      "food": 0,
+      "water": 0,
+      "energy": 0
+     },
+     "firstMeal": 7,
+     "died": 1329,
+     "cause": "thirst",
+     "thirst": 1,
+     "hunger": 0.688,
+     "meals": 3,
+     "loops": 8,
+     "reserveLeft": null
+    },
+    "Kin-A1": {
+     "policy": "3a28b64063b8bf9a64e4b1b6ec37915a22986286524bbe10338a83c353eb53b1",
+     "continent": "CONTINENT_A",
+     "region": "W",
+     "drinks": 16,
+     "reserveUsed": {
+      "food": 0,
+      "water": 0,
+      "energy": 0
+     },
+     "firstMeal": 3,
+     "firstDrink": 267,
+     "thirst": 0.037,
+     "hunger": 0.203,
+     "meals": 111,
+     "loops": 0,
+     "reserveLeft": null
+    },
+    "Kin-A2": {
+     "policy": "3a28b64063b8bf9a64e4b1b6ec37915a22986286524bbe10338a83c353eb53b1",
+     "continent": "CONTINENT_A",
+     "region": "W",
+     "drinks": 14,
+     "reserveUsed": {
+      "food": 0,
+      "water": 0,
+      "energy": 0
+     },
+     "firstMeal": 19,
+     "firstDrink": 322,
+     "thirst": 0.515,
+     "hunger": 0.203,
+     "meals": 135,
+     "loops": 3,
+     "reserveLeft": null
+    },
+    "Fern-F": {
+     "policy": "3a28b64063b8bf9a64e4b1b6ec37915a22986286524bbe10338a83c353eb53b1",
+     "continent": "CONTINENT_A",
+     "region": "F",
+     "drinks": 15,
+     "reserveUsed": {
+      "food": 0,
+      "water": 0,
+      "energy": 0
+     },
+     "firstMeal": 116,
+     "firstDrink": 611,
+     "thirst": 0.037,
+     "hunger": 0.203,
+     "meals": 79,
+     "loops": 0,
+     "reserveLeft": null
+    },
+    "Deer-F": {
+     "policy": "grazer",
+     "continent": "CONTINENT_A",
+     "region": "F",
+     "drinks": 6,
+     "reserveUsed": {
+      "food": 0,
+      "water": 0,
+      "energy": 0
+     },
+     "firstDrink": 255,
+     "firstMeal": 255,
+     "thirst": 0.197,
+     "hunger": 0.293,
+     "meals": 44,
+     "loops": 0,
+     "reserveLeft": null
+    },
+    "Kin-B1": {
+     "policy": "3a28b64063b8bf9a64e4b1b6ec37915a22986286524bbe10338a83c353eb53b1",
+     "continent": "CONTINENT_B",
+     "region": "B",
+     "drinks": 12,
+     "reserveUsed": {
+      "food": 0,
+      "water": 0,
+      "energy": 0
+     },
+     "firstMeal": 98,
+     "firstDrink": 400,
+     "thirst": 0.037,
+     "hunger": 0.203,
+     "meals": 117,
+     "loops": 0,
+     "reserveLeft": null
+    },
+    "Kin-B2": {
+     "policy": "3a28b64063b8bf9a64e4b1b6ec37915a22986286524bbe10338a83c353eb53b1",
+     "continent": "CONTINENT_B",
+     "region": "B",
+     "drinks": 12,
+     "reserveUsed": {
+      "food": 0,
+      "water": 0,
+      "energy": 0
+     },
+     "firstMeal": 86,
+     "firstDrink": 347,
+     "thirst": 0.259,
+     "hunger": 0.203,
+     "meals": 85,
+     "loops": 0,
+     "reserveLeft": null
+    }
+   },
+   "animals": {
+    "start": 29,
+    "end": 20,
+    "deaths": 17,
+    "births": 8
+   },
+   "stats": {
+    "harvests": 65,
+    "meals": 57,
+    "drinks": 488,
+    "refused": 110,
+    "regrown": 97,
+    "poolsRegrown": 10128,
+    "grazed": 2843,
+    "browsed": 0,
+    "birdFeeds": 4838,
+    "animalDrinks": 11
+   },
+   "water": {
+    "actorsThatDrank": 6,
+    "firstDrinkMedian": 347
+   },
+   "food": {
+    "actorsThatAte": 9,
+    "firstMealMedian": 48
+   },
+   "reserves": {
+    "actorUses": 0,
+    "actorUsed": {
+     "food": 0,
+     "water": 0,
+     "energy": 0
+    },
+    "actorsUsing": 0,
+    "animals": {
+     "food": 0,
+     "water": 0,
+     "energy": 0,
+     "animalsUsing": 0
+    }
+   },
+   "loopsDetected": 70,
+   "maxStepM": 0.1,
+   "tickMs": {
+    "n": 2400,
+    "p50": 18.536,
+    "p95": 40.556,
+    "max": 966.937
+   },
+   "snapshotBytes": {
+    "end": 38009,
+    "max": 43648,
+    "limit": 64000
+   },
+   "replay": {
+    "restoredEqual": true,
+    "digest": "3f9d5d1ac86c469f"
+   }
+  },
+  "natural10:73": {
+   "model": "natural10",
+   "seed": 73,
+   "createMs": 9319,
+   "habitat": [
+    {
+     "continent": "CONTINENT_A",
+     "face": "W",
+     "biome": "highland-forest",
+     "foodPathM": 1.21,
+     "waterPathM": 10.36,
+     "founders": [
+      "Kin-A1",
+      "Kin-A2"
+     ]
+    },
+    {
+     "continent": "CONTINENT_B",
+     "face": "B",
+     "biome": "plateau-grassland",
+     "foodPathM": 6.41,
+     "waterPathM": 20.89,
+     "founders": [
+      "Kin-B1",
+      "Kin-B2"
+     ]
+    },
+    {
+     "continent": "CONTINENT_C",
+     "face": "E",
+     "biome": "highland-forest",
+     "foodPathM": 2.71,
+     "waterPathM": 3.41,
+     "founders": [
+      "Kin-C1",
+      "Kin-C2"
+     ]
+    },
+    {
+     "continent": "CONTINENT_A",
+     "face": "F",
+     "biome": "highland-forest",
+     "foodPathM": 2.41,
+     "waterPathM": 20.12,
+     "founders": []
+    }
+   ],
+   "alive": 7,
+   "actors": 11,
+   "survivors": [
+    "Deer-E",
+    "Kin-A1",
+    "Kin-A2",
+    "Fern-F",
+    "Deer-F",
+    "Kin-B1",
+    "Kin-B2"
+   ],
+   "fate": {
+    "Nova": {
+     "policy": "orbit",
+     "continent": "CONTINENT_C",
+     "region": "E",
+     "drinks": 1,
+     "reserveUsed": {
+      "food": 0,
+      "water": 0,
+      "energy": 0
+     },
+     "firstDrink": 332,
+     "firstMeal": 332,
+     "died": 1780,
+     "cause": "thirst",
+     "thirst": 1,
+     "hunger": 1,
+     "meals": 1,
+     "loops": 8,
+     "reserveLeft": null
+    },
+    "Fern-E": {
+     "policy": "3a28b64063b8bf9a64e4b1b6ec37915a22986286524bbe10338a83c353eb53b1",
+     "continent": "CONTINENT_C",
+     "region": "E",
+     "drinks": 0,
+     "reserveUsed": {
+      "food": 0,
+      "water": 0,
+      "energy": 0
+     },
+     "firstMeal": 44,
+     "died": 1329,
+     "cause": "thirst",
+     "thirst": 1,
+     "hunger": 0.928,
+     "meals": 3,
+     "loops": 8,
+     "reserveLeft": null
+    },
+    "Deer-E": {
+     "policy": "grazer",
+     "continent": "CONTINENT_C",
+     "region": "E",
+     "drinks": 6,
+     "reserveUsed": {
+      "food": 0,
+      "water": 0,
+      "energy": 0
+     },
+     "firstDrink": 225,
+     "firstMeal": 225,
+     "thirst": 0.007,
+     "hunger": 0.293,
+     "meals": 44,
+     "loops": 0,
+     "reserveLeft": null
+    },
+    "Kin-C1": {
+     "policy": "3a28b64063b8bf9a64e4b1b6ec37915a22986286524bbe10338a83c353eb53b1",
+     "continent": "CONTINENT_C",
+     "region": "E",
+     "drinks": 2,
+     "reserveUsed": {
+      "food": 0,
+      "water": 0,
+      "energy": 0
+     },
+     "firstMeal": 68,
+     "firstDrink": 403,
+     "died": 2041,
+     "cause": "thirst",
+     "thirst": 1,
+     "hunger": 1,
+     "meals": 56,
+     "loops": 8,
+     "reserveLeft": null
+    },
+    "Kin-C2": {
+     "policy": "3a28b64063b8bf9a64e4b1b6ec37915a22986286524bbe10338a83c353eb53b1",
+     "continent": "CONTINENT_C",
+     "region": "E",
+     "drinks": 0,
+     "reserveUsed": {
+      "food": 0,
+      "water": 0,
+      "energy": 0
+     },
+     "firstMeal": 47,
+     "died": 1329,
+     "cause": "thirst",
+     "thirst": 1,
+     "hunger": 0.708,
+     "meals": 4,
+     "loops": 7,
+     "reserveLeft": null
+    },
+    "Kin-A1": {
+     "policy": "3a28b64063b8bf9a64e4b1b6ec37915a22986286524bbe10338a83c353eb53b1",
+     "continent": "CONTINENT_A",
+     "region": "W",
+     "drinks": 16,
+     "reserveUsed": {
+      "food": 0,
+      "water": 0,
+      "energy": 0
+     },
+     "firstMeal": 3,
+     "firstDrink": 267,
+     "thirst": 0.037,
+     "hunger": 0.203,
+     "meals": 111,
+     "loops": 0,
+     "reserveLeft": null
+    },
+    "Kin-A2": {
+     "policy": "3a28b64063b8bf9a64e4b1b6ec37915a22986286524bbe10338a83c353eb53b1",
+     "continent": "CONTINENT_A",
+     "region": "W",
+     "drinks": 14,
+     "reserveUsed": {
+      "food": 0,
+      "water": 0,
+      "energy": 0
+     },
+     "firstMeal": 19,
+     "firstDrink": 322,
+     "thirst": 0.515,
+     "hunger": 0.203,
+     "meals": 135,
+     "loops": 3,
+     "reserveLeft": null
+    },
+    "Fern-F": {
+     "policy": "3a28b64063b8bf9a64e4b1b6ec37915a22986286524bbe10338a83c353eb53b1",
+     "continent": "CONTINENT_A",
+     "region": "F",
+     "drinks": 10,
+     "reserveUsed": {
+      "food": 0,
+      "water": 0,
+      "energy": 0
+     },
+     "firstMeal": 148,
+     "firstDrink": 403,
+     "thirst": 0.129,
+     "hunger": 0.203,
+     "meals": 70,
+     "loops": 0,
+     "reserveLeft": null
+    },
+    "Deer-F": {
+     "policy": "grazer",
+     "continent": "CONTINENT_A",
+     "region": "F",
+     "drinks": 6,
+     "reserveUsed": {
+      "food": 0,
+      "water": 0,
+      "energy": 0
+     },
+     "firstDrink": 285,
+     "firstMeal": 285,
+     "thirst": 0.263,
+     "hunger": 0.293,
+     "meals": 44,
+     "loops": 0,
+     "reserveLeft": null
+    },
+    "Kin-B1": {
+     "policy": "3a28b64063b8bf9a64e4b1b6ec37915a22986286524bbe10338a83c353eb53b1",
+     "continent": "CONTINENT_B",
+     "region": "B",
+     "drinks": 12,
+     "reserveUsed": {
+      "food": 0,
+      "water": 0,
+      "energy": 0
+     },
+     "firstMeal": 98,
+     "firstDrink": 400,
+     "thirst": 0.037,
+     "hunger": 0.203,
+     "meals": 117,
+     "loops": 0,
+     "reserveLeft": null
+    },
+    "Kin-B2": {
+     "policy": "3a28b64063b8bf9a64e4b1b6ec37915a22986286524bbe10338a83c353eb53b1",
+     "continent": "CONTINENT_B",
+     "region": "B",
+     "drinks": 12,
+     "reserveUsed": {
+      "food": 0,
+      "water": 0,
+      "energy": 0
+     },
+     "firstMeal": 86,
+     "firstDrink": 347,
+     "thirst": 0.259,
+     "hunger": 0.203,
+     "meals": 85,
+     "loops": 0,
+     "reserveLeft": null
+    }
+   },
+   "animals": {
+    "start": 29,
+    "end": 20,
+    "deaths": 16,
+    "births": 7
+   },
+   "stats": {
+    "harvests": 66,
+    "meals": 56,
+    "drinks": 538,
+    "refused": 101,
+    "regrown": 98,
+    "poolsRegrown": 9580,
+    "grazed": 2566,
+    "browsed": 0,
+    "birdFeeds": 4838,
+    "animalDrinks": 10
+   },
+   "water": {
+    "actorsThatDrank": 9,
+    "firstDrinkMedian": 332
+   },
+   "food": {
+    "actorsThatAte": 11,
+    "firstMealMedian": 86
+   },
+   "reserves": {
+    "actorUses": 0,
+    "actorUsed": {
+     "food": 0,
+     "water": 0,
+     "energy": 0
+    },
+    "actorsUsing": 0,
+    "animals": {
+     "food": 0,
+     "water": 0,
+     "energy": 0,
+     "animalsUsing": 0
+    }
+   },
+   "loopsDetected": 61,
+   "maxStepM": 0.1,
+   "tickMs": {
+    "n": 2400,
+    "p50": 21.985,
+    "p95": 27.735,
+    "max": 50.429
+   },
+   "snapshotBytes": {
+    "end": 39586,
+    "max": 44514,
+    "limit": 64000
+   },
+   "replay": {
+    "restoredEqual": true,
+    "digest": "ab95867fb7256e48"
+   }
+  },
+  "natural11:73": {
+   "model": "natural11",
+   "seed": 73,
+   "createMs": 3846,
+   "habitat": [
+    {
+     "continent": "CONTINENT_A",
+     "face": "W",
+     "biome": "highland-forest",
+     "foodPathM": 1.21,
+     "waterPathM": 10.36,
+     "founders": [
+      "Kin-A1",
+      "Kin-A2"
+     ]
+    },
+    {
+     "continent": "CONTINENT_B",
+     "face": "B",
+     "biome": "plateau-grassland",
+     "foodPathM": 6.41,
+     "waterPathM": 20.89,
+     "founders": [
+      "Kin-B1",
+      "Kin-B2"
+     ]
+    },
+    {
+     "continent": "CONTINENT_C",
+     "face": "E",
+     "biome": "highland-forest",
+     "foodPathM": 2.71,
+     "waterPathM": 3.41,
+     "founders": [
+      "Kin-C1",
+      "Kin-C2"
+     ]
+    },
+    {
+     "continent": "CONTINENT_A",
+     "face": "F",
+     "biome": "highland-forest",
+     "foodPathM": 2.41,
+     "waterPathM": 20.12,
+     "founders": []
+    }
+   ],
+   "alive": 8,
+   "actors": 11,
+   "survivors": [
+    "Nova",
+    "Deer-E",
+    "Kin-C1",
+    "Kin-C2",
+    "Fern-F",
+    "Deer-F",
+    "Kin-B1",
+    "Kin-B2"
+   ],
+   "fate": {
+    "Nova": {
+     "policy": "orbit",
+     "continent": "CONTINENT_C",
+     "region": "E",
+     "drinks": 4,
+     "reserveUsed": {
+      "food": 0.102,
+      "water": 0.25,
+      "energy": 0
+     },
+     "firstDrink": 332,
+     "firstMeal": 332,
+     "firstReserve": 1352,
+     "thirst": 0.193,
+     "hunger": 0.232,
+     "meals": 9,
+     "loops": 0,
+     "reserveLeft": {
+      "food": 0.098888,
+      "water": 0,
+      "energy": 0.2
+     }
+    },
+    "Fern-E": {
+     "policy": "3a28b64063b8bf9a64e4b1b6ec37915a22986286524bbe10338a83c353eb53b1",
+     "continent": "CONTINENT_C",
+     "region": "E",
+     "drinks": 0,
+     "reserveUsed": {
+      "food": 0.201,
+      "water": 0.25,
+      "energy": 0
+     },
+     "firstReserve": 1,
+     "firstMeal": 44,
+     "died": 1629,
+     "cause": "thirst",
+     "thirst": 1,
+     "hunger": 0.895,
+     "meals": 3,
+     "loops": 8,
+     "reserveLeft": {
+      "food": 0,
+      "water": 0,
+      "energy": 0.2
+     }
+    },
+    "Deer-E": {
+     "policy": "grazer",
+     "continent": "CONTINENT_C",
+     "region": "E",
+     "drinks": 6,
+     "reserveUsed": {
+      "food": 0,
+      "water": 0,
+      "energy": 0
+     },
+     "firstDrink": 225,
+     "firstMeal": 225,
+     "thirst": 0.007,
+     "hunger": 0.293,
+     "meals": 44,
+     "loops": 0,
+     "reserveLeft": {
+      "food": 0.15,
+      "water": 0.15,
+      "energy": 0.15
+     }
+    },
+    "Kin-C1": {
+     "policy": "3a28b64063b8bf9a64e4b1b6ec37915a22986286524bbe10338a83c353eb53b1",
+     "continent": "CONTINENT_C",
+     "region": "E",
+     "drinks": 8,
+     "reserveUsed": {
+      "food": 0.05,
+      "water": 0,
+      "energy": 0
+     },
+     "firstReserve": 1,
+     "firstMeal": 68,
+     "firstDrink": 310,
+     "thirst": 0.42,
+     "hunger": 0.813,
+     "meals": 40,
+     "loops": 1,
+     "reserveLeft": {
+      "food": 0.15,
+      "water": 0.25,
+      "energy": 0.2
+     }
+    },
+    "Kin-C2": {
+     "policy": "3a28b64063b8bf9a64e4b1b6ec37915a22986286524bbe10338a83c353eb53b1",
+     "continent": "CONTINENT_C",
+     "region": "E",
+     "drinks": 7,
+     "reserveUsed": {
+      "food": 0.05,
+      "water": 0.25,
+      "energy": 0
+     },
+     "firstReserve": 1,
+     "firstMeal": 47,
+     "firstDrink": 387,
+     "thirst": 0.131,
+     "hunger": 0.153,
+     "meals": 32,
+     "loops": 0,
+     "reserveLeft": {
+      "food": 0.15,
+      "water": 0,
+      "energy": 0.2
+     }
+    },
+    "Kin-A1": {
+     "policy": "3a28b64063b8bf9a64e4b1b6ec37915a22986286524bbe10338a83c353eb53b1",
+     "continent": "CONTINENT_A",
+     "region": "W",
+     "drinks": 1,
+     "reserveUsed": {
+      "food": 0.05,
+      "water": 0.25,
+      "energy": 0
+     },
+     "firstReserve": 1,
+     "firstMeal": 3,
+     "firstDrink": 277,
+     "died": 2036,
+     "cause": "thirst",
+     "thirst": 1,
+     "hunger": 0.611,
+     "meals": 11,
+     "loops": 8,
+     "reserveLeft": {
+      "food": 0.15,
+      "water": 0,
+      "energy": 0.2
+     }
+    },
+    "Kin-A2": {
+     "policy": "3a28b64063b8bf9a64e4b1b6ec37915a22986286524bbe10338a83c353eb53b1",
+     "continent": "CONTINENT_A",
+     "region": "W",
+     "drinks": 1,
+     "reserveUsed": {
+      "food": 0.201,
+      "water": 0.25,
+      "energy": 0
+     },
+     "firstReserve": 1,
+     "firstMeal": 19,
+     "firstDrink": 218,
+     "died": 1966,
+     "cause": "thirst",
+     "thirst": 1,
+     "hunger": 0.862,
+     "meals": 5,
+     "loops": 7,
+     "reserveLeft": {
+      "food": 0,
+      "water": 0,
+      "energy": 0.2
+     }
+    },
+    "Fern-F": {
+     "policy": "3a28b64063b8bf9a64e4b1b6ec37915a22986286524bbe10338a83c353eb53b1",
+     "continent": "CONTINENT_A",
+     "region": "F",
+     "drinks": 10,
+     "reserveUsed": {
+      "food": 0.101,
+      "water": 0,
+      "energy": 0
+     },
+     "firstReserve": 1,
+     "firstMeal": 148,
+     "firstDrink": 401,
+     "thirst": 0.171,
+     "hunger": 0.103,
+     "meals": 85,
+     "loops": 0,
+     "reserveLeft": {
+      "food": 0.099444,
+      "water": 0.25,
+      "energy": 0.2
+     }
+    },
+    "Deer-F": {
+     "policy": "grazer",
+     "continent": "CONTINENT_A",
+     "region": "F",
+     "drinks": 6,
+     "reserveUsed": {
+      "food": 0,
+      "water": 0,
+      "energy": 0
+     },
+     "firstDrink": 285,
+     "firstMeal": 285,
+     "thirst": 0.263,
+     "hunger": 0.293,
+     "meals": 44,
+     "loops": 0,
+     "reserveLeft": {
+      "food": 0.15,
+      "water": 0.15,
+      "energy": 0.15
+     }
+    },
+    "Kin-B1": {
+     "policy": "3a28b64063b8bf9a64e4b1b6ec37915a22986286524bbe10338a83c353eb53b1",
+     "continent": "CONTINENT_B",
+     "region": "B",
+     "drinks": 24,
+     "reserveUsed": {
+      "food": 0.101,
+      "water": 0,
+      "energy": 0
+     },
+     "firstReserve": 1,
+     "firstMeal": 98,
+     "firstDrink": 398,
+     "thirst": 0.029,
+     "hunger": 0.103,
+     "meals": 342,
+     "loops": 0,
+     "reserveLeft": {
+      "food": 0.099444,
+      "water": 0.25,
+      "energy": 0.2
+     }
+    },
+    "Kin-B2": {
+     "policy": "3a28b64063b8bf9a64e4b1b6ec37915a22986286524bbe10338a83c353eb53b1",
+     "continent": "CONTINENT_B",
+     "region": "B",
+     "drinks": 20,
+     "reserveUsed": {
+      "food": 0.05,
+      "water": 0,
+      "energy": 0
+     },
+     "firstReserve": 1,
+     "firstMeal": 86,
+     "firstDrink": 281,
+     "thirst": 0.027,
+     "hunger": 0.153,
+     "meals": 120,
+     "loops": 0,
+     "reserveLeft": {
+      "food": 0.15,
+      "water": 0.25,
+      "energy": 0.2
+     }
+    }
+   },
+   "animals": {
+    "start": 29,
+    "end": 21,
+    "deaths": 15,
+    "births": 7
+   },
+   "stats": {
+    "harvests": 64,
+    "meals": 60,
+    "drinks": 599,
+    "refused": 130,
+    "regrown": 88,
+    "poolsRegrown": 9630,
+    "grazed": 2568,
+    "browsed": 0,
+    "birdFeeds": 4831,
+    "animalDrinks": 11
+   },
+   "water": {
+    "actorsThatDrank": 10,
+    "firstDrinkMedian": 310
+   },
+   "food": {
+    "actorsThatAte": 11,
+    "firstMealMedian": 86
+   },
+   "reserves": {
+    "actorUses": 43,
+    "actorUsed": {
+     "food": 0.906,
+     "water": 1.25,
+     "energy": 0
+    },
+    "actorsUsing": 9,
+    "animals": {
+     "food": 0,
+     "water": 0,
+     "energy": 0.453,
+     "animalsUsing": 5
+    }
+   },
+   "loopsDetected": 70,
+   "maxStepM": 0.1,
+   "tickMs": {
+    "n": 2400,
+    "p50": 23.117,
+    "p95": 28.774,
+    "max": 146.201
+   },
+   "snapshotBytes": {
+    "end": 42531,
+    "max": 45783,
+    "limit": 64000
+   },
+   "replay": {
+    "restoredEqual": true,
+    "digest": "e236c8ebb9598a5c"
+   }
+  },
+  "natural9:11": {
+   "model": "natural9",
+   "seed": 11,
+   "createMs": 1497,
+   "habitat": null,
+   "alive": 5,
+   "actors": 11,
+   "survivors": [
+    "Fern-E",
+    "Kin-C2",
+    "Kin-A1",
+    "Kin-A2",
+    "Kin-B1"
+   ],
+   "fate": {
+    "Nova": {
+     "policy": "orbit",
+     "continent": "CONTINENT_A",
+     "region": "E",
+     "drinks": 0,
+     "reserveUsed": {
+      "food": 0,
+      "water": 0,
+      "energy": 0
+     },
+     "died": 1329,
+     "cause": "thirst",
+     "thirst": 1,
+     "hunger": 0.838,
+     "meals": 0,
+     "loops": 8,
+     "reserveLeft": null
+    },
+    "Fern-E": {
+     "policy": "3a28b64063b8bf9a64e4b1b6ec37915a22986286524bbe10338a83c353eb53b1",
+     "continent": "CONTINENT_A",
+     "region": "E",
+     "drinks": 13,
+     "reserveUsed": {
+      "food": 0,
+      "water": 0,
+      "energy": 0
+     },
+     "firstMeal": 36,
+     "firstDrink": 335,
+     "thirst": 0.027,
+     "hunger": 0.203,
+     "meals": 121,
+     "loops": 0,
+     "reserveLeft": null
+    },
+    "Deer-E": {
+     "policy": "grazer",
+     "continent": "CONTINENT_A",
+     "region": "E",
+     "drinks": 0,
+     "reserveUsed": {
+      "food": 0,
+      "water": 0,
+      "energy": 0
+     },
+     "died": 1329,
+     "cause": "thirst",
+     "thirst": 1,
+     "hunger": 0.838,
+     "meals": 0,
+     "loops": 6,
+     "reserveLeft": null
+    },
+    "Kin-C1": {
+     "policy": "3a28b64063b8bf9a64e4b1b6ec37915a22986286524bbe10338a83c353eb53b1",
+     "continent": "CONTINENT_C",
+     "region": "W",
+     "drinks": 0,
+     "reserveUsed": {
+      "food": 0,
+      "water": 0,
+      "energy": 0
+     },
+     "firstMeal": 27,
+     "died": 1329,
+     "cause": "thirst",
+     "thirst": 1,
+     "hunger": 0.768,
+     "meals": 3,
+     "loops": 8,
+     "reserveLeft": null
+    },
+    "Kin-C2": {
+     "policy": "3a28b64063b8bf9a64e4b1b6ec37915a22986286524bbe10338a83c353eb53b1",
+     "continent": "CONTINENT_C",
+     "region": "W",
+     "drinks": 5,
+     "reserveUsed": {
+      "food": 0,
+      "water": 0,
+      "energy": 0
+     },
+     "firstMeal": 23,
+     "firstDrink": 1307,
+     "thirst": 0.125,
+     "hunger": 0.103,
+     "meals": 19,
+     "loops": 0,
+     "reserveLeft": null
+    },
+    "Kin-A1": {
+     "policy": "3a28b64063b8bf9a64e4b1b6ec37915a22986286524bbe10338a83c353eb53b1",
+     "continent": "CONTINENT_A",
+     "region": "N",
+     "drinks": 24,
+     "reserveUsed": {
+      "food": 0,
+      "water": 0,
+      "energy": 0
+     },
+     "firstMeal": 94,
+     "firstDrink": 223,
+     "thirst": 0.027,
+     "hunger": 0.203,
+     "meals": 159,
+     "loops": 0,
+     "reserveLeft": null
+    },
+    "Kin-A2": {
+     "policy": "3a28b64063b8bf9a64e4b1b6ec37915a22986286524bbe10338a83c353eb53b1",
+     "continent": "CONTINENT_A",
+     "region": "N",
+     "drinks": 23,
+     "reserveUsed": {
+      "food": 0,
+      "water": 0,
+      "energy": 0
+     },
+     "firstMeal": 144,
+     "firstDrink": 381,
+     "thirst": 0.027,
+     "hunger": 0.203,
+     "meals": 245,
+     "loops": 0,
+     "reserveLeft": null
+    },
+    "Fern-F": {
+     "policy": "3a28b64063b8bf9a64e4b1b6ec37915a22986286524bbe10338a83c353eb53b1",
+     "continent": "CONTINENT_A",
+     "region": "F",
+     "drinks": 0,
+     "reserveUsed": {
+      "food": 0,
+      "water": 0,
+      "energy": 0
+     },
+     "firstMeal": 25,
+     "died": 1329,
+     "cause": "thirst",
+     "thirst": 1,
+     "hunger": 0.708,
+     "meals": 4,
+     "loops": 6,
+     "reserveLeft": null
+    },
+    "Deer-F": {
+     "policy": "grazer",
+     "continent": "CONTINENT_A",
+     "region": "F",
+     "drinks": 0,
+     "reserveUsed": {
+      "food": 0,
+      "water": 0,
+      "energy": 0
+     },
+     "died": 1329,
+     "cause": "thirst",
+     "thirst": 1,
+     "hunger": 0.838,
+     "meals": 0,
+     "loops": 8,
+     "reserveLeft": null
+    },
+    "Kin-B1": {
+     "policy": "3a28b64063b8bf9a64e4b1b6ec37915a22986286524bbe10338a83c353eb53b1",
+     "continent": "CONTINENT_B",
+     "region": "B",
+     "drinks": 9,
+     "reserveUsed": {
+      "food": 0,
+      "water": 0,
+      "energy": 0
+     },
+     "firstMeal": 98,
+     "firstDrink": 338,
+     "thirst": 0.186,
+     "hunger": 0.203,
+     "meals": 119,
+     "loops": 0,
+     "reserveLeft": null
+    },
+    "Kin-B2": {
+     "policy": "3a28b64063b8bf9a64e4b1b6ec37915a22986286524bbe10338a83c353eb53b1",
+     "continent": "CONTINENT_B",
+     "region": "B",
+     "drinks": 0,
+     "reserveUsed": {
+      "food": 0,
+      "water": 0,
+      "energy": 0
+     },
+     "died": 520,
+     "cause": "hunger",
+     "thirst": 0.533,
+     "hunger": 1,
+     "meals": 0,
+     "loops": 4,
+     "reserveLeft": null
+    }
+   },
+   "animals": {
+    "start": 29,
+    "end": 20,
+    "deaths": 15,
+    "births": 6
+   },
+   "stats": {
+    "harvests": 60,
+    "meals": 51,
+    "drinks": 619,
+    "refused": 164,
+    "regrown": 82,
+    "poolsRegrown": 6923,
+    "grazed": 2464,
+    "browsed": 0,
+    "birdFeeds": 4546,
+    "animalDrinks": 10
+   },
+   "water": {
+    "actorsThatDrank": 5,
+    "firstDrinkMedian": 338
+   },
+   "food": {
+    "actorsThatAte": 7,
+    "firstMealMedian": 36
+   },
+   "reserves": {
+    "actorUses": 0,
+    "actorUsed": {
+     "food": 0,
+     "water": 0,
+     "energy": 0
+    },
+    "actorsUsing": 0,
+    "animals": {
+     "food": 0,
+     "water": 0,
+     "energy": 0,
+     "animalsUsing": 0
+    }
+   },
+   "loopsDetected": 53,
+   "maxStepM": 0.1,
+   "tickMs": {
+    "n": 2400,
+    "p50": 22.522,
+    "p95": 40.21,
+    "max": 1448.478
+   },
+   "snapshotBytes": {
+    "end": 38235,
+    "max": 42021,
+    "limit": 64000
+   },
+   "replay": {
+    "restoredEqual": true,
+    "digest": "1941d8c2afd9d1cb"
+   }
+  },
+  "natural10:11": {
+   "model": "natural10",
+   "seed": 11,
+   "createMs": 16241,
+   "habitat": [
+    {
+     "continent": "CONTINENT_A",
+     "face": "N",
+     "biome": "grassland",
+     "foodPathM": 4.83,
+     "waterPathM": 8.78,
+     "founders": [
+      "Kin-A1",
+      "Kin-A2"
+     ]
+    },
+    {
+     "continent": "CONTINENT_B",
+     "face": "B",
+     "biome": "plateau-grassland",
+     "foodPathM": 3.62,
+     "waterPathM": 11.71,
+     "founders": [
+      "Kin-B1",
+      "Kin-B2"
+     ]
+    },
+    {
+     "continent": "CONTINENT_C",
+     "face": "W",
+     "biome": "highland-forest",
+     "foodPathM": 4.54,
+     "waterPathM": 20.17,
+     "founders": [
+      "Kin-C1",
+      "Kin-C2"
+     ]
+    },
+    {
+     "continent": "CONTINENT_A",
+     "face": "E",
+     "biome": "grassland",
+     "foodPathM": 4.21,
+     "waterPathM": 20.86,
+     "founders": []
+    },
+    {
+     "continent": "CONTINENT_A",
+     "face": "F",
+     "biome": "highland-forest",
+     "foodPathM": 1,
+     "waterPathM": 5.95,
+     "founders": []
+    }
+   ],
+   "alive": 8,
+   "actors": 11,
+   "survivors": [
+    "Nova",
+    "Fern-E",
+    "Deer-E",
+    "Kin-A1",
+    "Kin-A2",
+    "Fern-F",
+    "Deer-F",
+    "Kin-B1"
+   ],
+   "fate": {
+    "Nova": {
+     "policy": "orbit",
+     "continent": "CONTINENT_A",
+     "region": "E",
+     "drinks": 5,
+     "reserveUsed": {
+      "food": 0,
+      "water": 0,
+      "energy": 0
+     },
+     "firstDrink": 273,
+     "firstMeal": 273,
+     "thirst": 0.346,
+     "hunger": 0.333,
+     "meals": 10,
+     "loops": 0,
+     "reserveLeft": null
+    },
+    "Fern-E": {
+     "policy": "3a28b64063b8bf9a64e4b1b6ec37915a22986286524bbe10338a83c353eb53b1",
+     "continent": "CONTINENT_A",
+     "region": "E",
+     "drinks": 13,
+     "reserveUsed": {
+      "food": 0,
+      "water": 0,
+      "energy": 0
+     },
+     "firstMeal": 57,
+     "firstDrink": 598,
+     "thirst": 0.105,
+     "hunger": 0.203,
+     "meals": 83,
+     "loops": 0,
+     "reserveLeft": null
+    },
+    "Deer-E": {
+     "policy": "grazer",
+     "continent": "CONTINENT_A",
+     "region": "E",
+     "drinks": 3,
+     "reserveUsed": {
+      "food": 0,
+      "water": 0,
+      "energy": 0
+     },
+     "firstDrink": 555,
+     "firstMeal": 555,
+     "thirst": 0.75,
+     "hunger": 0.593,
+     "meals": 31,
+     "loops": 5,
+     "reserveLeft": null
+    },
+    "Kin-C1": {
+     "policy": "3a28b64063b8bf9a64e4b1b6ec37915a22986286524bbe10338a83c353eb53b1",
+     "continent": "CONTINENT_C",
+     "region": "W",
+     "drinks": 0,
+     "reserveUsed": {
+      "food": 0,
+      "water": 0,
+      "energy": 0
+     },
+     "firstMeal": 195,
+     "died": 1329,
+     "cause": "thirst",
+     "thirst": 1,
+     "hunger": 0.708,
+     "meals": 4,
+     "loops": 5,
+     "reserveLeft": null
+    },
+    "Kin-C2": {
+     "policy": "3a28b64063b8bf9a64e4b1b6ec37915a22986286524bbe10338a83c353eb53b1",
+     "continent": "CONTINENT_C",
+     "region": "W",
+     "drinks": 0,
+     "reserveUsed": {
+      "food": 0,
+      "water": 0,
+      "energy": 0
+     },
+     "firstMeal": 350,
+     "died": 1250,
+     "cause": "thirst",
+     "thirst": 1,
+     "hunger": 0.601,
+     "meals": 3,
+     "loops": 4,
+     "reserveLeft": null
+    },
+    "Kin-A1": {
+     "policy": "3a28b64063b8bf9a64e4b1b6ec37915a22986286524bbe10338a83c353eb53b1",
+     "continent": "CONTINENT_A",
+     "region": "N",
+     "drinks": 24,
+     "reserveUsed": {
+      "food": 0,
+      "water": 0,
+      "energy": 0
+     },
+     "firstMeal": 94,
+     "firstDrink": 223,
+     "thirst": 0.027,
+     "hunger": 0.203,
+     "meals": 159,
+     "loops": 0,
+     "reserveLeft": null
+    },
+    "Kin-A2": {
+     "policy": "3a28b64063b8bf9a64e4b1b6ec37915a22986286524bbe10338a83c353eb53b1",
+     "continent": "CONTINENT_A",
+     "region": "N",
+     "drinks": 23,
+     "reserveUsed": {
+      "food": 0,
+      "water": 0,
+      "energy": 0
+     },
+     "firstMeal": 144,
+     "firstDrink": 381,
+     "thirst": 0.027,
+     "hunger": 0.203,
+     "meals": 245,
+     "loops": 0,
+     "reserveLeft": null
+    },
+    "Fern-F": {
+     "policy": "3a28b64063b8bf9a64e4b1b6ec37915a22986286524bbe10338a83c353eb53b1",
+     "continent": "CONTINENT_A",
+     "region": "F",
+     "drinks": 12,
+     "reserveUsed": {
+      "food": 0,
+      "water": 0,
+      "energy": 0
+     },
+     "firstMeal": 13,
+     "firstDrink": 122,
+     "thirst": 0.05,
+     "hunger": 0.203,
+     "meals": 77,
+     "loops": 0,
+     "reserveLeft": null
+    },
+    "Deer-F": {
+     "policy": "grazer",
+     "continent": "CONTINENT_A",
+     "region": "F",
+     "drinks": 6,
+     "reserveUsed": {
+      "food": 0,
+      "water": 0,
+      "energy": 0
+     },
+     "firstDrink": 85,
+     "firstMeal": 85,
+     "thirst": 0.119,
+     "hunger": 0.293,
+     "meals": 44,
+     "loops": 0,
+     "reserveLeft": null
+    },
+    "Kin-B1": {
+     "policy": "3a28b64063b8bf9a64e4b1b6ec37915a22986286524bbe10338a83c353eb53b1",
+     "continent": "CONTINENT_B",
+     "region": "B",
+     "drinks": 12,
+     "reserveUsed": {
+      "food": 0,
+      "water": 0,
+      "energy": 0
+     },
+     "firstMeal": 60,
+     "firstDrink": 124,
+     "thirst": 0.029,
+     "hunger": 0.203,
+     "meals": 189,
+     "loops": 0,
+     "reserveLeft": null
+    },
+    "Kin-B2": {
+     "policy": "3a28b64063b8bf9a64e4b1b6ec37915a22986286524bbe10338a83c353eb53b1",
+     "continent": "CONTINENT_B",
+     "region": "B",
+     "drinks": 0,
+     "reserveUsed": {
+      "food": 0,
+      "water": 0,
+      "energy": 0
+     },
+     "died": 520,
+     "cause": "hunger",
+     "thirst": 0.533,
+     "hunger": 1,
+     "meals": 0,
+     "loops": 3,
+     "reserveLeft": null
+    }
+   },
+   "animals": {
+    "start": 29,
+    "end": 20,
+    "deaths": 14,
+    "births": 5
+   },
+   "stats": {
+    "harvests": 65,
+    "meals": 57,
+    "drinks": 722,
+    "refused": 141,
+    "regrown": 92,
+    "poolsRegrown": 7254,
+    "grazed": 2560,
+    "browsed": 0,
+    "birdFeeds": 4546,
+    "animalDrinks": 8
+   },
+   "water": {
+    "actorsThatDrank": 8,
+    "firstDrinkMedian": 273
+   },
+   "food": {
+    "actorsThatAte": 10,
+    "firstMealMedian": 144
+   },
+   "reserves": {
+    "actorUses": 0,
+    "actorUsed": {
+     "food": 0,
+     "water": 0,
+     "energy": 0
+    },
+    "actorsUsing": 0,
+    "animals": {
+     "food": 0,
+     "water": 0,
+     "energy": 0,
+     "animalsUsing": 0
+    }
+   },
+   "loopsDetected": 38,
+   "maxStepM": 0.1,
+   "tickMs": {
+    "n": 2400,
+    "p50": 50.085,
+    "p95": 61.082,
+    "max": 145.312
+   },
+   "snapshotBytes": {
+    "end": 38724,
+    "max": 42291,
+    "limit": 64000
+   },
+   "replay": {
+    "restoredEqual": true,
+    "digest": "6e7a7dbad677947a"
+   }
+  },
+  "natural11:11": {
+   "model": "natural11",
+   "seed": 11,
+   "createMs": 12477,
+   "habitat": [
+    {
+     "continent": "CONTINENT_A",
+     "face": "N",
+     "biome": "grassland",
+     "foodPathM": 4.83,
+     "waterPathM": 8.78,
+     "founders": [
+      "Kin-A1",
+      "Kin-A2"
+     ]
+    },
+    {
+     "continent": "CONTINENT_B",
+     "face": "B",
+     "biome": "plateau-grassland",
+     "foodPathM": 3.62,
+     "waterPathM": 11.71,
+     "founders": [
+      "Kin-B1",
+      "Kin-B2"
+     ]
+    },
+    {
+     "continent": "CONTINENT_C",
+     "face": "W",
+     "biome": "highland-forest",
+     "foodPathM": 4.54,
+     "waterPathM": 20.17,
+     "founders": [
+      "Kin-C1",
+      "Kin-C2"
+     ]
+    },
+    {
+     "continent": "CONTINENT_A",
+     "face": "E",
+     "biome": "grassland",
+     "foodPathM": 4.21,
+     "waterPathM": 20.86,
+     "founders": []
+    },
+    {
+     "continent": "CONTINENT_A",
+     "face": "F",
+     "biome": "highland-forest",
+     "foodPathM": 1,
+     "waterPathM": 5.95,
+     "founders": []
+    }
+   ],
+   "alive": 7,
+   "actors": 11,
+   "survivors": [
+    "Nova",
+    "Deer-E",
+    "Kin-A1",
+    "Kin-A2",
+    "Fern-F",
+    "Deer-F",
+    "Kin-B1"
+   ],
+   "fate": {
+    "Nova": {
+     "policy": "orbit",
+     "continent": "CONTINENT_A",
+     "region": "E",
+     "drinks": 6,
+     "reserveUsed": {
+      "food": 0,
+      "water": 0,
+      "energy": 0.2
+     },
+     "firstDrink": 273,
+     "firstMeal": 273,
+     "firstReserve": 1838,
+     "thirst": 0.058,
+     "hunger": 0.333,
+     "meals": 11,
+     "loops": 0,
+     "reserveLeft": {
+      "food": 0.2,
+      "water": 0.25,
+      "energy": 0
+     }
+    },
+    "Fern-E": {
+     "policy": "3a28b64063b8bf9a64e4b1b6ec37915a22986286524bbe10338a83c353eb53b1",
+     "continent": "CONTINENT_A",
+     "region": "E",
+     "drinks": 0,
+     "reserveUsed": {
+      "food": 0.201,
+      "water": 0.25,
+      "energy": 0
+     },
+     "firstReserve": 1,
+     "firstMeal": 57,
+     "died": 1629,
+     "cause": "thirst",
+     "thirst": 1,
+     "hunger": 0.895,
+     "meals": 3,
+     "loops": 8,
+     "reserveLeft": {
+      "food": 0,
+      "water": 0,
+      "energy": 0.2
+     }
+    },
+    "Deer-E": {
+     "policy": "grazer",
+     "continent": "CONTINENT_A",
+     "region": "E",
+     "drinks": 3,
+     "reserveUsed": {
+      "food": 0,
+      "water": 0.1,
+      "energy": 0
+     },
+     "firstDrink": 555,
+     "firstMeal": 555,
+     "firstReserve": 1441,
+     "thirst": 0.726,
+     "hunger": 0.563,
+     "meals": 32,
+     "loops": 5,
+     "reserveLeft": {
+      "food": 0.15,
+      "water": 0.05,
+      "energy": 0.15
+     }
+    },
+    "Kin-C1": {
+     "policy": "3a28b64063b8bf9a64e4b1b6ec37915a22986286524bbe10338a83c353eb53b1",
+     "continent": "CONTINENT_C",
+     "region": "W",
+     "drinks": 0,
+     "reserveUsed": {
+      "food": 0.201,
+      "water": 0.25,
+      "energy": 0
+     },
+     "firstReserve": 1,
+     "firstMeal": 195,
+     "died": 1629,
+     "cause": "thirst",
+     "thirst": 1,
+     "hunger": 0.895,
+     "meals": 3,
+     "loops": 6,
+     "reserveLeft": {
+      "food": 0,
+      "water": 0,
+      "energy": 0.2
+     }
+    },
+    "Kin-C2": {
+     "policy": "3a28b64063b8bf9a64e4b1b6ec37915a22986286524bbe10338a83c353eb53b1",
+     "continent": "CONTINENT_C",
+     "region": "W",
+     "drinks": 0,
+     "reserveUsed": {
+      "food": 0.201,
+      "water": 0.25,
+      "energy": 0
+     },
+     "firstReserve": 1,
+     "firstMeal": 350,
+     "died": 1629,
+     "cause": "thirst",
+     "thirst": 1,
+     "hunger": 0.955,
+     "meals": 2,
+     "loops": 7,
+     "reserveLeft": {
+      "food": 0,
+      "water": 0,
+      "energy": 0.2
+     }
+    },
+    "Kin-A1": {
+     "policy": "3a28b64063b8bf9a64e4b1b6ec37915a22986286524bbe10338a83c353eb53b1",
+     "continent": "CONTINENT_A",
+     "region": "N",
+     "drinks": 11,
+     "reserveUsed": {
+      "food": 0.101,
+      "water": 0,
+      "energy": 0
+     },
+     "firstReserve": 1,
+     "firstMeal": 94,
+     "firstDrink": 221,
+     "thirst": 0.249,
+     "hunger": 0.103,
+     "meals": 28,
+     "loops": 0,
+     "reserveLeft": {
+      "food": 0.099444,
+      "water": 0.25,
+      "energy": 0.2
+     }
+    },
+    "Kin-A2": {
+     "policy": "3a28b64063b8bf9a64e4b1b6ec37915a22986286524bbe10338a83c353eb53b1",
+     "continent": "CONTINENT_A",
+     "region": "N",
+     "drinks": 13,
+     "reserveUsed": {
+      "food": 0.101,
+      "water": 0,
+      "energy": 0
+     },
+     "firstReserve": 1,
+     "firstMeal": 144,
+     "firstDrink": 314,
+     "thirst": 0.047,
+     "hunger": 0.103,
+     "meals": 172,
+     "loops": 0,
+     "reserveLeft": {
+      "food": 0.099444,
+      "water": 0.25,
+      "energy": 0.2
+     }
+    },
+    "Fern-F": {
+     "policy": "3a28b64063b8bf9a64e4b1b6ec37915a22986286524bbe10338a83c353eb53b1",
+     "continent": "CONTINENT_A",
+     "region": "F",
+     "drinks": 11,
+     "reserveUsed": {
+      "food": 0.05,
+      "water": 0,
+      "energy": 0
+     },
+     "firstReserve": 1,
+     "firstMeal": 13,
+     "firstDrink": 113,
+     "thirst": 0.108,
+     "hunger": 0.153,
+     "meals": 73,
+     "loops": 0,
+     "reserveLeft": {
+      "food": 0.15,
+      "water": 0.25,
+      "energy": 0.2
+     }
+    },
+    "Deer-F": {
+     "policy": "grazer",
+     "continent": "CONTINENT_A",
+     "region": "F",
+     "drinks": 6,
+     "reserveUsed": {
+      "food": 0,
+      "water": 0,
+      "energy": 0
+     },
+     "firstDrink": 85,
+     "firstMeal": 85,
+     "thirst": 0.119,
+     "hunger": 0.293,
+     "meals": 44,
+     "loops": 0,
+     "reserveLeft": {
+      "food": 0.15,
+      "water": 0.15,
+      "energy": 0.15
+     }
+    },
+    "Kin-B1": {
+     "policy": "3a28b64063b8bf9a64e4b1b6ec37915a22986286524bbe10338a83c353eb53b1",
+     "continent": "CONTINENT_B",
+     "region": "B",
+     "drinks": 12,
+     "reserveUsed": {
+      "food": 0.05,
+      "water": 0,
+      "energy": 0
+     },
+     "firstReserve": 1,
+     "firstMeal": 60,
+     "firstDrink": 124,
+     "thirst": 0.029,
+     "hunger": 0.153,
+     "meals": 175,
+     "loops": 0,
+     "reserveLeft": {
+      "food": 0.15,
+      "water": 0.25,
+      "energy": 0.2
+     }
+    },
+    "Kin-B2": {
+     "policy": "3a28b64063b8bf9a64e4b1b6ec37915a22986286524bbe10338a83c353eb53b1",
+     "continent": "CONTINENT_B",
+     "region": "B",
+     "drinks": 0,
+     "reserveUsed": {
+      "food": 0.201,
+      "water": 0,
+      "energy": 0
+     },
+     "firstReserve": 1,
+     "died": 879,
+     "cause": "hunger",
+     "thirst": 0.833,
+     "hunger": 1,
+     "meals": 0,
+     "loops": 7,
+     "reserveLeft": {
+      "food": 0,
+      "water": 0.25,
+      "energy": 0.2
+     }
+    }
+   },
+   "animals": {
+    "start": 29,
+    "end": 19,
+    "deaths": 15,
+    "births": 5
+   },
+   "stats": {
+    "harvests": 54,
+    "meals": 49,
+    "drinks": 427,
+    "refused": 162,
+    "regrown": 69,
+    "poolsRegrown": 7326,
+    "grazed": 2605,
+    "browsed": 0,
+    "birdFeeds": 4536,
+    "animalDrinks": 9
+   },
+   "water": {
+    "actorsThatDrank": 7,
+    "firstDrinkMedian": 221
+   },
+   "food": {
+    "actorsThatAte": 10,
+    "firstMealMedian": 144
+   },
+   "reserves": {
+    "actorUses": 43,
+    "actorUsed": {
+     "food": 1.106,
+     "water": 0.85,
+     "energy": 0.2
+    },
+    "actorsUsing": 10,
+    "animals": {
+     "food": 0,
+     "water": 0,
+     "energy": 0.244,
+     "animalsUsing": 2
+    }
+   },
+   "loopsDetected": 57,
+   "maxStepM": 0.1,
+   "tickMs": {
+    "n": 2400,
+    "p50": 56.928,
+    "p95": 69.17,
+    "max": 184.109
+   },
+   "snapshotBytes": {
+    "end": 38401,
+    "max": 43388,
+    "limit": 64000
+   },
+   "replay": {
+    "restoredEqual": true,
+    "digest": "391b7f2ab74693f0"
+   }
+  },
+  "natural9:5": {
+   "model": "natural9",
+   "seed": 5,
+   "createMs": 2294,
+   "habitat": null,
+   "alive": 9,
+   "actors": 11,
+   "survivors": [
+    "Nova",
+    "Fern-E",
+    "Deer-E",
+    "Kin-A2",
+    "Kin-B2",
+    "Fern-F",
+    "Deer-F",
+    "Kin-C1",
+    "Kin-C2"
+   ],
+   "fate": {
+    "Nova": {
+     "policy": "orbit",
+     "continent": "CONTINENT_B",
+     "region": "E",
+     "drinks": 5,
+     "reserveUsed": {
+      "food": 0,
+      "water": 0,
+      "energy": 0
+     },
+     "firstDrink": 184,
+     "firstMeal": 184,
+     "thirst": 0.185,
+     "hunger": 0.553,
+     "meals": 9,
+     "loops": 1,
+     "reserveLeft": null
+    },
+    "Fern-E": {
+     "policy": "3a28b64063b8bf9a64e4b1b6ec37915a22986286524bbe10338a83c353eb53b1",
+     "continent": "CONTINENT_B",
+     "region": "E",
+     "drinks": 8,
+     "reserveUsed": {
+      "food": 0,
+      "water": 0,
+      "energy": 0
+     },
+     "firstMeal": 191,
+     "firstDrink": 269,
+     "thirst": 0.316,
+     "hunger": 0.203,
+     "meals": 30,
+     "loops": 0,
+     "reserveLeft": null
+    },
+    "Deer-E": {
+     "policy": "grazer",
+     "continent": "CONTINENT_B",
+     "region": "E",
+     "drinks": 6,
+     "reserveUsed": {
+      "food": 0,
+      "water": 0,
+      "energy": 0
+     },
+     "firstDrink": 249,
+     "firstMeal": 249,
+     "thirst": 0.141,
+     "hunger": 0.293,
+     "meals": 44,
+     "loops": 0,
+     "reserveLeft": null
+    },
+    "Kin-A1": {
+     "policy": "3a28b64063b8bf9a64e4b1b6ec37915a22986286524bbe10338a83c353eb53b1",
+     "continent": "CONTINENT_A",
+     "region": "N",
+     "drinks": 2,
+     "reserveUsed": {
+      "food": 0,
+      "water": 0,
+      "energy": 0
+     },
+     "firstMeal": 23,
+     "firstDrink": 454,
+     "died": 2043,
+     "cause": "thirst",
+     "thirst": 1,
+     "hunger": 0.225,
+     "meals": 58,
+     "loops": 7,
+     "reserveLeft": null
+    },
+    "Kin-A2": {
+     "policy": "3a28b64063b8bf9a64e4b1b6ec37915a22986286524bbe10338a83c353eb53b1",
+     "continent": "CONTINENT_A",
+     "region": "N",
+     "drinks": 12,
+     "reserveUsed": {
+      "food": 0,
+      "water": 0,
+      "energy": 0
+     },
+     "firstMeal": 20,
+     "firstDrink": 197,
+     "thirst": 0.228,
+     "hunger": 0.203,
+     "meals": 93,
+     "loops": 0,
+     "reserveLeft": null
+    },
+    "Kin-B1": {
+     "policy": "3a28b64063b8bf9a64e4b1b6ec37915a22986286524bbe10338a83c353eb53b1",
+     "continent": "CONTINENT_B",
+     "region": "S",
+     "drinks": 0,
+     "reserveUsed": {
+      "food": 0,
+      "water": 0,
+      "energy": 0
+     },
+     "firstMeal": 20,
+     "died": 1329,
+     "cause": "thirst",
+     "thirst": 1,
+     "hunger": 0.928,
+     "meals": 3,
+     "loops": 7,
+     "reserveLeft": null
+    },
+    "Kin-B2": {
+     "policy": "3a28b64063b8bf9a64e4b1b6ec37915a22986286524bbe10338a83c353eb53b1",
+     "continent": "CONTINENT_B",
+     "region": "S",
+     "drinks": 6,
+     "reserveUsed": {
+      "food": 0,
+      "water": 0,
+      "energy": 0
+     },
+     "firstMeal": 272,
+     "firstDrink": 364,
+     "thirst": 0.318,
+     "hunger": 0.203,
+     "meals": 51,
+     "loops": 0,
+     "reserveLeft": null
+    },
+    "Fern-F": {
+     "policy": "3a28b64063b8bf9a64e4b1b6ec37915a22986286524bbe10338a83c353eb53b1",
+     "continent": "CONTINENT_B",
+     "region": "F",
+     "drinks": 13,
+     "reserveUsed": {
+      "food": 0,
+      "water": 0,
+      "energy": 0
+     },
+     "firstMeal": 32,
+     "firstDrink": 278,
+     "thirst": 0.103,
+     "hunger": 0.203,
+     "meals": 90,
+     "loops": 0,
+     "reserveLeft": null
+    },
+    "Deer-F": {
+     "policy": "grazer",
+     "continent": "CONTINENT_B",
+     "region": "F",
+     "drinks": 5,
+     "reserveUsed": {
+      "food": 0,
+      "water": 0,
+      "energy": 0
+     },
+     "firstDrink": 479,
+     "firstMeal": 479,
+     "thirst": 0.146,
+     "hunger": 0.293,
+     "meals": 43,
+     "loops": 0,
+     "reserveLeft": null
+    },
+    "Kin-C1": {
+     "policy": "3a28b64063b8bf9a64e4b1b6ec37915a22986286524bbe10338a83c353eb53b1",
+     "continent": "CONTINENT_C",
+     "region": "B",
+     "drinks": 10,
+     "reserveUsed": {
+      "food": 0,
+      "water": 0,
+      "energy": 0
+     },
+     "firstMeal": 59,
+     "firstDrink": 809,
+     "thirst": 0.064,
+     "hunger": 0.263,
+     "meals": 91,
+     "loops": 0,
+     "reserveLeft": null
+    },
+    "Kin-C2": {
+     "policy": "3a28b64063b8bf9a64e4b1b6ec37915a22986286524bbe10338a83c353eb53b1",
+     "continent": "CONTINENT_C",
+     "region": "B",
+     "drinks": 12,
+     "reserveUsed": {
+      "food": 0,
+      "water": 0,
+      "energy": 0
+     },
+     "firstMeal": 45,
+     "firstDrink": 314,
+     "thirst": 0.067,
+     "hunger": 0.123,
+     "meals": 168,
+     "loops": 0,
+     "reserveLeft": null
+    }
+   },
+   "animals": {
+    "start": 29,
+    "end": 31,
+    "deaths": 19,
+    "births": 21
+   },
+   "stats": {
+    "harvests": 77,
+    "meals": 68,
+    "drinks": 536,
+    "refused": 80,
+    "regrown": 97,
+    "poolsRegrown": 8867,
+    "grazed": 3001,
+    "browsed": 1,
+    "birdFeeds": 4748,
+    "animalDrinks": 8
+   },
+   "water": {
+    "actorsThatDrank": 10,
+    "firstDrinkMedian": 314
+   },
+   "food": {
+    "actorsThatAte": 11,
+    "firstMealMedian": 59
+   },
+   "reserves": {
+    "actorUses": 0,
+    "actorUsed": {
+     "food": 0,
+     "water": 0,
+     "energy": 0
+    },
+    "actorsUsing": 0,
+    "animals": {
+     "food": 0,
+     "water": 0,
+     "energy": 0,
+     "animalsUsing": 0
+    }
+   },
+   "loopsDetected": 38,
+   "maxStepM": 0.1,
+   "tickMs": {
+    "n": 2400,
+    "p50": 61.843,
+    "p95": 108.823,
+    "max": 2959.849
+   },
+   "snapshotBytes": {
+    "end": 45654,
+    "max": 47204,
+    "limit": 64000
+   },
+   "replay": {
+    "restoredEqual": true,
+    "digest": "867f6165fa48bc1b"
+   }
+  },
+  "natural10:5": {
+   "model": "natural10",
+   "seed": 5,
+   "createMs": 59747,
+   "habitat": [
+    {
+     "continent": "CONTINENT_A",
+     "face": "N",
+     "biome": "grassland",
+     "foodPathM": 0.5,
+     "waterPathM": 8.12,
+     "founders": [
+      "Kin-A1",
+      "Kin-A2"
+     ]
+    },
+    {
+     "continent": "CONTINENT_B",
+     "face": "S",
+     "biome": "plateau-grassland",
+     "foodPathM": 1.21,
+     "waterPathM": 15.07,
+     "founders": [
+      "Kin-B1",
+      "Kin-B2"
+     ]
+    },
+    {
+     "continent": "CONTINENT_C",
+     "face": "B",
+     "biome": "forest",
+     "foodPathM": 2.62,
+     "waterPathM": 14.95,
+     "founders": [
+      "Kin-C1",
+      "Kin-C2"
+     ]
+    },
+    {
+     "continent": "CONTINENT_A",
+     "face": "E",
+     "biome": "grassland",
+     "foodPathM": 2.91,
+     "waterPathM": 8.45,
+     "founders": []
+    },
+    {
+     "continent": "CONTINENT_A",
+     "face": "F",
+     "biome": "plateau-grassland",
+     "foodPathM": 3,
+     "waterPathM": 16.89,
+     "founders": []
+    }
+   ],
+   "alive": 7,
+   "actors": 11,
+   "survivors": [
+    "Nova",
+    "Fern-E",
+    "Deer-E",
+    "Kin-A2",
+    "Kin-B2",
+    "Kin-C1",
+    "Kin-C2"
+   ],
+   "fate": {
+    "Nova": {
+     "policy": "orbit",
+     "continent": "CONTINENT_A",
+     "region": "E",
+     "drinks": 3,
+     "reserveUsed": {
+      "food": 0,
+      "water": 0,
+      "energy": 0
+     },
+     "firstDrink": 431,
+     "firstMeal": 431,
+     "thirst": 0.899,
+     "hunger": 0.553,
+     "meals": 7,
+     "loops": 5,
+     "reserveLeft": null
+    },
+    "Fern-E": {
+     "policy": "3a28b64063b8bf9a64e4b1b6ec37915a22986286524bbe10338a83c353eb53b1",
+     "continent": "CONTINENT_A",
+     "region": "E",
+     "drinks": 18,
+     "reserveUsed": {
+      "food": 0,
+      "water": 0,
+      "energy": 0
+     },
+     "firstMeal": 151,
+     "firstDrink": 269,
+     "thirst": 0.014,
+     "hunger": 0.203,
+     "meals": 100,
+     "loops": 0,
+     "reserveLeft": null
+    },
+    "Deer-E": {
+     "policy": "grazer",
+     "continent": "CONTINENT_A",
+     "region": "E",
+     "drinks": 6,
+     "reserveUsed": {
+      "food": 0,
+      "water": 0,
+      "energy": 0
+     },
+     "firstDrink": 219,
+     "firstMeal": 219,
+     "thirst": 0.227,
+     "hunger": 0.293,
+     "meals": 44,
+     "loops": 0,
+     "reserveLeft": null
+    },
+    "Kin-A1": {
+     "policy": "3a28b64063b8bf9a64e4b1b6ec37915a22986286524bbe10338a83c353eb53b1",
+     "continent": "CONTINENT_A",
+     "region": "N",
+     "drinks": 2,
+     "reserveUsed": {
+      "food": 0,
+      "water": 0,
+      "energy": 0
+     },
+     "firstMeal": 23,
+     "firstDrink": 454,
+     "died": 2043,
+     "cause": "thirst",
+     "thirst": 1,
+     "hunger": 0.225,
+     "meals": 58,
+     "loops": 7,
+     "reserveLeft": null
+    },
+    "Kin-A2": {
+     "policy": "3a28b64063b8bf9a64e4b1b6ec37915a22986286524bbe10338a83c353eb53b1",
+     "continent": "CONTINENT_A",
+     "region": "N",
+     "drinks": 12,
+     "reserveUsed": {
+      "food": 0,
+      "water": 0,
+      "energy": 0
+     },
+     "firstMeal": 20,
+     "firstDrink": 197,
+     "thirst": 0.228,
+     "hunger": 0.203,
+     "meals": 93,
+     "loops": 0,
+     "reserveLeft": null
+    },
+    "Kin-B1": {
+     "policy": "3a28b64063b8bf9a64e4b1b6ec37915a22986286524bbe10338a83c353eb53b1",
+     "continent": "CONTINENT_B",
+     "region": "S",
+     "drinks": 0,
+     "reserveUsed": {
+      "food": 0,
+      "water": 0,
+      "energy": 0
+     },
+     "firstMeal": 20,
+     "died": 1329,
+     "cause": "thirst",
+     "thirst": 1,
+     "hunger": 0.928,
+     "meals": 3,
+     "loops": 7,
+     "reserveLeft": null
+    },
+    "Kin-B2": {
+     "policy": "3a28b64063b8bf9a64e4b1b6ec37915a22986286524bbe10338a83c353eb53b1",
+     "continent": "CONTINENT_B",
+     "region": "S",
+     "drinks": 6,
+     "reserveUsed": {
+      "food": 0,
+      "water": 0,
+      "energy": 0
+     },
+     "firstMeal": 272,
+     "firstDrink": 364,
+     "thirst": 0.318,
+     "hunger": 0.203,
+     "meals": 51,
+     "loops": 0,
+     "reserveLeft": null
+    },
+    "Fern-F": {
+     "policy": "3a28b64063b8bf9a64e4b1b6ec37915a22986286524bbe10338a83c353eb53b1",
+     "continent": "CONTINENT_A",
+     "region": "F",
+     "drinks": 0,
+     "reserveUsed": {
+      "food": 0,
+      "water": 0,
+      "energy": 0
+     },
+     "firstMeal": 36,
+     "died": 1329,
+     "cause": "thirst",
+     "thirst": 1,
+     "hunger": 0.708,
+     "meals": 4,
+     "loops": 8,
+     "reserveLeft": null
+    },
+    "Deer-F": {
+     "policy": "grazer",
+     "continent": "CONTINENT_A",
+     "region": "F",
+     "drinks": 0,
+     "reserveUsed": {
+      "food": 0,
+      "water": 0,
+      "energy": 0
+     },
+     "died": 1329,
+     "cause": "thirst",
+     "thirst": 1,
+     "hunger": 0.838,
+     "meals": 0,
+     "loops": 8,
+     "reserveLeft": null
+    },
+    "Kin-C1": {
+     "policy": "3a28b64063b8bf9a64e4b1b6ec37915a22986286524bbe10338a83c353eb53b1",
+     "continent": "CONTINENT_C",
+     "region": "B",
+     "drinks": 10,
+     "reserveUsed": {
+      "food": 0,
+      "water": 0,
+      "energy": 0
+     },
+     "firstMeal": 59,
+     "firstDrink": 809,
+     "thirst": 0.064,
+     "hunger": 0.263,
+     "meals": 91,
+     "loops": 0,
+     "reserveLeft": null
+    },
+    "Kin-C2": {
+     "policy": "3a28b64063b8bf9a64e4b1b6ec37915a22986286524bbe10338a83c353eb53b1",
+     "continent": "CONTINENT_C",
+     "region": "B",
+     "drinks": 12,
+     "reserveUsed": {
+      "food": 0,
+      "water": 0,
+      "energy": 0
+     },
+     "firstMeal": 45,
+     "firstDrink": 314,
+     "thirst": 0.067,
+     "hunger": 0.123,
+     "meals": 168,
+     "loops": 0,
+     "reserveLeft": null
+    }
+   },
+   "animals": {
+    "start": 29,
+    "end": 32,
+    "deaths": 19,
+    "births": 22
+   },
+   "stats": {
+    "harvests": 69,
+    "meals": 63,
+    "drinks": 518,
+    "refused": 124,
+    "regrown": 92,
+    "poolsRegrown": 8728,
+    "grazed": 3309,
+    "browsed": 1,
+    "birdFeeds": 4748,
+    "animalDrinks": 8
+   },
+   "water": {
+    "actorsThatDrank": 8,
+    "firstDrinkMedian": 364
+   },
+   "food": {
+    "actorsThatAte": 10,
+    "firstMealMedian": 59
+   },
+   "reserves": {
+    "actorUses": 0,
+    "actorUsed": {
+     "food": 0,
+     "water": 0,
+     "energy": 0
+    },
+    "actorsUsing": 0,
+    "animals": {
+     "food": 0,
+     "water": 0,
+     "energy": 0,
+     "animalsUsing": 0
+    }
+   },
+   "loopsDetected": 55,
+   "maxStepM": 0.1,
+   "tickMs": {
+    "n": 2400,
+    "p50": 57.915,
+    "p95": 70.948,
+    "max": 213.925
+   },
+   "snapshotBytes": {
+    "end": 45057,
+    "max": 46659,
+    "limit": 64000
+   },
+   "replay": {
+    "restoredEqual": true,
+    "digest": "87244c7f08beea22"
+   }
+  },
+  "natural11:5": {
+   "model": "natural11",
+   "seed": 5,
+   "createMs": 20285,
+   "habitat": [
+    {
+     "continent": "CONTINENT_A",
+     "face": "N",
+     "biome": "grassland",
+     "foodPathM": 0.5,
+     "waterPathM": 8.12,
+     "founders": [
+      "Kin-A1",
+      "Kin-A2"
+     ]
+    },
+    {
+     "continent": "CONTINENT_B",
+     "face": "S",
+     "biome": "plateau-grassland",
+     "foodPathM": 1.21,
+     "waterPathM": 15.07,
+     "founders": [
+      "Kin-B1",
+      "Kin-B2"
+     ]
+    },
+    {
+     "continent": "CONTINENT_C",
+     "face": "B",
+     "biome": "forest",
+     "foodPathM": 2.62,
+     "waterPathM": 14.95,
+     "founders": [
+      "Kin-C1",
+      "Kin-C2"
+     ]
+    },
+    {
+     "continent": "CONTINENT_A",
+     "face": "E",
+     "biome": "grassland",
+     "foodPathM": 2.91,
+     "waterPathM": 8.45,
+     "founders": []
+    },
+    {
+     "continent": "CONTINENT_A",
+     "face": "F",
+     "biome": "plateau-grassland",
+     "foodPathM": 3,
+     "waterPathM": 16.89,
+     "founders": []
+    }
+   ],
+   "alive": 7,
+   "actors": 11,
+   "survivors": [
+    "Nova",
+    "Fern-E",
+    "Deer-E",
+    "Kin-A1",
+    "Kin-B1",
+    "Kin-B2",
+    "Kin-C2"
+   ],
+   "fate": {
+    "Nova": {
+     "policy": "orbit",
+     "continent": "CONTINENT_A",
+     "region": "E",
+     "drinks": 3,
+     "reserveUsed": {
+      "food": 0,
+      "water": 0.05,
+      "energy": 0.151
+     },
+     "firstDrink": 431,
+     "firstMeal": 431,
+     "firstReserve": 2019,
+     "thirst": 0.849,
+     "hunger": 0.553,
+     "meals": 7,
+     "loops": 4,
+     "reserveLeft": {
+      "food": 0.2,
+      "water": 0.2,
+      "energy": 0.0492
+     }
+    },
+    "Fern-E": {
+     "policy": "3a28b64063b8bf9a64e4b1b6ec37915a22986286524bbe10338a83c353eb53b1",
+     "continent": "CONTINENT_A",
+     "region": "E",
+     "drinks": 9,
+     "reserveUsed": {
+      "food": 0.101,
+      "water": 0,
+      "energy": 0
+     },
+     "firstReserve": 1,
+     "firstMeal": 151,
+     "firstDrink": 267,
+     "thirst": 0.008,
+     "hunger": 0.103,
+     "meals": 21,
+     "loops": 0,
+     "reserveLeft": {
+      "food": 0.099444,
+      "water": 0.25,
+      "energy": 0.2
+     }
+    },
+    "Deer-E": {
+     "policy": "grazer",
+     "continent": "CONTINENT_A",
+     "region": "E",
+     "drinks": 6,
+     "reserveUsed": {
+      "food": 0,
+      "water": 0,
+      "energy": 0
+     },
+     "firstDrink": 219,
+     "firstMeal": 219,
+     "thirst": 0.227,
+     "hunger": 0.293,
+     "meals": 44,
+     "loops": 0,
+     "reserveLeft": {
+      "food": 0.15,
+      "water": 0.15,
+      "energy": 0.15
+     }
+    },
+    "Kin-A1": {
+     "policy": "3a28b64063b8bf9a64e4b1b6ec37915a22986286524bbe10338a83c353eb53b1",
+     "continent": "CONTINENT_A",
+     "region": "N",
+     "drinks": 9,
+     "reserveUsed": {
+      "food": 0.05,
+      "water": 0,
+      "energy": 0
+     },
+     "firstReserve": 1,
+     "firstMeal": 23,
+     "firstDrink": 451,
+     "thirst": 0.483,
+     "hunger": 0.573,
+     "meals": 23,
+     "loops": 4,
+     "reserveLeft": {
+      "food": 0.15,
+      "water": 0.25,
+      "energy": 0.2
+     }
+    },
+    "Kin-A2": {
+     "policy": "3a28b64063b8bf9a64e4b1b6ec37915a22986286524bbe10338a83c353eb53b1",
+     "continent": "CONTINENT_A",
+     "region": "N",
+     "drinks": 2,
+     "reserveUsed": {
+      "food": 0.201,
+      "water": 0.25,
+      "energy": 0
+     },
+     "firstReserve": 1,
+     "firstMeal": 20,
+     "firstDrink": 197,
+     "died": 2067,
+     "cause": "hunger",
+     "thirst": 0.859,
+     "hunger": 1,
+     "meals": 5,
+     "loops": 8,
+     "reserveLeft": {
+      "food": 0,
+      "water": 0,
+      "energy": 0.2
+     }
+    },
+    "Kin-B1": {
+     "policy": "3a28b64063b8bf9a64e4b1b6ec37915a22986286524bbe10338a83c353eb53b1",
+     "continent": "CONTINENT_B",
+     "region": "S",
+     "drinks": 12,
+     "reserveUsed": {
+      "food": 0.101,
+      "water": 0.25,
+      "energy": 0
+     },
+     "firstReserve": 1,
+     "firstMeal": 20,
+     "firstDrink": 1238,
+     "thirst": 0.034,
+     "hunger": 0.103,
+     "meals": 146,
+     "loops": 0,
+     "reserveLeft": {
+      "food": 0.099444,
+      "water": 0,
+      "energy": 0.2
+     }
+    },
+    "Kin-B2": {
+     "policy": "3a28b64063b8bf9a64e4b1b6ec37915a22986286524bbe10338a83c353eb53b1",
+     "continent": "CONTINENT_B",
+     "region": "S",
+     "drinks": 12,
+     "reserveUsed": {
+      "food": 0.152,
+      "water": 0,
+      "energy": 0
+     },
+     "firstReserve": 1,
+     "firstMeal": 272,
+     "firstDrink": 360,
+     "thirst": 0.001,
+     "hunger": 0.272,
+     "meals": 92,
+     "loops": 0,
+     "reserveLeft": {
+      "food": 0.048888,
+      "water": 0.25,
+      "energy": 0.2
+     }
+    },
+    "Fern-F": {
+     "policy": "3a28b64063b8bf9a64e4b1b6ec37915a22986286524bbe10338a83c353eb53b1",
+     "continent": "CONTINENT_A",
+     "region": "F",
+     "drinks": 0,
+     "reserveUsed": {
+      "food": 0.05,
+      "water": 0.25,
+      "energy": 0
+     },
+     "firstReserve": 1,
+     "firstMeal": 36,
+     "died": 1629,
+     "cause": "thirst",
+     "thirst": 1,
+     "hunger": 0.825,
+     "meals": 4,
+     "loops": 8,
+     "reserveLeft": {
+      "food": 0.15,
+      "water": 0,
+      "energy": 0.2
+     }
+    },
+    "Deer-F": {
+     "policy": "grazer",
+     "continent": "CONTINENT_A",
+     "region": "F",
+     "drinks": 0,
+     "reserveUsed": {
+      "food": 0.102,
+      "water": 0.15,
+      "energy": 0
+     },
+     "firstReserve": 901,
+     "died": 1509,
+     "cause": "thirst",
+     "thirst": 1,
+     "hunger": 0.837,
+     "meals": 0,
+     "loops": 8,
+     "reserveLeft": {
+      "food": 0.048888,
+      "water": 0,
+      "energy": 0.15
+     }
+    },
+    "Kin-C1": {
+     "policy": "3a28b64063b8bf9a64e4b1b6ec37915a22986286524bbe10338a83c353eb53b1",
+     "continent": "CONTINENT_C",
+     "region": "B",
+     "drinks": 0,
+     "reserveUsed": {
+      "food": 0.201,
+      "water": 0.25,
+      "energy": 0
+     },
+     "firstReserve": 1,
+     "firstMeal": 59,
+     "died": 1629,
+     "cause": "thirst",
+     "thirst": 1,
+     "hunger": 0.955,
+     "meals": 2,
+     "loops": 8,
+     "reserveLeft": {
+      "food": 0,
+      "water": 0,
+      "energy": 0.2
+     }
+    },
+    "Kin-C2": {
+     "policy": "3a28b64063b8bf9a64e4b1b6ec37915a22986286524bbe10338a83c353eb53b1",
+     "continent": "CONTINENT_C",
+     "region": "B",
+     "drinks": 18,
+     "reserveUsed": {
+      "food": 0.05,
+      "water": 0,
+      "energy": 0
+     },
+     "firstReserve": 1,
+     "firstMeal": 45,
+     "firstDrink": 436,
+     "thirst": 0.027,
+     "hunger": 0.153,
+     "meals": 207,
+     "loops": 0,
+     "reserveLeft": {
+      "food": 0.15,
+      "water": 0.25,
+      "energy": 0.2
+     }
+    }
+   },
+   "animals": {
+    "start": 29,
+    "end": 34,
+    "deaths": 18,
+    "births": 23
+   },
+   "stats": {
+    "harvests": 58,
+    "meals": 54,
+    "drinks": 459,
+    "refused": 412,
+    "regrown": 84,
+    "poolsRegrown": 8630,
+    "grazed": 3173,
+    "browsed": 0,
+    "birdFeeds": 4752,
+    "animalDrinks": 8
+   },
+   "water": {
+    "actorsThatDrank": 8,
+    "firstDrinkMedian": 431
+   },
+   "food": {
+    "actorsThatAte": 10,
+    "firstMealMedian": 59
+   },
+   "reserves": {
+    "actorUses": 47,
+    "actorUsed": {
+     "food": 1.008,
+     "water": 1.2,
+     "energy": 0.151
+    },
+    "actorsUsing": 10,
+    "animals": {
+     "food": 0.1,
+     "water": 0,
+     "energy": 0.671,
+     "animalsUsing": 7
+    }
+   },
+   "loopsDetected": 86,
+   "maxStepM": 0.1,
+   "tickMs": {
+    "n": 2400,
+    "p50": 59.757,
+    "p95": 71.449,
+    "max": 148.784
+   },
+   "snapshotBytes": {
+    "end": 45373,
+    "max": 46635,
+    "limit": 64000
+   },
+   "replay": {
+    "restoredEqual": true,
+    "digest": "8a4d75ec8f1df45b"
+   }
+  },
+  "natural9:2026": {
+   "model": "natural9",
+   "seed": 2026,
+   "refused": "founders-1: no safe founder site on CONTINENT_C",
+   "reasons": null
+  },
+  "natural10:2026": {
+   "model": "natural10",
+   "seed": 2026,
+   "refused": "habitat-1: no safe founder habitat on CONTINENT_C",
+   "reasons": {
+    "CONTINENT_A": {
+     "biome": 81,
+     "standable": 56,
+     "clearance": 64,
+     "slope": 49
+    },
+    "CONTINENT_B": {
+     "clearance": 130,
+     "water-path": 59,
+     "slope": 118,
+     "connected-area": 15,
+     "standable": 2,
+     "no-food-or-water-nearby": 162,
+     "biome": 162
+    },
+    "CONTINENT_C": {
+     "slope": 129,
+     "clearance": 62,
+     "standable": 52
+    }
+   }
+  },
+  "natural11:2026": {
+   "model": "natural11",
+   "seed": 2026,
+   "refused": "habitat-1: no safe founder habitat on CONTINENT_C",
+   "reasons": {
+    "CONTINENT_A": {
+     "biome": 81,
+     "standable": 56,
+     "clearance": 64,
+     "slope": 49
+    },
+    "CONTINENT_B": {
+     "clearance": 130,
+     "water-path": 59,
+     "slope": 118,
+     "connected-area": 15,
+     "standable": 2,
+     "no-food-or-water-nearby": 162,
+     "biome": 162
+    },
+    "CONTINENT_C": {
+     "slope": 129,
+     "clearance": 62,
+     "standable": 52
+    }
+   }
+  }
+ },
+ "summary": {
+  "natural9": {
+   "alive": 20,
+   "actors": 33,
+   "perSeed": {
+    "5": "9/11",
+    "11": "5/11",
+    "73": "6/11"
+   },
+   "perContinent": {
+    "CONTINENT_C": {
+     "alive": 3,
+     "actors": 9
+    },
+    "CONTINENT_A": {
+     "alive": 8,
+     "actors": 13
+    },
+    "CONTINENT_B": {
+     "alive": 9,
+     "actors": 11
+    }
+   },
+   "animalsEnd": [
+    "29→20",
+    "29→20",
+    "29→31"
+   ],
+   "harvests": [
+    65,
+    60,
+    77
+   ],
+   "meals": [
+    57,
+    51,
+    68
+   ],
+   "drinks": [
+    488,
+    619,
+    536
+   ],
+   "actorsThatDrank": [
+    6,
+    5,
+    10
+   ],
+   "firstDrinkMedian": [
+    347,
+    338,
+    314
+   ],
+   "firstMealMedian": [
+    48,
+    36,
+    59
+   ],
+   "reserveUses": [
+    0,
+    0,
+    0
+   ],
+   "loops": [
+    70,
+    53,
+    38
+   ],
+   "tickP50": [
+    18.536,
+    22.522,
+    61.843
+   ],
+   "createMs": [
+    590,
+    1497,
+    2294
+   ],
+   "maxStepM": 0.1,
+   "maxSnapshotBytes": 47204,
+   "replayEqual": true,
+   "refusedSeeds": [
+    2026
+   ]
+  },
+  "natural10": {
+   "alive": 22,
+   "actors": 33,
+   "perSeed": {
+    "5": "7/11",
+    "11": "8/11",
+    "73": "7/11"
+   },
+   "perContinent": {
+    "CONTINENT_C": {
+     "alive": 3,
+     "actors": 9
+    },
+    "CONTINENT_A": {
+     "alive": 15,
+     "actors": 18
+    },
+    "CONTINENT_B": {
+     "alive": 4,
+     "actors": 6
+    }
+   },
+   "animalsEnd": [
+    "29→20",
+    "29→20",
+    "29→32"
+   ],
+   "harvests": [
+    66,
+    65,
+    69
+   ],
+   "meals": [
+    56,
+    57,
+    63
+   ],
+   "drinks": [
+    538,
+    722,
+    518
+   ],
+   "actorsThatDrank": [
+    9,
+    8,
+    8
+   ],
+   "firstDrinkMedian": [
+    332,
+    273,
+    364
+   ],
+   "firstMealMedian": [
+    86,
+    144,
+    59
+   ],
+   "reserveUses": [
+    0,
+    0,
+    0
+   ],
+   "loops": [
+    61,
+    38,
+    55
+   ],
+   "tickP50": [
+    21.985,
+    50.085,
+    57.915
+   ],
+   "createMs": [
+    9319,
+    16241,
+    59747
+   ],
+   "maxStepM": 0.1,
+   "maxSnapshotBytes": 46659,
+   "replayEqual": true,
+   "refusedSeeds": [
+    2026
+   ]
+  },
+  "natural11": {
+   "alive": 22,
+   "actors": 33,
+   "perSeed": {
+    "5": "7/11",
+    "11": "7/11",
+    "73": "8/11"
+   },
+   "perContinent": {
+    "CONTINENT_C": {
+     "alive": 5,
+     "actors": 9
+    },
+    "CONTINENT_A": {
+     "alive": 12,
+     "actors": 18
+    },
+    "CONTINENT_B": {
+     "alive": 5,
+     "actors": 6
+    }
+   },
+   "animalsEnd": [
+    "29→21",
+    "29→19",
+    "29→34"
+   ],
+   "harvests": [
+    64,
+    54,
+    58
+   ],
+   "meals": [
+    60,
+    49,
+    54
+   ],
+   "drinks": [
+    599,
+    427,
+    459
+   ],
+   "actorsThatDrank": [
+    10,
+    7,
+    8
+   ],
+   "firstDrinkMedian": [
+    310,
+    221,
+    431
+   ],
+   "firstMealMedian": [
+    86,
+    144,
+    59
+   ],
+   "reserveUses": [
+    43,
+    43,
+    47
+   ],
+   "loops": [
+    70,
+    57,
+    86
+   ],
+   "tickP50": [
+    23.117,
+    56.928,
+    59.757
+   ],
+   "createMs": [
+    3846,
+    12477,
+    20285
+   ],
+   "maxStepM": 0.1,
+   "maxSnapshotBytes": 46635,
+   "replayEqual": true,
+   "refusedSeeds": [
+    2026
+   ]
+  }
+ }
+}

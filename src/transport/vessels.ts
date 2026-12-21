@@ -48,6 +48,7 @@ import {
 } from "./catalog";
 import { along, hullWater, turning, walkRoute, waterRoute } from "./route";
 import { refuseCarry as refuseCarryOf } from "../survival/inventory";
+import { reserveKg, type Reserve } from "../survival/reserve";
 import { waters, windAt } from "./water";
 import { readyTick, routeDigest, type PlanRequest, type PlanResult } from "./plan";
 
@@ -365,7 +366,8 @@ function survivalCommand(p: TPlanet, w: ModelWorld, t: TransportRecord, c: Extra
   const e = list.find((x) => x.id === c.item);
   if (!e || c.qty > e.qty) return fail("item not there");
   if (!own(e.owner)) return fail(`${a.id} does not own ${e.owner}`);
-  const why = refuseCarryOf(carry, e.type, c.qty);
+  // reserve-1 (natural11): the carried emergency reserve counts against the limit.
+  const why = refuseCarryOf(carry, e.type, c.qty, reserveKg((a as { reserve?: Reserve }).reserve));
   if (why) return fail(why);
   const whole = c.qty === e.qty;
   if (whole) list.splice(list.indexOf(e), 1);
