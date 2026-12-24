@@ -55,15 +55,19 @@ class Peer:
             "--window-size=1280,800",
             "about:blank",
         ]
-        self.proc = subprocess.Popen(args, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
-        deadline = time.time() + 20
+        log_path = os.path.join(self.profile, "chromium-stderr.log")
+        with open(log_path, "w", encoding="utf-8") as log:
+            self.proc = subprocess.Popen(args, stdout=subprocess.DEVNULL, stderr=log, start_new_session=True)
+        deadline = time.monotonic() + 20
         while True:
+            if self.proc.poll() is not None or time.monotonic() > deadline:
+                with open(log_path, encoding="utf-8", errors="replace") as log:
+                    detail = log.read()[-3000:]
+                raise RuntimeError(f"Chromium peer {self.name} did not start (exit {self.proc.poll()}): {detail}")
             try:
                 self.browser = self.h.pw.chromium.connect_over_cdp(f"http://127.0.0.1:{port}")
                 break
             except Exception:
-                if time.time() > deadline:
-                    raise
                 time.sleep(0.3)
         ctx = self.browser.contexts[0]
         self.page = ctx.pages[0] if ctx.pages else ctx.new_page()

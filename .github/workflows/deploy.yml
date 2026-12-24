@@ -24,10 +24,15 @@ jobs:
       # Only a validated build is published.
       - run: npm run typecheck
       - run: npm run assets:validate
+      - run: npm run assets:poses
       - run: npm run test
       - run: npm run test:host-cli
       - run: npm run test:p2p
       - run: npm run build
+      - name: Verify project base path and pinned policy in the artifact
+        run: |
+          test -s dist/models/q1.json
+          grep -Fq "/${GITHUB_REPOSITORY#*/}/assets/" dist/index.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
