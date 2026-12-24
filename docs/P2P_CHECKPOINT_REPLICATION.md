@@ -65,3 +65,5 @@ Stores:
 - *Nhập* verifies the hash and then **forks** the backup into a NEW world: new session, owners and epochs.
 - It starts paused, with this browser as the only voter.
 - A backup never re-enters the live world it came from, which would make a second authority.
+
+See the [Phase 12A.3-H1 verification](PHASE_12A3_H1_REPORT.md) for its browser, deployment and migration evidence.

@@ -1,0 +1,140 @@
+{
+  "scope": "One Linux machine with separate Chromium profiles. Interrupted after join prerequisite failed; remaining scenarios were not tested.",
+  "resources": {
+    "steady": {
+      "A": {
+        "role": "PRIMARY_HOST",
+        "ticksPerSecond": 0.91,
+        "stepMs": {
+          "n": 296,
+          "p50": 264.3,
+          "p95": 1111.5,
+          "max": 7839.2
+        },
+        "commitLatencyMs": {
+          "n": 296,
+          "p50": 556.3,
+          "p95": 1817,
+          "max": 7948.2
+        },
+        "inKBps": 0.0,
+        "outKBps": 0.0,
+        "cpuShare": 0.372,
+        "jsHeapMB": 9.3,
+        "workerPulse": {
+          "last": 267061.9,
+          "maxGap": 10518.300000000047,
+          "gaps": 25,
+          "stalled": false
+        },
+        "mainLag": {
+          "max": 803.8999999999069,
+          "gaps": 0
+        }
+      },
+      "B": {
+        "role": "OBSERVER",
+        "ticksPerSecond": null,
+        "stepMs": {
+          "n": 0
+        },
+        "commitLatencyMs": {
+          "n": 0
+        },
+        "inKBps": 0.0,
+        "outKBps": 0.0,
+        "cpuShare": 0.128,
+        "jsHeapMB": 4.0,
+        "workerPulse": {
+          "last": 254928.59999999998,
+          "maxGap": 693.7999999999302,
+          "gaps": 0,
+          "stalled": false
+        },
+        "mainLag": {
+          "max": 693.6999999999534,
+          "gaps": 0
+        }
+      },
+      "C": {
+        "role": "OBSERVER",
+        "ticksPerSecond": null,
+        "stepMs": {
+          "n": 0
+        },
+        "commitLatencyMs": {
+          "n": 0
+        },
+        "inKBps": 0.0,
+        "outKBps": 0.0,
+        "cpuShare": 0.166,
+        "jsHeapMB": 2.8,
+        "workerPulse": {
+          "last": 243454.5,
+          "maxGap": 605.9000000000233,
+          "gaps": 0,
+          "stalled": false
+        },
+        "mainLag": {
+          "max": 594.1999999999534,
+          "gaps": 0
+        }
+      },
+      "O": {
+        "role": "OBSERVER",
+        "ticksPerSecond": null,
+        "stepMs": {
+          "n": 0
+        },
+        "commitLatencyMs": {
+          "n": 0
+        },
+        "inKBps": 0.0,
+        "outKBps": 0.0,
+        "cpuShare": 0.133,
+        "jsHeapMB": 3.6,
+        "workerPulse": {
+          "last": 233608.90000000002,
+          "maxGap": 699.9000000000233,
+          "gaps": 0,
+          "stalled": false
+        },
+        "mainLag": {
+          "max": 700.6999999999534,
+          "gaps": 0
+        },
+        "render": null,
+        "fps": []
+      }
+    }
+  },
+  "scenarios": [
+    {
+      "name": "01 world creation (A, natural9 R128 seed 73)",
+      "result": "PASS"
+    },
+    {
+      "name": "L. duplicate tab of the primary's browser cannot use its identity or checkpoints",
+      "result": "PASS"
+    },
+    {
+      "name": "02 peers join (B, C standby replicas; O observer)",
+      "result": "FAIL",
+      "error": "TimeoutError('timeout waiting for B standby: False')"
+    },
+    {
+      "name": "03 state replication (same committed hash on every voter)",
+      "result": "FAIL",
+      "error": "TimeoutError('timeout waiting for equal heads: TypeError(\"\\'NoneType\\' object is not subscriptable\")')"
+    },
+    {
+      "name": "04 NPC and wildlife consistency (observer frame = primary's view of the same head)",
+      "result": "FAIL",
+      "error": "TimeoutError('timeout waiting for matching frame: None')"
+    },
+    {
+      "name": "05 benchmark (30 s steady state)",
+      "result": "PASS"
+    }
+  ]
+}

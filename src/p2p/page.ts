@@ -4,7 +4,7 @@
 // in this browser. The authoritative simulation runs in a worker; the 3D
 // view only renders committed frames and never feeds back into the world.
 import { HabitatGlobe } from '../biosphere/globe';
-import { loadLibrary, type Library } from '../biosphere/library';
+import { loadLibrary } from '../biosphere/library';
 import '../planet/planet.css';
 import { render } from '../planet/render';
 import { iceConfig } from '../planet/service';
@@ -223,7 +223,7 @@ export async function openWorld() {
   });
 
   // Rendering (presentation only).
-  let library: Library | undefined;
+  let screenStart: Promise<void> | undefined;
   let screen: ReturnType<typeof render> | undefined;
   let target = '';
   const frameTimes: number[] = [];
@@ -237,14 +237,13 @@ export async function openWorld() {
     requestAnimationFrame(loop);
   };
   requestAnimationFrame(loop);
-  async function ensureScreen() {
-    const f = node.frame;
-    if (screen || !f || !node.render) return;
-    library ??= await loadLibrary().catch((e) => {
+  async function startScreen() {
+    const library = await loadLibrary().catch((e) => {
       node.note('GLB library failed: ' + String(e.message));
       return undefined;
     });
-    if (screen || !node.frame) return;
+    const f = node.frame;
+    if (!f || !node.render) return;
     screen = render($<HTMLCanvasElement>('canvas'), new HabitatGlobe(f.radius, f.seed, f.world), () => node.frame!.regions, () => target, true, true, library);
     screen.view('planet');
     $<HTMLSelectElement>('#camera').onchange = (e) => {
@@ -273,7 +272,11 @@ export async function openWorld() {
 
   const table = (rows: string[][]) => `<table>${rows.map((r, i) => `<tr>${r.map((c) => (i ? `<td>${c}</td>` : `<th>${c}</th>`)).join('')}</tr>`).join('')}</table>`;
   const draw = () => {
-    void ensureScreen();
+    if (node.frame && node.render) {
+      screenStart ??= startScreen().catch((error: unknown) => {
+        node.note('Renderer unavailable: ' + String(error));
+      });
+    }
     fillTargets();
     const d = node.diagnostics();
     const c = node.consensus;

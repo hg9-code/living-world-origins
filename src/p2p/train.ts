@@ -18,6 +18,26 @@ import type { WorldNode } from './node';
 
 export type Candidate = { job: string; from: string; episodes: number; hash: string; steps: number; elapsedMs: number; review: unknown; checked: string; approved: boolean };
 export const candidates: Candidate[] = [];
+const maxCandidates = 24;
+const requestLifetimeMs = 5 * 60_000;
+export function decodeCandidate(detail: string, episodes: number) {
+  const value = JSON.parse(detail);
+  if (!value || typeof value !== 'object' ||
+      typeof value.hash !== 'string' || !/^[a-f0-9]{64}$/.test(value.hash) ||
+      !Number.isSafeInteger(value.steps) || value.steps < episodes || value.steps > 48 * episodes ||
+      typeof value.elapsedMs !== 'number' || !Number.isFinite(value.elapsedMs) ||
+      value.elapsedMs < 0 || value.elapsedMs > requestLifetimeMs ||
+      !Number.isSafeInteger(value.bytes) || value.bytes < 1 || value.bytes > 512_000 ||
+      !value.review || typeof value.review !== 'object' || Array.isArray(value.review)) {
+    throw Error('Invalid training result');
+  }
+  return {
+    hash: value.hash as string,
+    steps: value.steps as number,
+    elapsedMs: value.elapsedMs as number,
+    review: value.review as unknown,
+  };
+}
 const requested = new Map<string, { to: string; episodes: number; at: number }>();
 let busy = false;
 let qText: string | null = null;
@@ -63,15 +83,18 @@ export function startTrainer(node: WorldNode) {
 /** Primary side: request a job and collect candidates (never applied automatically). */
 export function enableTrainingRequests(node: WorldNode) {
   node.onTrain = (from, b) => {
+    if (b.kind !== 'result' && b.kind !== 'reject') return;
     const r = requested.get(b.job);
     if (!r || r.to !== from) return;
+    if (Date.now() - r.at > requestLifetimeMs) { requested.delete(b.job); return; }
     requested.delete(b.job);
     if (b.kind === 'reject') return node.note(`training ${b.job.slice(0, 8)} rejected by ${from.slice(0, 8)}: ${b.detail}`);
     try {
-      const d = JSON.parse(b.detail);
-      const checked = typeof d.hash === 'string' && /^[a-f0-9]{64}$/.test(d.hash) && Number.isSafeInteger(d.steps) && d.steps >= r.episodes && d.steps <= 48 * r.episodes ? 'schema and counters valid; bytes not transferred (reproduce locally before deployment)' : 'invalid';
-      candidates.push({ job: b.job, from, episodes: r.episodes, hash: d.hash, steps: d.steps, elapsedMs: d.elapsedMs, review: d.review, checked, approved: false });
-      node.note(`candidate ${String(d.hash).slice(0, 12)} from ${from.slice(0, 8)} (${checked})`);
+      const result = decodeCandidate(b.detail, r.episodes);
+      const checked = 'schema and counters valid; bytes not transferred (reproduce locally before deployment)';
+      candidates.push({ job: b.job, from, episodes: r.episodes, ...result, checked, approved: false });
+      if (candidates.length > maxCandidates) candidates.shift();
+      node.note(`candidate ${result.hash.slice(0, 12)} from ${from.slice(0, 8)} (${checked})`);
     } catch {
       node.note('training result unreadable');
     }
@@ -81,6 +104,12 @@ export function requestTraining(node: WorldNode, to: string, episodes: 32 | 256)
   if (node.role !== 'PRIMARY_HOST') throw Error('Only the primary host requests training');
   const l = node.links.get(to);
   if (!l || l.remoteWant !== 'trainer') throw Error('Not a training worker');
+  const now = Date.now();
+  for (const [old, request] of requested) {
+    if (now - request.at > requestLifetimeMs) requested.delete(old);
+  }
+  if (requested.size >= 16 || [...requested.values()].some(request => request.to === to))
+    throw Error('Training request pending');
   const job = uuidv4();
   requested.set(job, { to, episodes, at: Date.now() });
   l.send('TRAIN', { job, kind: 'request', detail: JSON.stringify({ episodes, base: pinned }) });

@@ -141,3 +141,5 @@ These appear under *Chẩn đoán*. Simulation progress is reported as committed
 - **Simulation speed:** target 4 ticks/s (`tickMs` 250). Measured 2.6–3.0 ticks/s with 3 voters on one PC (SwiftShader, up to 6 Chromium processes).
 - **Not 24/7:** availability is only as good as the browsers left open; no uptime is claimed.
 - **Training:** a candidate policy is never deployed into the live world. See `docs/BROWSER_HOST_MIGRATION.md#training`.
+
+See the [Phase 12A.3-H1 verification](PHASE_12A3_H1_REPORT.md) for its browser, deployment and migration evidence.

@@ -1,0 +1,33 @@
+import { readFileSync } from 'node:fs';
+import { expect, test } from 'vitest';
+import { environment } from '../src/training/environment';
+import { learner, type Table } from '../src/training/survival-q';
+
+test('a real planetary episode trains, truncates and resets deterministically', async () => {
+  const env = await environment(readFileSync('public/models/q1.json', 'utf8'));
+  const config = { seed: 713, ticks: 2, reserve: true };
+  const table: Table = {};
+  const policy = learner(table, config.seed, 0.2);
+  const actor = await env.reset(config);
+  const opening = await env.checkpoint();
+  const first = await env.step((observation) => policy.choose(observation));
+  expect(env.observe()?.carry?.food).toBe(2);
+  expect(first.actor).toBe(actor);
+  expect(first.truncated).toBe(false);
+  policy.record(first.reward);
+  const last = await env.step((observation) => policy.choose(observation));
+  expect(last.truncated).toBe(true);
+  expect(last.terminated).toBe(false);
+  expect(policy.updates).toBe(1);
+  expect(await env.checkpoint()).not.toEqual(opening);
+  await expect(env.step(() => 'stop')).rejects.toThrow('Reset before stepping');
+  expect(await env.reset(config)).toBe(actor);
+  const restored = JSON.parse((await env.checkpoint()).data);
+  const original = JSON.parse(opening.data);
+  expect(restored.session).not.toBe(original.session);
+  delete restored.session;
+  delete original.session;
+  expect(restored).toEqual(original);
+  expect(env.observe()).toBeUndefined();
+  expect(env.done()).toBe(false);
+}, 60_000);

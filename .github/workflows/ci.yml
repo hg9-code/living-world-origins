@@ -37,7 +37,7 @@ jobs:
   # Phase 12A.3-H1-P2P: consensus, protocol and relay tests, then the
   # multi-browser scenarios (independent Chromium processes on one runner).
   p2p:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -56,7 +56,7 @@ jobs:
           npx vite preview --port 4173 --strictPort --host localhost &
           UI_ORIGIN=http://localhost:4173 node scripts/relay.mjs &
           sleep 3
-          OUT=p2p-evidence python scripts/check-p2p.py
+          PREVIEW_URL="http://localhost:4173/${GITHUB_REPOSITORY#*/}/" OUT=p2p-evidence python scripts/check-p2p.py
       - if: always()
         uses: actions/upload-artifact@v4
         with:
