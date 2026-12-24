@@ -19,3 +19,5 @@ Node 24.22.3 ran 640 training ticks at approximately 4.9 ticks/s including the s
 The two seed outcomes varied widely. Both candidate reserve meals began on tick 1 and used the opening berries. The candidate's four episode mean callback latencies ranged from 46 to 354 µs under shared CPU load. The tiny reward difference from forage-2 does not establish better resource acquisition, navigation or survival. The candidate remains experimental. The next study needs longer episodes, more seeds, and resource encounters frequent enough to observe successful acquisition in an empty-inventory cohort.
 
 [Per-episode results](performance/h1/survival-study.json)
+
+Reloading the checksummed candidate with `eval` reproduced all 12 recorded episode outcomes. Timing fields were excluded from the comparison.
