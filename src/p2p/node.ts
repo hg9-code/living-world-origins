@@ -21,10 +21,14 @@ import { RelaySignal, newSecret, type Invite } from './signaling';
 import { SimClient } from './sim-client';
 import { CorruptState, makeBackup, type StateRecord, type WorldRecord, type WorldStorage } from './store';
 import type { Identity } from './identity';
+import { models, sameModel, type WorldModel } from '../biosphere/authority';
 import { ClientReconnectionManager, type Frame } from '../host/client';
 
 export const ownerOf = (peer: string) => `${peer.slice(0, 8)}-${peer.slice(8, 12)}-${peer.slice(12, 16)}-${peer.slice(16, 20)}-${peer.slice(20, 32)}`;
 const now = () => performance.now();
+const modelName = (world?: WorldModel) => world
+  ? (Object.entries(models).find(([, model]) => sameModel(model, world))?.[0] ?? '?')
+  : 'legacy';
 export type PeerView = Status & { id: string; at: number; route: string; rtt: number; bytesIn: number; bytesOut: number; want: Want | null; voter: boolean };
 export type Diagnostics = ReturnType<WorldNode['diagnostics']>;
 
@@ -367,7 +371,7 @@ export class WorldNode {
     }
     this.frame = f;
     if (this.rec && this.rec.model === '?') {
-      this.rec.model = f.world ? 'natural' : 'legacy';
+      this.rec.model = modelName(f.world);
       this.rec.radius = f.radius;
       this.rec.seed = f.seed;
     }
@@ -559,7 +563,7 @@ export class WorldNode {
       const p = JSON.parse(data);
       this.keep(h.head.hash, data, h.head.tick);
       const rec = this.rec!;
-      rec.model = p.world ? 'natural' : 'legacy';
+      rec.model = modelName(p.world);
       rec.radius = p.regions[0].radius;
       rec.seed = p.regions[0].seed;
       const durable: Durable = { term: h.term, votedFor: null, committed: h.head, accepted: { head: h.head, term: h.term }, paused: false };

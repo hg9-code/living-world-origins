@@ -428,3 +428,7 @@ Added hierarchical terrain mesh allocation and disposal, instanced local vegetat
 
 - Added a headless planetary survival study with a seeded residual Q-learning candidate and frozen comparisons.
 - Added validation and bounded collection for peer training review metadata.
+
+## Phase 12A.3-H1R
+
+- Integrated the verified natural10/natural11 rules with browser P2P, added headless reserve comparisons and optional HTTPS LAN signaling. [Verification](docs/PHASE_12A3_H1R_REPORT.md)

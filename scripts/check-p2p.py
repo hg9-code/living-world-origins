@@ -158,6 +158,7 @@ try:
             out[p.name + "JoinSeconds"] = round(time.time() - t0, 1)
         O.join(invite, "observer")
         h.wait(lambda: d(O)["frameTick"] is not None, 90, what="observer frames")
+        assert all(p.js("() => globalThis.__p2p.rec.model") == MODEL for p in (B, C, O))
         roster = d(A)["roster"]
         assert len(roster) == 3, roster
         out["roster"] = [r[:8] for r in roster]
