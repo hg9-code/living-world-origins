@@ -17,3 +17,10 @@ The browser peers use WebRTC DataChannels and validated envelopes. A persistent 
 The P2P training changes validate the result schema, cap retained candidates and pending requests, expire pending requests and reject a response from the wrong peer. Reviewed metadata cannot install a policy through this path. Existing authority and checkpoint integrity validation remain in force. [Peer result tests](../tests/p2p-training.test.ts)
 
 [Public P2P entry point](https://hg9-code.github.io/living-world-origins/?p2p) · [Deployment](GITHUB_PAGES_P2P_DEPLOYMENT.md) · [Worker measurements](MULTIWORKER_RENDERING_TESTS.md)
+
+## Verification runs
+
+- [GitHub CI run 51633124726](https://github.com/hg9-code/living-world-origins/actions/runs/51633124726) passed validation on Node 20.19.2 and 22, including 344 tests on Node 22, the asset checks and production build. The Node 24 Dedicated Host job passed. The P2P test and build steps passed, but the multi-browser step failed to connect to its Chromium DevTools endpoint. A follow-up change pins the browser runner OS, captures Chromium startup errors and explicitly tests the Pages base path.
+- Local Node 24 passed typecheck, asset validation, pose validation, the experiment and peer-review tests, and the Pages-base production build. A local full-suite run reported terrain and props test failures, and the local host CLI run hit a subprocess timeout. The corresponding GitHub validation and host jobs passed.
+- In the local multi-browser run, the render-free browser became primary and advanced at about 0.91 ticks/s over the 30 s sample. The duplicate tab correctly used a separate temporary identity. Signaling discovery saw both browsers, but the first standby timed out. The observer received no matching frame, and the benchmark observed zero outgoing P2P traffic. This run does not verify checkpoint replication, migration, failover or P2P load. The previous one-machine evidence remains separate.
+- The Pages workflow uses official actions and scoped deployment permissions. This branch adds pose validation and verifies the published artifact layout before upload. Only the existing main build has been published.
