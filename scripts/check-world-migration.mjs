@@ -466,7 +466,8 @@ let log = "";
 host.stderr.on("data", (b) => (log += b));
 try {
   let status;
-  for (let k = 0; k < 100 && !status; k++) {
+  const deadline = performance.now() + 60_000;
+  while (!status && performance.now() < deadline && host.exitCode === null && host.signalCode === null) {
     await delay(100);
     try {
       const token = JSON.parse(readFileSync(join(process.env.HOST_VAULT, "control-" + port + ".json"), "utf8")).token;
@@ -474,12 +475,14 @@ try {
         method: "POST",
         headers: { "X-Origins-Control": token },
         body: JSON.stringify({ cmd: "status" }),
+        signal: AbortSignal.timeout(1000),
       });
       if (r.ok) status = await r.json();
     } catch {}
   }
   assert.ok(status, "host did not start: " + log.slice(-400));
   assert.equal(status.tick, migrated.regions[0].tick);
+  assert.equal(status.paused, true);
   pass("3b", "migrated world adopted by a new host", `fork --import paused at tick ${status.tick}`);
 } finally {
   host.kill();

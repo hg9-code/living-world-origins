@@ -26,3 +26,7 @@ Six training episodes used 768 ticks and 762 updates, leaving 221 nonzero parame
 All twelve episodes ran for 128 ticks. The only meal occurred on tick 20 for forage-2 with reserve, and the first-drink time was censored in every arm. The with-reserve actors spent 0.22 water relief each and finished with full health, versus 0.868 health without reserve. None of the trajectories demonstrated a return to water. Candidate mean callback latency ranged from 21.9 to 44.8 µs across its four evaluation episodes. The small reward difference over Q1 does not demonstrate better survival or acquisition. Promotion was withheld.
 
 [Episode data](performance/h1r/survival-study.json) · [Experimental checkpoint](performance/h1r/experimental-candidate.json)
+
+The training episodes recorded seven meals and zero natural drinks. The upstream seed 73 reference runs recorded the first founder drink at tick 218. A next experiment should use a horizon above 400 ticks and pre-register starts by measured walking paths and local occlusion, with matched empty-reserve arms. This separates a lack of eligible water encounters from a failure to exploit those encounters.
+
+Reloading the checkpoint reproduced all 12 evaluated outcomes, with only wall-clock and inference latency fields excluded from the comparison.

@@ -253,4 +253,3 @@ The mechanisms meet the brief. The **survival effect is modest**, which is why t
 | `node scripts/check-world-migration.mjs natural10`, `natural11` | 9/9 PASS each (block 18 included) |
 | `node scripts/audit/s2r1-survival.mjs …` | done (section 5) |
 | `WORLD=natural11 … python scripts/check-s2-visual.py` | 7 views captured (section 9) |
-
