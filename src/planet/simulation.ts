@@ -1,3 +1,4 @@
+import type { SurvivalExperiment } from '../survival/experiment';
 import { legacyModel, worldOf, type WorldModel } from '../biosphere/authority';
 import { geography } from '../biosphere/geography';
 import { authorize, guide } from '../biosphere/navigation';
@@ -265,6 +266,7 @@ export function simulate(
    * walking ashore). Memories, minds and policies are left untouched.
    */
   held?: ReadonlySet<string>,
+  experiment?: SurvivalExperiment,
 ): Region {
   const next = structuredClone(r),
     w = worldOf(r.radius, r.seed, model);
@@ -330,7 +332,7 @@ export function simulate(
     if (a.vitals.health <= 0) continue;
     a.age++;
     if (ledger) {
-      const d = survivalActor(a as Survivor, next, r, w, table, config, ledger, border, life, held);
+      const d = survivalActor(a as Survivor, next, r, w, table, config, ledger, border, life, held, experiment);
       if (a.memory.length > 8) a.memory.splice(0, a.memory.length - 8);
       Object.assign(a, w.travel(a, d));
       a.distance += Math.abs(d);
@@ -529,8 +531,10 @@ function survivalActor(
   border: Border,
   life: Life | undefined,
   held: ReadonlySet<string> | undefined,
+  experiment?: SurvivalExperiment,
 ): number {
   const ctx: StepContext = {
+    experiment,
     w,
     r: next,
     config,

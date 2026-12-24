@@ -136,7 +136,7 @@ class Harness:
         self.root = tempfile.mkdtemp(prefix="p2p-peers-")
         self.cm = sync_playwright()
         self.pw = self.cm.__enter__()
-        self.chromium = self.pw.chromium.executable_path
+        self.chromium = os.getenv("CHROMIUM") or self.pw.chromium.executable_path
         self.peers = {}
 
     def peer(self, name, **kw):

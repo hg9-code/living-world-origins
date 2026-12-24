@@ -14,6 +14,7 @@
 //      terrain, water and collision rules (`authority.blocked`); with an
 //      ecology `Life`, navigation's `authorize` applies as well;
 //   5. physiology evolves with the survival-1 rates.
+import type { SurvivalExperiment } from "./experiment";
 import type { Actor, Region } from "../planet/simulation";
 import { cross, dot, mix, normal, region, type V } from "../planet/geometry";
 import { authority, type ModelWorld } from "../biosphere/authority";
@@ -22,7 +23,7 @@ import { characterShape } from "../biosphere/body";
 import { advance, evolve, type Config, type ObjectState, type World } from "../simulation/world";
 import { SensoryManager } from "../simulation/sensors";
 import { validateAction } from "../safety";
-import type { Choice } from "../rl/policy";
+import { choices, type Choice } from "../rl/policy";
 import type { NPCObservation } from "../agent/protocol";
 import type { ItemType } from "../transport/catalog";
 import type { CargoEntry } from "../transport/vessels";
@@ -94,6 +95,7 @@ export function perceiveFood(w: ModelWorld, r: Region, a: Actor): Perceived {
 }
 
 export type StepContext = {
+  experiment?: SurvivalExperiment;
   w: ModelWorld;
   r: Region;
   config: Config;
@@ -329,6 +331,7 @@ export function stepActor(ctx: StepContext, a: Survivor): number {
   const deer = a.policy === "grazer";
   const map = a.forage.map;
   let proposal: Proposal;
+  let loop = false;
   if (map) {
     // forage-2: its own memory first (path integration), then the decision
     // from bearings and bands only; the host anchors an escape as a point
@@ -338,6 +341,7 @@ export function stepActor(ctx: StepContext, a: Survivor): number {
     const f = forage2(o2, a.forage, baseChoice, deer, view);
     proposal = f.proposal;
     if (f.nav?.loop) {
+      loop = true;
       notePlace(w, map, a.up, placeKind.barrier, r.tick);
       map.trail = [];
       count(ctx.ledger, "loops");
@@ -351,6 +355,12 @@ export function stepActor(ctx: StepContext, a: Survivor): number {
   // A hungry deer grazes the grass under its feet (its own local sense).
   else if (deer && a.vitals.hunger >= survival1.needThreshold && a.vitals.hunger >= a.vitals.thirst && poolAt(w, r.biomass ?? [], a.up, "grass").amount > 0.05)
     proposal = "harvest";
+  const experiment = ctx.experiment?.actor === a.id && !deer ? ctx.experiment : undefined;
+  if (experiment) proposal = experiment.choose({
+    observation: o2, baseline: proposal, q1: baseChoice, recovering: loop || !!map?.escape,
+  });
+  if (experiment && proposal !== "harvest" && proposal !== "eat" && !choices.includes(proposal))
+    throw new Error("Invalid survival experiment action");
   const out = resolve(ctx, a, proposal, seen);
   a.action = out.action;
   if (out.relief) local.physiology = { ...a.vitals, [out.relief.need]: Math.max(0, a.vitals[out.relief.need] - out.relief.amount) };
@@ -369,6 +379,10 @@ export function stepActor(ctx: StepContext, a: Survivor): number {
     local.body = { ...local.body, direction: 0, speed: 0, balanced: true };
     local.contacts = ["ground", "blocked"];
   }
+  experiment?.record({
+    proposal, accepted: !out.memory.endsWith(" refused") && (!proposed || !!accepted),
+    blocked: !!proposed && !accepted, loop, physiology: local.physiology,
+  });
   ctx.after?.(a, o, local, baseChoice);
   a.vitals = local.physiology;
   a.contacts = local.contacts;

@@ -1,0 +1,22 @@
+import type { Choice } from '../rl/policy';
+import type { Proposal, SurvivalObservation } from './forage';
+
+/** Local experiment only. The default engine has no proposed-action override. */
+export type ExperimentInput = Readonly<{
+  observation: SurvivalObservation;
+  baseline: Proposal;
+  q1: Choice;
+  recovering: boolean;
+}>;
+export type ExperimentOutcome = Readonly<{
+  proposal: Proposal;
+  accepted: boolean;
+  blocked: boolean;
+  loop: boolean;
+  physiology: SurvivalObservation['physiology'];
+}>;
+export type SurvivalExperiment = Readonly<{
+  actor: string;
+  choose(input: ExperimentInput): Proposal;
+  record(result: ExperimentOutcome): void;
+}>;

@@ -64,3 +64,5 @@ python3 scripts/check-p2p.py                            # needs `pip install pla
 
 - The Pages deployment of this branch: Pages publishes only after a merge to `main`.
 - Any internet path, any TURN server, LAN devices, Android or iPhone.
+
+See the [Phase 12A.3-H1 verification](PHASE_12A3_H1_REPORT.md) for its browser, deployment and migration evidence.

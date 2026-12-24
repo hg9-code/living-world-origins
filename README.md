@@ -219,3 +219,5 @@ See [worker architecture](docs/WORKER_ARCHITECTURE.md),
 [checkpoint recovery](docs/CHECKPOINT_PERSISTENCE.md),
 [model review](docs/MODEL_REGISTRY.md) and
 [actual measurements](docs/PERFORMANCE_BENCHMARKS.md).
+
+The [headless survival study](docs/HEADLESS_NPC_TRAINING.md) runs the authoritative planetary simulation in Node and compares an experimental policy with existing controllers on held-out seeds.

@@ -46,8 +46,9 @@
     "assets:generate": "blender -b -t 2 -noaudio --python-exit-code 1 --python scripts/assets/generate.py",
     "assets:validate": "node scripts/assets/validate.mjs",
     "assets:poses": "node scripts/assets/pose-check.mjs",
-    "test:p2p": "vitest run tests/p2p-consensus.test.ts tests/p2p-protocol.test.ts && node scripts/check-relay-mesh.mjs",
-    "test:p2p-browser": "python3 scripts/check-p2p.py"
+    "test:p2p": "vitest run tests/p2p-consensus.test.ts tests/p2p-protocol.test.ts tests/p2p-training.test.ts && node scripts/check-relay-mesh.mjs",
+    "test:p2p-browser": "python3 scripts/check-p2p.py",
+    "train:survival": "node scripts/train-survival.mjs"
   },
   "dependencies": {
     "three": "^0.181.0"

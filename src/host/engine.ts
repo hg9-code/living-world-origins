@@ -1,3 +1,4 @@
+import type { SurvivalExperiment } from '../survival/experiment';
 import { initialize, report, turnover } from '../biosphere/population';
 import { journey, cell, point, locate } from '../biosphere/terrain';
 import { geography } from '../biosphere/geography';
@@ -77,7 +78,7 @@ function exploreTarget(seed: number, model: WorldModel) {
   }
   return site;
 }
-export async function engine(checkpoint: string, options: { planner?: PlanExecutor } = {}) {
+export async function engine(checkpoint: string, options: { planner?: PlanExecutor; experiment?: SurvivalExperiment } = {}) {
   const model = await decode(checkpoint);
   check(model.id === pinned);
   // vessels-2 voyage planning runs in this executor, never inside a tick:
@@ -162,6 +163,7 @@ export async function engine(checkpoint: string, options: { planner?: PlanExecut
           planetModel(p),
           p.fauna,
           held,
+          options.experiment,
         ),
       );
       p.revision++;

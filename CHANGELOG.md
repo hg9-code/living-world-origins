@@ -404,3 +404,8 @@ Allow ten minutes after offer generation and display the remaining time on A. Pr
 ## Phase 12A.1R
 
 Added hierarchical terrain mesh allocation and disposal, instanced local vegetation and stone, and tangent ground and free-flight cameras.
+
+## Phase 12A.3-H1
+
+- Added a headless planetary survival study with a seeded residual Q-learning candidate and frozen comparisons.
+- Added validation and bounded collection for peer training review metadata.

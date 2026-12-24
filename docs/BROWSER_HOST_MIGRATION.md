@@ -60,3 +60,5 @@ Graceful stop (*Dừng host*, also on `pagehide`): transfer to a reachable voter
 - Approval only records the candidate in this tab. The live world keeps its pinned policy (`src/workers/protocol.ts` `pinned`).
 - Deploying a new policy into a replicated world would need a versioned world rule that every voter replays identically. This is **not implemented** in this phase.
 - A training worker has no consensus instance. No state-transfer purpose is open to it, and it can never send a mutating message (scenario 11).
+
+See the [Phase 12A.3-H1 verification](PHASE_12A3_H1_REPORT.md) for its browser, deployment and migration evidence.
