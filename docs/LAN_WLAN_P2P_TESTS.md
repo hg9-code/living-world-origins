@@ -28,3 +28,7 @@ Manual offer and answer exchange is available when a browser cannot reach a sign
 For each topology, create a world, join as replica and compare the committed tick and checkpoint hash. Confirm both peer views show the same NPC identities. Transfer authority manually, reload the old host, and confirm the new epoch persists. Recruit a third voter before testing automatic failover; with only two voters, loss of either prevents further commits. Capture the route, checkpoint bytes and timing from diagnostics, then close or power down the old primary, observe recovery, and reconnect it. Use separate device profiles and record interface type. The browser CI suite runs on one computer and provides separate controlled evidence.
 
 [Browser host migration](BROWSER_HOST_MIGRATION.md) · [Checkpoint replication](P2P_CHECKPOINT_REPLICATION.md)
+
+## Controlled signaling check
+
+A TLS smoke test bound the relay to the cloud machine's non-loopback interface. The client verified the test certificate's IP SAN, received HTTP 200 and the configured GitHub Pages CORS grant for a room announcement, and received HTTP 409 with no CORS grant for a foreign origin. The test certificate and key were kept outside the checkout. This confirms the signaling endpoint on one machine; it does not exercise browser local-network permission or a physical network pair.

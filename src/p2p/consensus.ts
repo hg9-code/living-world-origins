@@ -325,7 +325,7 @@ export class Consensus {
     this.inflight = { head: next, base, kind, acks: new Set([this.self]), sent: now };
     this.broadcastAppend();
     this.lastBeat = now;
-    this.maybeCommit(now);
+    await this.maybeCommit(now);
   }
   private appendFor(): Extract<Msg, { t: 'APPEND' }> {
     const f = this.inflight;
@@ -346,7 +346,7 @@ export class Consensus {
     all.delete(this.self);
     return [...all];
   }
-  private maybeCommit(now: number) {
+  private async maybeCommit(now: number) {
     const f = this.inflight;
     if (!f || this.role !== 'LEADER') return;
     const old = this.d.committed.roster,
@@ -355,7 +355,7 @@ export class Consensus {
     const okNew = neu.filter((id) => f.acks.has(id)).length >= majority(neu.length);
     if (!okOld || !okNew) return;
     this.inflight = null;
-    void this.commit(f.head, now);
+    await this.commit(f.head, now);
   }
   private async commit(h: Head, now: number) {
     for (const id of this.d.committed.roster) if (!h.roster.includes(id) && id !== this.self) this.departed.set(id, now + 15000);
@@ -450,7 +450,7 @@ export class Consensus {
         const f = this.inflight;
         if (m.ok && f && sameHead(m.head, f.head)) {
           f.acks.add(from);
-          this.maybeCommit(now);
+          await this.maybeCommit(now);
         } else if (!m.ok && m.need !== 'none') {
           // Missing base: send the proposal's base; replay mismatch: send the
           // committed head (the replica then holds the next proposal's base).
@@ -459,7 +459,7 @@ export class Consensus {
           this.stats.installs++;
           this.ev.install?.(from, target, this.d.term, m.need);
         }
-        if (this.transferTo?.id === from && m.ok && m.head.seq >= this.d.committed.seq && !this.inflight)
+        if (this.transferTo?.id === from && m.ok && sameHead(m.head, this.d.committed) && !this.inflight)
           this.net.send(from, { t: 'TIMEOUT_NOW', term: this.d.term });
         return;
       }

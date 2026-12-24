@@ -16,6 +16,7 @@ class Sim {
   chain = new Map<number, string>(); // seq → hash committed anywhere
   violations: string[] = [];
   latency = 12;
+  beforePersist?: (id: string, d: Durable) => Promise<void>;
   constructor(readonly roster: string[]) {
     const genesis: Head = { seq: 0, tick: 0, hash: "h1", roster };
     for (const id of roster) this.add(id, { term: 0, votedFor: null, committed: genesis, accepted: { head: genesis, term: 0 }, paused: false });
@@ -41,6 +42,7 @@ class Sim {
           return h;
         },
         persist: async (d) => {
+          await sim.beforePersist?.(id, d);
           n.durable = structuredClone(d);
         },
       },
@@ -305,4 +307,45 @@ test("non-members cannot vote or append", async () => {
   expect(b.term).toBeLessThan(99);
   expect(b.d.paused).toBe(false);
   expect(sameHead(b.d.accepted.head, head) || b.d.accepted.head.seq >= head.seq).toBe(true);
+});
+
+test("transfer and new-term messages wait for the previous commit to persist", async () => {
+  const s = new Sim(["A", "B", "C"]);
+  await s.run(4000);
+  const a = s.leader()!.c;
+  const follower = "B";
+  const term = a.term;
+  const before = a.d.committed;
+  await a.tick(s.now + 300);
+  const pending = a.d.accepted.head;
+  expect(pending.seq).toBeGreaterThan(before.seq);
+
+  let release!: () => void;
+  let entered!: () => void;
+  const hold = new Promise<void>((resolve) => { release = resolve; });
+  const started = new Promise<void>((resolve) => { entered = resolve; });
+  s.beforePersist = async (id, state) => {
+    if (id === a.self && state.term === term && state.committed.seq === pending.seq) {
+      entered();
+      await hold;
+    }
+  };
+  const commit = a.receive(follower, {
+    t: "ACK", term, head: pending, ok: true, need: "none",
+  }, s.now + 310);
+  await started;
+  const vote = a.receive(follower, {
+    t: "VOTE_REQ", term: term + 1, last: { head: pending, term }, transfer: true,
+  }, s.now + 320);
+  try {
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(a.term).toBe(term);
+  } finally {
+    release();
+    await Promise.all([commit, vote]);
+  }
+  expect(a.term).toBe(term + 1);
+  expect(a.role).toBe("FOLLOWER");
+  expect(s.queue.some((entry) => entry.from === a.self &&
+    entry.m.t === "APPEND" && entry.m.term === term + 1)).toBe(false);
 });

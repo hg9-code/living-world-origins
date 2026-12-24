@@ -227,6 +227,10 @@ try:
         out["O"]["render"] = r
         out["O"]["fps"] = d(O)["links"] and O.js("() => globalThis.__p2p.fps")
         bench["steady"] = out
+        print("Benchmark details", json.dumps({
+            name: {key: sample.get(key) for key in ("stepMs", "commitLatencyMs", "workerPulse", "mainLag", "inKBps", "jsHeapMB", "fps")}
+            for name, sample in out.items()
+        }), flush=True)
         return {k: {kk: vv for kk, vv in v.items() if kk in ("role", "ticksPerSecond", "outKBps", "cpuShare")} for k, v in out.items()}
     s05()
     audit()
