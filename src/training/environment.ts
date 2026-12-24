@@ -16,6 +16,7 @@ export type Episode = {
   reserve: boolean;
   focus?: 'food' | 'water' | 'balanced';
   founder?: number;
+  world?: 'natural9' | 'natural11';
 };
 
 export async function environment(checkpoint: string) {
@@ -23,6 +24,7 @@ export async function environment(checkpoint: string) {
   let snapshot: Snapshot | undefined,
     input: ExperimentInput | undefined,
     outcome: ExperimentOutcome | undefined;
+  let openingReserve: ExperimentOutcome['reserve'];
   let limit = 0,
     ticks = 0,
     actor = '',
@@ -50,26 +52,31 @@ export async function environment(checkpoint: string) {
       reserve,
       focus = 'balanced',
       founder = 0,
+      world: rule = 'natural9',
     }: Episode) {
       if (!Number.isSafeInteger(count) || count < 1 || count > 20000)
         throw Error('Episode tick limit');
       const initial = await sim.create(owner, seed, false, {
-        model: models.natural9,
+        model: models[rule],
         radius: 128,
       });
       const world = await snapshots.restore(initial);
       const founders = world.regions
         .flatMap((region) => region.actors)
-        .filter((item) => item.id.startsWith('Fern-'));
+        .filter((item) => item.id.startsWith(rule === 'natural11' ? 'Kin-' : 'Fern-'));
+      if (rule === 'natural11') founders.sort((a, b) => a.id < b.id ? -1 : Number(a.id !== b.id));
       const selected = founders[founder % founders.length];
       if (!selected?.carry || !world.transport)
         throw Error('Training founder unavailable');
       selected.vitals = {
         ...selected.vitals,
         hunger: focus === 'water' ? 0.26 : 0.82,
-        thirst: focus === 'food' ? 0.22 : 0.84,
+        thirst: focus === 'food' ? 0.22 : rule === 'natural11' ? 0.92 : 0.84,
       };
-      if (reserve) {
+      if (rule === 'natural11') {
+        if (!selected.reserve) throw Error('Natural11 reserve missing');
+        if (!reserve) selected.reserve = { food: 0, water: 0, energy: 0 };
+      } else if (reserve) {
         addCarry(
           selected.carry,
           selected.id,
@@ -80,6 +87,7 @@ export async function environment(checkpoint: string) {
         world.transport.totals.berries =
           (world.transport.totals.berries ?? 0) + 2;
       }
+      openingReserve = selected.reserve && { ...selected.reserve };
       snapshot = await snapshots.seal(world);
       actor = selected.id;
       limit = count;
@@ -117,6 +125,11 @@ export async function environment(checkpoint: string) {
         tick: ticks,
         actor,
         ...selected,
+        reserveUsed: openingReserve && selected.reserve && {
+          food: openingReserve.food - selected.reserve.food,
+          water: openingReserve.water - selected.reserve.water,
+          energy: openingReserve.energy - selected.reserve.energy,
+        },
         reward,
         terminated,
         truncated: !terminated && ticks >= limit,

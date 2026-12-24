@@ -397,6 +397,7 @@ export function stepActor(ctx: StepContext, a: Survivor): number {
   experiment?.record({
     proposal, accepted: !out.memory.endsWith(" refused") && (!proposed || !!accepted),
     blocked: !!proposed && !accepted, loop, physiology: local.physiology,
+    reserve: a.reserve && { ...a.reserve },
   });
   ctx.after?.(a, o, local, baseChoice);
   a.vitals = local.physiology;

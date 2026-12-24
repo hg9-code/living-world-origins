@@ -29,6 +29,7 @@ from p2p_harness import Harness  # noqa: E402
 
 OUT = os.getenv("OUT", "p2p-evidence")
 BASE = os.getenv("PREVIEW_URL", "http://localhost:4173/")
+MODEL = os.getenv("P2P_WORLD", "natural9")
 os.makedirs(OUT, exist_ok=True)
 results = []
 bench = {}
@@ -125,11 +126,11 @@ try:
     A, B, C, O = P["A"], P["B"], P["C"], P["O"]
     invite = None
 
-    @scenario("01 world creation (A, natural9 R128 seed 73)")
+    @scenario(f"01 world creation (A, {MODEL} R128 seed 73)")
     def s01():
         global invite
         t0 = time.time()
-        invite = A.create("natural9", 128, 73)
+        invite = A.create(MODEL, 128, 73)
         A.js("() => globalThis.__p2p.autoAdmit = true")
         h.wait(lambda: d(A)["committed"]["tick"] >= 3, 60, what="first ticks")
         return {"createSeconds": round(time.time() - t0, 1), "world": invite.split(":")[2], "role": d(A)["role"]}

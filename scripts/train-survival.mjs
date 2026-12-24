@@ -7,6 +7,8 @@ import { createServer } from 'vite';
 const out = process.argv[2] ?? 'runs/h1-training';
 const mode = process.argv[3] ?? 'study';
 assert.ok(['study', 'smoke', 'eval'].includes(mode));
+const world = process.argv[4] ?? 'natural9';
+assert.ok(['natural9', 'natural11'].includes(world));
 const checkpoint = readFileSync('public/models/q1.json', 'utf8');
 const loader = await createServer({
   configFile: false,
@@ -25,11 +27,11 @@ await loader.close();
 mkdirSync(out, { recursive: true });
 const env = await environment(checkpoint);
 const pinned = JSON.parse(checkpoint);
-const ticks = mode === 'smoke' ? 12 : 64;
+const ticks = mode === 'smoke' ? 12 : world === 'natural11' ? 128 : 64;
 const sha = (text) => createHash('sha256').update(text).digest('hex');
 const policyFile = join(out, 'candidate.json');
-const trainSeeds = [713, 719, 727, 733, 739, 743, 751, 757, 761, 769];
-const evalSeeds = [1301, 1303];
+const trainSeeds = world === 'natural11' ? [73, 11, 73, 11, 73, 11] : [713, 719, 727, 733, 739, 743, 751, 757, 761, 769];
+const evalSeeds = world === 'natural11' ? [5, 19] : [1301, 1303];
 const phases = [
   ['nearby food', 'food'],
   ['freshwater', 'water'],
@@ -53,7 +55,7 @@ if (mode === 'eval') {
   assert.equal(sha(JSON.stringify(data)), sha256);
   assert.equal(data.version, 1);
   assert.equal(data.algorithm, 'residual-tabular-q');
-  assert.equal(data.world, 'natural9');
+  assert.equal(data.world, world);
   assert.deepEqual(data.trainSeeds, trainSeeds);
   assert.equal(data.base, pinned.sha256);
   assert.deepEqual(data.actions, actions);
@@ -79,7 +81,10 @@ async function episode(config, kind, epsilon = 0) {
     harvest = 0,
     decisions = 0,
     ns = 0,
-    reserveConsumed = 0;
+    reserveConsumed = 0,
+    returnDrink = null,
+    drinks = 0,
+    meals = 0;
   // Opening reserves use berries. The detailed reserve counter below measures
   // depletion of the initial units before the episode's first harvest.
   const start = performance.now();
@@ -104,8 +109,14 @@ async function episode(config, kind, epsilon = 0) {
     score += last.reward;
     blocked += Number(last.blocked);
     loops += Number(last.loop);
-    if (last.accepted && last.proposal === 'drink') drink ??= last.tick;
+    if (last.accepted && last.proposal === 'drink') {
+      drinks++;
+      if (env.observe()?.recall.water && drink !== null && last.tick > drink + 1)
+        returnDrink ??= last.tick;
+      drink ??= last.tick;
+    }
     if (last.accepted && last.proposal === 'eat') {
+      meals++;
       meal ??= last.tick;
       if (config.reserve && !harvest) reserveConsumed++;
     }
@@ -127,7 +138,11 @@ async function episode(config, kind, epsilon = 0) {
     blocked,
     loops,
     drink,
+    drinks,
+    returnDrink,
     meal,
+    meals,
+    reserveUsed: last.reserveUsed,
     harvest,
     reserveConsumed,
     updates: q.updates,
@@ -136,9 +151,9 @@ async function episode(config, kind, epsilon = 0) {
   };
 }
 if (mode !== 'eval') {
-  for (const [i, [name, focus]] of phases.entries()) {
+  for (const [i, [name, focus]] of phases.slice(0, trainSeeds.length).entries()) {
     const result = await episode(
-      { seed: trainSeeds[i], ticks, reserve: i >= 7, focus, founder: i % 3 },
+      { world, seed: trainSeeds[i], ticks, reserve: world === 'natural11' ? i % 2 === 1 : i >= 7, focus, founder: i % 3 },
       'candidate',
       0.28 - i * 0.014,
     );
@@ -149,7 +164,7 @@ if (mode !== 'eval') {
   const data = {
     version: 1,
     algorithm: 'residual-tabular-q',
-    world: 'natural9',
+    world,
     base: pinned.sha256,
     actions,
     trainSeeds,
@@ -164,13 +179,18 @@ const runs = [];
 for (const seed of mode === 'smoke' ? evalSeeds.slice(0, 1) : evalSeeds)
   for (const reserve of [false, true])
     for (const kind of ['forage-2', 'q1', 'candidate']) {
-      runs.push(
-        await episode({ seed, ticks, reserve, founder: seed % 3 }, kind),
-      );
-      console.log('EVAL', seed, reserve, kind, runs.at(-1).score.toFixed(3));
+      try {
+        const result = await episode({ world, seed, ticks, reserve, founder: seed % 3 }, kind);
+        runs.push(result);
+        console.log('EVAL', seed, reserve, kind, result.score.toFixed(3));
+      } catch (error) {
+        if (error.name !== 'HabitatError') throw error;
+        runs.push({ world, seed, reserve, kind, refused: error.message });
+        console.log('REFUSED', seed, error.message);
+      }
     }
 const report = {
-  world: 'natural9',
+  world,
   mode,
   trainSeeds,
   evalSeeds: [...new Set(runs.map((r) => r.seed))],

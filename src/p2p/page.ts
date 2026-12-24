@@ -18,7 +18,7 @@ import { approve, candidates, enableTrainingRequests, requestTraining, startTrai
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 const short = (id: string | null | undefined) => (id ? id.slice(0, 8) : '—');
-const worldsAvailable = ['natural9', 'natural8', 'natural7', 'natural5', 'natural', 'legacy'];
+const worldsAvailable = ['natural9', 'natural11', 'natural10', 'natural8', 'natural7', 'natural5', 'natural', 'legacy'];
 
 /** Exactly one tab per browser profile holds the persistent identity (Web Locks). */
 async function holdIdentityLock() {
