@@ -27,6 +27,7 @@ export type Recall = Readonly<{ bearing: number; distanceBand: 0 | 1 | 2 | 3 }>;
 export type SurvivalObservation = Readonly<
   Omit<NPCObservation, "version"> & {
     version: 2;
+    waterAtHand?: boolean;
     carry: Readonly<{ food: number; kg: number }>;
     /**
      * Its own memory of where it last drank and harvested, as a bearing and
@@ -36,10 +37,10 @@ export type SurvivalObservation = Readonly<
     recall: Readonly<{ water: Recall | null; food: Recall | null }>;
   }
 >;
-export function observe(o: NPCObservation, carry: { food: number; kg: number }, recall: SurvivalObservation["recall"] = { water: null, food: null }): SurvivalObservation {
+export function observe(o: NPCObservation, carry: { food: number; kg: number }, recall: SurvivalObservation["recall"] = { water: null, food: null }, waterAtHand?: boolean): SurvivalObservation {
   const { version: _v, ...rest } = o;
   void _v;
-  return Object.freeze({ ...rest, version: 2, carry: Object.freeze({ ...carry }), recall: Object.freeze({ ...recall }) });
+  return Object.freeze({ ...rest, version: 2, ...(waterAtHand === undefined ? {} : { waterAtHand }), carry: Object.freeze({ ...carry }), recall: Object.freeze({ ...recall }) });
 }
 export const band = (m: number): Recall["distanceBand"] => (m < 2 ? 0 : m < 5 ? 1 : m < 20 ? 2 : 3);
 /** Visual cue hues (what a plant or water looks like; nothing else is shown). */
@@ -132,6 +133,7 @@ function decideForage(o: SurvivalObservation, memory: ForageMemory, base: Choice
   // Searching without a cue: walk straight (a long, mostly straight search
   // covers new ground), turning only when blocked or every 150 ticks.
   const explore = (): Choice => (blocked ? "left" : o.tick % 150 === 0 ? "right" : "move");
+  if (o.waterAtHand && p.thirst >= navLimits.scout && p.thirst >= p.hunger) return { proposal: "drink", goal: "water" };
   if (p.hunger >= survival1.eatThreshold && o.carry.food > 0) return { proposal: "eat", goal: "eat" };
   const need = Math.max(p.hunger, p.thirst);
   if (p.energy < survival1.spent || (p.energy < survival1.exhausted && need < survival1.critical)) return { proposal: "rest", goal: "rest" };
@@ -144,7 +146,7 @@ function decideForage(o: SurvivalObservation, memory: ForageMemory, base: Choice
       const near = o.vision.some((f) => !isWater(f) && f.angularSize >= plantReach && cueValue(memory, cueOf(f.hue)) >= 0.3);
       return { proposal: near ? "harvest" : "left", goal: "none" };
     }
-    if (base === "drink") return { proposal: o.vision.some((f) => isWater(f) && f.angularSize >= waterReach) ? "drink" : "left", goal: "none" };
+    if (base === "drink") return { proposal: (o.waterAtHand ?? o.vision.some((f) => isWater(f) && f.angularSize >= waterReach)) ? "drink" : "left", goal: "none" };
     return { proposal: base, goal: "none" };
   }
   if (p.hunger >= p.thirst) {
@@ -188,6 +190,7 @@ export function forage2(o: SurvivalObservation, memory: ForageMemory, base: Choi
     m.follow = 0;
     m.escape = 0;
   };
+  if (o.waterAtHand && p.thirst >= navLimits.scout && p.thirst >= p.hunger) return { proposal: "drink", goal: "water" };
   if (p.hunger >= survival1.eatThreshold && o.carry.food > 0) return { proposal: "eat", goal: "eat" };
   const need = Math.max(p.hunger, p.thirst);
   if (p.energy < survival1.spent || (p.energy < survival1.exhausted && need < survival1.critical)) return { proposal: "rest", goal: "rest" };
@@ -200,7 +203,7 @@ export function forage2(o: SurvivalObservation, memory: ForageMemory, base: Choi
       const near = o.vision.some((f) => !isWater(f) && f.angularSize >= plantReach && cueValue(memory, cueOf(f.hue)) >= 0.3);
       return { proposal: near ? "harvest" : "left", goal: "none" };
     }
-    if (base === "drink") return { proposal: o.vision.some((f) => isWater(f) && f.angularSize >= waterReach) ? "drink" : "left", goal: "none" };
+    if (base === "drink") return { proposal: (o.waterAtHand ?? o.vision.some((f) => isWater(f) && f.angularSize >= waterReach)) ? "drink" : "left", goal: "none" };
     return { proposal: base, goal: "none" };
   }
   m.pursuit = Math.min(1e6, m.pursuit + 1);
@@ -219,8 +222,8 @@ export function forage2(o: SurvivalObservation, memory: ForageMemory, base: Choi
   } else {
     goal = "water";
     const water = o.vision.filter(isWater).sort(nearest)[0];
-    if (water && water.angularSize >= waterReach) return { proposal: "drink", goal };
-    const known = view.water.find((x) => x.distanceBand > 0);
+    if (o.waterAtHand ?? (water && water.angularSize >= waterReach)) return { proposal: "drink", goal };
+    const known = view.water.find((x) => o.waterAtHand === false || x.distanceBand > 0);
     if (water) target = hint = water.bearing;
     else if (known) target = known.bearing;
     // A sound that has led it into dead ends again and again is not

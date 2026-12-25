@@ -1,0 +1,60 @@
+{
+  "headless": {
+    "elapsedSeconds": 10.511474479000753,
+    "ticksPerSecond": 2.378353298573252,
+    "stepMs": {
+      "n": 38,
+      "p50": 192.5,
+      "p95": 948.2,
+      "max": 1612.9
+    },
+    "commitLatencyMs": {
+      "n": 38,
+      "p50": 272.5,
+      "p95": 1134.9,
+      "max": 1638.6
+    },
+    "stateInstalls": {
+      "sent": 0,
+      "received": 0,
+      "bytes": 0,
+      "ms": {
+        "n": 0
+      }
+    },
+    "inKiBps": 0.0,
+    "outKiBps": 0.0,
+    "mainThreadTaskShare": 0.2591392868280972,
+    "jsHeapBytes": 7669616,
+    "fps": 0
+  },
+  "rendered": {
+    "elapsedSeconds": 10.094422277998092,
+    "ticksPerSecond": 1.4859691408684335,
+    "stepMs": {
+      "n": 25,
+      "p50": 268.1,
+      "p95": 1262.6,
+      "max": 1588.8
+    },
+    "commitLatencyMs": {
+      "n": 25,
+      "p50": 412.6,
+      "p95": 4650.7,
+      "max": 9253.5
+    },
+    "stateInstalls": {
+      "sent": 0,
+      "received": 0,
+      "bytes": 0,
+      "ms": {
+        "n": 0
+      }
+    },
+    "inKiBps": 0.0,
+    "outKiBps": 0.0,
+    "mainThreadTaskShare": 0.4766488727628509,
+    "jsHeapBytes": 29483344,
+    "fps": 0.02912746352804653
+  }
+}

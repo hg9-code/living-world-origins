@@ -1367,5 +1367,6 @@ export function render(
     triangles: () => renderer.info.render.triangles,
     memory: () => ({ ...renderer.info.memory }),
     fps: () => Math.round(fps),
+    fpsExact: () => fps,
   };
 }

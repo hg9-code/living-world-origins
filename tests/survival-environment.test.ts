@@ -54,3 +54,21 @@ test('natural11 reserve variants preserve the spawn and keep reserve accounting 
   });
   expect((await env.step(() => 'stop')).reserveUsed?.water).toBe(0);
 }, 240_000);
+
+test('natural11 drinks from an accessible bank outside its view and records natural relief', async () => {
+  const env = await environment(readFileSync('public/models/q1.json', 'utf8'));
+  const config = { world: 'natural11', seed: 73, ticks: 1, reserve: false, focus: 'water', waterCase: 'W6' } as const;
+  const actor = await env.reset(config);
+  expect(env.fixture()?.source.distance).toBeLessThanOrEqual(1.2);
+  const first = await env.step(({ observation, baseline }) => {
+    expect(observation.waterAtHand).toBe(true);
+    expect(observation).not.toHaveProperty('source');
+    expect(observation).not.toHaveProperty('routeMetres');
+    return baseline;
+  });
+  expect(first.actor).toBe(actor);
+  expect(first.drinking?.natural).toBe(true);
+  expect(first.drinking?.source?.position).toHaveLength(3);
+  expect(first.physiology.thirst).toBeLessThan(first.drinking!.thirstBefore);
+  expect(first.reserveUsed?.water).toBe(0);
+}, 150_000);

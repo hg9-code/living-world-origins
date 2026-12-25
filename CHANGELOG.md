@@ -432,3 +432,8 @@ Added hierarchical terrain mesh allocation and disposal, instanced local vegetat
 ## Phase 12A.3-H1R
 
 - Integrated the verified natural10/natural11 rules with browser P2P, added headless reserve comparisons and optional HTTPS LAN signaling. [Verification](docs/PHASE_12A3_H1R_REPORT.md)
+
+## Phase 12A.3-H1R.2
+
+- Corrected natural11 humanoid freshwater cues and local drinking reach; added a held-out water diagnostic runner.
+- Reused renderer FPS for browser host diagnostics and added a browser benchmark. [Verification](docs/PHASE_12A3_H1R2_REPORT.md)

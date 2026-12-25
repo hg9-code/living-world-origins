@@ -1,0 +1,66 @@
+{
+  "headless": {
+    "elapsedSeconds": 8.02134725400174,
+    "ticksPerSecond": 3.116683420921323,
+    "stepMs": {
+      "n": 39,
+      "p50": 186.9,
+      "p95": 542.6,
+      "max": 915.4
+    },
+    "commitLatencyMs": {
+      "n": 39,
+      "p50": 295.9,
+      "p95": 793.5,
+      "max": 943.4
+    },
+    "stateInstalls": {
+      "sent": 0,
+      "received": 0,
+      "bytes": 0,
+      "ms": {
+        "n": 0
+      }
+    },
+    "inKiBps": 0.0,
+    "outKiBps": 0.0,
+    "mainThreadTaskShare": 0.09026289188998662,
+    "jsHeapBytes": 8060260,
+    "fps": 0
+  },
+  "rendered": {
+    "elapsedSeconds": 8.093508660000225,
+    "ticksPerSecond": 1.1120022697300418,
+    "stepMs": {
+      "n": 19,
+      "p50": 383.5,
+      "p95": 3497.3,
+      "max": 3497.3
+    },
+    "commitLatencyMs": {
+      "n": 19,
+      "p50": 507.2,
+      "p95": 5586.4,
+      "max": 5586.4
+    },
+    "stateInstalls": {
+      "sent": 0,
+      "received": 0,
+      "bytes": 0,
+      "ms": {
+        "n": 0
+      }
+    },
+    "inKiBps": 0.0,
+    "outKiBps": 0.0,
+    "mainThreadTaskShare": 0.5663112492425346,
+    "jsHeapBytes": 18046824,
+    "fps": 0
+  },
+  "replica": {
+    "failed": "timeout waiting for standby: False"
+  },
+  "observer": {
+    "failed": "Page.wait_for_function: Timeout 120000ms exceeded."
+  }
+}

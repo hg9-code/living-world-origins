@@ -1,4 +1,5 @@
-import { models } from '../biosphere/authority';
+import { waterScenario, type WaterScenario } from './water-scenarios';
+import { models, worldOf } from '../biosphere/authority';
 import { engine } from '../host/engine';
 import { RegionSnapshotManager, type Snapshot } from '../planet/state';
 import { addCarry } from '../survival/inventory';
@@ -17,13 +18,18 @@ export type Episode = {
   focus?: 'food' | 'water' | 'balanced';
   founder?: number;
   world?: 'natural9' | 'natural11';
+  waterCase?: WaterScenario;
 };
 
 export async function environment(checkpoint: string) {
   const snapshots = new RegionSnapshotManager();
+  // Reuse a sealed, untouched scenario world across matched policy arms.
+  let scenarioBase: { seed: number; rule: string; snapshot: Snapshot } | undefined;
+  const fixtures = new Map<string, ReturnType<typeof waterScenario>>();
   let snapshot: Snapshot | undefined,
     input: ExperimentInput | undefined,
     outcome: ExperimentOutcome | undefined;
+  let fixture: ReturnType<typeof waterScenario> | undefined;
   let openingReserve: ExperimentOutcome['reserve'];
   let limit = 0,
     ticks = 0,
@@ -53,13 +59,19 @@ export async function environment(checkpoint: string) {
       focus = 'balanced',
       founder = 0,
       world: rule = 'natural9',
+      waterCase,
     }: Episode) {
       if (!Number.isSafeInteger(count) || count < 1 || count > 20000)
         throw Error('Episode tick limit');
-      const initial = await sim.create(owner, seed, false, {
+      const reuse = waterCase && scenarioBase?.seed === seed && scenarioBase.rule === rule;
+      const initial = reuse ? scenarioBase!.snapshot : await sim.create(owner, seed, false, {
         model: models[rule],
         radius: 128,
       });
+      if (waterCase && !reuse) {
+        scenarioBase = { seed, rule, snapshot: initial };
+        fixtures.clear();
+      }
       const world = await snapshots.restore(initial);
       const founders = world.regions
         .flatMap((region) => region.actors)
@@ -87,6 +99,16 @@ export async function environment(checkpoint: string) {
         world.transport.totals.berries =
           (world.transport.totals.berries ?? 0) + 2;
       }
+      fixture = undefined;
+      if (waterCase) {
+        const key = waterCase + ':' + selected.id;
+        const placement = fixtures.get(key) ??
+          waterScenario(worldOf(128, seed, models[rule]), selected, waterCase);
+        fixtures.set(key, placement);
+        selected.up = placement.up;
+        selected.forward = placement.forward;
+        fixture = { ...placement, physiology: { ...selected.vitals }, reserve: selected.reserve };
+      }
       openingReserve = selected.reserve && { ...selected.reserve };
       snapshot = await snapshots.seal(world);
       actor = selected.id;
@@ -98,6 +120,7 @@ export async function environment(checkpoint: string) {
       outcome = undefined;
       return actor;
     },
+    fixture: () => fixture,
     // Latest pre-action DTO. The selector also receives it synchronously at each tick.
     observe() {
       return input?.observation;

@@ -226,17 +226,6 @@ export async function openWorld() {
   let screenStart: Promise<void> | undefined;
   let screen: ReturnType<typeof render> | undefined;
   let target = '';
-  const frameTimes: number[] = [];
-  let last = performance.now();
-  const loop = (t: number) => {
-    frameTimes.push(t - last);
-    if (frameTimes.length > 240) frameTimes.shift();
-    last = t;
-    const avg = frameTimes.reduce((a, b) => a + b, 0) / Math.max(1, frameTimes.length);
-    node.fps = avg > 0 ? 1000 / avg : 0;
-    requestAnimationFrame(loop);
-  };
-  requestAnimationFrame(loop);
   async function startScreen() {
     const library = await loadLibrary().catch((e) => {
       node.note('GLB library failed: ' + String(e.message));
@@ -272,6 +261,7 @@ export async function openWorld() {
 
   const table = (rows: string[][]) => `<table>${rows.map((r, i) => `<tr>${r.map((c) => (i ? `<td>${c}</td>` : `<th>${c}</th>`)).join('')}</tr>`).join('')}</table>`;
   const draw = () => {
+    node.fps = screen?.fpsExact() ?? 0;
     if (node.frame && node.render) {
       screenStart ??= startScreen().catch((error: unknown) => {
         node.note('Renderer unavailable: ' + String(error));

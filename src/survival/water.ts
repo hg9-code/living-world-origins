@@ -227,6 +227,38 @@ export function drinkById(w: ModelWorld, id: string): DrinkPoint | undefined {
   if (!m) return;
   return shoreline(w, Number(m[1])).find((p) => p.id === id);
 }
+/** Local line to a freshwater surface, sampled against terrain and solid footprints. */
+export function clearWaterLine(w: ModelWorld, at: V, water: V, eye: number) {
+  const A = authority(w);
+  const start = w.radius + A.relief.sample(at).height + eye;
+  const end = w.radius + A.water(water).surface;
+  const span = w.distance(at, water);
+  const steps = Math.max(2, Math.ceil(span / 0.25));
+  const sameFace = region(at) === region(water);
+  const solids = sameFace ? A.flora?.solids(normal(mix(at, 1, water, 1)), span + 3) : undefined;
+  for (let i = 1; i < steps; i++) {
+    const t = i / steps;
+    const ray = mix(at, start * (1 - t), water, end * t);
+    const v = normal(ray);
+    if (A.relief.sample(v).height > Math.hypot(...ray) - w.radius) return false;
+    const local = sameFace ? solids : A.flora?.solids(v, 3);
+    if (local?.some((solid) => {
+      const distance = w.distance(v, solid.up);
+      return distance <= 3 && distance < solid.radius;
+    })) return false;
+  }
+  return true;
+}
+
+/** Shared local reach check for humanoid sensing and authoritative DRINK. */
+export function accessibleDrink(w: ModelWorld, at: V, metres: number) {
+  const accessible = (point: DrinkPoint) =>
+    canDrink(w, at, point, metres).ok && clearWaterLine(w, at, point.water, 0.9);
+  const sampled = drinkHere(w, at, metres);
+  if (sampled && accessible(sampled)) return sampled;
+  return drinkNear(w, at, metres).find(accessible);
+}
+
 /**
  * Can a body at `at` drink now? Fresh water must be within `reach` m of the
  * body: the authoritative check (water, depth, current, fresh) is recomputed
