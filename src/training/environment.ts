@@ -28,7 +28,12 @@ export type Episode = {
 export async function environment(checkpoint: string) {
   const snapshots = new RegionSnapshotManager();
   // Reuse a sealed, untouched scenario world across matched policy arms.
-  let scenarioBase: { seed: number; rule: string; snapshot: Snapshot } | undefined;
+  const scenarioBases = new Map<string, {
+    snapshot: Snapshot;
+    water: Map<string, ReturnType<typeof waterScenario>>;
+    movement: Map<string, ReturnType<typeof movementStart>>;
+  }>();
+  const cacheLimit = 4;
   const fixtures = new Map<string, ReturnType<typeof waterScenario>>();
   let snapshot: Snapshot | undefined,
     input: ExperimentInput | undefined,
@@ -75,18 +80,22 @@ export async function environment(checkpoint: string) {
     }: Episode) {
       if (!Number.isSafeInteger(count) || count < 1 || count > 20000)
         throw Error('Episode tick limit');
-      const cache = reuseInitial || waterCase !== undefined;
-      const reuse = cache && scenarioBase?.seed === seed && scenarioBase.rule === rule;
-      const initial = reuse ? scenarioBase!.snapshot : await sim.create(owner, seed, false, {
-        model: models[rule],
-        radius: 128,
-      });
-      if (cache && !reuse) {
-        scenarioBase = { seed, rule, snapshot: initial };
-        fixtures.clear();
-        movementStarts.clear();
+      const cache = reuseInitial || waterCase !== undefined || movement !== undefined;
+      const cacheKey = rule + ':' + seed;
+      let base = cache ? scenarioBases.get(cacheKey) : undefined;
+      if (!base) {
+        base = {
+          snapshot: await sim.create(owner, seed, false, { model: models[rule], radius: 128 }),
+          water: new Map(),
+          movement: new Map(),
+        };
       }
-      const world = await snapshots.restore(initial);
+      if (cache) {
+        scenarioBases.delete(cacheKey);
+        scenarioBases.set(cacheKey, base);
+        if (scenarioBases.size > cacheLimit) scenarioBases.delete(scenarioBases.keys().next().value!);
+      }
+      const world = await snapshots.restore(base.snapshot);
       const founders = world.regions
         .flatMap((region) => region.actors)
         .filter((item) => item.id.startsWith(rule === 'natural11' ? 'Kin-' : 'Fern-'));
@@ -117,9 +126,9 @@ export async function environment(checkpoint: string) {
       const bank = movement === 'shore' ? 'W1' : waterCase;
       if (bank) {
         const key = bank + ':' + selected.id;
-        const placement = fixtures.get(key) ??
+        const placement = base.water.get(key) ??
           waterScenario(worldOf(128, seed, models[rule]), selected, bank);
-        fixtures.set(key, placement);
+        base.water.set(key, placement);
         selected.up = placement.up;
         selected.forward = placement.forward;
         fixture = { ...placement, physiology: { ...selected.vitals }, reserve: selected.reserve };
@@ -127,9 +136,9 @@ export async function environment(checkpoint: string) {
       locomotion = diagnostics || movement !== undefined;
       if (movement && movement !== 'shore') {
         const key = movement + ':' + selected.id;
-        const placement = movementStarts.get(key) ??
+        const placement = base.movement.get(key) ??
           movementStart(worldOf(128, seed, models[rule]), selected, movement);
-        movementStarts.set(key, placement);
+        base.movement.set(key, placement);
         selected.up = placement.up;
         selected.forward = placement.forward;
       }

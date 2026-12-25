@@ -47,7 +47,7 @@ assert.equal(h1r3.data.base, q1.sha256);
 const env = await environment(q1Text);
 const actions = [...movementActions, 'SURVIVAL'];
 const initial = { id: 'h1r4-movement', schemas: movementSchemas, actions, base: q1.sha256, h1r3: h1r3.sha256,
-  config, stage: 0, validation: [], training: [], models: gates.map(() => ({})), evaluation: null };
+  config, scheduleEpisodes: config.episodes, stage: 0, validation: [], training: [], models: gates.map(() => ({})), evaluation: null };
 let state = initial;
 if (['train','eval'].includes(mode) && existsSync(file)) {
   assert.ok(statSync(file).size <= 32 * 1024 * 1024, 'Checkpoint size');
@@ -57,6 +57,8 @@ if (['train','eval'].includes(mode) && existsSync(file)) {
   for (const key of ['id', 'schemas', 'actions', 'base', 'h1r3'])
     assert.deepEqual(state[key], initial[key], key);
   check(state.config);
+  state.scheduleEpisodes ??= state.config.episodes;
+  assert.ok(Number.isSafeInteger(state.scheduleEpisodes) && state.scheduleEpisodes > 0);
   assert.ok(Number.isSafeInteger(state.stage) && state.stage >= 0 && state.stage <= gates.length);
   assert.ok(Array.isArray(state.training) && Array.isArray(state.validation));
   assert.equal(state.models.length, gates.length);
@@ -202,7 +204,7 @@ async function episode({ stage, seed, trial, arm, learning = false }) {
         const key = task.encode(visible);
         row = learning ? (table[key] ??= empty()) : (table[key] ?? empty());
         learn(Math.max(...row.slice(0, options)));
-        const epsilon = state.config.epsilon / (1 + trial / state.config.episodes);
+        const epsilon = state.config.epsilon / (1 + trial / state.scheduleEpisodes);
         action = learning && rng() < epsilon ? Math.floor(rng() * options) :
           row.indexOf(Math.max(...row.slice(0, options)));
         proposal = action === movementActions.length ? visible.baseline : decodeMovement(movementActions[action]);

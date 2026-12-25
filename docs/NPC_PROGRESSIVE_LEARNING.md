@@ -8,7 +8,7 @@ npm run train:npc-movement -- runs/h1r4
 npm run eval:npc-movement -- runs/h1r4
 ```
 
-An optional JSON file after the run directory overrides the default training configuration. The defaults are 30 eight-tick episodes, training seeds 73 and 11, gate validation seeds 7 and 23, and final evaluation seeds 5 and 19. The Q table is sparse and stage-specific, with deterministic epsilon-greedy exploration, alpha 0.35, gamma 0.85 and initial epsilon 0.30. TD uses the last reward without bootstrapping at the finite task horizon. Frozen evaluations verify unchanged parameter hashes.
+An optional JSON file after the run directory overrides the default training configuration. The defaults are 30 eight-tick episodes, training seeds 73 and 11, gate validation seeds 7 and 23, and final evaluation seeds 5 and 19. The Q table is sparse and stage-specific, with deterministic epsilon-greedy exploration, alpha 0.35, gamma 0.85 and initial epsilon 0.30. The exploration decay is anchored to the initial episode budget, which is recorded separately so extending a checkpoint does not reset the schedule. TD uses the last reward without bootstrapping at the finite task horizon. Frozen evaluations verify unchanged parameter hashes.
 
 Reward includes accepted displacement and improvement in personal radial progress. The turn exercise credits reducing relative heading error and moving at the instructed angle. The exploration exercise adds bounded credit for new local odometry tiles. Rejections, repeated failures, unnecessary turning, time and energy expenditure incur a cost. Natural consumption credit is reserved for the final exercise. Physical execution and ecological authorization are independent of this reward.
 
