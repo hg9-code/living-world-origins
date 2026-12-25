@@ -339,8 +339,11 @@ export function simulate(
     if (ledger) {
       const d = survivalActor(a as Survivor, next, r, w, table, config, ledger, border, life, held, experiment);
       if (a.memory.length > 8) a.memory.splice(0, a.memory.length - 8);
+      const measure = experiment?.locomotion && experiment.actor === a.id;
+      const start = measure ? performance.now() : 0;
       Object.assign(a, w.travel(a, d));
       a.distance += Math.abs(d);
+      if (measure) experiment.integration?.(performance.now() - start);
       continue;
     }
     if (held?.has(a.id)) {
@@ -563,7 +566,7 @@ function survivalActor(
       const body = motion.read(local);
       integrate(x.brain, r.radius, body.orientation, body.direction * survival1.step);
     },
-    authorize: life ? (x, d) => authorize(x, w, life, next.tick, d) : undefined,
+    authorize: life ? (x, d, reject) => authorize(x, w, life, next.tick, d, reject) : undefined,
   };
   // Plants and water near a border are perceived through the world, not
   // the legacy border patches.

@@ -441,3 +441,8 @@ Added hierarchical terrain mesh allocation and disposal, instanced local vegetat
 ## Phase 12A.3-H1R.3
 
 - Add seeded headless natural11 training, a factored residual policy and frozen evaluation. [Phase report](docs/PHASE_12A3_H1R3_REPORT.md)
+
+### Phase 12A.3-H1R.4 movement learning
+
+- Added opt-in natural11 motor diagnostics, a scripted gate and staged headless Q-learning with frozen held-out comparisons.
+- Added local slope and short-range clearance sensing for movement experiments, plus versioned experimental checkpoint resume.

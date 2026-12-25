@@ -10,6 +10,10 @@ export type ExperimentInput = Readonly<{
   q1: Choice;
   recovering: boolean;
   /** Actor's own carried reserves as empty/low/high bins, for experiments only. */
+  locomotion?: Readonly<{
+    slope: number;
+    blocked: readonly [boolean, boolean, boolean];
+  }>;
   personalReserve?: readonly [number, number, number];
 }>;
 export type ExperimentOutcome = Readonly<{
@@ -26,11 +30,21 @@ export type ExperimentOutcome = Readonly<{
     source?: Readonly<{ id: string; position: V }>;
     result: string;
   }>;
+  diagnostic?: Readonly<{
+    motor: Choice;
+    reason: string | null;
+    headingDelta: number;
+    proposedMetres: number;
+    movedMetres: number;
+    validationMs: number;
+  }>;
   reserve?: Readonly<Reserve>;
   physiology: SurvivalObservation['physiology'];
 }>;
 export type SurvivalExperiment = Readonly<{
   actor: string;
+  locomotion?: boolean;
   choose(input: ExperimentInput): Proposal;
+  integration?(ms: number): void;
   record(result: ExperimentOutcome): void;
 }>;
