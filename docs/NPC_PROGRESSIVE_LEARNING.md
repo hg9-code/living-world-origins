@@ -32,3 +32,9 @@ The initial six episodes and 24 resumed episodes generated 240 authoritative tra
 All five frozen engineering checks reached 3/4 on the first walking gate. The failed gentle-slope start allowed the first 0.1 m step and then met an impassable slope. Seven subsequent actions attempted the same blocked step. The default pilot never advanced to the turn exercise. This failure exposed a confound in using a single clear step to choose the basic walking fixture.
 
 The follow-up sets `walkwayMetres` to 0.8. It tests 0.8 m along the initial tangent and 0.3 m along either turned tangent in the privileged fixture setup, using existing clearance, slope and water checks. The NPC still decides each action and every step still passes through authority. The gate thresholds are identical. The corridor cohort measures locomotion skill under a controlled setup and cannot demonstrate general navigation in unconditioned terrain.
+
+The corridor run trained six walking episodes and 24 turn-and-walk episodes, with 240 ticks and 240 nonzero updates. Its walking gate passed 4/4. All four turn-and-walk gate checks achieved 3/4. Successful cases turned in either direction and moved 0.7 m while aligned. On the remaining gentle-slope start, the policy moved 0.8 m but never performed the instructed turn, retaining a 45° error. No obstacle, local exploration or resource-approach training was unlocked.
+
+For a fresh reproduction, save `{"episodes":30,"walkwayMetres":0.8}` to a JSON config and pass it after a new run directory to the training command. Evaluation takes the fixture configuration from the checkpoint.
+
+A next experiment should share relative-heading features across slope and clearance bins and explicitly sample the currently missing slope/cue combinations during training. Evaluate that change on a new holdout cohort after fixing the experiment design. The current small holdout is evidence about this version and should remain frozen.
