@@ -54,6 +54,9 @@ for case in cases:
             "mainThreadTaskShare": (m1["TaskDuration"] - m0["TaskDuration"]) / elapsed,
             "jsHeapBytes": m1["JSHeapUsedSize"],
             "fps": a.js("() => globalThis.__p2p.fps"),
+            "rendererTiming": a.js("() => globalThis.__p2pScreen?.()?.metrics() ?? null"),
+            "terrainJobLatencyMs": a.js("() => globalThis.__p2pScreen?.()?.terrain()?.lastLatencyMs ?? null"),
+            "simulationWorkerPulse": d1["workerPulse"],
         }
     except Exception as exc:
         measurements[case] = {"failed": str(exc)}

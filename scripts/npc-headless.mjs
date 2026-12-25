@@ -140,12 +140,18 @@ async function episode(start, arm, epsilon = 0, alpha = 0) {
 async function evaluate() {
   const results = [];
   const before = digest(state.table);
-  for (const seed of cfg.evalSeeds) for (const reserve of [false, true]) for (const waterCase of ['W1', undefined]) {
-    const start = { seed, reserve, ticks: cfg.evalTicks, world: 'natural11', focus: waterCase ? 'water' : 'balanced', waterCase, founder: seed % 6 };
+  for (const seed of cfg.evalSeeds) for (const reserve of [false, true]) for (const scenario of ['bank', 'founder', 'food']) {
+    const waterCase = scenario === 'bank' ? 'W1' : undefined;
+    const start = {
+      seed, reserve, scenario, world: 'natural11', waterCase, reuseInitial: true,
+      ticks: scenario === 'bank' ? Math.min(8, cfg.evalTicks) : cfg.evalTicks,
+      focus: scenario === 'bank' ? 'water' : scenario === 'food' ? 'food' : 'balanced',
+      founder: seed % 6,
+    };
     for (const arm of ['forage-2', 'q1', 'h1-residual', 'candidate']) {
       const result = await episode(start, arm);
       results.push(result);
-      console.log('EVAL', seed, waterCase ?? 'founder', reserve, arm, result.drink, result.meal, result.blocked ?? '');
+      console.log('EVAL', seed, scenario, reserve, arm, result.drink, result.meal, result.blocked ?? '');
     }
   }
   assert.equal(digest(state.table), before, 'Evaluation mutated the policy');

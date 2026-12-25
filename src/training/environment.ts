@@ -19,6 +19,7 @@ export type Episode = {
   founder?: number;
   world?: 'natural9' | 'natural11';
   waterCase?: WaterScenario;
+  reuseInitial?: boolean;
 };
 
 export async function environment(checkpoint: string) {
@@ -60,15 +61,17 @@ export async function environment(checkpoint: string) {
       founder = 0,
       world: rule = 'natural9',
       waterCase,
+      reuseInitial = false,
     }: Episode) {
       if (!Number.isSafeInteger(count) || count < 1 || count > 20000)
         throw Error('Episode tick limit');
-      const reuse = waterCase && scenarioBase?.seed === seed && scenarioBase.rule === rule;
+      const cache = reuseInitial || waterCase !== undefined;
+      const reuse = cache && scenarioBase?.seed === seed && scenarioBase.rule === rule;
       const initial = reuse ? scenarioBase!.snapshot : await sim.create(owner, seed, false, {
         model: models[rule],
         radius: 128,
       });
-      if (waterCase && !reuse) {
+      if (cache && !reuse) {
         scenarioBase = { seed, rule, snapshot: initial };
         fixtures.clear();
       }
