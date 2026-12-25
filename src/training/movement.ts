@@ -36,7 +36,7 @@ export function movementTask(stage: number, turn: -1 | 1) {
   return {
     encode({ observation, locomotion }: ExperimentInput) {
       if (!locomotion) throw Error('Missing local locomotion sensors');
-      return [
+      const key = [
         observation.physiology.energy < 0.2 ? 0 : 1,
         Math.sign(Math.round(locomotion.slope * 8)),
         locomotion.blocked.map(Number).join(''),
@@ -44,6 +44,13 @@ export function movementTask(stage: number, turn: -1 | 1) {
         Math.sign(observation.proprioception.direction),
         stage === 1 ? Math.round(headingError() / (Math.PI / 4)) : 0,
       ].join(':');
+      if (stage !== 3) return key;
+      const familiar = [Math.PI / 4, 0, -Math.PI / 4].map((offset) => {
+        const angle = heading + offset;
+        const candidate = [Math.round(x + Math.cos(angle)), Math.round(y + Math.sin(angle))].join(',');
+        return Number(visited.has(candidate));
+      });
+      return key + ':' + familiar.join('');
     },
     record(input: ExperimentInput, result: ExperimentOutcome) {
       const motor = result.diagnostic;

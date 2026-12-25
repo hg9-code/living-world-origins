@@ -566,7 +566,7 @@ function survivalActor(
       const body = motion.read(local);
       integrate(x.brain, r.radius, body.orientation, body.direction * survival1.step);
     },
-    authorize: life ? (x, d) => authorize(x, w, life, next.tick, d) : undefined,
+    authorize: life ? (x, d, reject) => authorize(x, w, life, next.tick, d, reject) : undefined,
   };
   // Plants and water near a border are perceived through the world, not
   // the legacy border patches.

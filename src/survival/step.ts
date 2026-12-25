@@ -128,7 +128,7 @@ export type StepContext = {
   /** After the motor step (pinned: brain learning and path integration). */
   after?: (a: Actor, o: NPCObservation, local: World, baseChoice: Choice) => void;
   /** Ecology movement authorisation (Life worlds), applied after the terrain check. */
-  authorize?: (a: Actor, proposed: number) => number;
+  authorize?: (a: Actor, proposed: number, reject?: (reason: string) => void) => number;
 };
 /** Result of validating and applying a survival proposal. */
 type Outcome = { action: Choice; relief?: { need: "hunger" | "thirst"; amount: number }; memory: string; waterSource?: DrinkPoint; refusal?: string };
@@ -330,8 +330,7 @@ export function validateMove(w: ModelWorld, a: Actor, proposed: number, ctx?: St
   const cap = a.policy === "grazer" ? { ...walker, slope: 38 } : walker;
   const hit = authority(w).blocked(a.up, end, characterShape(a.id).radius, cap, ctx?.r.tick ?? 0);
   if (hit) return deny(hit.reason);
-  const accepted = ctx?.authorize ? ctx.authorize(a, proposed) : proposed;
-  return accepted || deny("ecology-authorization");
+  return ctx?.authorize ? ctx.authorize(a, proposed, reject) : proposed;
 }
 
 function locomotionSense(w: ModelWorld, a: Actor, tick: number): NonNullable<ExperimentInput["locomotion"]> {
