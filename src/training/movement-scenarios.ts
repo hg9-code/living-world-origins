@@ -5,9 +5,10 @@ import type { Actor, Region } from '../planet/simulation';
 import { accessibleDrink, drinkNear } from '../survival/water';
 import { perceiveFood } from '../survival/step';
 import { foodNear } from '../survival/resources';
+import { obstacleStart, type ObstacleScenario } from './obstacle-scenarios';
 import { survival1 } from '../survival/rules';
 
-export type MovementScenario = 'flat' | 'slope' | 'obstacle' | 'shore' | 'field' | 'water-approach' | 'plant-approach';
+export type MovementScenario = 'flat' | 'slope' | 'obstacle' | ObstacleScenario | 'shore' | 'field' | 'water-approach' | 'plant-approach';
 
 /** Privileged episode setup. A sensor-visible approach must start beyond interaction reach. */
 export function resourceStart(w: ModelWorld, actor: Actor, owner: Region, resource: 'water-approach' | 'plant-approach'): Pose {
@@ -40,7 +41,8 @@ export function resourceStart(w: ModelWorld, actor: Actor, owner: Region, resour
   throw Error('No standable start matching movement fixture ' + resource);
 }
 
-export function movementStart(w: ModelWorld, actor: Actor, scenario: Exclude<MovementScenario, 'shore'>, walkwayMetres = 0): Pose {
+export function movementStart(w: ModelWorld, actor: Actor, scenario: Exclude<MovementScenario, 'shore'>, walkwayMetres = 0, turnSteps = 1): Pose {
+  if (scenario.startsWith('O')) return obstacleStart(w, actor, scenario as ObstacleScenario);
   if (scenario === 'field') return { up: actor.up, forward: actor.forward };
   const terrain = authority(w);
   const radius = characterShape(actor.id).radius;
@@ -75,7 +77,7 @@ export function movementStart(w: ModelWorld, actor: Actor, scenario: Exclude<Mov
           const slopeMatches = scenario === 'flat' ? grade < 0.07 : grade >= 0.07 && grade < 0.4;
           if (!slopeMatches || !walkable(direction, walkwayMetres)) continue;
           if (walkwayMetres && ![-1, 1].every((side) => walkable(
-            { ...direction, forward: rotate(direction, side * Math.PI / 4) }, 0.3,
+            { ...direction, forward: rotate(direction, side * turnSteps * Math.PI / 4) }, 0.3,
           ))) continue;
           return direction;
         }

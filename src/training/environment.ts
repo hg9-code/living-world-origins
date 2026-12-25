@@ -24,6 +24,7 @@ export type Episode = {
   movement?: MovementScenario;
   diagnostics?: boolean;
   walkwayMetres?: number;
+  turnSteps?: number;
 };
 
 export async function environment(checkpoint: string) {
@@ -79,6 +80,7 @@ export async function environment(checkpoint: string) {
       movement,
       diagnostics = false,
       walkwayMetres = 0,
+      turnSteps = 1,
     }: Episode) {
       if (!Number.isSafeInteger(count) || count < 1 || count > 20000)
         throw Error('Episode tick limit');
@@ -137,13 +139,13 @@ export async function environment(checkpoint: string) {
       }
       locomotion = diagnostics || movement !== undefined;
       if (movement && movement !== 'shore') {
-        const key = movement + ':' + walkwayMetres + ':' + selected.id;
+        const key = movement + ':' + walkwayMetres + ':' + turnSteps + ':' + selected.id;
         const w = worldOf(128, seed, models[rule]);
         const owner = world.regions.find((r) => r.actors.includes(selected))!;
         const placement = base.movement.get(key) ??
           (movement === 'water-approach' || movement === 'plant-approach'
             ? resourceStart(w, selected, owner, movement)
-            : movementStart(w, selected, movement, walkwayMetres));
+            : movementStart(w, selected, movement, walkwayMetres, turnSteps));
         base.movement.set(key, placement);
         selected.up = placement.up;
         selected.forward = placement.forward;

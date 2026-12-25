@@ -446,3 +446,8 @@ Added hierarchical terrain mesh allocation and disposal, instanced local vegetat
 
 - Added opt-in natural11 motor diagnostics, a scripted gate and staged headless Q-learning with frozen held-out comparisons.
 - Added local slope and short-range clearance sensing for movement experiments, plus versioned experimental checkpoint resume.
+
+### Phase 12A.3-H1R.5 turning and obstacle learning
+
+- Added an experimental heading-shared Q policy, exact H1R.4 turn replay, and a movement-only reward for turning tasks.
+- Added terrain-validated obstacle fixture probes, locked obstacle levels, signed turn/transport regression, and paired frozen evaluation.
