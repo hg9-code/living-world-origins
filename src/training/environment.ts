@@ -1,4 +1,5 @@
-import { models } from '../biosphere/authority';
+import { waterScenario, type WaterScenario } from './water-scenarios';
+import { models, worldOf } from '../biosphere/authority';
 import { engine } from '../host/engine';
 import { RegionSnapshotManager, type Snapshot } from '../planet/state';
 import { addCarry } from '../survival/inventory';
@@ -17,6 +18,7 @@ export type Episode = {
   focus?: 'food' | 'water' | 'balanced';
   founder?: number;
   world?: 'natural9' | 'natural11';
+  waterCase?: WaterScenario;
 };
 
 export async function environment(checkpoint: string) {
@@ -24,6 +26,7 @@ export async function environment(checkpoint: string) {
   let snapshot: Snapshot | undefined,
     input: ExperimentInput | undefined,
     outcome: ExperimentOutcome | undefined;
+  let fixture: ReturnType<typeof waterScenario> | undefined;
   let openingReserve: ExperimentOutcome['reserve'];
   let limit = 0,
     ticks = 0,
@@ -53,6 +56,7 @@ export async function environment(checkpoint: string) {
       focus = 'balanced',
       founder = 0,
       world: rule = 'natural9',
+      waterCase,
     }: Episode) {
       if (!Number.isSafeInteger(count) || count < 1 || count > 20000)
         throw Error('Episode tick limit');
@@ -87,6 +91,7 @@ export async function environment(checkpoint: string) {
         world.transport.totals.berries =
           (world.transport.totals.berries ?? 0) + 2;
       }
+      fixture = waterCase && waterScenario(worldOf(128, seed, models[rule]), selected, waterCase) || undefined;
       openingReserve = selected.reserve && { ...selected.reserve };
       snapshot = await snapshots.seal(world);
       actor = selected.id;
@@ -98,6 +103,7 @@ export async function environment(checkpoint: string) {
       outcome = undefined;
       return actor;
     },
+    fixture: () => fixture,
     // Latest pre-action DTO. The selector also receives it synchronously at each tick.
     observe() {
       return input?.observation;

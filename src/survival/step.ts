@@ -29,7 +29,7 @@ import type { ItemType } from "../transport/catalog";
 import type { CargoEntry } from "../transport/vessels";
 import { faunaDiet1, survival1, type EdibleItem } from "./rules";
 import { foodNear, take, unitsOf, poolAt, graze, type FoodSource } from "./resources";
-import { drinkHere, drinkNear, canDrink, heardWater } from "./water";
+import { drinkHere, drinkNear, canDrink, heardWater, accessibleDrink, clearWaterLine, type DrinkPoint } from "./water";
 import { addCarry, carryKg, foodUnits, mealOf, refuseCarry, removeCarry } from "./inventory";
 import { band, cueOf, cues, forage, forage2, observe, remember, type ForageMemory, type Proposal } from "./forage";
 import { navLimits, placeKind, tileOf, type CognitiveMap, type NavView, type Place } from "./navigate";
@@ -65,13 +65,13 @@ function chartPoint(w: ModelWorld, a: Actor, v: V) {
   const angle = Math.atan2(dot(side, v), dot(a.forward, v));
   return { x: d * Math.cos(angle), y: d * Math.sin(angle), d };
 }
-export type Perceived = { objects: ObjectState[]; plants: { s: FoodSource; o: ObjectState; units: number }[]; water: { o: ObjectState; id: string }[] };
+export type Perceived = { objects: ObjectState[]; plants: { s: FoodSource; o: ObjectState; units: number }[]; water: { o: ObjectState; id: string }[]; sightObjects?: ObjectState[]; drinkingPoint?: DrinkPoint };
 /**
  * What an actor's senses can pick up: food plants and drinkable banks
  * within sight, and fresh water heard within hearing (river and lake
  * cells of the hydrology, beyond sight, so heard water is sound only).
  */
-export function perceiveFood(w: ModelWorld, r: Region, a: Actor): Perceived {
+export function perceiveFood(w: ModelWorld, r: Region, a: Actor, fov = Math.PI): Perceived {
   const plants: Perceived["plants"] = [];
   for (const s of foodNear(w, a.up, sight)) {
     const units = unitsOf(r.food ?? [], s);
@@ -81,6 +81,28 @@ export function perceiveFood(w: ModelWorld, r: Region, a: Actor): Perceived {
     plants.push({ s, units, o: { kind: "plant", x: p.x, y: p.y, radius: 0.45, hue, sound: 0, nutrition: units > 0 ? s.nutrition : 0, toxicity: 0 } });
   }
   const water: Perceived["water"] = [];
+  if (w.model.reserve && a.policy !== "grazer") {
+    const drinkingPoint = accessibleDrink(w, a.up, survival1.drinkReach);
+    const visual: ObjectState[] = [];
+    const sound: ObjectState[] = [];
+    for (const d of drinkNear(w, a.up, sight).slice(0, 12)) {
+      if (visual.length >= 4) break;
+      const p = chartPoint(w, a, d.bank);
+      // Limit samples to the same field of view used by the local vision sensor.
+      if (Math.abs(Math.atan2(p.y, p.x)) > fov / 2) continue;
+      if (!clearWaterLine(w, a.up, d.water, characterShape(a.id).height - 0.15)) continue;
+      const o: ObjectState = { kind: "water", x: p.x, y: p.y, radius: 0.6, hue: cues.water, sound: 0 };
+      visual.push(o);
+      water.push({ id: d.id, o });
+    }
+    for (const h of heardWater(w, a.up, hearing)) {
+      if (sound.length >= 2) break;
+      const p = chartPoint(w, a, h.at);
+      sound.push({ kind: "water", x: p.x, y: p.y, radius: 0.6, hue: cues.water, sound: 0.8 });
+    }
+    const sightObjects = [...plants.map(({ o }) => o), ...visual];
+    return { objects: [...sightObjects, ...sound], plants, water, sightObjects, drinkingPoint };
+  }
   // Water at arm's length is seen and touched where the body stands.
   const here = drinkHere(w, a.up, survival1.drinkReach);
   for (const d of [...(here ? [here] : []), ...drinkNear(w, a.up, sight).slice(0, here ? 3 : 4)]) {
@@ -180,7 +202,9 @@ export function resolve(ctx: StepContext, a: Survivor, proposal: Proposal, seen:
     if (!validateAction({ kind: "drink" }, { material: "water", entityClass: "inanimate", wouldIntentionallyHarm: false }).allowed)
       return refused(l, a, "drink", "safety", tick);
     const points = drinkNear(w, a.up, survival1.drinkReach);
-    const p = points.find((x) => canDrink(w, a.up, x, survival1.drinkReach).ok) ?? drinkHere(w, a.up, survival1.drinkReach);
+    const p = w.model.reserve && a.policy !== "grazer"
+      ? accessibleDrink(w, a.up, survival1.drinkReach)
+      : points.find((x) => canDrink(w, a.up, x, survival1.drinkReach).ok) ?? drinkHere(w, a.up, survival1.drinkReach);
     if (!p) return refused(l, a, "drink", points.length ? "unsafe water" : "no fresh water within reach", tick);
     count(l, "drinks");
     a.meals++;
@@ -321,7 +345,7 @@ export function stepActor(ctx: StepContext, a: Survivor): number {
       }
     }
   }
-  const seen = perceiveFood(w, r, a);
+  const seen = perceiveFood(w, r, a, config.fov);
   const local: World = {
     tick: r.tick - 1,
     seed: r.seed,
@@ -333,14 +357,14 @@ export function stepActor(ctx: StepContext, a: Survivor): number {
     contacts: a.contacts,
     warning: null,
   };
-  const o = sensors.read(local, config);
+  const o = sensors.read(local, config, undefined, seen.sightObjects);
   const baseChoice = ctx.base(a, o, local);
   const recall = (site: [number, number, number] | null) => {
     if (!site) return null;
     const p = chartPoint(w, a, site);
     return { bearing: Math.atan2(p.y, p.x), distanceBand: band(p.d) };
   };
-  const o2 = observe(o, { food: foodUnits(a.carry), kg: carryKg(a.carry) }, { water: recall(a.forage.water), food: recall(a.forage.food) });
+  const o2 = observe(o, { food: foodUnits(a.carry), kg: carryKg(a.carry) }, { water: recall(a.forage.water), food: recall(a.forage.food) }, seen.sightObjects && !!seen.drinkingPoint);
   // Deer rest until recovered once exhausted (no free energy: resting
   // still costs food and water).
   const deer = a.policy === "grazer";
@@ -398,6 +422,13 @@ export function stepActor(ctx: StepContext, a: Survivor): number {
     proposal, accepted: !out.memory.endsWith(" refused") && (!proposed || !!accepted),
     blocked: !!proposed && !accepted, loop, physiology: local.physiology,
     reserve: a.reserve && { ...a.reserve },
+    drinking: {
+      reachable: seen.sightObjects ? !!seen.drinkingPoint : undefined,
+      natural: proposal === "drink" && out.action === "drink" && local.physiology.thirst < o2.physiology.thirst,
+      thirstBefore: o2.physiology.thirst,
+      movedMetres: Math.abs(accepted),
+      result: out.memory,
+    },
   });
   ctx.after?.(a, o, local, baseChoice);
   a.vitals = local.physiology;

@@ -14,6 +14,13 @@ export type ExperimentOutcome = Readonly<{
   accepted: boolean;
   blocked: boolean;
   loop: boolean;
+  drinking?: Readonly<{
+    reachable?: boolean;
+    natural: boolean;
+    thirstBefore: number;
+    movedMetres: number;
+    result: string;
+  }>;
   reserve?: Readonly<Reserve>;
   physiology: SurvivalObservation['physiology'];
 }>;
