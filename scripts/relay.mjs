@@ -1,5 +1,7 @@
 // One trusted rendezvous process. No simulation or policy execution.
 import { createServer } from 'node:http';
+import { createServer as createSecureServer } from 'node:https';
+import { readFileSync } from 'node:fs';
 import { createHash, randomBytes } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -209,15 +211,23 @@ function elect({ key, boot, op, term, vote, snapshot, installed }) {
 // UI_ORIGIN: one origin or a comma-separated list (for example the local
 // preview and the GitHub Pages origin of this repository).
 const origins = (process.env.UI_ORIGIN ?? 'http://localhost:4173').split(',').map((o) => o.trim()).filter(Boolean);
-const server = createServer(async (req, res) => {
+const bind = process.env.SIGNAL_HOST ?? '127.0.0.1';
+const cert = process.env.SIGNAL_CERT;
+const key = process.env.SIGNAL_KEY;
+if (Boolean(cert) !== Boolean(key)) throw Error('Set both SIGNAL_CERT and SIGNAL_KEY');
+const local = ['127.0.0.1', '::1', 'localhost'].includes(bind);
+if (!local && !cert) throw Error('LAN signaling requires SIGNAL_CERT and SIGNAL_KEY');
+if (!local && enabled) throw Error('LAN signaling does not expose the voting endpoint');
+const tls = cert && key ? { cert: readFileSync(cert), key: readFileSync(key) } : undefined;
+const handle = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
-  const origin = origins.includes(req.headers.origin) ? req.headers.origin : origins[0];
-  res.setHeader('Access-Control-Allow-Origin', origin);
+  const allowedOrigin = origins.includes(req.headers.origin);
+  if (allowedOrigin) res.setHeader('Access-Control-Allow-Origin', req.headers.origin);
   res.setHeader('Vary', 'Origin');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
   // Private Network Access: an HTTPS page (GitHub Pages) may call a relay on
   // this machine's loopback after this preflight.
-  if (req.headers['access-control-request-private-network'] === 'true') res.setHeader('Access-Control-Allow-Private-Network', 'true');
+  if (allowedOrigin && req.headers['access-control-request-private-network'] === 'true') res.setHeader('Access-Control-Allow-Private-Network', 'true');
   if (req.method === 'OPTIONS') return res.writeHead(204).end();
   try {
     guard(
@@ -251,7 +261,9 @@ const server = createServer(async (req, res) => {
   } catch {
     res.writeHead(409).end('{}');
   }
-}).listen(Number(process.env.PORT ?? 8787), '127.0.0.1', () =>
+};
+const server = tls ? createSecureServer(tls, handle) : createServer(handle);
+server.listen(Number(process.env.PORT ?? 8787), bind, () =>
   console.log(
     'Rendezvous ready. Voting enabled',
     enabled,

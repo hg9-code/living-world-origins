@@ -33,8 +33,8 @@ const results = [];
 // Target preset: natural2 (OPT.4, default) or natural3 (OPT.4R), e.g.
 //   node scripts/check-world-migration.mjs natural3
 const target = process.argv[2] ?? "natural2";
-if (!["natural2", "natural3", "natural4", "natural5", "natural6", "natural7", "natural8", "natural9"].includes(target)) throw new Error("target must be natural2, natural3, natural4, natural5, natural6, natural7, natural8 or natural9");
-const founders5 = ["natural5", "natural6", "natural7", "natural8", "natural9"].includes(target);
+if (!["natural2", "natural3", "natural4", "natural5", "natural6", "natural7", "natural8", "natural9", "natural10", "natural11"].includes(target)) throw new Error("target must be natural2, natural3, natural4, natural5, natural6, natural7, natural8, natural9, natural10 or natural11");
+const founders5 = ["natural5", "natural6", "natural7", "natural8", "natural9", "natural10", "natural11"].includes(target);
 const founder = (id) => /^Kin-[ABC][1-3]$/.test(id);
 const pass = (n, name, detail = "") => {
   results.push({ n, name, result: "PASS", detail });
@@ -79,7 +79,7 @@ assert.equal(readFileSync(summary.backup, "utf8"), raw, "backup equals source");
 assert.equal((statSync(summary.backup).mode & 0o777).toString(8), "600");
 const migrated = await sim.restore(JSON.parse(readFileSync(out, "utf8")));
 assert.deepEqual(migrated.world, models[target]);
-if (["natural3", "natural4", "natural5", "natural6", "natural7", "natural8", "natural9"].includes(target))
+if (["natural3", "natural4", "natural5", "natural6", "natural7", "natural8", "natural9", "natural10", "natural11"].includes(target))
   assert.deepEqual(migrated.continents.map((c) => c.id), ["CONTINENT_A", "CONTINENT_B", "CONTINENT_C"]);
 if (target === "natural4" || founders5) assert.ok(migrated.fauna && migrated.regions.some((r) => r.wildlife.length), target + " wildlife founders");
 assert.ok(migrated.regions.every((r) => r.radius === 128));
@@ -395,6 +395,69 @@ if (target === "natural9") {
   pass("17", "natural8 ⇄ natural9 (CLI)", `${kept(p8).length} NPCs kept with vitals, minds, carries and cues; fresh natural9 back to natural8; used world refused: ${refused.stderr.split("\n")[0].slice(0, 140)}`);
 }
 
+// S2R.1: natural9 → natural10 → natural11 through the CLI. habitat-1 moves
+// nobody (every actor and animal keeps its position, identity, vitals,
+// minds and memory); reserve-1 grants each entity its reserve once. A
+// fresh natural11 world goes back down; a natural11 world whose reserves
+// were used is refused going down (source untouched); a natural11 world
+// re-migrated to natural11 gets no new reserve.
+if (target === "natural10" || target === "natural11") {
+  let w9 = await sim.create("11111111-2222-4333-8444-555555555555", 73, false, { model: models.natural9, radius: 128 });
+  for (let i = 0; i < 40; i++) w9 = await sim.advance(w9);
+  const f9 = join(root, "n9.json");
+  writeFileSync(f9, JSON.stringify(w9), { mode: 0o600 });
+  const up10 = migrate("--import", f9, "--out", join(root, "n9-to-n10.json"), "--model", "natural10");
+  assert.equal(up10.status, 0, up10.stderr);
+  const f10 = join(root, "n9-to-n10.json");
+  const up11 = migrate("--import", f10, "--out", join(root, "n10-to-n11.json"), "--model", "natural11");
+  assert.equal(up11.status, 0, up11.stderr);
+  const p9 = await sim.restore(w9);
+  const n10 = await sim.restore(JSON.parse(readFileSync(f10, "utf8")));
+  const n11 = await sim.restore(JSON.parse(readFileSync(join(root, "n10-to-n11.json"), "utf8")));
+  const kept = (p) => p.regions.flatMap((r) => r.actors.map(({ id, up, forward, vitals, memory, brain, carry, forage }) => ({ id, up, forward, vitals, memory, brain, carry, forage })));
+  const animals = (p) => p.regions.flatMap((r) => r.wildlife.map(({ id, up, species, hunger, thirst, energy }) => ({ id, up, species, hunger, thirst, energy })));
+  assert.deepEqual(kept(n10), kept(p9), "natural10: nobody moved; vitals, minds, memories, carries kept");
+  assert.deepEqual(kept(n11), kept(p9), "natural11: nobody moved; vitals, minds, memories, carries kept");
+  assert.deepEqual(animals(n11), animals(p9), "animals kept");
+  const rep11 = JSON.parse(readFileSync(join(root, "n10-to-n11.json.report.json"), "utf8"));
+  const entities = n11.regions.reduce((n, r) => n + r.actors.length + r.wildlife.length, 0);
+  assert.equal(rep11.reserve.granted.length, entities, "one reserve per entity");
+  assert.ok(n11.regions.every((r) => [...r.actors, ...r.wildlife].every((x) => x.reserve)));
+  // natural11 → natural11 (same rules) is refused: no second grant path.
+  const again = migrate("--import", join(root, "n10-to-n11.json"), "--out", join(root, "n11-again.json"), "--model", "natural11");
+  assert.notEqual(again.status, 0, "same-rule migration refused");
+  assert.ok(!existsSync(join(root, "n11-again.json")));
+  // Restoring and advancing never re-grants: every reserve stays ≤ its value.
+  const res = (p) => new Map(p.regions.flatMap((r) => [...r.actors, ...r.wildlife].map((x) => [x.id, x.reserve])));
+  let s11 = JSON.parse(readFileSync(join(root, "n10-to-n11.json"), "utf8"));
+  const r0 = res(await sim.restore(s11));
+  for (let i = 0; i < 30; i++) s11 = await sim.advance(s11);
+  for (const [id, x] of res(await sim.restore(s11))) {
+    const b = r0.get(id);
+    if (b) assert.ok(x.food <= b.food && x.water <= b.water && x.energy <= b.energy, "no refill for " + id);
+  }
+  // Fresh natural11 → natural10: allowed (no reserve used at tick 0).
+  const fresh = await sim.create("11111111-2222-4333-8444-555555555555", 73, false, { model: models.natural11, radius: 128 });
+  const ff = join(root, "n11-fresh.json");
+  writeFileSync(ff, JSON.stringify(fresh), { mode: 0o600 });
+  const down = migrate("--import", ff, "--out", join(root, "n11-to-n10.json"), "--model", "natural10");
+  assert.equal(down.status, 0, down.stderr);
+  const back = await sim.restore(JSON.parse(readFileSync(join(root, "n11-to-n10.json"), "utf8")));
+  assert.ok(back.regions.every((r) => [...r.actors, ...r.wildlife].every((x) => x.reserve === undefined)));
+  // natural11 with used reserves → natural10: refused, source untouched.
+  let used = fresh;
+  for (let i = 0; i < 5; i++) used = await sim.advance(used);
+  const fu = join(root, "n11-used.json");
+  const rawU = JSON.stringify(used);
+  writeFileSync(fu, rawU, { mode: 0o600 });
+  const refused = migrate("--import", fu, "--out", join(root, "n11-used-to-n10.json"), "--model", "natural10");
+  assert.notEqual(refused.status, 0);
+  assert.match(refused.stderr, /Cannot drop reserve-1/);
+  assert.equal(readFileSync(fu, "utf8"), rawU, "source untouched");
+  assert.ok(!existsSync(join(root, "n11-used-to-n10.json")));
+  pass("18", "natural9 → natural10 → natural11 (CLI)", `${kept(p9).length} NPCs and ${animals(p9).length} animals not moved; ${rep11.reserve.granted.length} reserves granted once; same-rule re-migration refused; no refill over 30 ticks; fresh natural11 back to natural10; used world refused: ${refused.stderr.split("\n")[0].slice(0, 120)}`);
+}
+
 // Adoption: a fresh host imports the migrated checkpoint (fork --import).
 process.env.HOST_VAULT = join(root, "vault");
 const port = Number(process.env.TEST_PORT ?? 18990);
@@ -403,7 +466,8 @@ let log = "";
 host.stderr.on("data", (b) => (log += b));
 try {
   let status;
-  for (let k = 0; k < 100 && !status; k++) {
+  const deadline = performance.now() + 60_000;
+  while (!status && performance.now() < deadline && host.exitCode === null && host.signalCode === null) {
     await delay(100);
     try {
       const token = JSON.parse(readFileSync(join(process.env.HOST_VAULT, "control-" + port + ".json"), "utf8")).token;
@@ -411,12 +475,14 @@ try {
         method: "POST",
         headers: { "X-Origins-Control": token },
         body: JSON.stringify({ cmd: "status" }),
+        signal: AbortSignal.timeout(1000),
       });
       if (r.ok) status = await r.json();
     } catch {}
   }
   assert.ok(status, "host did not start: " + log.slice(-400));
   assert.equal(status.tick, migrated.regions[0].tick);
+  assert.equal(status.paused, true);
   pass("3b", "migrated world adopted by a new host", `fork --import paused at tick ${status.tick}`);
 } finally {
   host.kill();

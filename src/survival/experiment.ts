@@ -1,3 +1,4 @@
+import type { Reserve } from './reserve';
 import type { Choice } from '../rl/policy';
 import type { Proposal, SurvivalObservation } from './forage';
 
@@ -13,6 +14,7 @@ export type ExperimentOutcome = Readonly<{
   accepted: boolean;
   blocked: boolean;
   loop: boolean;
+  reserve?: Readonly<Reserve>;
   physiology: SurvivalObservation['physiology'];
 }>;
 export type SurvivalExperiment = Readonly<{

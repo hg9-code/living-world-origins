@@ -55,7 +55,7 @@ Options:
   --seed <number>      Initial world seed (default 73)
   --model ecology      Opt in when creating a solo or coordinator world.
                        Omit to keep existing model or create a legacy world.
-  --world <rules>      legacy (default), compatible, natural, natural2, natural3, natural4, natural5, natural6, natural7, natural8 or natural9: authoritative
+  --world <rules>      legacy (default), compatible, natural, natural2, natural3, natural4, natural5, natural6, natural7, natural8, natural9, natural10 or natural11: authoritative
                        geography/terrain/collision rules of a NEW world.
                        Existing worlds keep theirs; see npm run world:migrate.
   --radius <metres>    32 (default), 128 or 512 for a NEW world.
@@ -127,8 +127,8 @@ function parseCli() {
       );
   if (values.world !== undefined)
     requireOk(
-      ['legacy', 'compatible', 'natural', 'natural2', 'natural3', 'natural4', 'natural5', 'natural6', 'natural7', 'natural8', 'natural9'].includes(values.world),
-      '--world must be legacy, compatible, natural, natural2, natural3, natural4, natural5, natural6, natural7, natural8 or natural9',
+      ['legacy', 'compatible', 'natural', 'natural2', 'natural3', 'natural4', 'natural5', 'natural6', 'natural7', 'natural8', 'natural9', 'natural10', 'natural11'].includes(values.world),
+      '--world must be legacy, compatible, natural, natural2, natural3, natural4, natural5, natural6, natural7, natural8, natural9, natural10 or natural11',
     );
   if (values['planner-workers'] !== undefined)
     requireOk(

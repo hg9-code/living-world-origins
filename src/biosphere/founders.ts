@@ -20,6 +20,10 @@ import { continentIds, LANDFORM, type ContinentId } from "./continents3";
 import { habitatAt, spawnPoint, spawnRegions } from "./ecosystems";
 import { geography } from "./geography";
 import { locate, point } from "./terrain";
+import { foodNear } from "../survival/resources";
+import { drinkNear } from "../survival/water";
+import { habitat1 } from "../survival/rules";
+import { foodPath, HabitatError, reject, waterPath, type HabitatPath, type Rejections } from "./habitat";
 
 /**
  * founders-1 parameters. `founders`: humanoid founders per continent (1–3:
@@ -62,6 +66,8 @@ export type FounderSite = {
   slopeDeg: number;
   reachable: number;
   founders: { id: string; up: V; forward: V }[];
+  /** habitat-1 worlds: the walking paths found from the site to food and fresh water. */
+  paths?: { food: HabitatPath; water: HabitatPath };
 };
 
 const landformName = (f: number) => Object.entries(LANDFORM).find(([, x]) => x === f)?.[0] ?? "none";
@@ -81,12 +87,21 @@ export function founderSites(seed: number, radius: number, model: WorldModel, co
   const key = seed + "/" + radius + "/" + JSON.stringify(model) + "/" + JSON.stringify(config);
   const hit = cache.get(key);
   if (hit) return hit;
+  if (radius < config.minRadius && model.habitat)
+    throw new HabitatError({
+      rule: "habitat-1",
+      seed,
+      radius,
+      missing: [...continentIds],
+      reasons: Object.fromEntries(continentIds.map((c) => [c, { radius: 1 }])),
+      message: `habitat-1: no safe habitat at R${radius} (founders-1 needs a planetary radius of at least ${config.minRadius} m)`,
+    });
   if (radius < config.minRadius)
     throw Error(`founders-1 needs a planetary radius of at least ${config.minRadius} m (the R${radius} relief is too steep for safe founder sites)`);
   const g = geography(seed, model.geography);
   const a = g.atlas;
   if (!a?.landform) throw Error("founders-1 needs a highland (continents-4/5) geography");
-  const w: SphericalWorld = worldOf(radius, seed, model);
+  const w = worldOf(radius, seed, model);
   const A = authority(w);
   const human = 0.275;
   const faceOf = (n: number) => region(point(n));
@@ -144,20 +159,27 @@ export function founderSites(seed: number, radius: number, model: WorldModel, co
   };
 
   type Check = Omit<FounderSite, "plateau" | "score" | "continent" | "face">;
-  function check(continent: ContinentId, face: Face, v: V): Check | undefined {
-    if (region(v) !== face) return;
+  /** Rejection counts per continent or shared region (habitat-1 failure reports). */
+  const why: Record<string, Rejections> = {};
+  function check(continent: ContinentId, face: Face, v: V, want = config.founders[continent], tag: string = continent): Check | undefined {
+    const no = (reason: string) => void reject((why[tag] ??= {}), reason);
+    if (region(v) !== face) return no("face");
+    // habitat-1: cheap necessary conditions first (a path is never shorter
+    // than the straight line); the walking paths are measured last.
+    if (model.habitat && (!foodNear(w, v, habitat1.foodSearch).length || !drinkNear(w, v, habitat1.waterSearch).length)) return no("no-food-or-water-nearby");
     const h = habitatAt(g, v);
-    if (h.continent !== continent || h.landmass !== "continent" || h.hazards.length || !foodBiomes.includes(h.biome)) return;
-    if (!A.standable(v, 0.4) || A.depth(v) > 0) return;
+    if (h.continent !== continent || h.landmass !== "continent") return no("continent");
+    if (h.hazards.length) return no("hazard");
+    if (!foodBiomes.includes(h.biome)) return no("biome");
+    if (!A.standable(v, 0.4) || A.depth(v) > 0) return no("standable");
     const forward = frameAt(face, v);
     const slopeDeg = slopeAt(v, forward);
-    if (slopeDeg > config.maxSlope) return;
+    if (slopeDeg > config.maxSlope) return no("slope");
     // The region's resource patches (plant +2 m, water −3 m along forward).
     for (const d of [2, -3]) {
       const u = w.travel({ up: v, forward }, d).up;
-      if (region(u) !== face || !A.standable(u, 0.3) || A.blocked(v, u, human)) return;
+      if (region(u) !== face || !A.standable(u, 0.3) || A.blocked(v, u, human)) return no("clearance");
     }
-    const want = config.founders[continent];
     const side = cross(v, forward);
     const placed: { id: string; up: V; forward: V }[] = [];
     const avoid = [w.travel({ up: v, forward }, 2).up, w.travel({ up: v, forward }, -3).up];
@@ -173,10 +195,19 @@ export function founderSites(seed: number, radius: number, model: WorldModel, co
         const back = normal(mix(v, 1, u.up, -dot(v, u.up)));
         placed.push({ id: founderId(continent, placed.length), up: u.up, forward: back });
       }
-    if (placed.length < want) return;
+    if (placed.length < want) return no("founder-spots");
     const reachable = reachableShare(v, forward);
-    if (reachable < config.reachableShare) return;
-    return { up: v, forward, landform: landformName(a!.landform![h.cell]), biome: h.biome, slopeDeg, reachable, founders: placed };
+    if (reachable < config.reachableShare) return no("connected-area");
+    // habitat-1: walking paths (A*, authoritative blocking) to food and water.
+    let paths: FounderSite["paths"];
+    if (model.habitat) {
+      const food = foodPath(w, v);
+      if (!food) return no("food-path");
+      const water = waterPath(w, v);
+      if (!water) return no("water-path");
+      paths = { food, water };
+    }
+    return { up: v, forward, landform: landformName(a!.landform![h.cell]), biome: h.biome, slopeDeg, reachable, founders: placed, ...(paths ? { paths } : {}) };
   }
 
   const taken = new Set<Face>();
@@ -252,15 +283,74 @@ export function founderSites(seed: number, radius: number, model: WorldModel, co
   }
   if (!assign(0)) {
     const missing = continentIds.filter((_, ci) => order.every((f) => !siteOn(ci, f, false)));
+    if (model.habitat)
+      throw new HabitatError({
+        rule: "habitat-1",
+        seed,
+        radius,
+        missing: missing.length ? missing : ["distinct faces"],
+        reasons: why,
+        message: "habitat-1: no safe founder habitat on " + (missing.join(", ") || "distinct faces for every continent"),
+      });
     throw Error("founders-1: no safe founder site on " + (missing.join(", ") || "distinct faces for every continent"));
   }
   sites.push(...pick);
   sites.sort((x, y) => continentIds.indexOf(x.continent) - continentIds.indexOf(y.continent));
-  if (cache.size > 16) cache.clear();
+  // habitat-1: the shared regions (E, F: Nova, Fern and Deer) without a
+  // founder group also need a safe habitat. Any continent with land on the
+  // face, in continent order; Nova and Fern stand at the site, the deer
+  // 2 m behind it (inside the checked −3 m patch segment).
+  const shared: FounderSite[] = [];
+  if (model.habitat) {
+    const missing: string[] = [];
+    for (const face of config.shared) {
+      if (taken.has(face)) continue;
+      let site: FounderSite | undefined;
+      for (const [ci, continent] of continentIds.entries()) {
+        for (const r0 of regionsOn(ci, face, false)) {
+          const r = { ...r0, cells: r0.cells.filter((n) => cellFace[n] === face) };
+          let found: Check | undefined;
+          spawnPoint(r, (v) => !!(found = check(continent, face, v, 0, face)));
+          if (found) {
+            site = { continent, face, plateau: false, score: Math.round(r0.score * 1e6) / 1e6, ...found };
+            break;
+          }
+        }
+        if (site) break;
+      }
+      if (site) shared.push(site);
+      else missing.push(face);
+    }
+    if (missing.length)
+      throw new HabitatError({
+        rule: "habitat-1",
+        seed,
+        radius,
+        missing,
+        reasons: Object.fromEntries(missing.map((f) => [f, why[f] ?? {}])),
+        message: "habitat-1: no safe habitat for the NPCs of region " + missing.join(", "),
+      });
+  }
+  if (cache.size > 16) {
+    cache.clear();
+    sharedCache.clear();
+  }
   cache.set(key, sites);
+  sharedCache.set(key, shared);
   return sites;
 }
 const cache = new Map<string, FounderSite[]>();
+const sharedCache = new Map<string, FounderSite[]>();
+/**
+ * habitat-1 worlds: the safe site of a shared region (E or F) that holds no
+ * founder group (Nova, Fern and Deer start there); undefined otherwise.
+ */
+export function sharedSite(seed: number, radius: number, model: WorldModel, face: Face, config: FoundersConfig = foundersConfig): FounderSite | undefined {
+  if (!model.habitat) return;
+  founderSites(seed, radius, model, config);
+  const key = seed + "/" + radius + "/" + JSON.stringify(model) + "/" + JSON.stringify(config);
+  return sharedCache.get(key)?.find((s) => s.face === face);
+}
 
 /** Founder ids a founders-1 world starts with (sorted). */
 export const founderIds = (sites: FounderSite[]) => sites.flatMap((s) => s.founders.map((f) => f.id)).sort();

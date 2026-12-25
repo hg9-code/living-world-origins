@@ -46,6 +46,7 @@ import {
   addWildlife,
   addTransport,
   addSurvival,
+  addReserves,
   planetModel,
   RegionSnapshotManager,
   type Planet,
@@ -121,6 +122,8 @@ export async function engine(checkpoint: string, options: { planner?: PlanExecut
       if (world.model?.transport) addTransport(p);
       upgradeMinds(p);
       if (world.model?.survival) addSurvival(p, world.model.forage);
+      // reserve-1 (natural11): every entity's finite reserve, granted once here.
+      if (world.model?.reserve) addReserves(p);
       if (ecology) {
         p.life = initialize(p.regions);
         for (const r of p.regions)

@@ -18,7 +18,7 @@ import {
   type SpeciesRule,
 } from "./ecosystems";
 import { evaluate, locate, surface, walker, type Kind } from "./terrain";
-import type { DietRule, ForageRule, SurvivalRule } from "../survival/rules";
+import type { DietRule, ForageRule, HabitatRule, ReserveRule, SurvivalRule } from "../survival/rules";
 
 export const terrainRules = ["cells-1", "relief-1", "relief-2", "relief-3"] as const;
 export const collisionRules = ["cells-1", "trunks-1", "trunks-2", "trunks-3", "trunks-4"] as const;
@@ -57,6 +57,14 @@ export type WorldModel = {
   survival?: SurvivalRule;
   forage?: ForageRule;
   diet?: DietRule;
+  /**
+   * Safe initial habitats (natural10 and natural11, Phase 12A-S2R.1):
+   * founder, shared-region and wildlife spawn sites need walking paths to
+   * edible food and fresh water (habitat-1).
+   */
+  habitat?: HabitatRule;
+  /** Finite emergency reserves given once per entity (natural11, reserve-1). */
+  reserve?: ReserveRule;
 };
 export const legacyModel: WorldModel = Object.freeze({
   geography: "fixture-1",
@@ -183,6 +191,26 @@ export const natural9Model: WorldModel = Object.freeze({
   ...natural8Model,
   forage: "forage-2",
 });
+/**
+ * Phase 12A-S2R.1, the successor of natural9: every natural9 rule unchanged
+ * plus habitat-1 (spawn sites of founders, of the shared regions' NPCs and
+ * of wildlife are chosen only where walking paths to edible food and fresh
+ * water exist; otherwise creation fails with structured reasons). No
+ * reserves: the "safe habitat only" world of the S2R.1 comparison.
+ */
+export const natural10Model: WorldModel = Object.freeze({
+  ...natural9Model,
+  habitat: "habitat-1",
+});
+/**
+ * Phase 12A-S2R.1: natural10 plus reserve-1 (finite emergency food, water
+ * and energy reserves given once per entity, used only in critical states,
+ * never refilled).
+ */
+export const natural11Model: WorldModel = Object.freeze({
+  ...natural10Model,
+  reserve: "reserve-1",
+});
 export const models = {
   legacy: legacyModel,
   compatible: compatibleModel,
@@ -195,6 +223,8 @@ export const models = {
   natural7: natural7Model,
   natural8: natural8Model,
   natural9: natural9Model,
+  natural10: natural10Model,
+  natural11: natural11Model,
 };
 
 export function validModel(m: unknown): m is WorldModel {
@@ -202,6 +232,13 @@ export function validModel(m: unknown): m is WorldModel {
   const o = m as Record<string, unknown>;
   // survival-1 / fauna-diet-1 exist only as natural8 (forage-1, S2) and
   // natural9 (forage-2, S2R).
+  // habitat-1 and reserve-1 exist only as natural10 and natural11 (S2R.1).
+  if ("habitat" in o || "reserve" in o)
+    return (
+      Object.keys(o).sort().join() ===
+        "cargo,collision,diet,ecosystem,fauna,forage,geography,habitat,population," + ("reserve" in o ? "reserve," : "") + "species,survival,terrain,transport" &&
+      (sameModel(o as WorldModel, natural10Model) || sameModel(o as WorldModel, natural11Model))
+    );
   if ("survival" in o || "forage" in o || "diet" in o)
     return (
       Object.keys(o).sort().join() === "cargo,collision,diet,ecosystem,fauna,forage,geography,population,species,survival,terrain,transport" &&
@@ -251,7 +288,9 @@ export const sameModel = (a: WorldModel, b: WorldModel) =>
   a.cargo === b.cargo &&
   a.survival === b.survival &&
   a.forage === b.forage &&
-  a.diet === b.diet;
+  a.diet === b.diet &&
+  a.habitat === b.habitat &&
+  a.reserve === b.reserve;
 
 /** Planetary scale presets. Cells stay 33×33 per face, so cells grow with R. */
 export const scales = {

@@ -1,0 +1,121 @@
+{
+ "h01-founders-A": {
+  "radius": 128,
+  "seed": 73,
+  "bytes": 29471,
+  "tick": 1,
+  "reserve": {
+   "food": 0.15,
+   "water": 0.25,
+   "energy": 0.2
+  },
+  "focus": "Kin-A1",
+  "site": {
+   "continent": "CONTINENT_A",
+   "face": "W",
+   "biome": "highland-forest",
+   "foodPathM": 1.21,
+   "waterPathM": 10.36
+  }
+ },
+ "h02-founders-B": {
+  "radius": 128,
+  "seed": 73,
+  "bytes": 29471,
+  "tick": 1,
+  "reserve": {
+   "food": 0.15,
+   "water": 0.25,
+   "energy": 0.2
+  },
+  "focus": "Kin-B1",
+  "site": {
+   "continent": "CONTINENT_B",
+   "face": "B",
+   "biome": "plateau-grassland",
+   "foodPathM": 6.41,
+   "waterPathM": 20.89
+  }
+ },
+ "h03-founders-C": {
+  "radius": 128,
+  "seed": 73,
+  "bytes": 29471,
+  "tick": 1,
+  "reserve": {
+   "food": 0.15,
+   "water": 0.25,
+   "energy": 0.2
+  },
+  "focus": "Kin-C1",
+  "site": {
+   "continent": "CONTINENT_C",
+   "face": "E",
+   "biome": "highland-forest",
+   "foodPathM": 2.71,
+   "waterPathM": 3.41
+  }
+ },
+ "h04-shared-region": {
+  "radius": 128,
+  "seed": 73,
+  "bytes": 29471,
+  "tick": 1,
+  "reserve": {
+   "food": 0.15,
+   "water": 0.25,
+   "energy": 0.2
+  },
+  "focus": "Fern-F",
+  "site": {
+   "continent": "CONTINENT_A",
+   "face": "F",
+   "biome": "highland-forest",
+   "foodPathM": 2.41,
+   "waterPathM": 20.12
+  }
+ },
+ "h07-animal-spawn": {
+  "radius": 128,
+  "seed": 73,
+  "bytes": 29471,
+  "tick": 1,
+  "reserve": {
+   "food": 0.15,
+   "water": 0.15,
+   "energy": 0.15
+  },
+  "focus": "Ibex-3"
+ },
+ "h05-first-natural-drink": {
+  "radius": 128,
+  "seed": 73,
+  "bytes": 45025,
+  "tick": 218,
+  "reserve": {
+   "food": 0.15,
+   "water": 0.25,
+   "energy": 0.2
+  },
+  "focus": "Kin-A2"
+ },
+ "h06-reserve-use": {
+  "radius": 128,
+  "seed": 73,
+  "bytes": 49902,
+  "tick": 901,
+  "reserve": {
+   "food": 0.15,
+   "water": 0.2,
+   "energy": 0.2
+  },
+  "focus": "Fern-E",
+  "need": "water",
+  "amount": 0.05,
+  "before": {
+   "food": 0.15,
+   "water": 0.25,
+   "energy": 0.2
+  }
+ }
+}

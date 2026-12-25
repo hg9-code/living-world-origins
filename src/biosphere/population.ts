@@ -1,3 +1,4 @@
+import { grantReserve } from '../survival/reserve';
 import { actor, type Region, type Actor } from '../planet/simulation';
 import type { Planet } from '../planet/state';
 import { seasonAt } from '../host/ecology';
@@ -192,6 +193,8 @@ export function turnover(p: Planet) {
     r.patches[0].stock--;
     const child = actor(id, 'grazer', [...parent.up], [...parent.forward]);
     child.vitals = { ...child.vitals, hunger: 0.4 };
+    // reserve-1 worlds: a newborn gets its own reserve once.
+    if (parent.reserve) child.reserve = grantReserve('deer');
     r.actors.push(child);
   }
   const tick = p.regions[0].tick;

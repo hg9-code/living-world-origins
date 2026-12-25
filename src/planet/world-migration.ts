@@ -47,8 +47,10 @@ import { createMind } from "../cognition/memory";
 import { pinned } from "../workers/protocol";
 import { airborne } from "../biosphere/wildlife";
 import { emptyMap } from "../survival/navigate";
+import { grantReserve, profileKind } from "../survival/reserve";
 import {
   addSurvival,
+  addReserves,
   addTransport,
   addWildlife,
   expectedContinents,
@@ -89,6 +91,10 @@ export type MigrationReport = {
     removedStores: string[];
     removedUnits: number;
   };
+  /** Present when the source or the target has reserve-1 (natural11, S2R.1). */
+  reserve?: { granted: string[]; removed: string[] };
+  /** Present when the source or the target has habitat-1 (natural10/11, S2R.1). */
+  habitat?: { rule: string | null; relocated: string[] };
   /** Present when the source or the target has survival-1 (natural8, S2). */
   survival?: {
     added: boolean;
@@ -453,6 +459,48 @@ export function migrateWorld(
       p.survival!.forage = model.forage!;
     }
     report.survival = sv;
+  }
+  // habitat-1 (S2R.1) only chooses spawn sites when a world is created:
+  // migrating to or from it moves nobody (the region resource patches
+  // follow their canonical sites, reported above).
+  if (model.habitat || from.habitat) {
+    report.habitat = { rule: model.habitat ?? null, relocated: [] };
+    report.notes.push(
+      model.habitat
+        ? `Safe habitats ${model.habitat}: applies to entities created from now on; existing NPCs and animals are not moved.`
+        : `Safe habitats ${from.habitat} dropped: initialisation only; nothing moves.`,
+    );
+  }
+  // reserve-1 (S2R.1): granted once to every entity that has none (a
+  // humanoid's only as far as its carry allows); leaving the rule is
+  // refused once any reserve is below its full profile (used, or trimmed
+  // when granted: the two cannot be told apart, so the safe answer is no).
+  if (model.reserve || from.reserve) {
+    const rv = { granted: [] as string[], removed: [] as string[] };
+    const all = () => [
+      ...p.regions.flatMap((r) => [...r.actors, ...(r.wildlife ?? [])]),
+      ...p.regions.flatMap((r) => (r.vessels ?? []).flatMap((v) => v.animals.map((x) => x.wild).filter((x) => !!x))),
+    ] as { id: string; reserve?: import("../survival/reserve").Reserve }[];
+    if (model.reserve && !from.reserve) {
+      const before = new Set(all().filter((x) => x.reserve).map((x) => x.id));
+      addReserves(p);
+      rv.granted = all().filter((x) => x.reserve && !before.has(x.id)).map((x) => x.id);
+      report.notes.push(`Reserves ${model.reserve}: granted once to ${rv.granted.length} entities (never refilled); positions, vitals, minds and memories unchanged.`);
+    } else if (!model.reserve && from.reserve) {
+      const used = all().filter((x) => {
+        if (!x.reserve) return false;
+        const full = grantReserve(profileKind(x as { id: string; species?: string; policy?: string }));
+        return x.reserve.food < full.food || x.reserve.water < full.water || x.reserve.energy < full.energy;
+      });
+      if (used.length)
+        throw Error("Cannot drop reserve-1: reserves used (or trimmed to the carry limit when granted) by " + used.slice(0, 6).map((x) => x.id).join(", ") + (used.length > 6 ? ", …" : "") + " (the remaining amounts would be lost); restore the backup instead");
+      for (const x of all()) if (x.reserve) {
+        delete x.reserve;
+        rv.removed.push(x.id);
+      }
+      report.notes.push(`Reserves ${from.reserve} dropped: ${rv.removed.length} unused reserves removed.`);
+    }
+    report.reserve = rv;
   }
   validateWorld(p);
   return { planet: p, report };

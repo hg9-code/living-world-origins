@@ -18,6 +18,11 @@ Pairing uses a small signaling relay (`npm run signal`) or manual copy/paste. It
 Status: **partial**. 19/19 multi-browser scenarios pass on one PC. LAN, internet, TURN and mobile are untested.
 
 [World](docs/P2P_BROWSER_WORLD.md) · [migration](docs/BROWSER_HOST_MIGRATION.md) · [checkpoints](docs/P2P_CHECKPOINT_REPLICATION.md) · [deployment](docs/GITHUB_PAGES_P2P_DEPLOYMENT.md) · [failure report](docs/P2P_FAILURE_TEST_REPORT.md)
+## Phase 12A-S2R.1 · Safe habitats and finite emergency reserves (natural10, natural11)
+
+`natural10` starts founders and animals only where a real walking path leads to plant food and fresh water. It refuses worlds without such a place and never moves a living NPC. `natural11` also gives every NPC and animal one finite emergency reserve: a plant ration, a water skin and energy for humans, physiological reserves for animals. It is used only in a crisis and never refills. NPCs still find food and water from their own senses and memory.
+
+Status: **partial**. 22 of 33 actors survive 2400 ticks on natural10 and natural11, against 20 of 33 on natural9. Reserves delay deaths but do not change the total. Start a host with `npm run sim:host -- start --world natural11 --radius 128`. [Report](docs/PHASE_12A_S2R1_REPORT.md)
 
 ## Phase 12A-S2R · Survival navigation and cognitive memory (natural9)
 

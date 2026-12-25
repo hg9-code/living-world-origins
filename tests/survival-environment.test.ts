@@ -31,3 +31,26 @@ test('a real planetary episode trains, truncates and resets deterministically', 
   expect(env.observe()).toBeUndefined();
   expect(env.done()).toBe(false);
 }, 60_000);
+
+test('natural11 reserve variants preserve the spawn and keep reserve accounting out of policy input', async () => {
+  const env = await environment(readFileSync('public/models/q1.json', 'utf8'));
+  const config = { world: 'natural11', seed: 73, ticks: 1 } as const;
+  const select = (snapshot: Awaited<ReturnType<typeof env.checkpoint>>, id: string) =>
+    JSON.parse(snapshot.data).regions.flatMap((region: { actors: { id: string }[] }) => region.actors)
+      .find((actor: { id: string }) => actor.id === id);
+  const id = await env.reset({ ...config, reserve: true });
+  const supplied = await env.checkpoint();
+  const use = await env.step((input) => {
+    expect(input.observation).not.toHaveProperty('reserve');
+    expect(input.observation).not.toHaveProperty('world');
+    return 'stop';
+  });
+  expect(use.reserveUsed?.water).toBeGreaterThan(0);
+  expect(await env.reset({ ...config, reserve: false })).toBe(id);
+  const empty = await env.checkpoint();
+  expect(select(empty, id)).toEqual({
+    ...select(supplied, id),
+    reserve: { food: 0, water: 0, energy: 0 },
+  });
+  expect((await env.step(() => 'stop')).reserveUsed?.water).toBe(0);
+}, 240_000);

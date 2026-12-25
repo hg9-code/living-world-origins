@@ -1,11 +1,19 @@
 // Phase 12A.3-H1-P2P: the signaling relay's /mesh mailbox. The relay only
 // pairs browsers: it never sees world state (bodies are AES-GCM sealed by the
 // peers), bounds rooms, peers, messages and sizes, and refuses foreign origins.
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import assert from 'node:assert/strict';
 
+const invalid = spawnSync(process.execPath, ['scripts/relay.mjs'], {
+  env: { ...process.env, SIGNAL_HOST: '0.0.0.0', SIGNAL_CERT: '', SIGNAL_KEY: '', VOTER_KEYS: '' },
+  encoding: 'utf8',
+  timeout: 5000,
+});
+assert.equal(invalid.status, 1);
+assert.match(invalid.stderr, /LAN signaling requires/);
+
 const port = 18000 + Math.floor(Math.random() * 1000);
-const relay = spawn(process.execPath, ['scripts/relay.mjs'], { env: { ...process.env, PORT: String(port), UI_ORIGIN: 'http://localhost:4173', VOTER_KEYS: '' }, stdio: ['ignore', 'pipe', 'inherit'] });
+const relay = spawn(process.execPath, ['scripts/relay.mjs'], { env: { ...process.env, PORT: String(port), SIGNAL_HOST: '127.0.0.1', SIGNAL_CERT: '', SIGNAL_KEY: '', UI_ORIGIN: 'http://localhost:4173', VOTER_KEYS: '' }, stdio: ['ignore', 'pipe', 'inherit'] });
 await new Promise((ok, fail) => {
   relay.stdout.on('data', (d) => String(d).includes('ready') && ok());
   relay.on('exit', () => fail(Error('relay exited')));
@@ -67,7 +75,8 @@ try {
   });
   await check('foreign origins get no CORS grant', async () => {
     const r = await call({ room, op: 'announce', from: A }, 'https://evil.example');
-    assert.notEqual(r.cors, 'https://evil.example');
+    assert.equal(r.status, 409);
+    assert.equal(r.cors, null);
   });
   await check('rooms are bounded (16 peers, 128 messages)', async () => {
     const r2 = 'cd'.repeat(20);

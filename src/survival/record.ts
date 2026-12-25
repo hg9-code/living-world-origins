@@ -1,6 +1,7 @@
 // survival-1 planet record, settlement, validation and authority fencing
 // (Phase 12A-S2). Used by src/planet/state.ts and src/host/engine.ts for
 // worlds whose model names survival-1 (natural8) only.
+import { notRefilled, type Reserve } from "./reserve";
 import { region } from "../planet/geometry";
 import type { Actor, Region } from "../planet/simulation";
 import type { ModelWorld } from "../biosphere/authority";
@@ -178,6 +179,16 @@ export function fenceSurvival(r: Region, p: Region, w: ModelWorld) {
   };
   if (!r.food !== !p.food || !r.biomass !== !p.biomass) fail("schema");
   if (!r.food) return;
+  // reserve-1: a reserve never grows (no refill on restore, transfer or
+  // migration); an entity keeps or loses its reserve key only with the rule.
+  const reserves = (l: { id: string; reserve?: Reserve }[]) => new Map(l.map((x) => [x.id, x.reserve] as const));
+  const priorRes = new Map([...reserves(r.actors), ...reserves(r.wildlife ?? [])]);
+  for (const x of [...p.actors, ...(p.wildlife ?? [])]) {
+    if (!priorRes.has(x.id)) continue;
+    const before = priorRes.get(x.id);
+    if (!before !== !x.reserve) fail("reserve schema of " + x.id);
+    if (before && !notRefilled(before, x.reserve!)) fail("reserve refilled for " + x.id);
+  }
   const eaters = p.actors.length + (p.wildlife?.length ?? 0);
   const byId = (l: FoodDelta[]) => new Map(l.map((d) => [d[0], d] as const));
   const before = byId(r.food),
