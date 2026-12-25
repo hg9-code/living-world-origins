@@ -131,7 +131,7 @@ export type StepContext = {
   authorize?: (a: Actor, proposed: number) => number;
 };
 /** Result of validating and applying a survival proposal. */
-type Outcome = { action: Choice; relief?: { need: "hunger" | "thirst"; amount: number }; memory: string };
+type Outcome = { action: Choice; relief?: { need: "hunger" | "thirst"; amount: number }; memory: string; waterSource?: DrinkPoint };
 
 /** Validate and apply one proposal (the authoritative outcome; the policy never sees why). */
 export function resolve(ctx: StepContext, a: Survivor, proposal: Proposal, seen: Perceived): Outcome {
@@ -212,7 +212,7 @@ export function resolve(ctx: StepContext, a: Survivor, proposal: Proposal, seen:
     a.forage.water = [round7(a.up[0]), round7(a.up[1]), round7(a.up[2])];
     a.forage.blocks = 0;
     if (a.forage.map) relieved(w, a.forage.map, a.up, placeKind.water, tick);
-    return { action: "drink", relief: { need: "thirst", amount: survival1.hydration }, memory: "drink" };
+    return { action: "drink", relief: { need: "thirst", amount: survival1.hydration }, memory: "drink", waterSource: p };
   }
   return { action: proposal, memory: proposal };
 }
@@ -427,6 +427,8 @@ export function stepActor(ctx: StepContext, a: Survivor): number {
       natural: proposal === "drink" && out.action === "drink" && local.physiology.thirst < o2.physiology.thirst,
       thirstBefore: o2.physiology.thirst,
       movedMetres: Math.abs(accepted),
+      proposedMetres: Math.abs(proposed),
+      source: out.waterSource && { id: out.waterSource.id, position: out.waterSource.water },
       result: out.memory,
     },
   });

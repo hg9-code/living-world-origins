@@ -1,3 +1,4 @@
+import type { V } from '../planet/geometry';
 import type { Reserve } from './reserve';
 import type { Choice } from '../rl/policy';
 import type { Proposal, SurvivalObservation } from './forage';
@@ -19,6 +20,8 @@ export type ExperimentOutcome = Readonly<{
     natural: boolean;
     thirstBefore: number;
     movedMetres: number;
+    proposedMetres: number;
+    source?: Readonly<{ id: string; position: V }>;
     result: string;
   }>;
   reserve?: Readonly<Reserve>;

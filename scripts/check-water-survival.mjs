@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
@@ -29,7 +29,12 @@ assert.deepEqual(h1.data.actions, actions);
 const suite = (process.argv[4] ?? 'W1,W2,W3,W4,W5,W6,W7,W8,W9,W10').split(',');
 assert.ok(suite.every((name) => /^W([1-9]|10)$/.test(name)));
 const report = [];
-const flush = () => writeFileSync(join(output, 'water-traces.json'), JSON.stringify(report, null, 2) + '\n');
+const flush = () => {
+  const final = join(output, 'water-traces.json');
+  const pending = `${final}.${process.pid}.tmp`;
+  writeFileSync(pending, JSON.stringify(report, null, 2) + '\n');
+  renameSync(pending, final);
+};
 mkdirSync(output, { recursive: true });
 for (const seed of seeds) for (const waterCase of suite) for (const reserve of waterCase === 'W7' ? [true] : waterCase === 'W8' ? [false] : [false, true]) {
   const ticks = ['W1', 'W5'].includes(waterCase) ? 6 : 48;

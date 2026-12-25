@@ -68,6 +68,7 @@ test('natural11 drinks from an accessible bank outside its view and records natu
   });
   expect(first.actor).toBe(actor);
   expect(first.drinking?.natural).toBe(true);
+  expect(first.drinking?.source?.position).toHaveLength(3);
   expect(first.physiology.thirst).toBeLessThan(first.drinking!.thirstBefore);
   expect(first.reserveUsed?.water).toBe(0);
 }, 150_000);
