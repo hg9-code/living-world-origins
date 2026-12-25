@@ -58,6 +58,26 @@ test('natural11 committed movement, tangent heading, local input, reward and rep
   expect(await play()).toEqual(first);
   expect((await env.checkpoint()).hash).toBe(endHash);
 
+  for (const sign of [-1, 1]) {
+    await env.reset({ ...reset, turnSteps: 2, walkwayMetres: 0.8, ticks: 3 });
+    const start = await track();
+    const action = sign < 0 ? 'right' : 'left';
+    for (let count = 0; count < 2; count++) {
+      const turned = await env.step(() => action);
+      expect(turned.diagnostic?.headingDelta).toBe(sign * Math.PI / 4);
+      expect(turned.diagnostic?.movedMetres).toBe(0);
+    }
+    const turned = await track();
+    expect(dot(start.forward, turned.forward)).toBeCloseTo(0, 9);
+    const expected = worldOf(128, 73, models.natural11).travel(turned, 0.1);
+    const moved = await env.step(() => 'move');
+    expect(moved.accepted).toBe(true);
+    const end = await track();
+    expect(dot(end.forward, expected.forward)).toBeCloseTo(1, 9);
+    expect(dot(end.up, expected.up)).toBeCloseTo(1, 9);
+    expect(dot(end.forward, end.up)).toBeCloseTo(0, 9);
+  }
+
   await env.reset({ ...reset, founder: 73 % 6, movement: 'obstacle', ticks: 1 });
   const tree = await env.step(() => 'move');
   expect(tree.diagnostic).toMatchObject({ movedMetres: 0, reason: 'tree' });
