@@ -50,7 +50,11 @@
     "test:p2p-browser": "python3 scripts/check-p2p.py",
     "train:survival": "node scripts/train-survival.mjs",
     "train:npc-headless": "node scripts/npc-headless.mjs train",
-    "eval:npc-headless": "node scripts/npc-headless.mjs eval"
+    "eval:npc-headless": "node scripts/npc-headless.mjs eval",
+    "validate:npc-movement": "node scripts/npc-movement.mjs validate",
+    "train:npc-movement": "node scripts/npc-movement.mjs train",
+    "eval:npc-movement": "node scripts/npc-movement.mjs eval",
+    "diagnose:npc-movement": "node scripts/npc-movement.mjs diagnose"
   },
   "dependencies": {
     "three": "^0.181.0"

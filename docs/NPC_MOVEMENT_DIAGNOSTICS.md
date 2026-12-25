@@ -1,0 +1,22 @@
+# NPC movement diagnostics
+
+Run the historical replay with the checked-in H1R.3 checkpoint and its original evaluation starts. Run the scripted motor gate on seed 73.
+
+```sh
+npm run diagnose:npc-movement -- runs/h1r4
+npm run validate:npc-movement -- runs/h1r4
+```
+
+The selector receives the original observation and, for the movement experiment, the signed forward slope and three short-range clearance flags. The diagnostic recorder receives the decoded survival proposal, resolved motor, proposed and accepted distance, local yaw delta, and refusal reason. Simulation-only telemetry records the cost of the existing position integration. The policy does not receive refusal strings, coordinates, resource identities or the snapshot.
+
+| Motor command | Existing survival proposal | Authoritative result |
+| --- | --- | --- |
+| WALK_FORWARD | `move` | Requests 0.1 m per tick along the current transported tangent. |
+| TURN_LEFT | `left` | Rotates the local tangent by +45°, with zero translation. |
+| TURN_RIGHT | `right` | Rotates the local tangent by −45°, with zero translation. |
+| STOP | `stop` | Zero translation and ordinary idle metabolism. |
+| REST | `rest` | Zero translation and the existing physiological recovery. |
+
+The survival resolver checks plant-only food and drinking interactions before motor execution. Movement validates a bounded displacement, checks the continuous elevation and environmental blockers, then applies ecology authorization. The region tick transports the pose on the existing sphere and commits the resulting position. Stage 0 independently compares the committed spherical displacement to the authorized distance and checks tangent alignment. It exercises flat ground, gentle slope, a tree obstruction and a shoreline. Unsupported command names are rejected before simulation. The existing health and energy model remains in effect. Zero energy contributes to physiological stress and is not an independent walk validator in natural11.
+
+Clearance sensing uses the same body radius and only a single 0.1 m movement increment at the current heading and ±45°. The flags reveal the availability of those local steps, with ecology authorization still required at execution. There is no route oracle. The CLI fixture search is privileged setup and never enters policy inputs.

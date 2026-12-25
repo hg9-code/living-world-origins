@@ -14,9 +14,9 @@
 //      terrain, water and collision rules (`authority.blocked`); with an
 //      ecology `Life`, navigation's `authorize` applies as well;
 //   5. physiology evolves with the survival-1 rates.
-import type { SurvivalExperiment } from "./experiment";
+import type { ExperimentInput, SurvivalExperiment } from "./experiment";
 import type { Actor, Region } from "../planet/simulation";
-import { cross, dot, mix, normal, region, type V } from "../planet/geometry";
+import { cross, dot, mix, normal, region, tangent, type V } from "../planet/geometry";
 import { authority, type ModelWorld } from "../biosphere/authority";
 import { walker } from "../biosphere/terrain";
 import { characterShape } from "../biosphere/body";
@@ -131,7 +131,7 @@ export type StepContext = {
   authorize?: (a: Actor, proposed: number) => number;
 };
 /** Result of validating and applying a survival proposal. */
-type Outcome = { action: Choice; relief?: { need: "hunger" | "thirst"; amount: number }; memory: string; waterSource?: DrinkPoint };
+type Outcome = { action: Choice; relief?: { need: "hunger" | "thirst"; amount: number }; memory: string; waterSource?: DrinkPoint; refusal?: string };
 
 /** Validate and apply one proposal (the authoritative outcome; the policy never sees why). */
 export function resolve(ctx: StepContext, a: Survivor, proposal: Proposal, seen: Perceived): Outcome {
@@ -311,21 +311,42 @@ export function navView(w: ModelWorld, a: Actor, m: CognitiveMap): NavView {
 function refused(l: Ledger, a: Actor, kind: string, why: string, tick: number): Outcome {
   count(l, "refused");
   event(l, { tick, kind: "refused:" + kind, entity: a.id, target: "", detail: why.slice(0, 64) });
-  return { action: "stop", memory: kind + " refused" };
+  return { action: "stop", memory: kind + " refused", refusal: why };
 }
 
 /**
  * Validated displacement (m) of a body walking `proposed` metres along its
  * heading: 0 when the terrain, water or a solid blocks it.
  */
-export function validateMove(w: ModelWorld, a: Actor, proposed: number, ctx?: StepContext) {
+export function validateMove(w: ModelWorld, a: Actor, proposed: number, ctx?: StepContext, reject?: (reason: string) => void) {
+  const deny = (reason: string) => {
+    reject?.(reason);
+    return 0;
+  };
+  if (!Number.isFinite(proposed) || Math.abs(proposed) > survival1.step + 1e-9) return deny("invalid-distance");
   if (!proposed) return 0;
-  if (!Number.isFinite(proposed) || Math.abs(proposed) > survival1.step + 1e-9) return 0;
-  if (!validateAction({ kind: "move" }).allowed) return 0;
+  if (!validateAction({ kind: "move" }).allowed) return deny("safety");
   const end = w.travel(a, proposed).up;
   const cap = a.policy === "grazer" ? { ...walker, slope: 38 } : walker;
-  if (authority(w).blocked(a.up, end, characterShape(a.id).radius, cap, ctx?.r.tick ?? 0)) return 0;
-  return ctx?.authorize ? ctx.authorize(a, proposed) : proposed;
+  const hit = authority(w).blocked(a.up, end, characterShape(a.id).radius, cap, ctx?.r.tick ?? 0);
+  if (hit) return deny(hit.reason);
+  const accepted = ctx?.authorize ? ctx.authorize(a, proposed) : proposed;
+  return accepted || deny("ecology-authorization");
+}
+
+function locomotionSense(w: ModelWorld, a: Actor, tick: number): NonNullable<ExperimentInput["locomotion"]> {
+  const A = authority(w);
+  const side = cross(a.up, a.forward);
+  const radius = characterShape(a.id).radius;
+  const probe = (heading: number) => w.travel({
+    up: a.up, forward: tangent(a.up, mix(a.forward, Math.cos(heading), side, Math.sin(heading))),
+  }, survival1.step).up;
+  const forward = probe(0);
+  const blocked = (end: V) => !!A.blocked(a.up, end, radius, walker, tick);
+  return {
+    slope: Math.atan2(A.relief.sample(forward).height - A.relief.sample(a.up).height, survival1.step),
+    blocked: [blocked(probe(Math.PI / 4)), blocked(forward), blocked(probe(-Math.PI / 4))],
+  };
 }
 
 /** One survival-1 tick of a non-held actor (any policy). Returns the distance walked. */
@@ -397,6 +418,7 @@ export function stepActor(ctx: StepContext, a: Survivor): number {
   const experiment = ctx.experiment?.actor === a.id && !deer ? ctx.experiment : undefined;
   if (experiment) proposal = experiment.choose({
     observation: o2, baseline: proposal, q1: baseChoice, recovering: loop || !!map?.escape,
+    ...(experiment.locomotion ? { locomotion: locomotionSense(w, a, r.tick) } : {}),
     personalReserve: a.reserve && [
       Number(a.reserve.food > 0) + Number(a.reserve.food >= 0.1),
       Number(a.reserve.water > 0) + Number(a.reserve.water >= 0.1),
@@ -418,7 +440,11 @@ export function stepActor(ctx: StepContext, a: Survivor): number {
   if (interacted) local.contacts = [...local.contacts, "interaction"];
   // The local chart's step is only a proposal: the world decides.
   const proposed = local.body.direction * survival1.step;
-  const accepted = validateMove(w, a, proposed, ctx);
+  let reason = out.refusal ?? null;
+  const profile = experiment?.locomotion;
+  const start = profile ? performance.now() : 0;
+  const accepted = validateMove(w, a, proposed, ctx, profile ? (why) => { reason = why; } : undefined);
+  const validationMs = profile ? performance.now() - start : 0;
   if (proposed !== 0 && accepted === 0) {
     local.body = { ...local.body, direction: 0, speed: 0, balanced: true };
     local.contacts = ["ground", "blocked"];
@@ -426,6 +452,10 @@ export function stepActor(ctx: StepContext, a: Survivor): number {
   experiment?.record({
     proposal, accepted: !out.memory.endsWith(" refused") && (!proposed || !!accepted),
     blocked: !!proposed && !accepted, loop, physiology: local.physiology,
+    ...(profile ? { diagnostic: {
+      motor: out.action, reason, headingDelta: local.body.orientation,
+      movedMetres: Math.abs(accepted), proposedMetres: Math.abs(proposed), validationMs,
+    } } : {}),
     reserve: a.reserve && { ...a.reserve },
     drinking: {
       reachable: seen.sightObjects ? !!seen.drinkingPoint : undefined,

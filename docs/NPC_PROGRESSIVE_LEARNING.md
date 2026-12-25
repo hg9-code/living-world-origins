@@ -1,0 +1,26 @@
+# Progressive NPC movement learning
+
+The headless experiment reuses natural11, committed snapshots, the survival observation hook and the spherical movement validator. Each group of trials restores a sealed initial world for its seed. The policy reads local terrain and body signals plus episode-private odometry. The turn exercise supplies a relative ±45° instruction anchored to the initial body frame. The observation encoder discretizes own energy, forward slope, near-field clearance flags, contact history, direction and relative heading error.
+
+```sh
+npm run validate:npc-movement -- runs/h1r4
+npm run train:npc-movement -- runs/h1r4
+npm run eval:npc-movement -- runs/h1r4
+```
+
+An optional JSON file after the run directory overrides the default training configuration. The defaults are 30 eight-tick episodes, training seeds 73 and 11, gate validation seeds 7 and 23, and final evaluation seeds 5 and 19. The Q table is sparse and stage-specific, with deterministic epsilon-greedy exploration, alpha 0.35, gamma 0.85 and initial epsilon 0.30. TD uses the last reward without bootstrapping at the finite task horizon. Frozen evaluations verify unchanged parameter hashes.
+
+Reward includes accepted displacement and improvement in personal radial progress. The turn exercise credits reducing relative heading error and moving at the instructed angle. The exploration exercise adds bounded credit for new local odometry tiles. Rejections, repeated failures, unnecessary turning, time and energy expenditure incur a cost. Natural consumption credit is reserved for the final exercise. Physical execution and ecological authorization are independent of this reward.
+
+| Gate | Criterion |
+| --- | --- |
+| 0 | Scripted motor, committed displacement and rejection checks pass before training. |
+| 1 | At least 90% of validation episodes meet both the 90% valid movement-attempt rate and the minimum moving-tick count. |
+| 2 | At least 90% of validation episodes end aligned to the relative instruction and traverse at least 0.19 m while aligned. |
+| 3 | At least 75% of validation episodes turn, walk at least 0.2 m and block at most once on near-obstacle starts. |
+| 4 | At least 70% of validation episodes reach four distinct local odometry tiles with at most one block. |
+| 5 | Report accepted natural drinks separately from harvest followed by a meal. The initial engineering gate requires both tasks across their validation scenarios. The existing survival proposal becomes an additional policy action at this stage. |
+
+Gate validation freezes the model and treats fixture failures as unsuccessful attempts. A failed gate keeps training on the same stage. No stages borrow experience from later stages. The per-stage tables separate task contexts. Transfer across exercises, longer passages, dead ends and safe route retention need further experiments.
+
+`movement-policy.json` stores policy ID, algorithm, observation/action/reward schemas, pinned baseline bindings, seeds, configuration, stage, gate history, parameters and evaluation. The writer replaces only the named experimental file, atomically. Resume validates the checksum, sizes, schemas, finite parameters and configuration. Increase only the episode budget to continue training. The browser and Dedicated Host have no loader for this policy format.

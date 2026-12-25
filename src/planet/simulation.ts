@@ -339,8 +339,11 @@ export function simulate(
     if (ledger) {
       const d = survivalActor(a as Survivor, next, r, w, table, config, ledger, border, life, held, experiment);
       if (a.memory.length > 8) a.memory.splice(0, a.memory.length - 8);
+      const measure = experiment?.locomotion && experiment.actor === a.id;
+      const start = measure ? performance.now() : 0;
       Object.assign(a, w.travel(a, d));
       a.distance += Math.abs(d);
+      if (measure) experiment.integration?.(performance.now() - start);
       continue;
     }
     if (held?.has(a.id)) {

@@ -1,3 +1,4 @@
+import { movementStart, type MovementScenario } from './movement-scenarios';
 import { waterScenario, type WaterScenario } from './water-scenarios';
 import { models, worldOf } from '../biosphere/authority';
 import { engine } from '../host/engine';
@@ -20,6 +21,8 @@ export type Episode = {
   world?: 'natural9' | 'natural11';
   waterCase?: WaterScenario;
   reuseInitial?: boolean;
+  movement?: MovementScenario;
+  diagnostics?: boolean;
 };
 
 export async function environment(checkpoint: string) {
@@ -30,6 +33,9 @@ export async function environment(checkpoint: string) {
   let snapshot: Snapshot | undefined,
     input: ExperimentInput | undefined,
     outcome: ExperimentOutcome | undefined;
+  const movementStarts = new Map<string, ReturnType<typeof movementStart>>();
+  let locomotion = false;
+  let integrationMs = 0;
   let fixture: ReturnType<typeof waterScenario> | undefined;
   let openingReserve: ExperimentOutcome['reserve'];
   let limit = 0,
@@ -43,10 +49,12 @@ export async function environment(checkpoint: string) {
       get actor() {
         return actor;
       },
+      get locomotion() { return locomotion; },
       choose(observation) {
         input = observation;
         return policy(observation);
       },
+      integration(ms) { integrationMs = ms; },
       record(result) {
         outcome = result;
       },
@@ -62,6 +70,8 @@ export async function environment(checkpoint: string) {
       world: rule = 'natural9',
       waterCase,
       reuseInitial = false,
+      movement,
+      diagnostics = false,
     }: Episode) {
       if (!Number.isSafeInteger(count) || count < 1 || count > 20000)
         throw Error('Episode tick limit');
@@ -74,6 +84,7 @@ export async function environment(checkpoint: string) {
       if (cache && !reuse) {
         scenarioBase = { seed, rule, snapshot: initial };
         fixtures.clear();
+        movementStarts.clear();
       }
       const world = await snapshots.restore(initial);
       const founders = world.regions
@@ -103,14 +114,24 @@ export async function environment(checkpoint: string) {
           (world.transport.totals.berries ?? 0) + 2;
       }
       fixture = undefined;
-      if (waterCase) {
-        const key = waterCase + ':' + selected.id;
+      const bank = movement === 'shore' ? 'W1' : waterCase;
+      if (bank) {
+        const key = bank + ':' + selected.id;
         const placement = fixtures.get(key) ??
-          waterScenario(worldOf(128, seed, models[rule]), selected, waterCase);
+          waterScenario(worldOf(128, seed, models[rule]), selected, bank);
         fixtures.set(key, placement);
         selected.up = placement.up;
         selected.forward = placement.forward;
         fixture = { ...placement, physiology: { ...selected.vitals }, reserve: selected.reserve };
+      }
+      locomotion = diagnostics || movement !== undefined;
+      if (movement && movement !== 'shore') {
+        const key = movement + ':' + selected.id;
+        const placement = movementStarts.get(key) ??
+          movementStart(worldOf(128, seed, models[rule]), selected, movement);
+        movementStarts.set(key, placement);
+        selected.up = placement.up;
+        selected.forward = placement.forward;
       }
       openingReserve = selected.reserve && { ...selected.reserve };
       snapshot = await snapshots.seal(world);
@@ -140,6 +161,7 @@ export async function environment(checkpoint: string) {
       policy = choose;
       input = undefined;
       outcome = undefined;
+      integrationMs = 0;
       snapshot = await sim.advance(snapshot);
       ticks++;
       if (!input || !outcome)
@@ -149,6 +171,7 @@ export async function environment(checkpoint: string) {
       reward = feedback(input, selected);
       return {
         tick: ticks,
+        integrationMs,
         actor,
         ...selected,
         reserveUsed: openingReserve && selected.reserve && {
