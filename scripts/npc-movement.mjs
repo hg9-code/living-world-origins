@@ -9,7 +9,7 @@ assert.ok(['validate', 'diagnose', 'train', 'eval'].includes(mode), 'Expected va
 const defaults = {
   episodes: 30, ticks: 8, gateEvery: 6, checkpointEvery: 1,
   trainSeeds: [73, 11], validationSeeds: [73, 11], evalSeeds: [5, 19],
-  alpha: 0.35, gamma: 0.85, epsilon: 0.3,
+  alpha: 0.35, gamma: 0.85, epsilon: 0.3, walkwayMetres: 0,
 };
 const config = { ...defaults, ...(configPath ? JSON.parse(readFileSync(configPath, 'utf8')) : {}) };
 function check(c) {
@@ -17,6 +17,8 @@ function check(c) {
     assert.ok(Number.isSafeInteger(c[key]) && c[key] > 0 && c[key] <= 20000, key);
   for (const key of ['alpha', 'gamma', 'epsilon'])
     assert.ok(Number.isFinite(c[key]) && c[key] >= 0 && c[key] <= 1, key);
+  assert.ok(Number.isFinite(c.walkwayMetres ?? 0) && (c.walkwayMetres ?? 0) >= 0 &&
+    (c.walkwayMetres ?? 0) <= 2, 'walkwayMetres must be between 0 and 2');
   const groups = ['trainSeeds', 'validationSeeds', 'evalSeeds'].map((key) => c[key]);
   assert.ok(groups.every((g) => Array.isArray(g) && g.length >= 2 && g.every(Number.isSafeInteger)), 'Seed groups');
   assert.ok(groups.every((g) => new Set(g).size === g.length), 'Duplicate seed within a group');
@@ -58,6 +60,7 @@ if (['train','eval'].includes(mode) && existsSync(file)) {
   for (const key of ['id', 'schemas', 'actions', 'base', 'h1r3'])
     assert.deepEqual(state[key], initial[key], key);
   check(state.config);
+  state.config.walkwayMetres ??= 0;
   state.scheduleEpisodes ??= state.config.episodes;
   assert.ok(Number.isSafeInteger(state.scheduleEpisodes) && state.scheduleEpisodes > 0);
   assert.ok(Number.isSafeInteger(state.stage) && state.stage >= 0 && state.stage <= gates.length);
@@ -156,6 +159,7 @@ async function episode({ stage, seed, trial, arm, learning = false, gate = false
   try {
     await reset(seed, scenario, stage === 4 ? Math.max(24, state.config.ticks) : state.config.ticks, {
       founder: (seed % 6 + Number(gate)) % 6,
+      walkwayMetres: stage < 2 ? state.config.walkwayMetres : 0,
       focus: scenario === 'plant-approach' ? 'food' : scenario === 'water-approach' ? 'water' : 'balanced',
     });
   } catch (error) {

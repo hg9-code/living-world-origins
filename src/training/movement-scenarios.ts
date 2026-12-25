@@ -40,12 +40,21 @@ export function resourceStart(w: ModelWorld, actor: Actor, owner: Region, resour
   throw Error('No standable start matching movement fixture ' + resource);
 }
 
-export function movementStart(w: ModelWorld, actor: Actor, scenario: Exclude<MovementScenario, 'shore'>): Pose {
+export function movementStart(w: ModelWorld, actor: Actor, scenario: Exclude<MovementScenario, 'shore'>, walkwayMetres = 0): Pose {
   if (scenario === 'field') return { up: actor.up, forward: actor.forward };
   const terrain = authority(w);
   const radius = characterShape(actor.id).radius;
   const rotate = (p: Pose, angle: number) =>
     normal(mix(p.forward, Math.cos(angle), cross(p.up, p.forward), Math.sin(angle)));
+  const walkable = (start: Pose, metres: number) => {
+    let current = start;
+    for (let i = 0; i < Math.ceil(metres / survival1.step); i++) {
+      const next = w.travel(current, survival1.step);
+      if (terrain.blocked(current.up, next.up, radius) || !terrain.standable(next.up, radius)) return false;
+      current = next;
+    }
+    return true;
+  };
   for (const distance of [0, 0.25, 0.5, 1, 2, 4, 8, 12]) {
     for (let i = 0; i < 24; i++) {
       const pose = w.travel({ up: actor.up, forward: rotate(actor, i * Math.PI / 12) }, distance);
@@ -63,7 +72,12 @@ export function movementStart(w: ModelWorld, actor: Actor, scenario: Exclude<Mov
           if (exit) return direction;
         } else if (!hit) {
           const grade = Math.abs(terrain.relief.sample(end).height - terrain.relief.sample(pose.up).height) / survival1.step;
-          if (scenario === 'flat' ? grade < 0.07 : grade >= 0.07 && grade < 0.4) return direction;
+          const slopeMatches = scenario === 'flat' ? grade < 0.07 : grade >= 0.07 && grade < 0.4;
+          if (!slopeMatches || !walkable(direction, walkwayMetres)) continue;
+          if (walkwayMetres && ![-1, 1].every((side) => walkable(
+            { ...direction, forward: rotate(direction, side * Math.PI / 4) }, 0.3,
+          ))) continue;
+          return direction;
         }
       }
     }

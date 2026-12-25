@@ -24,3 +24,11 @@ Reward includes accepted displacement and improvement in personal radial progres
 Gate validation freezes the model and treats fixture failures as unsuccessful attempts. A failed gate keeps training on the same stage. No stages borrow experience from later stages. The per-stage tables separate task contexts. Transfer across exercises, longer passages, dead ends and safe route retention need further experiments.
 
 `movement-policy.json` stores policy ID, algorithm, observation/action/reward schemas, pinned baseline bindings, seeds, configuration, stage, gate history, parameters and evaluation. The writer replaces only the named experimental file, atomically. Resume validates the checksum, sizes, schemas, finite parameters and configuration. Increase only the episode budget to continue training. The browser and Dedicated Host have no loader for this policy format.
+
+## Default pilot and terrain-controlled follow-up
+
+The initial six episodes and 24 resumed episodes generated 240 authoritative training ticks and 240 nonzero TD updates. They moved 20.9 m across 209 ticks. Only two training walk proposals were blocked. Twenty-six weights in eleven rows were nonzero. The first six records persisted exactly after resume. A checksum-modified copy was rejected before evaluation.
+
+All five frozen engineering checks reached 3/4 on the first walking gate. The failed gentle-slope start allowed the first 0.1 m step and then met an impassable slope. Seven subsequent actions attempted the same blocked step. The default pilot never advanced to the turn exercise. This failure exposed a confound in using a single clear step to choose the basic walking fixture.
+
+The follow-up sets `walkwayMetres` to 0.8. It tests 0.8 m along the initial tangent and 0.3 m along either turned tangent in the privileged fixture setup, using existing clearance, slope and water checks. The NPC still decides each action and every step still passes through authority. The gate thresholds are identical. The corridor cohort measures locomotion skill under a controlled setup and cannot demonstrate general navigation in unconditioned terrain.
