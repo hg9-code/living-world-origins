@@ -12,3 +12,28 @@ node scripts/check-water-survival.mjs runs/h1r2-water 5,19
 ```
 
 The JSON output contains initial state, validated path length, water position, all observations and actions, accepted movement, reach, reserve use, authorized natural drinking and thirst before/after. Failed runs record the first unmet stage. The historical checkpoints are frozen. Repeating a near-bank starting position measures the ability to recognize and drink accessible water. It does not measure long-distance exploration.
+
+## Results
+
+The paired pilot used held-out seeds 5 and 19 and frozen policies. The experiment ran 88 episodes across 22 eligible starts per policy. Fourteen paired configurations were blocked by the fixture generator or the W6 discovery-and-departure prerequisite. Each near-bank episode ran six ticks and each navigation episode ran 48 measured ticks. W6 added a shared warmup with an accepted natural drink followed by attempted walking away. The 88-episode run used the first bounded fixture revision, commit `ecccb86`. The latest branch additionally tests a wider bank sample and records the actual consumed source position. A separate latest-fixture seed 5 recheck found a valid W4 walking route, but every policy still failed to drink.
+
+| Policy | Real drink episodes | Survived | Blocked moves | Loop detections |
+| --- | ---: | ---: | ---: | ---: |
+| forage-2 | 10/22 | 22/22 | 20 | 0 |
+| Pinned Q1 | 4/22 | 22/22 | 24 | 0 |
+| Frozen H1 residual | 10/22 | 22/22 | 20 | 0 |
+| Frozen H1R residual | 10/22 | 22/22 | 20 | 0 |
+
+| Cases | Result |
+| --- | --- |
+| W1 and W5 | Forage-2 and both residual policies drank in all eight paired near-bank episodes, on tick 1. Q1 drank four times, at tick 5 on seed 19. |
+| W6 | On seed 5, forage-2 and both residual policies drank again 27 ticks after the warmup ended in both reserve modes. Seed 19 did not meet the departure prerequisite. Visible cues may also contribute to the observed return. |
+| W2 | An exploratory out-of-sight start produced no drinks. The latest out-of-hearing fixture search on seed 5 was blocked. |
+| W3 | No validated rock-obstructed fixture in these runs. |
+| W4 | Several valid walking routes, with zero drinks before truncation. |
+| W7 and W8 | No natural drinks on the tested high-thirst founder starts. Reserve relief is in the separate reserve field. |
+| W9 and W10 | No policy reached drinking range in the plateau and continent C starts that met the fixture criteria. |
+
+Over all successful residual episodes, the proposal sequence up to the first drink exactly matched forage-2. These results validate corrected interaction and successful local return. They do not establish an RL improvement, improved long-distance discovery or an advantage from promotion. The headless evaluator retains both learned checkpoints as frozen comparators.
+
+[Held-out summary](performance/h1r2/held-out-summary.json) · [Compressed full pilot traces](performance/h1r2/held-out-traces.json.gz) · [Latest terrain fixture recheck](performance/h1r2/terrain-fixture-recheck.json)

@@ -25,3 +25,9 @@ Two runs per mode used the same low-LOD R32 ground benchmark as H1R, with its CP
 Worker-mode median queue waits were approximately 3.8–5.0 s, versus 2–8 ms of dispatch overhead and about 1 ms waiting to commit a result. Work accumulated faster than it drained during the cold start. With two workers the per-patch median build time rose, consistent with CPU contention in this run. The sample did not establish a reliably faster convergence mode. Terrain scheduling remains unchanged.
 
 [Full CPU measurements and queue timing](performance/h1r2/terrain-cpu.json)
+
+A direct idle-page comparison used the published-base preview for each revision, Chromium, and `?p2p&render=0`. Instrumenting page requests for animation callbacks gave 142 over four seconds on H1R and zero on H1R.2. This verifies removal of the duplicate work. It does not measure whole-process CPU savings.
+
+On the final Pages-base build, a second same-machine browser sample recorded 2.38 ticks/s render-free and 1.49 ticks/s with software WebGL. The rendering sample was heavily CPU-contended and reported a fractional FPS below 1. The local replica and observer modes timed out. Connected render-under-P2P results come from the GitHub runner, separate from these single-machine measurements.
+
+[Local mode comparison](performance/h1r2/browser-local.json) · [Pages-base rerun](performance/h1r2/browser-pages-preview.json)
