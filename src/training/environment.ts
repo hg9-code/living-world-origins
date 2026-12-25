@@ -23,6 +23,9 @@ export type Episode = {
 
 export async function environment(checkpoint: string) {
   const snapshots = new RegionSnapshotManager();
+  // Reuse a sealed, untouched scenario world across matched policy arms.
+  let scenarioBase: { seed: number; rule: string; snapshot: Snapshot } | undefined;
+  const fixtures = new Map<string, ReturnType<typeof waterScenario>>();
   let snapshot: Snapshot | undefined,
     input: ExperimentInput | undefined,
     outcome: ExperimentOutcome | undefined;
@@ -60,10 +63,15 @@ export async function environment(checkpoint: string) {
     }: Episode) {
       if (!Number.isSafeInteger(count) || count < 1 || count > 20000)
         throw Error('Episode tick limit');
-      const initial = await sim.create(owner, seed, false, {
+      const reuse = waterCase && scenarioBase?.seed === seed && scenarioBase.rule === rule;
+      const initial = reuse ? scenarioBase!.snapshot : await sim.create(owner, seed, false, {
         model: models[rule],
         radius: 128,
       });
+      if (waterCase && !reuse) {
+        scenarioBase = { seed, rule, snapshot: initial };
+        fixtures.clear();
+      }
       const world = await snapshots.restore(initial);
       const founders = world.regions
         .flatMap((region) => region.actors)
@@ -91,7 +99,16 @@ export async function environment(checkpoint: string) {
         world.transport.totals.berries =
           (world.transport.totals.berries ?? 0) + 2;
       }
-      fixture = waterCase && waterScenario(worldOf(128, seed, models[rule]), selected, waterCase) || undefined;
+      fixture = undefined;
+      if (waterCase) {
+        const key = waterCase + ':' + selected.id;
+        const placement = fixtures.get(key) ??
+          waterScenario(worldOf(128, seed, models[rule]), selected, waterCase);
+        fixtures.set(key, placement);
+        selected.up = placement.up;
+        selected.forward = placement.forward;
+        fixture = { ...placement, physiology: { ...selected.vitals }, reserve: selected.reserve };
+      }
       openingReserve = selected.reserve && { ...selected.reserve };
       snapshot = await snapshots.seal(world);
       actor = selected.id;
