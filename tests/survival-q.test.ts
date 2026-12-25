@@ -6,6 +6,7 @@ import {
   type Table,
 } from '../src/training/survival-q';
 import type { ExperimentInput } from '../src/survival/experiment';
+import { factoredPolicy, features, rewardSession } from "../src/training/factored-q";
 const input: ExperimentInput = {
   baseline: 'move',
   q1: 'rest',
@@ -66,4 +67,34 @@ test('recall, local obstruction and loop feedback change encoding without global
       observation: { ...input.observation, tick: 89, sampledAt: 99 },
     }),
   ).toBe(key);
+});
+
+test('factored residual shares local features and frozen inference cannot update the model', () => {
+  const table: Table = {};
+  const p = factoredPolicy(table, 5, 0, 0.3);
+  expect(p.choose(input)).toBe(input.baseline);
+  p.record(-1);
+  p.finish(true);
+  expect(p.updates).toBe(1);
+  expect(Object.keys(table)).toHaveLength(7);
+  expect(table.bias[0]).toBeLessThan(0);
+  const frozen = factoredPolicy(table, 5);
+  const before = structuredClone(table);
+  const extended = { ...input, unrelatedWorld: { coordinates: [1, 2, 3] } };
+  expect(features(extended)).toEqual(features(input));
+  expect(features({ ...input, personalReserve: [1, 0, 1] })).not.toEqual(features(input));
+  expect(frozen.choose(input)).toBe(factoredPolicy(structuredClone(table), 5).choose(input));
+  frozen.record(1);
+  frozen.finish(true);
+  expect(table).toEqual(before);
+});
+
+test('natural outcomes earn credit and emergency reserve depletion does not', () => {
+  const score = rewardSession();
+  const neutral = { proposal: 'rest', accepted: true, blocked: false, loop: false, physiology: input.observation.physiology } as const;
+  expect(score(input, neutral)).toBe(0);
+  expect(score(input, { ...neutral, reserve: { water: 0, food: 0, energy: 0 }, physiology: { ...neutral.physiology, thirst: 0.3 } })).toBe(0);
+  expect(score(input, { ...neutral, proposal: 'drink', drinking: { natural: true, result: 'drink', movedMetres: 0, proposedMetres: 0, thirstBefore: 0.8 } })).toBeGreaterThan(0);
+  expect(score(input, { ...neutral, proposal: 'eat' })).toBeGreaterThan(0);
+  expect(score(input, { ...neutral, proposal: 'move', accepted: false, blocked: true })).toBeLessThan(0);
 });

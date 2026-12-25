@@ -437,3 +437,7 @@ Added hierarchical terrain mesh allocation and disposal, instanced local vegetat
 
 - Corrected natural11 humanoid freshwater cues and local drinking reach; added a held-out water diagnostic runner.
 - Reused renderer FPS for browser host diagnostics and added a browser benchmark. [Verification](docs/PHASE_12A3_H1R2_REPORT.md)
+
+## Phase 12A.3-H1R.3
+
+- Add seeded headless natural11 training, a factored residual policy and frozen evaluation. [Phase report](docs/PHASE_12A3_H1R3_REPORT.md)

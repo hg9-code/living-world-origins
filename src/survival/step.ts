@@ -397,6 +397,11 @@ export function stepActor(ctx: StepContext, a: Survivor): number {
   const experiment = ctx.experiment?.actor === a.id && !deer ? ctx.experiment : undefined;
   if (experiment) proposal = experiment.choose({
     observation: o2, baseline: proposal, q1: baseChoice, recovering: loop || !!map?.escape,
+    personalReserve: a.reserve && [
+      Number(a.reserve.food > 0) + Number(a.reserve.food >= 0.1),
+      Number(a.reserve.water > 0) + Number(a.reserve.water >= 0.1),
+      Number(a.reserve.energy > 0) + Number(a.reserve.energy >= 0.1),
+    ],
   });
   if (experiment && proposal !== "harvest" && proposal !== "eat" && !choices.includes(proposal))
     throw new Error("Invalid survival experiment action");

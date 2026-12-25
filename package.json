@@ -48,7 +48,9 @@
     "assets:poses": "node scripts/assets/pose-check.mjs",
     "test:p2p": "vitest run tests/p2p-consensus.test.ts tests/p2p-protocol.test.ts tests/p2p-training.test.ts && node scripts/check-relay-mesh.mjs",
     "test:p2p-browser": "python3 scripts/check-p2p.py",
-    "train:survival": "node scripts/train-survival.mjs"
+    "train:survival": "node scripts/train-survival.mjs",
+    "train:npc-headless": "node scripts/npc-headless.mjs train",
+    "eval:npc-headless": "node scripts/npc-headless.mjs eval"
   },
   "dependencies": {
     "three": "^0.181.0"

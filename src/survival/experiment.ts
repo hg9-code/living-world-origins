@@ -9,6 +9,8 @@ export type ExperimentInput = Readonly<{
   baseline: Proposal;
   q1: Choice;
   recovering: boolean;
+  /** Actor's own carried reserves as empty/low/high bins, for experiments only. */
+  personalReserve?: readonly [number, number, number];
 }>;
 export type ExperimentOutcome = Readonly<{
   proposal: Proposal;
