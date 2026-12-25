@@ -215,9 +215,9 @@ async function episode({ stage, seed, trial, arm, learning = false, gate = false
       }
       result.inferenceMs += performance.now() - startedInference;
       return proposal;
-    });
+    }, task.record);
     const diagnostic = outcome.diagnostic;
-    const reward = task.record(input, outcome);
+    const reward = outcome.reward;
     if (learning) previousTransition = { row, action, reward };
     if (outcome.terminated || outcome.truncated) learn(0);
     result.score += reward;

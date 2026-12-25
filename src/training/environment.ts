@@ -168,7 +168,10 @@ export async function environment(checkpoint: string) {
     done() {
       return terminated || ticks >= limit;
     },
-    async step(choose: (input: ExperimentInput) => Proposal) {
+    async step(
+      choose: (input: ExperimentInput) => Proposal,
+      score: (input: ExperimentInput, outcome: ExperimentOutcome) => number = feedback,
+    ) {
       if (!snapshot || terminated || ticks >= limit)
         throw Error('Reset before stepping');
       policy = choose;
@@ -181,7 +184,7 @@ export async function environment(checkpoint: string) {
         throw Error('Selected survival actor did not act');
       const selected = outcome as ExperimentOutcome;
       terminated = selected.physiology.health <= 0;
-      reward = feedback(input, selected);
+      reward = score(input, selected);
       return {
         tick: ticks,
         integrationMs,
