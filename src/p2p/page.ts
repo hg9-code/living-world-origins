@@ -261,7 +261,7 @@ export async function openWorld() {
 
   const table = (rows: string[][]) => `<table>${rows.map((r, i) => `<tr>${r.map((c) => (i ? `<td>${c}</td>` : `<th>${c}</th>`)).join('')}</tr>`).join('')}</table>`;
   const draw = () => {
-    node.fps = screen?.fps() ?? 0;
+    node.fps = screen?.fpsExact() ?? 0;
     if (node.frame && node.render) {
       screenStart ??= startScreen().catch((error: unknown) => {
         node.note('Renderer unavailable: ' + String(error));

@@ -232,13 +232,20 @@ export function clearWaterLine(w: ModelWorld, at: V, water: V, eye: number) {
   const A = authority(w);
   const start = w.radius + A.relief.sample(at).height + eye;
   const end = w.radius + A.water(water).surface;
-  const steps = Math.max(2, Math.ceil(w.distance(at, water) / 0.25));
+  const span = w.distance(at, water);
+  const steps = Math.max(2, Math.ceil(span / 0.25));
+  const sameFace = region(at) === region(water);
+  const solids = sameFace ? A.flora?.solids(normal(mix(at, 1, water, 1)), span + 3) : undefined;
   for (let i = 1; i < steps; i++) {
     const t = i / steps;
     const ray = mix(at, start * (1 - t), water, end * t);
     const v = normal(ray);
     if (A.relief.sample(v).height > Math.hypot(...ray) - w.radius) return false;
-    if (A.flora?.solids(v, 3).some((solid) => w.distance(v, solid.up) < solid.radius)) return false;
+    const local = sameFace ? solids : A.flora?.solids(v, 3);
+    if (local?.some((solid) => {
+      const distance = w.distance(v, solid.up);
+      return distance <= 3 && distance < solid.radius;
+    })) return false;
   }
   return true;
 }
