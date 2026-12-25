@@ -1,0 +1,8 @@
+{
+  "replica": {
+    "failed": "timeout waiting for standby: False"
+  },
+  "observer": {
+    "failed": "timeout waiting for observer frame: False"
+  }
+}

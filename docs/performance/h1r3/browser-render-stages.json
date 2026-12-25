@@ -1,0 +1,39 @@
+{
+  "rendered": {
+    "elapsedSeconds": 10.793873465001525,
+    "ticksPerSecond": 1.2970320659579848,
+    "stepMs": {
+      "n": 19,
+      "p50": 316.8,
+      "p95": 1538.5,
+      "max": 1538.5
+    },
+    "commitLatencyMs": {
+      "n": 18,
+      "p50": 536.6,
+      "p95": 6601.9,
+      "max": 6601.9
+    },
+    "stateInstalls": {
+      "sent": 0,
+      "received": 0,
+      "bytes": 0,
+      "ms": {
+        "n": 0
+      }
+    },
+    "inKiBps": 0.0,
+    "outKiBps": 0.0,
+    "mainThreadTaskShare": 0.24134394464106607,
+    "jsHeapBytes": 26934700,
+    "fps": 0,
+    "rendererTiming": "AUTO \u00b7 1.00\u00d7 \u00b7 114 draws \u00b7 RAF p50/p95 2816.4/2816.4 ms",
+    "terrainJobLatencyMs": 0,
+    "simulationWorkerPulse": {
+      "last": 76623.20000000298,
+      "maxGap": 38013.19999999553,
+      "gaps": 7,
+      "stalled": false
+    }
+  }
+}

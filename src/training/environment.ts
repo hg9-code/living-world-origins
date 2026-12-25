@@ -1,3 +1,4 @@
+import { movementStart, resourceStart, type MovementScenario } from './movement-scenarios';
 import { waterScenario, type WaterScenario } from './water-scenarios';
 import { models, worldOf } from '../biosphere/authority';
 import { engine } from '../host/engine';
@@ -19,16 +20,28 @@ export type Episode = {
   founder?: number;
   world?: 'natural9' | 'natural11';
   waterCase?: WaterScenario;
+  reuseInitial?: boolean;
+  movement?: MovementScenario;
+  diagnostics?: boolean;
+  walkwayMetres?: number;
 };
 
 export async function environment(checkpoint: string) {
   const snapshots = new RegionSnapshotManager();
   // Reuse a sealed, untouched scenario world across matched policy arms.
-  let scenarioBase: { seed: number; rule: string; snapshot: Snapshot } | undefined;
+  const scenarioBases = new Map<string, {
+    snapshot: Snapshot;
+    water: Map<string, ReturnType<typeof waterScenario>>;
+    movement: Map<string, ReturnType<typeof movementStart>>;
+  }>();
+  const cacheLimit = 4;
   const fixtures = new Map<string, ReturnType<typeof waterScenario>>();
   let snapshot: Snapshot | undefined,
     input: ExperimentInput | undefined,
     outcome: ExperimentOutcome | undefined;
+  const movementStarts = new Map<string, ReturnType<typeof movementStart>>();
+  let locomotion = false;
+  let integrationMs = 0;
   let fixture: ReturnType<typeof waterScenario> | undefined;
   let openingReserve: ExperimentOutcome['reserve'];
   let limit = 0,
@@ -42,10 +55,12 @@ export async function environment(checkpoint: string) {
       get actor() {
         return actor;
       },
+      get locomotion() { return locomotion; },
       choose(observation) {
         input = observation;
         return policy(observation);
       },
+      integration(ms) { integrationMs = ms; },
       record(result) {
         outcome = result;
       },
@@ -60,19 +75,29 @@ export async function environment(checkpoint: string) {
       founder = 0,
       world: rule = 'natural9',
       waterCase,
+      reuseInitial = false,
+      movement,
+      diagnostics = false,
+      walkwayMetres = 0,
     }: Episode) {
       if (!Number.isSafeInteger(count) || count < 1 || count > 20000)
         throw Error('Episode tick limit');
-      const reuse = waterCase && scenarioBase?.seed === seed && scenarioBase.rule === rule;
-      const initial = reuse ? scenarioBase!.snapshot : await sim.create(owner, seed, false, {
-        model: models[rule],
-        radius: 128,
-      });
-      if (waterCase && !reuse) {
-        scenarioBase = { seed, rule, snapshot: initial };
-        fixtures.clear();
+      const cache = reuseInitial || waterCase !== undefined || movement !== undefined;
+      const cacheKey = rule + ':' + seed;
+      let base = cache ? scenarioBases.get(cacheKey) : undefined;
+      if (!base) {
+        base = {
+          snapshot: await sim.create(owner, seed, false, { model: models[rule], radius: 128 }),
+          water: new Map(),
+          movement: new Map(),
+        };
       }
-      const world = await snapshots.restore(initial);
+      if (cache) {
+        scenarioBases.delete(cacheKey);
+        scenarioBases.set(cacheKey, base);
+        if (scenarioBases.size > cacheLimit) scenarioBases.delete(scenarioBases.keys().next().value!);
+      }
+      const world = await snapshots.restore(base.snapshot);
       const founders = world.regions
         .flatMap((region) => region.actors)
         .filter((item) => item.id.startsWith(rule === 'natural11' ? 'Kin-' : 'Fern-'));
@@ -100,14 +125,28 @@ export async function environment(checkpoint: string) {
           (world.transport.totals.berries ?? 0) + 2;
       }
       fixture = undefined;
-      if (waterCase) {
-        const key = waterCase + ':' + selected.id;
-        const placement = fixtures.get(key) ??
-          waterScenario(worldOf(128, seed, models[rule]), selected, waterCase);
-        fixtures.set(key, placement);
+      const bank = movement === 'shore' ? 'W1' : waterCase;
+      if (bank) {
+        const key = bank + ':' + selected.id;
+        const placement = base.water.get(key) ??
+          waterScenario(worldOf(128, seed, models[rule]), selected, bank);
+        base.water.set(key, placement);
         selected.up = placement.up;
         selected.forward = placement.forward;
         fixture = { ...placement, physiology: { ...selected.vitals }, reserve: selected.reserve };
+      }
+      locomotion = diagnostics || movement !== undefined;
+      if (movement && movement !== 'shore') {
+        const key = movement + ':' + walkwayMetres + ':' + selected.id;
+        const w = worldOf(128, seed, models[rule]);
+        const owner = world.regions.find((r) => r.actors.includes(selected))!;
+        const placement = base.movement.get(key) ??
+          (movement === 'water-approach' || movement === 'plant-approach'
+            ? resourceStart(w, selected, owner, movement)
+            : movementStart(w, selected, movement, walkwayMetres));
+        base.movement.set(key, placement);
+        selected.up = placement.up;
+        selected.forward = placement.forward;
       }
       openingReserve = selected.reserve && { ...selected.reserve };
       snapshot = await snapshots.seal(world);
@@ -131,21 +170,26 @@ export async function environment(checkpoint: string) {
     done() {
       return terminated || ticks >= limit;
     },
-    async step(choose: (input: ExperimentInput) => Proposal) {
+    async step(
+      choose: (input: ExperimentInput) => Proposal,
+      score: (input: ExperimentInput, outcome: ExperimentOutcome) => number = feedback,
+    ) {
       if (!snapshot || terminated || ticks >= limit)
         throw Error('Reset before stepping');
       policy = choose;
       input = undefined;
       outcome = undefined;
+      integrationMs = 0;
       snapshot = await sim.advance(snapshot);
       ticks++;
       if (!input || !outcome)
         throw Error('Selected survival actor did not act');
       const selected = outcome as ExperimentOutcome;
       terminated = selected.physiology.health <= 0;
-      reward = feedback(input, selected);
+      reward = score(input, selected);
       return {
         tick: ticks,
+        integrationMs,
         actor,
         ...selected,
         reserveUsed: openingReserve && selected.reserve && {

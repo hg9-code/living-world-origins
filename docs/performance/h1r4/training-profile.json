@@ -1,0 +1,29 @@
+{
+  "default-initial": {
+    "episodes": 6,
+    "wallMs": 76955.32297600001,
+    "cpu": {
+      "user": 50134381,
+      "system": 982233
+    },
+    "peakRssKiB": 316444
+  },
+  "default-resumed": {
+    "episodes": 24,
+    "wallMs": 149879.471635,
+    "cpu": {
+      "user": 103291673,
+      "system": 3188794
+    },
+    "peakRssKiB": 538224
+  },
+  "corridor": {
+    "episodes": 30,
+    "wallMs": 101085.54722800001,
+    "cpu": {
+      "user": 79080880,
+      "system": 1278308
+    },
+    "peakRssKiB": 524744
+  }
+}

@@ -196,15 +196,16 @@ export function authorize(
   l: Life,
   tick: number,
   d: number,
+  reject?: (reason: string) => void,
 ) {
   const cap = capabilities(l, a),
     j = l.trips[a.id];
-  if (
-    !Number.isFinite(d) ||
-    Math.abs(d) > cap.speed ||
-    !validateAction({ kind: 'move' }).allowed
-  )
+  const deny = (reason: string) => {
+    reject?.(reason);
     return 0;
+  };
+  if (!Number.isFinite(d) || Math.abs(d) > cap.speed) return deny('speed-limit');
+  if (!validateAction({ kind: 'move' }).allowed) return deny('safety');
   const A = authority(w);
   const end = w.travel(a, d).up;
   const cells = segment(a.up, end);
@@ -223,7 +224,7 @@ export function authorize(
       a.action = 'stop';
       a.contacts = ['blocked'];
       a.memory.push('blocked ' + k);
-      return 0;
+      return deny('terrain-' + k);
     }
     risk = Math.max(risk, e.risk);
     energy = Math.max(energy, e.energy);
@@ -235,7 +236,7 @@ export function authorize(
     }
     a.action = 'stop';
     a.contacts = ['blocked'];
-    return 0;
+    return deny('solid-collision');
   }
   // Continuous relief and obstacle rules of versioned worlds.
   const hit = d ? A.blocked(a.up, end, characterShape(a.id).radius, cap, tick) : undefined;
@@ -248,12 +249,12 @@ export function authorize(
     a.action = 'stop';
     a.contacts = ['blocked'];
     a.memory.push('blocked ' + hit.reason);
-    return 0;
+    return deny(hit.reason);
   }
   if (a.vitals.energy < energy) {
     a.action = 'rest';
     expose(a, risk, 0);
-    return 0;
+    return deny('insufficient-energy');
   }
   expose(a, risk, energy);
   if (j) j.exposure = Math.max(j.exposure, risk);
