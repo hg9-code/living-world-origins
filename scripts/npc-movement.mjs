@@ -8,7 +8,7 @@ const [mode, dir = 'runs/h1r4', configPath] = process.argv.slice(2);
 assert.ok(['validate', 'diagnose', 'train', 'eval'].includes(mode), 'Expected validate, diagnose, train or eval');
 const defaults = {
   episodes: 30, ticks: 8, gateEvery: 6, checkpointEvery: 1,
-  trainSeeds: [73, 11], validationSeeds: [7, 23], evalSeeds: [5, 19],
+  trainSeeds: [73, 11], validationSeeds: [73, 11], evalSeeds: [5, 19],
   alpha: 0.35, gamma: 0.85, epsilon: 0.3,
 };
 const config = { ...defaults, ...(configPath ? JSON.parse(readFileSync(configPath, 'utf8')) : {}) };
@@ -19,8 +19,9 @@ function check(c) {
     assert.ok(Number.isFinite(c[key]) && c[key] >= 0 && c[key] <= 1, key);
   const groups = ['trainSeeds', 'validationSeeds', 'evalSeeds'].map((key) => c[key]);
   assert.ok(groups.every((g) => Array.isArray(g) && g.length >= 2 && g.every(Number.isSafeInteger)), 'Seed groups');
-  const seeds = groups.flat();
-  assert.equal(new Set(seeds).size, seeds.length, 'Seed groups must be disjoint and unique');
+  assert.ok(groups.every((g) => new Set(g).size === g.length), 'Duplicate seed within a group');
+  assert.ok(c.evalSeeds.every((seed) => !c.trainSeeds.includes(seed) && !c.validationSeeds.includes(seed)),
+    'Final holdout seeds must be disjoint');
 }
 check(config);
 mkdirSync(dir, { recursive: true });
@@ -146,14 +147,17 @@ const scenarioFor = (stage, trial) => {
   if (stage === 0 || stage === 1) return trial % 2 ? 'slope' : 'flat';
   if (stage === 2) return 'obstacle';
   if (stage === 3) return 'field';
-  return trial % 2 ? 'field' : 'shore';
+  return trial % 2 ? 'plant-approach' : 'water-approach';
 };
 
-async function episode({ stage, seed, trial, arm, learning = false }) {
+async function episode({ stage, seed, trial, arm, learning = false, gate = false }) {
   const scenario = scenarioFor(stage, trial);
   const turn = trial % 2 ? -1 : 1;
   try {
-    await reset(seed, scenario, state.config.ticks, { focus: stage === 4 && scenario === 'field' ? 'food' : 'balanced' });
+    await reset(seed, scenario, stage === 4 ? Math.max(24, state.config.ticks) : state.config.ticks, {
+      founder: (seed % 6 + Number(gate)) % 6,
+      focus: scenario === 'plant-approach' ? 'food' : scenario === 'water-approach' ? 'water' : 'balanced',
+    });
   } catch (error) {
     if (!/fixture|founder|safe habitat/i.test(error.message)) throw error;
     return { stage, seed, trial, scenario, arm, blocked: error.message, success: false };
@@ -247,15 +251,15 @@ async function episode({ stage, seed, trial, arm, learning = false }) {
     result.headingError < 1e-6 && result.postTurnMetres >= 0.19,
     result.validTurns > 0 && result.metres >= 0.2 && result.collisions <= 1,
     result.distinctTiles >= 4 && result.collisions <= 1,
-    scenario === 'shore' ? result.drink > 0 : result.harvests > 0 && result.meals > 0,
+    result.metres > 0 && (scenario === 'water-approach' ? result.drink > 0 : result.harvests > 0 && result.meals > 0),
   ][stage];
   return result;
 }
 
-async function cohort(stage, seeds, arms) {
+async function cohort(stage, seeds, arms, gate = false) {
   const results = [];
   for (const seed of seeds) for (const trial of [0,1]) for (const arm of arms) {
-    const result = await episode({ stage, seed, trial, arm });
+    const result = await episode({ stage, seed, trial, arm, gate });
     results.push(result);
     console.log('episode', stage + 1, seed, trial, arm, result.success, result.movingTicks ?? result.blocked);
   }
@@ -276,7 +280,7 @@ if (mode === 'train') {
     const attempts = state.training.filter((row) => row.stage === stage).length;
     if (attempts % config.gateEvery === 0) {
       const before = hash(state.models);
-      const results = await cohort(stage, config.validationSeeds, ['candidate']);
+      const results = await cohort(stage, config.validationSeeds, ['candidate'], true);
       assert.equal(hash(state.models), before, 'Gate evaluation changed weights');
       const rate = results.filter((row) => row.success).length / results.length;
       const passed = rate >= gates[stage].minimum;

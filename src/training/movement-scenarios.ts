@@ -1,10 +1,44 @@
 import { authority, type ModelWorld } from '../biosphere/authority';
 import { characterShape } from '../biosphere/body';
-import { cross, mix, normal, region, type Pose } from '../planet/geometry';
-import type { Actor } from '../planet/simulation';
+import { cross, mix, normal, region, tangent, type Pose } from '../planet/geometry';
+import type { Actor, Region } from '../planet/simulation';
+import { accessibleDrink, drinkNear } from '../survival/water';
+import { perceiveFood } from '../survival/step';
+import { foodNear } from '../survival/resources';
 import { survival1 } from '../survival/rules';
 
-export type MovementScenario = 'flat' | 'slope' | 'obstacle' | 'shore' | 'field';
+export type MovementScenario = 'flat' | 'slope' | 'obstacle' | 'shore' | 'field' | 'water-approach' | 'plant-approach';
+
+/** Privileged episode setup. A sensor-visible approach must start beyond interaction reach. */
+export function resourceStart(w: ModelWorld, actor: Actor, owner: Region, resource: 'water-approach' | 'plant-approach'): Pose {
+  const terrain = authority(w);
+  const radius = characterShape(actor.id).radius;
+  const water = resource === 'water-approach';
+  const points = water
+    ? drinkNear(w, actor.up, 12).map((p) => ({ target: p.water, support: p.bank }))
+    : foodNear(w, actor.up, 12).filter((p) => region(p.position) === owner.id)
+      .map((p) => ({ target: p.position, support: p.position }));
+  const reach = water ? survival1.drinkReach : survival1.harvestReach;
+  for (const { target, support } of points) {
+    for (const offset of [0.4, 0.6, 0.8, 1, 1.2, 1.4, 1.6, 1.8, 2]) {
+      for (let i = 0; i < 8; i++) {
+        const theta = i * Math.PI / 4;
+        const basis = tangent(support, Math.abs(support[0]) < 0.9 ? [1,0,0] : [0,0,1]);
+        const forward = normal(mix(basis, Math.cos(theta), cross(support, basis), Math.sin(theta)));
+        const { up } = w.travel({ up: support, forward }, offset);
+        if (region(up) !== owner.id || !terrain.standable(up, radius) || w.distance(up, target) <= reach) continue;
+        const pose = { up, forward: tangent(up, target) };
+        const approach = w.travel(pose, Math.max(0.1, w.distance(up, target) - reach + 0.05)).up;
+        if (terrain.blocked(up, approach, radius)) continue;
+        if (water && (accessibleDrink(w, up, reach) || !accessibleDrink(w, approach, reach))) continue;
+        const perception = perceiveFood(w, owner, { ...actor, ...pose });
+        if (water ? perception.water.length > 0 : perception.plants.some((p) => p.units > 0 && w.distance(p.s.position, target) < 1e-5))
+          return pose;
+      }
+    }
+  }
+  throw Error('No standable start matching movement fixture ' + resource);
+}
 
 export function movementStart(w: ModelWorld, actor: Actor, scenario: Exclude<MovementScenario, 'shore'>): Pose {
   if (scenario === 'field') return { up: actor.up, forward: actor.forward };

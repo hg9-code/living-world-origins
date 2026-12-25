@@ -57,7 +57,19 @@ test('natural11 committed movement, tangent heading, local input, reward and rep
   expect((await env.checkpoint()).hash).toBe(initialHash);
   expect(await play()).toEqual(first);
   expect((await env.checkpoint()).hash).toBe(endHash);
-}, 120_000);
+
+  await env.reset({ ...reset, founder: 73 % 6, movement: 'obstacle', ticks: 1 });
+  const tree = await env.step(() => 'move');
+  expect(tree.diagnostic).toMatchObject({ movedMetres: 0, reason: 'tree' });
+  expect(tree.accepted).toBe(false);
+
+  await env.reset({ ...reset, founder: 73 % 6, movement: 'shore', ticks: 3 });
+  await env.step(() => 'right');
+  await env.step(() => 'right');
+  const bank = await env.step(() => 'move');
+  expect(bank.diagnostic).toMatchObject({ movedMetres: 0, reason: 'slope' });
+  expect(bank.accepted).toBe(false);
+}, 180_000);
 
 test('continuous natural11 depth is enforced before integration', () => {
   const w = worldOf(128, 73, models.natural11);

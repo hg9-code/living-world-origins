@@ -1,4 +1,4 @@
-import { movementStart, type MovementScenario } from './movement-scenarios';
+import { movementStart, resourceStart, type MovementScenario } from './movement-scenarios';
 import { waterScenario, type WaterScenario } from './water-scenarios';
 import { models, worldOf } from '../biosphere/authority';
 import { engine } from '../host/engine';
@@ -136,8 +136,12 @@ export async function environment(checkpoint: string) {
       locomotion = diagnostics || movement !== undefined;
       if (movement && movement !== 'shore') {
         const key = movement + ':' + selected.id;
+        const w = worldOf(128, seed, models[rule]);
+        const owner = world.regions.find((r) => r.actors.includes(selected))!;
         const placement = base.movement.get(key) ??
-          movementStart(worldOf(128, seed, models[rule]), selected, movement);
+          (movement === 'water-approach' || movement === 'plant-approach'
+            ? resourceStart(w, selected, owner, movement)
+            : movementStart(w, selected, movement));
         base.movement.set(key, placement);
         selected.up = placement.up;
         selected.forward = placement.forward;

@@ -1,5 +1,5 @@
 import type { ExperimentInput, ExperimentOutcome } from '../survival/experiment';
-import type { Proposal } from '../survival/forage';
+import { cueOf, cues, type Proposal } from '../survival/forage';
 import { survival1 } from '../survival/rules';
 
 export const movementActions = ['WALK_FORWARD', 'TURN_LEFT', 'TURN_RIGHT', 'STOP', 'REST'] as const;
@@ -44,6 +44,13 @@ export function movementTask(stage: number, turn: -1 | 1) {
         Math.sign(observation.proprioception.direction),
         stage === 1 ? Math.round(headingError() / (Math.PI / 4)) : 0,
       ].join(':');
+      if (stage === 4) {
+        const cue = (hue: number) => {
+          const feature = observation.vision.find((object) => cueOf(object.hue) === cueOf(hue));
+          return feature ? [Math.round(feature.bearing * 2), feature.distanceBand].join(':') : '-';
+        };
+        return [key, cue(cues.water), cue(cues.ripe), Number(observation.carry.food > 0), Number(!!observation.waterAtHand)].join(':');
+      }
       if (stage !== 3) return key;
       const familiar = [Math.PI / 4, 0, -Math.PI / 4].map((offset) => {
         const angle = heading + offset;

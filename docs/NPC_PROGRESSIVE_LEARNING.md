@@ -8,7 +8,7 @@ npm run train:npc-movement -- runs/h1r4
 npm run eval:npc-movement -- runs/h1r4
 ```
 
-An optional JSON file after the run directory overrides the default training configuration. The defaults are 30 eight-tick episodes, training seeds 73 and 11, gate validation seeds 7 and 23, and final evaluation seeds 5 and 19. The Q table is sparse and stage-specific, with deterministic epsilon-greedy exploration, alpha 0.35, gamma 0.85 and initial epsilon 0.30. The exploration decay is anchored to the initial episode budget, which is recorded separately so extending a checkpoint does not reset the schedule. TD uses the last reward without bootstrapping at the finite task horizon. Frozen evaluations verify unchanged parameter hashes.
+An optional JSON file after the run directory overrides the default training configuration. The defaults are 30 eight-tick episodes, training seeds 73 and 11, an alternate founder on each of those two seeds for frozen engineering gates, and final evaluation seeds 5 and 19. An earlier gate pilot on seed 7 was blocked because natural11 found no safe habitat on continent C. Final holdout seeds are disjoint from training and gate seeds. The Q table is sparse and stage-specific, with deterministic epsilon-greedy exploration, alpha 0.35, gamma 0.85 and initial epsilon 0.30. The exploration decay is anchored to the initial episode budget, which is recorded separately so extending a checkpoint does not reset the schedule. TD uses the last reward without bootstrapping at the finite task horizon. Frozen evaluations verify unchanged parameter hashes.
 
 Reward includes accepted displacement and improvement in personal radial progress. The turn exercise credits reducing relative heading error and moving at the instructed angle. The exploration exercise adds bounded credit for new local odometry tiles. Rejections, repeated failures, unnecessary turning, time and energy expenditure incur a cost. Natural consumption credit is reserved for the final exercise. Physical execution and ecological authorization are independent of this reward.
 
@@ -19,7 +19,7 @@ Reward includes accepted displacement and improvement in personal radial progres
 | 2 | At least 90% of validation episodes end aligned to the relative instruction and traverse at least 0.19 m while aligned. |
 | 3 | At least 75% of validation episodes turn, walk at least 0.2 m and block at most once on near-obstacle starts. |
 | 4 | At least 70% of validation episodes reach four distinct local odometry tiles with at most one block. |
-| 5 | Report accepted natural drinks separately from harvest followed by a meal. The initial engineering gate requires both tasks across their validation scenarios. The existing survival proposal becomes an additional policy action at this stage. |
+| 5 | Report accepted natural drinks separately from harvest followed by a meal. The initial engineering gate requires both tasks across their validation scenarios. The existing survival proposal becomes an additional policy action at this stage. The episode starts outside interaction reach with a sensor-visible candidate and a bounded, validated approach, and credits success only after physical movement. A missing fixture counts against the gate. |
 
 Gate validation freezes the model and treats fixture failures as unsuccessful attempts. A failed gate keeps training on the same stage. No stages borrow experience from later stages. The per-stage tables separate task contexts. Transfer across exercises, longer passages, dead ends and safe route retention need further experiments.
 
