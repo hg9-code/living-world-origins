@@ -69,6 +69,7 @@ if (existsSync(file)) {
   state = loaded.data;
   if (mode === 'train') {
     assert.deepEqual(comparable(state.config), comparable(config), 'Resume configuration changed');
+    assert.ok(config.episodes >= state.training.length, 'Resume budget is below completed episodes');
     state.config = config;
   }
 } else assert.equal(mode, 'train', 'Train a checkpoint first');
@@ -87,7 +88,7 @@ async function episode(start, arm, epsilon = 0, alpha = 0) {
   const reward = rewardSession();
   let bearing = null, input, next, drink = null, meal = null, score = 0, calls = 0,
     inferenceNs = 0, collisions = 0, loops = 0, invalid = 0, moves = 0, stepsToWater = null,
-    harvests = 0, reserve = null, refills = false, returned = false;
+    harvests = 0, overrides = 0, reserve = null, refills = false, returned = false;
   const t0 = performance.now();
   let leftBank = false, remembered = false;
   while (!env.done()) {
@@ -103,6 +104,7 @@ async function episode(start, arm, epsilon = 0, alpha = 0) {
         bearing = vision[0]?.bearing ?? null;
         if (action === 'consume') action = 'harvest';
       }
+      overrides += Number(action !== visible.baseline);
       calls++;
       inferenceNs += Number(process.hrtime.bigint() - begin);
       return action;
@@ -130,7 +132,7 @@ async function episode(start, arm, epsilon = 0, alpha = 0) {
   candidate.finish(next.terminated);
   return {
     start, arm, ticks: next.tick, survived: !next.terminated, score, parameterUpdates: candidate.updates,
-    drink, meal, harvests, stepsToWater, remembered, returned, collisions, invalid, loops, moves, reserve, refills,
+    drink, meal, harvests, stepsToWater, remembered, returned, overrides, collisions, invalid, loops, moves, reserve, refills,
     health: next.physiology.health, wallMs: performance.now() - t0, inferenceUs: inferenceNs / calls / 1000,
   };
 }
