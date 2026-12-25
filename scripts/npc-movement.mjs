@@ -207,7 +207,7 @@ async function episode({ stage, seed, trial, arm, learning = false, gate = false
     stage, seed, trial, scenario, arm, score: 0, ticks: 0, accepted: 0, walkAttempts: 0, movingTicks: 0,
     ...(robust && stage === 2 ? { level } : {}), metres: 0, collisions: 0, turnAttempts: 0, validTurns: 0, energy: 0,
     drink: 0, meals: 0, harvests: 0, updates: 0, proposed: {}, rejections: {},
-    validationMs: 0, integrationMs: 0, inferenceMs: 0, stepsToGoal: null,
+    validationMs: 0, turnMotorMs: 0, integrationMs: 0, inferenceMs: 0, stepsToGoal: null,
   };
   const started = performance.now();
   function learn(future) {
@@ -283,6 +283,7 @@ async function episode({ stage, seed, trial, arm, learning = false, gate = false
     result.collisions += Number(outcome.blocked);
     if (outcome.proposal === 'left' || outcome.proposal === 'right') {
       result.turnAttempts++;
+      result.turnMotorMs += diagnostic.motorMs ?? 0;
       const expected = outcome.proposal === 'left' ? Math.PI / 4 : -Math.PI / 4;
       result.validTurns += Number(outcome.accepted && Math.abs(diagnostic.headingDelta - expected) < 1e-8);
     }

@@ -424,6 +424,8 @@ export function stepActor(ctx: StepContext, a: Survivor): number {
       Number(a.reserve.energy > 0) + Number(a.reserve.energy >= 0.1),
     ],
   });
+  const profile = experiment?.locomotion;
+  const motorStart = profile ? performance.now() : 0;
   if (experiment && proposal !== "harvest" && proposal !== "eat" && !choices.includes(proposal))
     throw new Error("Invalid survival experiment action");
   const out = resolve(ctx, a, proposal, seen);
@@ -440,7 +442,6 @@ export function stepActor(ctx: StepContext, a: Survivor): number {
   // The local chart's step is only a proposal: the world decides.
   const proposed = local.body.direction * survival1.step;
   let reason = out.refusal ?? null;
-  const profile = experiment?.locomotion;
   const start = profile ? performance.now() : 0;
   const accepted = validateMove(w, a, proposed, ctx, profile ? (why) => { reason = why; } : undefined);
   const validationMs = profile ? performance.now() - start : 0;
@@ -453,7 +454,7 @@ export function stepActor(ctx: StepContext, a: Survivor): number {
     blocked: !!proposed && !accepted, loop, physiology: local.physiology,
     ...(profile ? { diagnostic: {
       motor: out.action, reason, headingDelta: local.body.orientation,
-      movedMetres: Math.abs(accepted), proposedMetres: Math.abs(proposed), validationMs,
+      movedMetres: Math.abs(accepted), proposedMetres: Math.abs(proposed), validationMs, motorMs: start - motorStart,
     } } : {}),
     reserve: a.reserve && { ...a.reserve },
     drinking: {

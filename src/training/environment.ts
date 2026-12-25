@@ -33,7 +33,7 @@ export async function environment(checkpoint: string) {
   const scenarioBases = new Map<string, {
     snapshot: Snapshot;
     water: Map<string, ReturnType<typeof waterScenario>>;
-    movement: Map<string, ReturnType<typeof movementStart>>;
+    movement: Map<string, ReturnType<typeof movementStart> | Error>;
   }>();
   const cacheLimit = 4;
   const fixtures = new Map<string, ReturnType<typeof waterScenario>>();
@@ -142,11 +142,19 @@ export async function environment(checkpoint: string) {
         const key = movement + ':' + walkwayMetres + ':' + turnSteps + ':' + selected.id;
         const w = worldOf(128, seed, models[rule]);
         const owner = world.regions.find((r) => r.actors.includes(selected))!;
-        const placement = base.movement.get(key) ??
-          (movement === 'water-approach' || movement === 'plant-approach'
-            ? resourceStart(w, selected, owner, movement)
-            : movementStart(w, selected, movement, walkwayMetres, turnSteps));
-        base.movement.set(key, placement);
+        let placement = base.movement.get(key);
+        if (!placement) {
+          try {
+            placement = movement === 'water-approach' || movement === 'plant-approach'
+              ? resourceStart(w, selected, owner, movement)
+              : movementStart(w, selected, movement, walkwayMetres, turnSteps);
+          } catch (error) {
+            if (!(error instanceof Error) || !/matching .*fixture/.test(error.message)) throw error;
+            placement = error;
+          }
+          base.movement.set(key, placement);
+        }
+        if (placement instanceof Error) throw placement;
         selected.up = placement.up;
         selected.forward = placement.forward;
       }
