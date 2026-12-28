@@ -26,3 +26,5 @@ Gate evidence was R1 FAIL (0/9, target 90%), R2 FAIL (0/7, target 75%), O3 FAIL 
 Evaluation took 363.41 s wall time and 247.82 s CPU time, with 768.4 MiB peak RSS. The 64 reported policy rollouts covered 2048 ticks, about 5.64 reported ticks/s including fixture setup, retention and replay. Inference timings use matched R1 cases in the same process and include per-decision timing overhead. Sum of the student R1 fixture service times was 0.094 s. These timings are from a shared Cloud runner.
 
 [Per-fixture results](performance/h1r13/evaluation.json) · [Derived metrics](performance/h1r13/summary.json)
+
+The student proposed 178 walks, 84 left turns and 26 right turns across the 288 self-controlled R1 ticks. It never proposed STOP, although STOP represented 120 of the 192 training labels. This shows where the arrival-and-stop behavior broke in rollout. The available aggregate measurements do not establish whether each missed stop arose from failing to enter the goal neighborhood or from a decision made while inside it.
