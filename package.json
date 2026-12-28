@@ -54,7 +54,10 @@
     "validate:npc-movement": "node scripts/npc-movement.mjs validate",
     "train:npc-movement": "node scripts/npc-movement.mjs train",
     "eval:npc-movement": "node scripts/npc-movement.mjs eval",
-    "diagnose:npc-movement": "node scripts/npc-movement.mjs diagnose"
+    "diagnose:npc-movement": "node scripts/npc-movement.mjs diagnose",
+    "diagnose:npc-turning": "node scripts/npc-movement.mjs robust diagnose",
+    "train:npc-turning": "node scripts/npc-movement.mjs robust train",
+    "eval:npc-turning": "node scripts/npc-movement.mjs robust eval"
   },
   "dependencies": {
     "three": "^0.181.0"

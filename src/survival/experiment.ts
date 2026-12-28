@@ -37,6 +37,8 @@ export type ExperimentOutcome = Readonly<{
     proposedMetres: number;
     movedMetres: number;
     validationMs: number;
+    /** Time to resolve the command and compute its local motor state. */
+    motorMs?: number;
   }>;
   reserve?: Readonly<Reserve>;
   physiology: SurvivalObservation['physiology'];

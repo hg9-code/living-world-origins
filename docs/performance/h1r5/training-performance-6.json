@@ -1,0 +1,9 @@
+{
+  "episodes": 6,
+  "wallMs": 4767.988767000003,
+  "cpu": {
+    "user": 4541856,
+    "system": 0
+  },
+  "peakRssKiB": 421296
+}
