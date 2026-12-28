@@ -34,6 +34,7 @@ test('restore the sandbox episode together with its private memory and replay id
   const sensed = senseMarker(w, pose, marker);
   expect(sensed).toMatchObject({ bearing: 0, metres: 0.6 });
   expect(senseMarker(w, pose, marker, 0.4)).toBeNull();
+  expect(senseMarker(w, pose, w.travel(pose, -0.6).up)).toBeNull();
   let memory = goalMemory(actor);
   memory.observe(sensed, true);
   const advance = async (move: 'left' | 'right' | 'move') => {

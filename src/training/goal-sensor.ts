@@ -22,5 +22,5 @@ export function senseMarker(w: ModelWorld, pose: Pose, marker: V, range = 4) {
     const local = sameFace ? solids : A.flora?.solids(at, 2) ?? [];
     if (local.some(solid => w.distance(at, solid.up) < solid.radius)) return null;
   }
-  return { bearing: Math.round(bearing * 32) / 32, metres: Math.round(metres * 20) / 20 };
+  return { bearing: Math.round(bearing * 32) / 32 + 0, metres: Math.round(metres * 20) / 20 };
 }
