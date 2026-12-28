@@ -78,7 +78,11 @@
     "collect:npc-affordance": "node scripts/npc-sequential.mjs affordance collect",
     "fit:npc-affordance": "node scripts/npc-sequential.mjs affordance fit",
     "train:npc-affordance": "node scripts/npc-sequential.mjs affordance train",
-    "eval:npc-affordance": "node scripts/npc-sequential.mjs affordance eval"
+    "eval:npc-affordance": "node scripts/npc-sequential.mjs affordance eval",
+    "audit:npc-teacher": "node scripts/npc-sequential.mjs distillation audit",
+    "collect:npc-demonstrations": "node scripts/npc-sequential.mjs distillation collect",
+    "train:npc-student": "node scripts/npc-sequential.mjs distillation train",
+    "eval:npc-student": "node scripts/npc-sequential.mjs distillation eval"
   },
   "dependencies": {
     "three": "^0.181.0"

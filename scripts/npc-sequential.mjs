@@ -8,7 +8,10 @@ import { recoveryController } from './recovery-controller.mjs';
 
 import { affordanceStudy, featureWidth, predictiveArms } from './affordance-study.mjs';
 
-const predictionStudy = process.argv[2] === 'affordance';
+import { distillationStudy, studentCheckpoint } from './distillation-study.mjs';
+
+const distill = process.argv[2] === 'distillation';
+const predictionStudy = process.argv[2] === 'affordance' || distill;
 const actionStudy = process.argv[2] === 'action-recovery' || predictionStudy;
 const beliefStudy = process.argv[2] === 'belief' || actionStudy;
 const recoveryStudy = process.argv[2] === 'recovery' || beliefStudy;
@@ -16,9 +19,9 @@ const multistep = process.argv[2] === 'multistep' || recoveryStudy;
 const goalStudy = process.argv[2] === 'goal' || multistep;
 const recoveryArms = ['recovery-only', 'hierarchy-only', 'recovery-hierarchy'];
 const variants = ['state-only','reward-only','memory-only','combined'];
-const [mode, directory = predictionStudy ? 'runs/h1r12' : actionStudy ? 'runs/h1r11' : beliefStudy ? 'runs/h1r10' : recoveryStudy ? 'runs/h1r9' : multistep ? 'runs/h1r8' : goalStudy ? 'runs/h1r7' : 'runs/h1r6', episodeArg = goalStudy ? '48' : '32', intervalArg = '1', tickArg = '40', widthArg = '24', headWeightArg = '1,1,1,2,0.35,1'] =
+const [mode, directory = distill ? 'runs/h1r13' : predictionStudy ? 'runs/h1r12' : actionStudy ? 'runs/h1r11' : beliefStudy ? 'runs/h1r10' : recoveryStudy ? 'runs/h1r9' : multistep ? 'runs/h1r8' : goalStudy ? 'runs/h1r7' : 'runs/h1r6', episodeArg = goalStudy ? '48' : '32', intervalArg = '1', tickArg = '40', widthArg = '24', headWeightArg = '1,1,1,2,0.35,1'] =
   process.argv.slice(goalStudy ? 3 : 2);
-assert.ok((predictionStudy ? ['collect', 'fit', 'train', 'eval'] : actionStudy ? ['train', 'eval', 'diagnose'] : beliefStudy ? ['train', 'eval'] : recoveryStudy ? ['train', 'eval', 'replicate'] : ['train', 'eval', 'fixtures', 'replay']).includes(mode));
+assert.ok((distill ? ['audit', 'collect', 'train', 'eval'] : predictionStudy ? ['collect', 'fit', 'train', 'eval'] : actionStudy ? ['train', 'eval', 'diagnose'] : beliefStudy ? ['train', 'eval'] : recoveryStudy ? ['train', 'eval', 'replicate'] : ['train', 'eval', 'fixtures', 'replay']).includes(mode));
 const episodes = Number(episodeArg);
 const interval = Number(intervalArg);
 assert.ok(Number.isSafeInteger(interval) && interval > 0 && interval <= 10000);
@@ -64,6 +67,9 @@ const actionBaselines = ['h1r8', 'r10-local', 'r10-hmm'];
 const { models, worldOf, authority } = await vite.ssrLoadModule('/src/biosphere/authority.ts');
 const { characterShape } = await vite.ssrLoadModule('/src/biosphere/body.ts');
 const { navigationMemory } = await vite.ssrLoadModule('/src/training/navigation-memory.ts');
+const distillPolicy = distill ? await vite.ssrLoadModule('/src/npc/learning/distillation/policy.ts') : null;
+const distillDataset = distill ? await vite.ssrLoadModule('/src/npc/learning/distillation/dataset.ts') : null;
+const distillApi = distill ? { ...distillPolicy, ...distillDataset, actionNames: movementActions } : null;
 await vite.close();
 const q1 = readFileSync('public/models/q1.json', 'utf8');
 assert.equal(JSON.parse(q1).sha256, prior.data.base);
@@ -80,6 +86,13 @@ const beliefBase = actionStudy ? read('docs/performance/h1r10/hmm-ddqn-policy.js
 if (beliefBase) assert.equal(digest(beliefBase.data), beliefBase.sha256);
 const actionBase = predictionStudy ? read('docs/performance/h1r11/action-recovery-policy.json') : null;
 if (actionBase) assert.equal(digest(actionBase.data), actionBase.sha256);
+const affordanceBase = distill ? read('docs/performance/h1r12/affordance-policy.json') : null;
+if (affordanceBase) {
+  assert.equal(digest(affordanceBase.data), affordanceBase.sha256);
+  assert.equal(digest(affordanceBase.data.predictor.model), affordanceBase.data.evaluation.predictorSha256);
+}
+const student = distill && (mode === 'train' || mode === 'eval') && existsSync(join(directory, 'student.json')) ?
+  studentCheckpoint(join(directory, 'student.json'), read, distillApi, width) : null;
 const meta = { id: 'h1r6-sequential', algorithm: 'residual-tabular-1', observation: 'private-motion-1',
   action: 'planet-motor-1', reward: 'local-novelty-1', base: prior.sha256,
   trainSeeds: [73,11], evalSeeds: [5,19], ticks: 40, alpha: 0.26, gamma: 0.94, epsilon: 0.32,
@@ -118,8 +131,8 @@ if (existsSync(checkpointPath)) {
     if (predictionStudy && payload.data.predictor) affordanceApi.validateAffordance(payload.data.predictor.model);
   }
   state = payload.data;
-} else assert.ok(!['eval','replicate'].includes(mode), 'Train before evaluating');
-if (beliefStudy && !state.models) {
+} else assert.ok(distill || !['eval','replicate'].includes(mode), 'Train before evaluating');
+if (beliefStudy && !distill && !state.models) {
   const names = predictionStudy ? Object.keys(predictiveArms) : actionStudy ? actionArms : beliefApi.beliefArms;
   state.models = Object.fromEntries(names.map(arm => {
     const model = beliefApi.newArm(width, random(997), actionApi?.recoveryVariants[arm]?.neutralBiases,
@@ -132,7 +145,7 @@ const persist = () => save(policyFile, { data: state, sha256: digest(state) });
 
 const uninhabitable = new Map();
 
-async function trial(seed, kind, founder, arm, index = 0, stage = 'G6', training = arm === 'train', recording = mode === 'replay') {
+async function trial(seed, kind, founder, arm, index = 0, stage = 'G6', training = arm === 'train', recording = mode === 'replay', setup) {
   const t0 = performance.now();
   let actor;
   const open = goalStudy && ['G1','G2','G4','R1'].includes(stage);
@@ -180,7 +193,14 @@ async function trial(seed, kind, founder, arm, index = 0, stage = 'G6', training
   const terrain = authority(w);
   const bodyRadius = characterShape(actor).radius;
   const cognition = goalStudy ? goalMemory(actor) : null;
-  const featureMode = predictionStudy ? predictiveArms[arm] : undefined;
+  const r12Predictive = distill && arm === 'r12-predictive';
+  const featureMode = r12Predictive ? 'combined' : predictionStudy ? predictiveArms[arm] : undefined;
+  const teacherDecisions = [];
+  const teacherArm = distill && (arm === 'teacher' || arm.startsWith('teacher-no-'));
+  const studentArm = distill && arm === 'student';
+  const frozenPredictor = distill ? affordanceBase.data.predictor.model : state.predictor?.model;
+  const teacher = teacherArm ? distillApi.teacherPolicy(frozenPredictor, arm === 'teacher' ? 'full' : arm.slice(8)) : null;
+  const frozenStudent = studentArm ? distillApi.studentPolicy(student.best.model) : null;
   const collecting = predictionStudy && arm === 'collector';
   const heuristic = predictionStudy && arm === 'affordance-only';
   const h1r11 = predictionStudy && arm === 'r11-hmm';
@@ -188,9 +208,9 @@ async function trial(seed, kind, founder, arm, index = 0, stage = 'G6', training
     h1r11 ? actionApi.recoveryVariants['aligned-hmm'] : actionStudy ? actionApi.recoveryVariants[arm] : undefined;
   const historical = actionStudy && (arm === 'r10-local' || arm === 'r10-hmm') ?
     arm === 'r10-local' ? 'ddqn-local' : 'hmm-ddqn' : null;
-  const beliefArm = beliefStudy && (beliefApi.beliefArms.includes(arm) || strategy || historical || collecting || heuristic);
-  const learner = h1r11 ? actionBase.data.models['aligned-hmm'] : historical ? beliefBase.data.models[historical] :
-    collecting || heuristic ? beliefBase.data.models['hmm-ddqn'] : state.models?.[arm];
+  const beliefArm = beliefStudy && (beliefApi.beliefArms.includes(arm) || strategy || historical || collecting || heuristic || teacherArm || studentArm);
+  const learner = r12Predictive ? affordanceBase.data.models.predictive : h1r11 ? actionBase.data.models['aligned-hmm'] : historical ? beliefBase.data.models[historical] :
+    collecting || heuristic || teacherArm || studentArm ? beliefBase.data.models['hmm-ddqn'] : state.models?.[arm];
   const experimentalRecovery = recoveryStudy && recoveryArms.includes(arm);
   const beliefAgent = beliefArm ? beliefApi.beliefNavigator(historical ?? (strategy ? 'hmm-ddqn' : arm), learner, {
     train: training, seed, rng, episode: index,
@@ -198,8 +218,13 @@ async function trial(seed, kind, founder, arm, index = 0, stage = 'G6', training
     variant: strategy, diagnostics: actionStudy && !predictionStudy,
     collect: collecting, policyVersion: featureMode ? meta.id : undefined, freezeHMM: Boolean(featureMode),
     predictive: featureMode && featureMode !== 'none' ?
-      x => affordanceApi.predictiveFeatures(state.predictor.model, x, featureMode) : undefined,
-    score: heuristic ? (x, cue) => movementActions.map((_, action) => {
+      x => affordanceApi.predictiveFeatures(frozenPredictor, x, featureMode) : undefined,
+    score: teacher ? x => {
+      const input = distillApi.localInput(x);
+      const decision = teacher.predict(input);
+      if (mode === 'collect') teacherDecisions.push({ input, decision });
+      return decision.actionScores;
+    } : frozenStudent ? x => frozenStudent.predict(distillApi.localInput(x)).actionProbabilities : heuristic ? (x, cue) => movementActions.map((_, action) => {
       const [accept, blocked, , , energyCost, progress] = affordanceApi.predictOutcome(state.predictor.model, x, action);
       return 4 * progress + 0.3 * accept - 0.45 * blocked - energyCost +
         (action === 3 && cue.status === 'VISIBLE_GOAL' && cue.metres <= 0.15 ? 1 : 0) -
@@ -218,7 +243,7 @@ async function trial(seed, kind, founder, arm, index = 0, stage = 'G6', training
   const cueEnabled = goalStudy && (intervention || ['cue','full','h1r7'].includes(arm));
   const recall = goalStudy && (intervention || ['memory','full','h1r7'].includes(arm));
   let pose = goalStudy ? await env.pose() : null;
-  const marker = !goalStudy ? null : open ? w.travel(rotateHeading(pose, ['R1','G2'].includes(stage) ? (seed % 4 === 1 ? 1 : -1) : stage === 'G4' ? 1 : 0), ['R1','G2','G4'].includes(stage) ? 0.3 : 0.75).up :
+  const marker = !goalStudy ? null : open ? w.travel(rotateHeading(pose, setup?.turn ?? (['R1','G2'].includes(stage) ? (seed % 4 === 1 ? 1 : -1) : stage === 'G4' ? 1 : 0)), setup?.distance ?? (['R1','G2','G4'].includes(stage) ? 0.3 : 0.75)).up :
     ['G5','R3'].includes(stage) ? proof.approach.up : proof.goal.up;
   let cue, visits = 0, remembered = 0, visibleTicks = 0, unseen = 0, sensoryMs = 0, memoryMs = 0, encodingMs = 0;
   const keyVisits = {};
@@ -398,7 +423,7 @@ async function trial(seed, kind, founder, arm, index = 0, stage = 'G6', training
         goalDistances.push(goalDistance);
         motorAudit.push({ accepted: output.accepted, reason: output.diagnostic.reason, moved: output.diagnostic.movedMetres,
           headingDelta: output.diagnostic.headingDelta, energy: input.observation.physiology.energy - output.physiology.energy,
-          reward: output.reward, rewardParts });
+          reward: output.reward, rewardParts, ...(distill ? { blocked: output.blocked, done: output.truncated || output.terminated } : {}) });
         arrivedAfterReacquisition ||= recalledAfterLoss && goalDistance <= 0.18 && blocked <= 3;
       }
       if (second) encounteredTick ??= ticks;
@@ -442,6 +467,7 @@ async function trial(seed, kind, founder, arm, index = 0, stage = 'G6', training
       afterInitialLoss, recalledAfterLoss, ...(beliefStudy ? { arrivedAfterReacquisition } : {}), distanceAfterTurn, closestAfterTurn, finalDistance: w.distance(pose.up, marker),
       ...navigator?.metrics() } } : {}),
     ...(beliefAgent ? { belief: beliefAgent.metrics() } : {}),
+    ...(distill && teacherArm && mode === 'collect' ? { teacherDecisions } : {}),
     ...(actionStudy ? { goalDistances, motorAudit } : {}),
     loops: memory.loops(), fixtureMs, wallMs: performance.now() - loopStart, validationMs, integrationMs, inferenceMs };
 }
@@ -456,7 +482,10 @@ async function cohort(cases) {
   }
   return results;
 }
-if (predictionStudy) await affordanceStudy({ mode, directory, meta, episodes, interval, trial, retention,
+if (distill) await distillationStudy({ mode, directory, meta, budget: episodes, interval, trial, retention, save, read,
+  api: distillApi, predictor: affordanceBase.data.predictor.model, sourceDigest: affordanceBase.sha256, random, student });
+
+if (predictionStudy && !distill) await affordanceStudy({ mode, directory, meta, episodes, interval, trial, retention,
   state, persist, save, read, digest, random, api: affordanceApi });
 
 if (mode === 'fixtures') save('fixtures.json', await cohort(study(meta.trainSeeds, ['fixture'], 1)));
