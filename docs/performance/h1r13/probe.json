@@ -1,0 +1,20 @@
+{
+  "no-obstacles": {
+    "rows": 240,
+    "actionChanges": 94,
+    "forwardRiskRows": 107,
+    "forwardRiskChanges": 93
+  },
+  "no-goal": {
+    "rows": 240,
+    "actionChanges": 76,
+    "forwardRiskRows": 107,
+    "forwardRiskChanges": 29
+  },
+  "no-predictor": {
+    "rows": 240,
+    "actionChanges": 155,
+    "forwardRiskRows": 107,
+    "forwardRiskChanges": 107
+  }
+}

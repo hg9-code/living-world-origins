@@ -1,0 +1,255 @@
+{
+  "r1": {
+    "h1r8": {
+      "planned": 9,
+      "runnable": 9,
+      "wins": 0,
+      "confidence95": [
+        0,
+        0.2991450484195325
+      ],
+      "betterThanTeacher": 0,
+      "worseThanTeacher": 8,
+      "ticks": 288,
+      "moves": 209,
+      "blocked": 0,
+      "metres": 20.900000000000006,
+      "energyPerEpisode": 0.012488888888887514,
+      "inferenceUs": 215.66801388891892,
+      "fixtureMs": 175711.81786900002
+    },
+    "teacher": {
+      "planned": 9,
+      "runnable": 9,
+      "wins": 8,
+      "confidence95": [
+        0.5650002944233536,
+        0.9801091123614543
+      ],
+      "betterThanTeacher": 0,
+      "worseThanTeacher": 0,
+      "ticks": 288,
+      "moves": 76,
+      "blocked": 0,
+      "metres": 7.599999999999999,
+      "energyPerEpisode": 0.006577777777777054,
+      "inferenceUs": 173.1128715278424,
+      "fixtureMs": 38.454573999973945
+    },
+    "r12-predictive": {
+      "planned": 9,
+      "runnable": 9,
+      "wins": 0,
+      "confidence95": [
+        0,
+        0.2991450484195325
+      ],
+      "betterThanTeacher": 0,
+      "worseThanTeacher": 8,
+      "ticks": 288,
+      "moves": 128,
+      "blocked": 33,
+      "metres": 12.800000000000002,
+      "energyPerEpisode": 0.010355555555554416,
+      "inferenceUs": 98.05379860992818,
+      "fixtureMs": 64.24579100002302
+    },
+    "student": {
+      "planned": 9,
+      "runnable": 9,
+      "wins": 0,
+      "confidence95": [
+        0,
+        0.2991450484195325
+      ],
+      "betterThanTeacher": 0,
+      "worseThanTeacher": 8,
+      "ticks": 288,
+      "moves": 152,
+      "blocked": 26,
+      "metres": 15.200000000000005,
+      "energyPerEpisode": 0.011111111111109887,
+      "inferenceUs": 71.31929513919506,
+      "fixtureMs": 94.03298699998413
+    }
+  },
+  "r2": {
+    "h1r8": {
+      "planned": 8,
+      "runnable": 7,
+      "wins": 0,
+      "confidence95": [
+        0,
+        0.35433043506667483
+      ],
+      "betterThanTeacher": 0,
+      "worseThanTeacher": 1,
+      "ticks": 224,
+      "moves": 179,
+      "blocked": 2,
+      "metres": 17.900000000000006,
+      "energyPerEpisode": 0.013542857142855651,
+      "inferenceUs": 148.42285267851756,
+      "fixtureMs": 24.471439000044484
+    },
+    "teacher": {
+      "planned": 8,
+      "runnable": 7,
+      "wins": 1,
+      "confidence95": [
+        0.025679624344744578,
+        0.5131278292743089
+      ],
+      "betterThanTeacher": 0,
+      "worseThanTeacher": 0,
+      "ticks": 224,
+      "moves": 170,
+      "blocked": 0,
+      "metres": 17.000000000000007,
+      "energyPerEpisode": 0.012914285714284292,
+      "inferenceUs": 77.36203125023167,
+      "fixtureMs": 44.74908099992899
+    },
+    "r12-predictive": {
+      "planned": 8,
+      "runnable": 7,
+      "wins": 0,
+      "confidence95": [
+        0,
+        0.35433043506667483
+      ],
+      "betterThanTeacher": 0,
+      "worseThanTeacher": 1,
+      "ticks": 224,
+      "moves": 11,
+      "blocked": 93,
+      "metres": 1.1,
+      "energyPerEpisode": 0.009142857142856136,
+      "inferenceUs": 44.58774107193416,
+      "fixtureMs": 26.63497799995821
+    },
+    "student": {
+      "planned": 8,
+      "runnable": 7,
+      "wins": 0,
+      "confidence95": [
+        0,
+        0.35433043506667483
+      ],
+      "betterThanTeacher": 0,
+      "worseThanTeacher": 1,
+      "ticks": 224,
+      "moves": 123,
+      "blocked": 68,
+      "metres": 12.300000000000004,
+      "energyPerEpisode": 0.01411428571428416,
+      "inferenceUs": 47.93856696622762,
+      "fixtureMs": 17.224652999895625
+    }
+  },
+  "o3": {
+    "h1r8": {
+      "planned": 8,
+      "runnable": 7,
+      "wins": 1,
+      "confidence95": [
+        0.025679624344744578,
+        0.5131278292743089
+      ],
+      "betterThanTeacher": 1,
+      "worseThanTeacher": 1,
+      "ticks": 224,
+      "moves": 179,
+      "blocked": 2,
+      "metres": 17.900000000000006,
+      "energyPerEpisode": 0.013542857142855651,
+      "inferenceUs": 148.42285267851756,
+      "fixtureMs": 24.471439000044484
+    },
+    "teacher": {
+      "planned": 8,
+      "runnable": 7,
+      "wins": 1,
+      "confidence95": [
+        0.025679624344744578,
+        0.5131278292743089
+      ],
+      "betterThanTeacher": 0,
+      "worseThanTeacher": 0,
+      "ticks": 224,
+      "moves": 170,
+      "blocked": 0,
+      "metres": 17.000000000000007,
+      "energyPerEpisode": 0.012914285714284292,
+      "inferenceUs": 77.36203125023167,
+      "fixtureMs": 44.74908099992899
+    },
+    "r12-predictive": {
+      "planned": 8,
+      "runnable": 7,
+      "wins": 0,
+      "confidence95": [
+        0,
+        0.35433043506667483
+      ],
+      "betterThanTeacher": 0,
+      "worseThanTeacher": 1,
+      "ticks": 224,
+      "moves": 11,
+      "blocked": 93,
+      "metres": 1.1,
+      "energyPerEpisode": 0.009142857142856136,
+      "inferenceUs": 44.58774107193416,
+      "fixtureMs": 26.63497799995821
+    },
+    "student": {
+      "planned": 8,
+      "runnable": 7,
+      "wins": 0,
+      "confidence95": [
+        0,
+        0.35433043506667483
+      ],
+      "betterThanTeacher": 0,
+      "worseThanTeacher": 1,
+      "ticks": 224,
+      "moves": 123,
+      "blocked": 68,
+      "metres": 12.300000000000004,
+      "energyPerEpisode": 0.01411428571428416,
+      "inferenceUs": 47.93856696622762,
+      "fixtureMs": 17.224652999895625
+    }
+  },
+  "gates": [
+    {
+      "stage": "R1",
+      "runnable": 9,
+      "completed": 0,
+      "required": 0.9,
+      "successRate": 0,
+      "passed": false
+    },
+    {
+      "stage": "R2",
+      "runnable": 7,
+      "completed": 0,
+      "required": 0.75,
+      "successRate": 0,
+      "passed": false
+    },
+    {
+      "stage": "O3",
+      "runnable": 7,
+      "completed": 0,
+      "required": 0.75,
+      "successRate": 0,
+      "passed": false
+    }
+  ],
+  "imitation": {
+    "samples": 288,
+    "validationLoss": 0.5620259453044361,
+    "accuracy": 0.9201388888888888
+  }
+}
