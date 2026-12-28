@@ -13,7 +13,7 @@ const recoveryArms = ['recovery-only', 'hierarchy-only', 'recovery-hierarchy'];
 const variants = ['state-only','reward-only','memory-only','combined'];
 const [mode, directory = recoveryStudy ? 'runs/h1r9' : multistep ? 'runs/h1r8' : goalStudy ? 'runs/h1r7' : 'runs/h1r6', episodeArg = goalStudy ? '48' : '32', intervalArg = '1'] =
   process.argv.slice(goalStudy ? 3 : 2);
-assert.ok((recoveryStudy ? ['train', 'eval'] : ['train', 'eval', 'fixtures', 'replay']).includes(mode));
+assert.ok((recoveryStudy ? ['train', 'eval', 'replicate'] : ['train', 'eval', 'fixtures', 'replay']).includes(mode));
 const episodes = Number(episodeArg);
 const interval = Number(intervalArg);
 assert.ok(Number.isSafeInteger(interval) && interval > 0 && interval <= 10000);
@@ -80,7 +80,7 @@ if (existsSync(checkpointPath)) {
   assert.ok(Object.values(payload.data.table).every(row =>
     Array.isArray(row) && (row.length === movementActions.length || recoveryStudy && row.length === recoveryApi.navigationSkills.length) && row.every(Number.isFinite)));
   state = payload.data;
-} else assert.notEqual(mode, 'eval', 'Train before evaluating');
+} else assert.ok(!['eval','replicate'].includes(mode), 'Train before evaluating');
 const persist = () => save(policyFile, { data: state, sha256: digest(state) });
 
 const uninhabitable = new Map();
@@ -416,12 +416,15 @@ async function retention() {
   }
   return rows;
 }
-if (mode === 'eval') {
-  const turns = await retention();
+if (mode === 'eval' || mode === 'replicate') {
+  const replicate = mode === 'replicate';
+  const evaluationSeeds = replicate ? [53, 67] : meta.evalSeeds;
+  assert.ok(evaluationSeeds.every(seed => !meta.trainSeeds.includes(seed) && !meta.validationSeeds?.includes(seed)));
+  const turns = replicate ? [] : await retention();
   const before = digest(state.table);
-  const fixtures = await cohort(study(meta.trainSeeds, ['fixture'], 1));
+  const fixtures = replicate ? [] : await cohort(study(meta.trainSeeds, ['fixture'], 1));
   const trainingFixtures = recoveryStudy ? [] : await cohort(study(meta.trainSeeds, ['fixture']));
-  const heldoutFixtures = await cohort(study(meta.evalSeeds, ['fixture']));
+  const heldoutFixtures = await cohort(study(evaluationSeeds, ['fixture']));
   const results = [];
   for (const verified of heldoutFixtures) {
     const { seed, kind, founder, rejection, counts, habitat } = verified;
@@ -449,10 +452,15 @@ if (mode === 'eval') {
       deterministic = { seed: target.seed, kind: target.kind, ticks: repeated.ticks };
     }
   }
-  state.evaluation = { parameterSha256: before, turns, fixtures, trainingFixtures, heldoutFixtures, results, rate, ...(deterministic ? { deterministic } : {}),
-    gatePassed: turns.every(row => row.success) && fixtures.filter(row => row.proof).length >= 4 && rate >= 0.75, promoted: false };
-  persist();
-  save('evaluation.json', state.evaluation);
+  const report = { parameterSha256: before, turns, fixtures, trainingFixtures, heldoutFixtures, results, rate,
+    ...(deterministic ? { deterministic } : {}), ...(replicate ? { evaluationSeeds, supplemental: true } : {}),
+    gatePassed: !replicate && turns.every(row => row.success) && fixtures.filter(row => row.proof).length >= 4 && rate >= 0.75,
+    promoted: false };
+  if (!replicate) {
+    state.evaluation = report;
+    persist();
+  }
+  save(replicate ? 'replication.json' : 'evaluation.json', report);
 }
 
 if (mode === 'replay') {

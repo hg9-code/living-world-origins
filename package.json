@@ -68,7 +68,8 @@
     "train:npc-multistep": "node scripts/npc-sequential.mjs multistep train",
     "eval:npc-multistep": "node scripts/npc-sequential.mjs multistep eval",
     "train:npc-goal-recovery": "node scripts/npc-sequential.mjs recovery train",
-    "eval:npc-goal-recovery": "node scripts/npc-sequential.mjs recovery eval"
+    "eval:npc-goal-recovery": "node scripts/npc-sequential.mjs recovery eval",
+    "replicate:npc-goal-recovery": "node scripts/npc-sequential.mjs recovery replicate"
   },
   "dependencies": {
     "three": "^0.181.0"
