@@ -345,7 +345,8 @@ if (mode === 'replay') {
   assert.ok(goalStudy && existsSync(checkpointPath), 'Use a goal checkpoint');
   const before = digest(state.table);
   const records = [];
-  for (const item of study(meta.trainSeeds, ['full'], 1)) {
+  const replayCases = multistep ? [...study(meta.trainSeeds, ['combined'], 1), ...study(meta.evalSeeds, ['combined'])] : study(meta.trainSeeds, ['full'], 1);
+  for (const item of replayCases) {
     const record = await trial(item.seed, item.kind, item.founder, item.arm);
     if (!record.rejection) {
       const repeated = await trial(item.seed, item.kind, item.founder, item.arm);
