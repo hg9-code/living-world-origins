@@ -1,0 +1,3 @@
+# Local goal recovery
+
+H1R.8's archived combined-policy cohort supplies the initial diagnostic evidence. All six runnable historical held-out episodes reached the inherited second-encounter and subsequent-turn milestones. Five then failed the completion test despite having 24–31 visible-cue ticks each. In 240 motor decisions, the controller selected neither STOP nor REST. This supports testing a local terminal action and explicit goal-approach context separately from a learned temporal controller. These observations do not establish that cue loss caused every failure. H1R.9 additionally replays the frozen combined policy to locate cue transitions and departures after the closest approach.
