@@ -14,6 +14,8 @@ const profile = (start,cpu) => ({ wallMs: performance.now()-start, cpu: process.
 
 export async function daggerStudy({ mode, directory, meta, budget, epochs, trial, retention, save, read, api,
   predictor, sourceDigest, random, neural, compassApi, confusionApi, daggerData, affordanceApi }) {
+  const seeds = Object.values(groups).flat();
+  assert.equal(new Set(seeds).size, seeds.length, 'Overlapping DAgger seed groups');
   assert.ok(budget <= 8 && epochs <= 200, 'DAgger budget must be bounded');
   const load = file => {
     const artifact = read(file);
@@ -66,7 +68,7 @@ export async function daggerStudy({ mode, directory, meta, budget, epochs, trial
         action:neural.argmax(scores) });
       return scores;
     } };
-    const result = await trial(fixture.seed,kind,fixture.founder,arm,iteration,stage,false,false,setup ?? fixture);
+    const result = await trial(fixture.seed,kind,fixture.founder,arm,iteration,stage==='R1'?'R1':'G6',false,false,setup ?? fixture);
     if (controller && result.ticks) {
       assert.equal(rows.length,result.motorAudit.length);
       rows.forEach((row,i) => { row.outcome=result.motorAudit[i]; });
@@ -258,6 +260,11 @@ export async function daggerStudy({ mode, directory, meta, budget, epochs, trial
         if(proof.proof) episodes.push(await rollout(fixture,'balanced-dagger',policies.get('balanced-dagger'),0,stage,kind));
       }
       transfer[stage]={ episodes,...measure(episodes) };
+      const followedTeacher=[];
+      for(const episode of episodes)
+        followedTeacher.push(await rollout(episode.fixture,'compass-teacher',teacherScores,0,stage,episode.kind));
+      diagnostic['balanced-dagger'].teacherForced[stage]=matrices(followedTeacher,policies.get('balanced-dagger'))[stage];
+      diagnostic['balanced-dagger'].studentControlled[stage]=matrices(episodes)[stage];
       const { runnable,won }=transfer[stage];
       gates[stage]=runnable>0&&won/runnable>=0.75?'PASS':'FAIL';
       if(gates[stage]!=='PASS') break;
