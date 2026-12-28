@@ -35,6 +35,7 @@ assert.equal(prior.data.obstacleLevel, 2);
 
 const vite = await createServer({ configFile: false, logLevel: 'error', server: { middlewareMode: true, watch: null, ws: false } });
 const { environment } = await vite.ssrLoadModule('/src/training/environment.ts');
+const { HabitatError } = await vite.ssrLoadModule('/src/biosphere/habitat.ts');
 const { sequentialKinds, FixtureError, rotateHeading } = await vite.ssrLoadModule('/src/training/sequential-fixture.ts');
 const { decodeMovement, movementActions, movementTask } = await vite.ssrLoadModule('/src/training/movement.ts');
 const { turningTask } = await vite.ssrLoadModule('/src/training/turning.ts');
@@ -82,13 +83,21 @@ if (existsSync(checkpointPath)) {
 } else assert.notEqual(mode, 'eval', 'Train before evaluating');
 const persist = () => save(policyFile, { data: state, sha256: digest(state) });
 
+const uninhabitable = new Map();
+
 async function trial(seed, kind, founder, arm, index = 0, stage = 'G6', training = arm === 'train', recording = mode === 'replay') {
   const t0 = performance.now();
   let actor;
   const open = goalStudy && ['G1','G2','G4','R1'].includes(stage);
   try {
+    if (uninhabitable.has(seed)) throw uninhabitable.get(seed);
     actor = await env.reset({ seed, world: 'natural11', reserve: true, ticks: meta.ticks, founder, sequential: open ? undefined : kind, movement: open ? 'flat' : undefined, walkwayMetres: open ? 0.8 : 0, reuseInitial: true });
   } catch (error) {
+    if (error instanceof HabitatError) {
+      uninhabitable.set(seed, error);
+      return { seed, kind, founder, arm, ...(goalStudy ? { stage } : {}), success: false,
+        fixtureMs: performance.now() - t0, rejection: 'INVALID_WORLD_HABITAT', habitat: error.report };
+    }
     if (!(error instanceof FixtureError) && !/safe founder habitat/.test(error.message)) throw error;
     return { seed, kind, founder, arm, ...(goalStudy ? { stage } : {}), success: false, fixtureMs: performance.now() - t0,
       rejection: error.code ?? 'INVALID_TERRAIN', counts: error.counts ?? {} };
@@ -415,10 +424,10 @@ if (mode === 'eval') {
   const heldoutFixtures = await cohort(study(meta.evalSeeds, ['fixture']));
   const results = [];
   for (const verified of heldoutFixtures) {
-    const { seed, kind, founder, rejection, counts } = verified;
+    const { seed, kind, founder, rejection, counts, habitat } = verified;
     for (const arm of recoveryStudy ? ['h1r8', ...recoveryArms] : multistep ? ['h1r6','h1r7',...variants] : goalStudy ? ['h1r6','cue','memory','full'] : ['scripted', 'h1r4', 'h1r5', 'h1r6']) {
       results.push(verified.proof ? await trial(seed, kind, founder, arm) :
-        { seed, kind, founder, arm, ...(goalStudy ? { stage: 'G6' } : {}), success: false, rejection, counts });
+        { seed, kind, founder, arm, ...(goalStudy ? { stage: 'G6' } : {}), success: false, rejection, counts, ...(habitat ? { habitat } : {}) });
     }
   }
   if (goalStudy && !multistep) for (const seed of meta.evalSeeds) for (const stage of ['G1','G2','G3','G4','G5'])
