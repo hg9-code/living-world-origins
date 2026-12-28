@@ -451,3 +451,8 @@ Added hierarchical terrain mesh allocation and disposal, instanced local vegetat
 
 - Added an experimental heading-shared Q policy, exact H1R.4 turn replay, and a movement-only reward for turning tasks.
 - Added terrain-validated obstacle fixture probes, locked obstacle levels, signed turn/transport regression, and paired frozen evaluation.
+
+### Phase 12A.3-H1R.6 sequential obstacles
+
+- Added natural11 sequential obstacle witnesses and structured fixture rejection counts.
+- Added headless residual training and paired evaluation with episode-private odometry memory.

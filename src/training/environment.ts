@@ -1,3 +1,4 @@
+import { sequentialFixture, FixtureError, type SequentialKind } from './sequential-fixture';
 import { movementStart, resourceStart, type MovementScenario } from './movement-scenarios';
 import { waterScenario, type WaterScenario } from './water-scenarios';
 import { models, worldOf } from '../biosphere/authority';
@@ -22,6 +23,7 @@ export type Episode = {
   waterCase?: WaterScenario;
   reuseInitial?: boolean;
   movement?: MovementScenario;
+  sequential?: SequentialKind;
   diagnostics?: boolean;
   walkwayMetres?: number;
   turnSteps?: number;
@@ -32,6 +34,7 @@ export async function environment(checkpoint: string) {
   // Reuse a sealed, untouched scenario world across matched policy arms.
   const scenarioBases = new Map<string, {
     snapshot: Snapshot;
+    sequential: Map<string, ReturnType<typeof sequentialFixture> | FixtureError>;
     water: Map<string, ReturnType<typeof waterScenario>>;
     movement: Map<string, ReturnType<typeof movementStart> | Error>;
   }>();
@@ -41,6 +44,7 @@ export async function environment(checkpoint: string) {
     input: ExperimentInput | undefined,
     outcome: ExperimentOutcome | undefined;
   const movementStarts = new Map<string, ReturnType<typeof movementStart>>();
+  let proof: ReturnType<typeof sequentialFixture> | undefined;
   let locomotion = false;
   let integrationMs = 0;
   let fixture: ReturnType<typeof waterScenario> | undefined;
@@ -77,19 +81,20 @@ export async function environment(checkpoint: string) {
       world: rule = 'natural9',
       waterCase,
       reuseInitial = false,
-      movement,
+      movement, sequential,
       diagnostics = false,
       walkwayMetres = 0,
       turnSteps = 1,
     }: Episode) {
       if (!Number.isSafeInteger(count) || count < 1 || count > 20000)
         throw Error('Episode tick limit');
-      const cache = reuseInitial || waterCase !== undefined || movement !== undefined;
+      const cache = sequential !== undefined || reuseInitial || waterCase !== undefined || movement !== undefined;
       const cacheKey = rule + ':' + seed;
       let base = cache ? scenarioBases.get(cacheKey) : undefined;
       if (!base) {
         base = {
           snapshot: await sim.create(owner, seed, false, { model: models[rule], radius: 128 }),
+          sequential: new Map(),
           water: new Map(),
           movement: new Map(),
         };
@@ -137,7 +142,25 @@ export async function environment(checkpoint: string) {
         selected.forward = placement.forward;
         fixture = { ...placement, physiology: { ...selected.vitals }, reserve: selected.reserve };
       }
-      locomotion = diagnostics || movement !== undefined;
+      proof = undefined;
+      if (sequential) {
+        const key = sequential + ':' + selected.id;
+        let placement = base.sequential.get(key);
+        if (!placement) {
+          try {
+            placement = sequentialFixture(worldOf(128, seed, models[rule]), selected, sequential);
+          } catch (error) {
+            if (!(error instanceof FixtureError)) throw error;
+            placement = error;
+          }
+          base.sequential.set(key, placement);
+        }
+        if (placement instanceof FixtureError) throw placement;
+        proof = placement;
+        selected.up = proof.spawn.up;
+        selected.forward = proof.spawn.forward;
+      }
+      locomotion = diagnostics || movement !== undefined || sequential !== undefined;
       if (movement && movement !== 'shore') {
         const key = movement + ':' + walkwayMetres + ':' + turnSteps + ':' + selected.id;
         const w = worldOf(128, seed, models[rule]);
@@ -170,6 +193,14 @@ export async function environment(checkpoint: string) {
       return actor;
     },
     fixture: () => fixture,
+    sequentialProof: () => proof,
+    async pose() {
+      if (!snapshot) throw Error('Reset before pose');
+      const state = await snapshots.restore(snapshot);
+      const body = state.regions.flatMap(r => r.actors).find(a => a.id === actor);
+      if (!body) throw Error('Missing actor');
+      return { up: body.up, forward: body.forward };
+    },
     // Latest pre-action DTO. The selector also receives it synchronously at each tick.
     observe() {
       return input?.observation;
