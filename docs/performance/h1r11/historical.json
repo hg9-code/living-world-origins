@@ -66,6 +66,7 @@
       0,
       0
     ],
+    "meanAbsQShiftAfterBeliefSwap": 0,
     "beliefSwapsChangingGreedy": 0,
     "onlineNorm": 1.218450890865492,
     "targetNorm": 1.2178588915838338,
@@ -142,6 +143,7 @@
       0,
       0
     ],
+    "meanAbsQShiftAfterBeliefSwap": 0.001004504409714982,
     "beliefSwapsChangingGreedy": 0,
     "onlineNorm": 1.217786578963857,
     "targetNorm": 1.2166434610049173,

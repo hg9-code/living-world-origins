@@ -9,3 +9,5 @@ The HMM replay had ten terminal, 84 moving, 29 blocked, 164 visible and 192 reme
 Peak online absolute Q was 0.1575 and peak activation 0.399. Mean absolute one-step TD error was 0.0826. Online and target weight norms were 1.218 and 1.217, and the target was 17 updates old. These data point to a strong initialization preference reinforced by the sampled action and reward distribution. They do not demonstrate exploding outputs or an incorrectly implemented Double DQN target. Turning, belief change, cue reacquisition and successful movement are tracked separately.
 
 [Archived replay checks](performance/h1r11/historical.json) · [Frozen reruns](performance/h1r11/diagnosis.json)
+
+Swapping beliefs between saved observations while holding their other feature values fixed changed each action value by 0.00100 on average, with no greedy flips. The two frozen right-turn trajectories accrued only per-step and effort costs, approximately −0.201 and −0.216 over 40 steps. Online and target outputs remained finite throughout those probes.

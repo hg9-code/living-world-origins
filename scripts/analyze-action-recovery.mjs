@@ -34,6 +34,7 @@ const historical = Object.fromEntries(['ddqn-local', 'hmm-ddqn'].map(arm => {
     finalGreedy: counts(online.map(row => argmax(row.values))),
     beliefZeroGreedy: counts(neutral.map(argmax)),
     beliefSwappedGreedy: counts(randomizedBelief.map(argmax)),
+    meanAbsQShiftAfterBeliefSwap: mean(randomizedBelief.flatMap((values, i) => values.map((q, action) => Math.abs(q - online[i].values[action])))),
     beliefSwapsChangingGreedy: randomizedBelief.filter((values, i) => argmax(values) !== argmax(online[i].values)).length,
     onlineNorm: Math.hypot(...network.online), targetNorm: Math.hypot(...network.target),
     meanActive: mean(online.map(row => row.active)), peakActivation: Math.max(...online.map(row => row.peakActivation)),
