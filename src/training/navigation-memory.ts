@@ -2,6 +2,7 @@ import type { ExperimentInput, ExperimentOutcome } from '../survival/experiment'
 
 export function navigationMemory() {
   let yaw = 0, x = 0, y = 0, failed = false, previousTurn = 0, loops = 0;
+  let components: Record<string, number> = {};
   const seen = new Set(['0,0']);
   const failedDirections = new Set<string>();
   const direction = (delta: number) => ((yaw + delta) % 8 + 8) % 8;
@@ -32,9 +33,12 @@ export function navigationMemory() {
       const repeat = failed && outcome.blocked;
       failed = outcome.blocked;
       const effort = Math.max(0, input.observation.physiology.energy - outcome.physiology.energy);
-      return Number(fresh) * 0.35 - 0.02 - effort - Number(outcome.blocked) * 0.45 -
-        Number(repeat) * 0.25 - Number(reversal) * 0.14 - Number(steps > 0 && !fresh) * 0.05;
+      components = { novelty: Number(fresh) * 0.35, step: -0.02, effort: -effort,
+        blocked: -Number(outcome.blocked) * 0.45, repeat: -Number(repeat) * 0.25,
+        reversal: -Number(reversal) * 0.14, revisit: -Number(steps > 0 && !fresh) * 0.05 };
+      return Object.values(components).reduce((sum, value) => sum + value, 0);
     },
+    diagnostics: () => ({ yaw, x, y, failed, previousTurn, loops, seen: [...seen], failedDirections: [...failedDirections], components }),
     loops: () => loops,
   };
 }

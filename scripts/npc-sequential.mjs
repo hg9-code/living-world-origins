@@ -7,7 +7,7 @@ import { createServer } from 'vite';
 const goalStudy = process.argv[2] === 'goal';
 const [mode, directory = goalStudy ? 'runs/h1r7' : 'runs/h1r6', episodeArg = goalStudy ? '48' : '32', intervalArg = '1'] =
   process.argv.slice(goalStudy ? 3 : 2);
-assert.ok(['train', 'eval', 'fixtures'].includes(mode));
+assert.ok(['train', 'eval', 'fixtures', 'replay'].includes(mode));
 const episodes = Number(episodeArg);
 const interval = Number(intervalArg);
 assert.ok(Number.isSafeInteger(interval) && interval > 0 && interval <= 10000);
@@ -110,6 +110,9 @@ async function trial(seed, kind, founder, arm, index = 0, stage = 'G6', training
   const keyVisits = {};
   const proposed = [0,0,0,0,0];
   const trace = [];
+  const recording = mode === 'replay';
+  let initial, rewardParts, decision, observation;
+  if (recording) initial = { pose, hash: (await env.checkpoint()).hash, actor };
   let rewardedArrival = false;
   function update(future) {
     if (!training || !previous) return;
@@ -164,8 +167,13 @@ async function trial(seed, kind, founder, arm, index = 0, stage = 'G6', training
         const row = (training ? (state.table[key] ??= [0,0,0,0,0]) : (goalStudy && arm === 'h1r6' ? undefined : state.table[key])) ?? [0,0,0,0,0];
         update(Math.max(...row.map((v,i) => v + baseline[i])));
         const values = row.map((v,i) => v + baseline[i]);
-        action = training && rng() < meta.epsilon / (1 + index / 32)
-          ? Math.floor(rng() * movementActions.length) : values.indexOf(Math.max(...values));
+        const explored = training && rng() < meta.epsilon / (1 + index / 32);
+        action = explored ? Math.floor(rng() * movementActions.length) : values.indexOf(Math.max(...values));
+        if (recording) {
+          decision = { key, action: movementActions[action], value: values[action], values, explored, unseen: !state.table[key] };
+          observation = { locomotion: visible.locomotion, energy: visible.observation.physiology.energy, cue,
+            memory: cognition.snapshot(), routeMemory: memory.diagnostics() };
+        }
         transition = { row, action, base: baseline[action] };
         proposed[action]++;
       }
@@ -183,8 +191,10 @@ async function trial(seed, kind, founder, arm, index = 0, stage = 'G6', training
         motion.movedMetres > 0 && cue.metres > 0.14 && cue.metres <= 0.24 &&
         Math.abs(cue.bearing - motion.headingDelta) < 0.4;
       rewardedArrival ||= arrival;
-      return reward * (cue.status === 'UNKNOWN_GOAL' ? 1 : 0.25) +
-        goalReward(cue, motion.movedMetres, motion.headingDelta) + Number(arrival) * 0.35;
+      const scale = cue.status === 'UNKNOWN_GOAL' ? 1 : 0.25;
+      rewardParts = { ...Object.fromEntries(Object.entries(memory.diagnostics().components).map(([k,v]) => [k, v * scale])),
+        goal: goalReward(cue, motion.movedMetres, motion.headingDelta), arrival: Number(arrival) * 0.35 };
+      return reward * scale + rewardParts.goal + rewardParts.arrival;
     });
     ticks++;
     accepted += Number(output.accepted);
@@ -211,6 +221,10 @@ async function trial(seed, kind, founder, arm, index = 0, stage = 'G6', training
       success = true;
       stepsToGoal ??= ticks;
     }
+    if (recording) trace.push({ tick: ticks, observation, decision, accepted: output.accepted,
+      reason: output.diagnostic.reason ?? null, displacement: output.diagnostic.movedMetres, yaw: output.diagnostic.headingDelta,
+      energy: input.observation.physiology.energy - output.physiology.energy, reward: output.reward, rewardParts,
+      audit: { pose, distance: w.distance(pose.up, marker), second, adjusted, success, hash: (await env.checkpoint()).hash } });
     if (goalStudy && !training && arm === 'h1r6' && ticks <= 40) trace.push({
       tick: ticks, cue, selected: transition?.action, headingDelta: output.diagnostic.headingDelta,
       moved: output.diagnostic.movedMetres, blocked: output.blocked, reward: output.reward,
@@ -221,6 +235,7 @@ async function trial(seed, kind, founder, arm, index = 0, stage = 'G6', training
   }
   return { seed, kind, founder, arm, success, second, adjusted, stepsToGoal, ticks, accepted, metres, energy, blocked, updates, score,
     ...(goalStudy ? { stage, visibleTicks, remembered, unseen, visits, keyVisits, proposed, sensoryMs, memoryMs, encodingMs, trace, memory: cognition.snapshot() } : {}),
+    ...(recording ? { initial, audit: { goal: marker, first: proof.first, second: proof.second, encounter: proof.approach.up, obstacles: proof.obstacles, initialDistance: w.distance(initial.pose.up, marker) } } : {}),
     loops: memory.loops(), fixtureMs, wallMs: performance.now() - loopStart, validationMs, integrationMs, inferenceMs };
 }
 const study = (seeds, arms, offset = 0) => seeds.flatMap(seed => sequentialKinds.flatMap(kind =>
@@ -296,4 +311,23 @@ if (mode === 'eval') {
     gatePassed: turns.every(row => row.success) && fixtures.filter(row => row.proof).length >= 4 && rate >= 0.75, promoted: false };
   persist();
   save('evaluation.json', state.evaluation);
+}
+
+if (mode === 'replay') {
+  assert.ok(goalStudy && existsSync(checkpointPath), 'Use a goal checkpoint');
+  const before = digest(state.table);
+  const records = [];
+  for (const item of study(meta.trainSeeds, ['full'], 1)) {
+    const record = await trial(item.seed, item.kind, item.founder, item.arm);
+    if (!record.rejection) {
+      const repeated = await trial(item.seed, item.kind, item.founder, item.arm);
+      assert.deepEqual(repeated.trace, record.trace, 'Committed replay mismatch');
+      assert.deepEqual(repeated.initial, record.initial);
+    }
+    records.push(record);
+    console.log(item.seed, item.kind, record.rejection ?? 'replayed');
+  }
+  assert.equal(digest(state.table), before);
+  const data = { schema: 'o3-ticks-1', policy: state.meta, checkpointHash: digest(state), parameters: before, records };
+  save('replay.json', { data, sha256: digest(data) });
 }
