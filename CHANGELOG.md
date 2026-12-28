@@ -475,3 +475,7 @@ Added hierarchical terrain mesh allocation and disposal, instanced local vegetat
 ### Phase 12A.3-H1R.10
 
 - Added action-conditioned navigation belief and CPU-only Double DQN with bounded replay, checkpoint/resume and held-out ablations.
+
+### Phase 12A.3-H1R.11
+
+- Added deterministic action collapse diagnostics and controlled exploration, replay, initial-value and reward ablations.
