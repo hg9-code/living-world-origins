@@ -128,6 +128,8 @@ async function trial(seed, kind, founder, arm, index = 0, stage = 'G6', training
     const turn = amount => Array.from({ length: Math.abs(amount) }, () => amount < 0 ? 'right' : 'left');
     commands.push(...turn(proof.firstTurn), ...Array(proof.steps).fill('move'),
       ...turn(proof.secondTurn), ...Array(proof.finishSteps).fill('move'));
+    if (beliefStudy && commands.length > meta.ticks) return { seed, kind, founder, fixtureMs,
+      rejection: 'FIXTURE_EXCEEDS_HORIZON', requiredTicks: commands.length };
     assert.ok(commands.length <= meta.ticks);
     for (const command of commands) {
       const outcome = await env.step(() => command);
