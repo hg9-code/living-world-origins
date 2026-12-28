@@ -175,7 +175,7 @@ async function trial(seed, kind, founder, arm, index = 0, stage = 'G6', training
   const trace = [];
   let initial, rewardParts, decision, observation, localRecovery, localBelief;
   let encounteredTick, adjustedTick, reacquired = 0, postEncounterRecall = 0, afterInitialLoss = false;
-  let recalledAfterLoss = false, previousCue, stopCount = 0, stoppedAt = null, closestAfterTurn = null, distanceAfterTurn = null;
+  let arrivedAfterReacquisition = false, recalledAfterLoss = false, previousCue, stopCount = 0, stoppedAt = null, closestAfterTurn = null, distanceAfterTurn = null;
   if (recording) initial = { pose, hash: (await env.checkpoint()).hash, actor };
   let rewardedArrival = false, rewardedStop = false, idleCount = 0;
   function update(future) {
@@ -332,6 +332,7 @@ async function trial(seed, kind, founder, arm, index = 0, stage = 'G6', training
       w.distance(pose.up, marker) <= 0.18 && blocked <= 3) {
       success = true;
       stepsToGoal ??= ticks;
+      arrivedAfterReacquisition ||= recalledAfterLoss;
     }
     if (!goalStudy && second && adjusted && w.distance(pose.up, proof.goal.up) <= 0.19 && metres >= 0.65 && blocked <= 3) {
       success = true;
@@ -377,7 +378,7 @@ async function trial(seed, kind, founder, arm, index = 0, stage = 'G6', training
       firstPosition: obstaclePosition(initial.pose.up, proof.first), secondPosition: obstaclePosition(proof.approach.up, proof.second),
       initialDistance: w.distance(initial.pose.up, marker) } } : {}),
     ...(recoveryStudy ? { recovery: { encounteredTick, adjustedTick, reacquired, postEncounterRecall, stoppedAt,
-      afterInitialLoss, recalledAfterLoss, distanceAfterTurn, closestAfterTurn, finalDistance: w.distance(pose.up, marker),
+      afterInitialLoss, recalledAfterLoss, ...(beliefStudy ? { arrivedAfterReacquisition } : {}), distanceAfterTurn, closestAfterTurn, finalDistance: w.distance(pose.up, marker),
       ...navigator?.metrics() } } : {}),
     ...(beliefAgent ? { belief: beliefAgent.metrics() } : {}),
     loops: memory.loops(), fixtureMs, wallMs: performance.now() - loopStart, validationMs, integrationMs, inferenceMs };
@@ -418,7 +419,7 @@ if (beliefStudy && mode === 'train') {
       for (const validationSeed of meta.validationSeeds) {
         const result = await trial(validationSeed, 'O3-A', validationSeed % 6, 'hmm-ddqn', 0, stage, false);
         checks.push({ seed: validationSeed, rejection: result.rejection,
-          success: result.success && (stage !== 'R2' || result.recovery.recalledAfterLoss) });
+          success: result.success && (stage !== 'R2' || result.recovery.arrivedAfterReacquisition) });
       }
       state.curriculum.push({ stage, after: index + 1, checks, passed: checks.filter(row => row.success).length / checks.length >= 0.75 });
       console.log('gate', JSON.stringify(state.curriculum.at(-1)));
@@ -515,7 +516,7 @@ if (beliefStudy && mode === 'eval') {
       const { seed, kind, founder, rejection, habitat, counts } = fixture;
       const row = fixture.proof ? await trial(seed, kind, founder, arm, 0, stage, false) :
         { seed, kind, founder, arm, stage, rejection, habitat, counts, success: false };
-      results.push({ ...row, arrival: row.success, success: row.success && (stage !== 'R2' || row.recovery.recalledAfterLoss) });
+      results.push({ ...row, arrival: row.success, success: row.success && (stage !== 'R2' || row.recovery.arrivedAfterReacquisition) });
     }
     console.log(fixture.seed, fixture.kind, stage, results.slice(-6).map(row => Number(row.success)).join(''));
   }
