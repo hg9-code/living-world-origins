@@ -1,0 +1,9 @@
+{
+  "interval": 1,
+  "wallMs": 110551.775482,
+  "cpu": {
+    "user": 82334092,
+    "system": 2042354
+  },
+  "peakRssKiB": 539656
+}

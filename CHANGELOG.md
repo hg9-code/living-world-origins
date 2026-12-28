@@ -461,3 +461,13 @@ Added hierarchical terrain mesh allocation and disposal, instanced local vegetat
 
 - Added bounded local marker observation, egocentric recall and actor-bound headless episode recovery.
 - Added paired goal and memory ablations over the existing authoritative locomotion and O3 fixtures.
+
+### Phase 12A.3-H1R.8 multi-step navigation
+
+- Added deterministic O3 replay capture, analysis and a local canvas viewer.
+- Added independent compact-state, local detour-reward and short-history residual Q ablations.
+
+### Phase 12A.3-H1R.9
+
+- Added frozen H1R.8 post-obstacle replay analysis, headless local goal recovery, and bounded learned navigation skills.
+- Added matched goal-recovery and hierarchy ablations with the existing O3 threshold and separate stopping metrics.

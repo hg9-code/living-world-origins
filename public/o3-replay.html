@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O3 replay | Living World: Origins</title>
+<style>
+:root{color-scheme:dark;font:16px system-ui;background:#111b18;color:#eff7ef}body{max-width:960px;margin:32px auto;padding:0 16px}
+canvas{display:block;width:100%;height:auto;background:#182923;border:1px solid #446153;margin:12px 0}
+section{display:flex;gap:8px;flex-wrap:wrap;align-items:center}button,input,select{font:inherit}button{padding:5px 10px}pre{white-space:pre-wrap;overflow-wrap:anywhere}label{display:inline-flex;gap:8px}
+</style>
+<h1>O3 navigation replay</h1>
+<label>Replay file <input id="file" type="file" accept=".json,application/json"></label>
+<p id="status" role="status">Choose an O3 replay JSON file.</p>
+<main id="run" hidden>
+<section>
+<label>Case <select id="case"></select></label>
+<button id="play">Play</button><button id="pause">Pause</button><button id="step">Step</button>
+<button id="encounter">Next encounter</button><button id="failure">Next blocked action</button><button id="memory">Next recall</button>
+</section>
+<canvas id="map" width="880" height="475" aria-label="Projected local trajectory, goal and obstacle encounter points"></canvas>
+<label>Tick <input id="tick" type="range" min="0" value="0"></label>
+<pre id="detail"></pre>
+</main>
+<script type="module">
+const byId = id => document.getElementById(id);
+const canvas = byId('map'), ctx = canvas.getContext('2d'), slider = byId('tick'), choices = byId('case');
+let cases = [], current, index = 0, timer;
+const dot = (a,b) => a.reduce((n,x,i) => n + x*b[i],0);
+const cross = (a,b) => [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+function draw() {
+  slider.value = index;
+  const { up, forward } = current.initial.pose;
+  const side = cross(up,forward);
+  const project = point => [128*dot(point,forward),128*dot(point,side)];
+  const route = [up, ...current.trace.map(row => row.audit.pose.up)].map(project);
+  const markers = [[current.audit.goal, 'Goal', '#efc765'],
+    [current.audit.firstPosition ?? up, 'First obstacle', '#e8a08f'],
+    [current.audit.secondPosition ?? current.audit.encounter, 'Second obstacle', '#e8a08f']].map(([position,...label]) => [project(position),...label]);
+  const reach = Math.max(1, ...[...route,...markers.map(([p])=>p)].flat().map(Math.abs));
+  const scale = 185 / reach;
+  const point = ([x,y]) => [440 + x*scale, 235 - y*scale];
+  ctx.clearRect(0,0,880,475);
+  ctx.strokeStyle = '#83d3a4'; ctx.lineWidth = 3; ctx.beginPath();
+  route.slice(0,index+2).forEach((p,i) => i ? ctx.lineTo(...point(p)) : ctx.moveTo(...point(p)));
+  ctx.stroke();
+  ctx.font = '15px system-ui';
+  for (const [p,label,color] of markers) {
+    const [x,y] = point(p);
+    ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x,y,6,0,2*Math.PI); ctx.fill(); ctx.fillText(label,x+10,y+5);
+  }
+  const row = current.trace[index], [x,y] = point(route[index+1]);
+  const heading = row.audit.pose.forward;
+  ctx.strokeStyle = '#fff'; ctx.beginPath(); ctx.moveTo(x,y);
+  ctx.lineTo(x + 30*dot(heading,forward), y - 30*dot(heading,side)); ctx.stroke();
+  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x,y,4,0,2*Math.PI); ctx.fill();
+  const prior = current.trace.slice(0,index+1);
+  byId('detail').textContent = [
+    `Tick ${row.tick} / ${current.trace.length} · ${row.decision.action} · Q ${row.decision.value.toFixed(3)}`,
+    `${row.observation.cue.status} · confidence ${row.observation.cue.confidence ?? '—'}`,
+    `Movement ${row.displacement.toFixed(3)} m · yaw ${(row.yaw*180/Math.PI).toFixed(0)}° · ${row.reason ?? (row.accepted?'accepted':'blocked')}`,
+    `Blocked actions ${prior.filter(t=>!t.accepted).length} · revisit steps ${row.observation.routeMemory.loops}`,
+    ...Object.entries(row.rewardParts).map(([key,value]) => `${key} ${value.toFixed(4)}`),
+  ].join('\n');
+}
+function next() { if (index+1 < current.trace.length) { index++; draw(); } else clearInterval(timer); }
+function jump(predicate) {
+  clearInterval(timer);
+  const found = current.trace.findIndex((row,i) => i>index && predicate(row,i));
+  if (found >= 0) { index = found; draw(); byId('status').textContent = 'Replay loaded.'; }
+  else byId('status').textContent = 'No later matching event in this case.';
+}
+choices.onchange = () => { clearInterval(timer); current = cases[choices.selectedIndex]; index = 0; slider.max = current.trace.length-1; draw(); };
+slider.oninput = () => { clearInterval(timer); index = Number(slider.value); draw(); };
+byId('play').onclick = () => { clearInterval(timer); timer = setInterval(next,230); };
+byId('pause').onclick = () => clearInterval(timer);
+byId('step').onclick = () => { clearInterval(timer); next(); };
+byId('encounter').onclick = () => jump((row,i) => row.audit.second && !current.trace[i-1]?.audit.second);
+byId('failure').onclick = () => jump(row => !row.accepted);
+byId('memory').onclick = () => jump((row,i) => row.observation.cue.status==='REMEMBERED_GOAL' && current.trace[i-1]?.observation.cue.status!=='REMEMBERED_GOAL');
+byId('file').onchange = async event => {
+  clearInterval(timer);
+  try {
+    const file = event.target.files[0];
+    if (!file || file.size > 16000000) throw Error('Choose a replay of at most 16 MB.');
+    const {data,sha256} = JSON.parse(await file.text());
+    if (data.schema !== 'o3-ticks-1') throw Error('Unsupported replay schema.');
+    const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(data)));
+    if (Array.from(new Uint8Array(hash), n=>n.toString(16).padStart(2,'0')).join('') !== sha256) throw Error('Replay checksum mismatch.');
+    cases = data.records.filter(item => item.trace?.length);
+    if (!cases.length) throw Error('No playable cases.');
+    choices.replaceChildren(...cases.map(item => new Option(`${item.seed} · ${item.kind}`)));
+    byId('run').hidden = false;
+    choices.onchange();
+    byId('status').textContent = 'Replay loaded. Goal and obstacle overlays are host-side diagnostics.';
+  } catch (error) { byId('run').hidden = true; byId('status').textContent = error.message; }
+};
+</script>
+</html>
