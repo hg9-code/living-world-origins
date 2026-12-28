@@ -22,7 +22,7 @@ const multistep = process.argv[2] === 'multistep' || recoveryStudy;
 const goalStudy = process.argv[2] === 'goal' || multistep;
 const recoveryArms = ['recovery-only', 'hierarchy-only', 'recovery-hierarchy'];
 const variants = ['state-only','reward-only','memory-only','combined'];
-const [mode, directory = distill ? 'runs/h1r13' : predictionStudy ? 'runs/h1r12' : actionStudy ? 'runs/h1r11' : beliefStudy ? 'runs/h1r10' : recoveryStudy ? 'runs/h1r9' : multistep ? 'runs/h1r8' : goalStudy ? 'runs/h1r7' : 'runs/h1r6', episodeArg = goalStudy ? '48' : '32', intervalArg = '1', tickArg = '40', widthArg = '24', headWeightArg = '1,1,1,2,0.35,1'] =
+const [mode, directory = dagger ? 'runs/h1r14' : distill ? 'runs/h1r13' : predictionStudy ? 'runs/h1r12' : actionStudy ? 'runs/h1r11' : beliefStudy ? 'runs/h1r10' : recoveryStudy ? 'runs/h1r9' : multistep ? 'runs/h1r8' : goalStudy ? 'runs/h1r7' : 'runs/h1r6', episodeArg = dagger ? '2' : goalStudy ? '48' : '32', intervalArg = dagger ? '80' : '1', tickArg = dagger ? '32' : '40', widthArg = dagger ? '32' : '24', headWeightArg = '1,1,1,2,0.35,1'] =
   process.argv.slice(goalStudy ? 3 : 2);
 assert.ok((dagger ? ['run','verify','fit-affordance'] : distill ? ['audit', 'collect', 'train', 'eval'] : predictionStudy ? ['collect', 'fit', 'train', 'eval'] : actionStudy ? ['train', 'eval', 'diagnose'] : beliefStudy ? ['train', 'eval'] : recoveryStudy ? ['train', 'eval', 'replicate'] : ['train', 'eval', 'fixtures', 'replay']).includes(mode));
 const episodes = Number(episodeArg);
