@@ -471,3 +471,7 @@ Added hierarchical terrain mesh allocation and disposal, instanced local vegetat
 
 - Added frozen H1R.8 post-obstacle replay analysis, headless local goal recovery, and bounded learned navigation skills.
 - Added matched goal-recovery and hierarchy ablations with the existing O3 threshold and separate stopping metrics.
+
+### Phase 12A.3-H1R.10
+
+- Added action-conditioned navigation belief and CPU-only Double DQN with bounded replay, checkpoint/resume and held-out ablations.

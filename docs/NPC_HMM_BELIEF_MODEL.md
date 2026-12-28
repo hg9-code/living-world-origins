@@ -1,0 +1,5 @@
+# Action-conditioned navigation belief
+
+The four latent modes are tracking, occluded, obstructed and searching. A remembered mark supplies a private observation with confidence and age. Each motor action has its own transition matrix. Visible evidence takes precedence when cues overlap, weaker recalled evidence mixes the categorical emission with uninformative likelihood, and missing evidence permits a prediction-only update. An episode begins without a previous action. Normalization and positive smoothing keep finite posterior rows.
+
+Training uses an episode-frozen filter, accumulates expected transition and emission counts and fits with positive pseudo-counts at the boundary. This is filtered estimation without a backward smoothing pass. The existing 16-tick landmark memory complements the short-term posterior. The input carries four posterior probabilities, normalized entropy, cue confidence and freshness. The current Brier metric compares tracking mass to the sensor's visibility label. That sensor contributes to the filter, so the metric is not independent latent-state calibration.

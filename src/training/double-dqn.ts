@@ -1,0 +1,97 @@
+const actions = 5;
+export type Transition = { x: number[]; action: number; reward: number; next: number[]; done: boolean;
+  policy: string; seed: number; episode: number };
+type Replay = { entries: Transition[]; cursor: number; capacity: number };
+export type DQN = { input: number; width: number; online: number[]; target: number[];
+  velocity: number[]; steps: number; replay: Replay };
+
+export function createDQN(input: number, width: number, capacity: number, rng: () => number): DQN {
+  if (![input, width, capacity].every(n => Number.isSafeInteger(n) && n > 0) || width > 128 || capacity > 10000)
+    throw Error('Invalid DQN dimensions');
+  const count = (input + 1) * width + (width + 1) * actions;
+  const online = Array.from({ length: count }, () => (rng() - 0.5) * 0.15);
+  return { input, width, online, target: online.slice(), velocity: online.map(() => 0), steps: 0,
+    replay: { entries: [], cursor: 0, capacity } };
+}
+
+export function remember(replay: Replay, row: Transition) {
+  replay.entries[replay.cursor] = row;
+  replay.cursor = (replay.cursor + 1) % replay.capacity;
+}
+
+export function sampleReplay(replay: Replay, count: number, rng: () => number) {
+  return Array.from({ length: Math.min(count, replay.entries.length) },
+    () => replay.entries[Math.floor(rng() * replay.entries.length)]);
+}
+
+export function argmax(values: readonly number[]) {
+  return values.reduce((best, x, i) => x > values[best] ? i : best, 0);
+}
+
+function forward(dqn: DQN, weights: number[], x: readonly number[]) {
+  const { input, width } = dqn;
+  if (x.length !== input) throw Error('Invalid DQN observation width');
+  const hidden = Array.from({ length: width }, (_, i) => {
+    const start = i * (input + 1);
+    return Math.max(0, x.reduce((sum, n, j) => sum + n * weights[start + j], weights[start + input]));
+  });
+  const split = (input + 1) * width;
+  const q = Array.from({ length: actions }, (_, i) => {
+    const start = split + i * (width + 1);
+    return hidden.reduce((sum, n, j) => sum + n * weights[start + j], weights[start + width]);
+  });
+  return { q, hidden };
+}
+
+export function actionValues(dqn: DQN, x: readonly number[]) {
+  return forward(dqn, dqn.online, x).q;
+}
+
+export function doubleTarget(reward: number, done: boolean, gamma: number, online: number[], target: number[]) {
+  return reward + (done ? 0 : gamma * target[argmax(online)]);
+}
+
+export function trainBatch(dqn: DQN, batch: readonly Transition[], gamma = 0.94) {
+  if (!batch.length) throw Error('Empty DQN batch');
+  const gradient = dqn.online.map(() => 0);
+  let loss = 0;
+  for (const row of batch) {
+    const { q, hidden } = forward(dqn, dqn.online, row.x);
+    const target = doubleTarget(row.reward, row.done, gamma, actionValues(dqn, row.next),
+      forward(dqn, dqn.target, row.next).q);
+    const error = q[row.action] - target;
+    const clipped = Math.max(-1, Math.min(1, error));
+    loss += Math.abs(error) <= 1 ? error * error / 2 : Math.abs(error) - 0.5;
+    const out = (dqn.input + 1) * dqn.width + row.action * (dqn.width + 1);
+    gradient[out + dqn.width] += clipped;
+    hidden.forEach((h, i) => {
+      gradient[out + i] += clipped * h;
+      if (h <= 0) return;
+      const delta = clipped * dqn.online[out + i];
+      const start = i * (dqn.input + 1);
+      gradient[start + dqn.input] += delta;
+      row.x.forEach((x, j) => { gradient[start + j] += delta * x; });
+    });
+  }
+  const scale = 1 / Math.max(batch.length, Math.hypot(...gradient) / 2);
+  gradient.forEach((g, i) => {
+    dqn.velocity[i] = 0.8 * dqn.velocity[i] + g * scale;
+    dqn.online[i] -= 0.004 * dqn.velocity[i];
+  });
+  if (++dqn.steps % 64 === 0) dqn.target = dqn.online.slice();
+  return loss / batch.length;
+}
+
+export function validateDQN(dqn: DQN, input: number, width: number, capacity: number, allowedSeeds: readonly number[]) {
+  const expected = (input + 1) * width + (width + 1) * actions;
+  const vector = (row: number[], length: number) => Array.isArray(row) && row.length === length && row.every(Number.isFinite);
+  if (dqn.input !== input || dqn.width !== width || !Number.isSafeInteger(dqn.steps) || dqn.steps < 0 ||
+    ![dqn.online, dqn.target, dqn.velocity].every(row => vector(row, expected)) ||
+    dqn.replay.capacity !== capacity || !Number.isInteger(dqn.replay.cursor) ||
+    dqn.replay.cursor < 0 || dqn.replay.cursor >= capacity || dqn.replay.entries.length > capacity ||
+    (dqn.replay.entries.length < capacity && dqn.replay.cursor !== dqn.replay.entries.length) ||
+    !dqn.replay.entries.every(row => vector(row.x, input) && vector(row.next, input) &&
+      Number.isInteger(row.action) && row.action >= 0 && row.action < actions && Number.isFinite(row.reward) &&
+      typeof row.done === 'boolean' && row.policy === 'h1r10-v1' && Number.isSafeInteger(row.episode) &&
+      row.episode >= 0 && allowedSeeds.includes(row.seed))) throw Error('Invalid DDQN checkpoint');
+}

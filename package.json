@@ -69,7 +69,9 @@
     "eval:npc-multistep": "node scripts/npc-sequential.mjs multistep eval",
     "train:npc-goal-recovery": "node scripts/npc-sequential.mjs recovery train",
     "eval:npc-goal-recovery": "node scripts/npc-sequential.mjs recovery eval",
-    "replicate:npc-goal-recovery": "node scripts/npc-sequential.mjs recovery replicate"
+    "replicate:npc-goal-recovery": "node scripts/npc-sequential.mjs recovery replicate",
+    "train:npc-hmm-ddqn": "node scripts/npc-sequential.mjs belief train",
+    "eval:npc-hmm-ddqn": "node scripts/npc-sequential.mjs belief eval"
   },
   "dependencies": {
     "three": "^0.181.0"
