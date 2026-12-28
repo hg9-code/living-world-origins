@@ -1,0 +1,278 @@
+{
+  "aggregate": {
+    "samples": 240,
+    "counts": [
+      240,
+      240,
+      240,
+      240,
+      240,
+      147
+    ],
+    "inferenceMs": 1.5355459999982486,
+    "binary": [
+      {
+        "accuracy": 1,
+        "positives": 184,
+        "precision": 1,
+        "recall": 1,
+        "brier": 0.00001930135804719634,
+        "bins": [
+          {
+            "count": 56,
+            "predicted": 0.005083897198493151,
+            "observed": 0
+          },
+          {
+            "count": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "count": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "count": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "count": 184,
+            "predicted": 0.9992329228374632,
+            "observed": 1
+          }
+        ]
+      },
+      {
+        "accuracy": 1,
+        "positives": 56,
+        "precision": 1,
+        "recall": 1,
+        "brier": 0.000020102676425575076,
+        "bins": [
+          {
+            "count": 184,
+            "predicted": 0.00077959772252567,
+            "observed": 0
+          },
+          {
+            "count": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "count": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "count": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "count": 56,
+            "predicted": 0.9948593212961613,
+            "observed": 1
+          }
+        ]
+      }
+    ],
+    "mae": [
+      0.0029529957697810526,
+      0.02464783125016173,
+      0.0004246343623355813,
+      0.018002940648749015
+    ]
+  },
+  "perSeed": {
+    "53": {
+      "samples": 120,
+      "counts": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        50
+      ],
+      "inferenceMs": 0.8484169999965161,
+      "binary": [
+        {
+          "accuracy": 1,
+          "positives": 75,
+          "precision": 1,
+          "recall": 1,
+          "brier": 0.000023691631119619443,
+          "bins": [
+            {
+              "count": 45,
+              "predicted": 0.003646865181441905,
+              "observed": 0
+            },
+            {
+              "count": 0,
+              "predicted": null,
+              "observed": null
+            },
+            {
+              "count": 0,
+              "predicted": null,
+              "observed": null
+            },
+            {
+              "count": 0,
+              "predicted": null,
+              "observed": null
+            },
+            {
+              "count": 75,
+              "predicted": 0.9991268402887294,
+              "observed": 1
+            }
+          ]
+        },
+        {
+          "accuracy": 1,
+          "positives": 45,
+          "precision": 1,
+          "recall": 1,
+          "brier": 0.000024636940904709935,
+          "bins": [
+            {
+              "count": 75,
+              "predicted": 0.000885978502745825,
+              "observed": 0
+            },
+            {
+              "count": 0,
+              "predicted": null,
+              "observed": null
+            },
+            {
+              "count": 0,
+              "predicted": null,
+              "observed": null
+            },
+            {
+              "count": 0,
+              "predicted": null,
+              "observed": null
+            },
+            {
+              "count": 45,
+              "predicted": 0.996322145786759,
+              "observed": 1
+            }
+          ]
+        }
+      ],
+      "mae": [
+        0.0018421476045176546,
+        0.021567793828367623,
+        0.00035057320353925014,
+        0.02240644612547467
+      ]
+    },
+    "67": {
+      "samples": 120,
+      "counts": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        97
+      ],
+      "inferenceMs": 0.7160009999979593,
+      "binary": [
+        {
+          "accuracy": 1,
+          "positives": 109,
+          "precision": 1,
+          "recall": 1,
+          "brier": 0.000014911084974773254,
+          "bins": [
+            {
+              "count": 11,
+              "predicted": 0.010962664540975522,
+              "observed": 0
+            },
+            {
+              "count": 0,
+              "predicted": null,
+              "observed": null
+            },
+            {
+              "count": 0,
+              "predicted": null,
+              "observed": null
+            },
+            {
+              "count": 0,
+              "predicted": null,
+              "observed": null
+            },
+            {
+              "count": 109,
+              "predicted": 0.9993059154168671,
+              "observed": 1
+            }
+          ]
+        },
+        {
+          "accuracy": 1,
+          "positives": 11,
+          "precision": 1,
+          "recall": 1,
+          "brier": 0.00001556841194644021,
+          "bins": [
+            {
+              "count": 109,
+              "predicted": 0.0007063999379705187,
+              "observed": 0
+            },
+            {
+              "count": 0,
+              "predicted": null,
+              "observed": null
+            },
+            {
+              "count": 0,
+              "predicted": null,
+              "observed": null
+            },
+            {
+              "count": 0,
+              "predicted": null,
+              "observed": null
+            },
+            {
+              "count": 11,
+              "predicted": 0.9888750392891708,
+              "observed": 1
+            }
+          ]
+        }
+      ],
+      "mae": [
+        0.004063843935044453,
+        0.027727868671955844,
+        0.0004986955211319128,
+        0.01573309246486981
+      ]
+    }
+  },
+  "passes": true,
+  "modelSha256": "d10750e88c26c0bb99a355aaa501db3a4f77c32839bd8f32168aeb296e0f85c3",
+  "profile": {
+    "wallMs": 810.9572780000003,
+    "cpu": {
+      "user": 438165,
+      "system": 236648
+    },
+    "peakRssKiB": 275592
+  }
+}
