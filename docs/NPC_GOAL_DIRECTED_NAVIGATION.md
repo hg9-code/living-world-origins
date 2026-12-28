@@ -1,0 +1,9 @@
+# Local goal-directed navigation
+
+H1R.6 paired evaluation finished 0/6 runnable O3 tasks even though its two motors showed and turned on the second blocker twice and the candidate had no blocked steps. The former policy encoded contacts and private odometry. It had no perception of the destination, no goal identity to remember, and optimized local novelty. Two O3-B starts were independently unavailable. Verified host witness routes distinguish those fixture failures from policy failures on reachable layouts.
+
+H1R.7 places a non-solid experimental marker at reset. The headless sensor uses the actor's tangent heading, up to four metres of range, a forward field of view and ray samples against authoritative terrain and solid footprints. A shorter sight range is used in G4. This conservative footprint model can occlude more than a full visual mesh. The policy receives only quantized relative bearing and distance, status, confidence and age. The marker is an experiment object and has no live deployment or effect on collisions.
+
+The curriculum attempts G1 open terrain, G2 angled marker, G3 naturally occluded O3 layouts with goal-only scoring, G4 reduced range, G5 a destination on the first detour, and G6 the full sequential objective. Later curriculum tasks keep the earlier frozen locomotion primitives. G3 and G4 are opportunities for cue loss. Actual cue and recall ticks are recorded, since the encounter depends on the executed trajectory.
+
+The reward projects authoritative accepted motion onto the locally observed or remembered direction. It adds one arrival credit from a visible near cue and retains scaled local novelty, effort, blocked-step and reversal terms. The hidden distance and second-blocker identity are reserved for evaluation. The optimizer finishes on the common episode horizon or simulation termination.

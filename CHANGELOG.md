@@ -456,3 +456,8 @@ Added hierarchical terrain mesh allocation and disposal, instanced local vegetat
 
 - Added natural11 sequential obstacle witnesses and structured fixture rejection counts.
 - Added headless residual training and paired evaluation with episode-private odometry memory.
+
+### Phase 12A.3-H1R.7 goal perception and private memory
+
+- Added bounded local marker observation, egocentric recall and actor-bound headless episode recovery.
+- Added paired goal and memory ablations over the existing authoritative locomotion and O3 fixtures.

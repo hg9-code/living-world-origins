@@ -60,7 +60,9 @@
     "eval:npc-turning": "node scripts/npc-movement.mjs robust eval",
     "train:npc-obstacles": "node scripts/npc-sequential.mjs train",
     "eval:npc-obstacles": "node scripts/npc-sequential.mjs eval",
-    "check:npc-sequential": "node scripts/npc-sequential.mjs fixtures"
+    "check:npc-sequential": "node scripts/npc-sequential.mjs fixtures",
+    "train:npc-goal-memory": "node scripts/npc-sequential.mjs goal train",
+    "eval:npc-goal-memory": "node scripts/npc-sequential.mjs goal eval"
   },
   "dependencies": {
     "three": "^0.181.0"
