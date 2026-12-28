@@ -70,7 +70,7 @@ async function trial(seed, kind, founder, arm, index = 0, stage = 'G6', training
     actor = await env.reset({ seed, world: 'natural11', reserve: true, ticks: meta.ticks, founder, sequential: open ? undefined : kind, movement: open ? 'flat' : undefined, walkwayMetres: open ? 0.8 : 0, reuseInitial: true });
   } catch (error) {
     if (!(error instanceof FixtureError) && !/safe founder habitat/.test(error.message)) throw error;
-    return { seed, kind, founder, arm, success: false, fixtureMs: performance.now() - t0,
+    return { seed, kind, founder, arm, ...(goalStudy ? { stage } : {}), success: false, fixtureMs: performance.now() - t0,
       rejection: error.code ?? 'INVALID_TERRAIN', counts: error.counts ?? {} };
   }
   const proof = env.sequentialProof();
@@ -106,7 +106,7 @@ async function trial(seed, kind, founder, arm, index = 0, stage = 'G6', training
   let pose = goalStudy ? await env.pose() : null;
   const marker = !goalStudy ? null : open ? w.travel(rotateHeading(pose, stage === 'G2' ? (seed % 4 === 1 ? 1 : -1) : stage === 'G4' ? 1 : 0), stage === 'G2' || stage === 'G4' ? 0.3 : 0.75).up :
     stage === 'G5' ? proof.approach.up : proof.goal.up;
-  let cue, visits = 0, remembered = 0, visibleTicks = 0, unseen = 0, sensoryMs = 0, memoryMs = 0;
+  let cue, visits = 0, remembered = 0, visibleTicks = 0, unseen = 0, sensoryMs = 0, memoryMs = 0, encodingMs = 0;
   const keyVisits = {};
   const proposed = [0,0,0,0,0];
   const trace = [];
@@ -142,6 +142,7 @@ async function trial(seed, kind, founder, arm, index = 0, stage = 'G6', training
         action = values.indexOf(Math.max(...values));
       } else if (arm === 'h1r5') action = baseline.indexOf(Math.max(...baseline));
       else {
+        const encoderStart = performance.now();
         const motorKey = prefix.key(visible);
         const nativeKey = memory.key(visible, motorKey);
         const baseKey = goalStudy && !recall ? motorKey : nativeKey;
@@ -155,6 +156,7 @@ async function trial(seed, kind, founder, arm, index = 0, stage = 'G6', training
         const context = cognition?.context();
         const key = goalStudy ? [arm, baseKey, goalKey(cue), Number(recall && context.failed), Number(recall && context.revisited)].join('/') : baseKey;
         if (goalStudy) {
+          encodingMs += performance.now() - encoderStart;
           unseen += Number(!state.table[key]);
           keyVisits[key] = (keyVisits[key] ?? 0) + 1;
           visits++;
@@ -218,7 +220,7 @@ async function trial(seed, kind, founder, arm, index = 0, stage = 'G6', training
     if (output.truncated || output.terminated) update(0);
   }
   return { seed, kind, founder, arm, success, second, adjusted, stepsToGoal, ticks, accepted, metres, energy, blocked, updates, score,
-    ...(goalStudy ? { stage, visibleTicks, remembered, unseen, visits, keyVisits, proposed, sensoryMs, memoryMs, trace, memory: cognition.snapshot() } : {}),
+    ...(goalStudy ? { stage, visibleTicks, remembered, unseen, visits, keyVisits, proposed, sensoryMs, memoryMs, encodingMs, trace, memory: cognition.snapshot() } : {}),
     loops: memory.loops(), fixtureMs, wallMs: performance.now() - loopStart, validationMs, integrationMs, inferenceMs };
 }
 const study = (seeds, arms, offset = 0) => seeds.flatMap(seed => sequentialKinds.flatMap(kind =>
@@ -281,14 +283,14 @@ if (mode === 'eval') {
     const { seed, kind, founder, rejection, counts } = verified;
     for (const arm of goalStudy ? ['h1r6','cue','memory','full'] : ['scripted', 'h1r4', 'h1r5', 'h1r6']) {
       results.push(verified.proof ? await trial(seed, kind, founder, arm) :
-        { seed, kind, founder, arm, success: false, rejection, counts });
+        { seed, kind, founder, arm, ...(goalStudy ? { stage: 'G6' } : {}), success: false, rejection, counts });
     }
   }
   if (goalStudy) for (const seed of meta.evalSeeds) for (const stage of ['G1','G2','G3','G4','G5'])
     for (const arm of ['h1r6','cue','memory','full'])
       results.push(await trial(seed, 'O3-A', seed % 6, arm, 0, stage));
   assert.equal(digest(state.table), before);
-  const candidate = results.filter(row => row.arm === (goalStudy ? 'full' : 'h1r6') && (!goalStudy || !row.stage || row.stage === 'G6'));
+  const candidate = results.filter(row => row.arm === (goalStudy ? 'full' : 'h1r6') && (!goalStudy || row.stage === 'G6'));
   const rate = candidate.filter(row => row.success).length / candidate.length;
   state.evaluation = { parameterSha256: before, turns, fixtures, trainingFixtures, heldoutFixtures, results, rate,
     gatePassed: turns.every(row => row.success) && fixtures.filter(row => row.proof).length >= 4 && rate >= 0.75, promoted: false };
