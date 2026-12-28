@@ -29,6 +29,17 @@ export type Episode = {
   turnSteps?: number;
 };
 
+export type EpisodeCheckpoint = Readonly<{
+  version: 1;
+  snapshot: Snapshot;
+  actor: string;
+  ticks: number;
+  limit: number;
+  terminated: boolean;
+  locomotion: boolean;
+  openingReserve: ExperimentOutcome['reserve'];
+}>;
+
 export async function environment(checkpoint: string) {
   const snapshots = new RegionSnapshotManager();
   // Reuse a sealed, untouched scenario world across matched policy arms.
@@ -242,6 +253,25 @@ export async function environment(checkpoint: string) {
         terminated,
         truncated: !terminated && ticks >= limit,
       };
+    },
+    episodeCheckpoint(): EpisodeCheckpoint {
+      if (!snapshot) throw Error('Reset before checkpoint');
+      return { version: 1, snapshot, actor, ticks, limit, terminated, locomotion, openingReserve };
+    },
+    async resumeEpisode(saved: EpisodeCheckpoint, expectedActor: string) {
+      if (saved.version !== 1 || saved.actor !== expectedActor || !Number.isSafeInteger(saved.ticks) ||
+        !Number.isSafeInteger(saved.limit) || saved.ticks < 0 || saved.ticks > saved.limit ||
+        saved.limit < 1 || saved.limit > 20000)
+        throw Error('Incompatible training episode');
+      const state = await snapshots.restore(saved.snapshot);
+      if (!state.regions.some(region => region.actors.some(body => body.id === expectedActor)))
+        throw Error('Training episode actor missing');
+      ({ snapshot, actor, ticks, limit, terminated, locomotion, openingReserve } = saved);
+      input = undefined;
+      outcome = undefined;
+      fixture = undefined;
+      proof = undefined;
+      reward = 0;
     },
     async checkpoint() {
       if (!snapshot) throw Error('Reset before checkpoint');
