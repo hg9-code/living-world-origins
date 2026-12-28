@@ -203,11 +203,20 @@ if (mode === 'eval') {
   const turns = await retention();
   const before = digest(state.table);
   const fixtures = await cohort(study(meta.trainSeeds, ['fixture'], 1));
-  const results = await cohort(study(meta.evalSeeds, ['scripted','h1r4','h1r5','h1r6']));
+  const trainingFixtures = await cohort(study(meta.trainSeeds, ['fixture']));
+  const heldoutFixtures = await cohort(study(meta.evalSeeds, ['fixture']));
+  const results = [];
+  for (const verified of heldoutFixtures) {
+    const { seed, kind, founder, rejection, counts } = verified;
+    for (const arm of ['scripted', 'h1r4', 'h1r5', 'h1r6']) {
+      results.push(verified.proof ? await trial(seed, kind, founder, arm) :
+        { seed, kind, founder, arm, success: false, rejection, counts });
+    }
+  }
   assert.equal(digest(state.table), before);
   const candidate = results.filter(row => row.arm === 'h1r6');
   const rate = candidate.filter(row => row.success).length / candidate.length;
-  state.evaluation = { parameterSha256: before, turns, fixtures, results, rate,
+  state.evaluation = { parameterSha256: before, turns, fixtures, trainingFixtures, heldoutFixtures, results, rate,
     gatePassed: turns.every(row => row.success) && fixtures.filter(row => row.proof).length >= 4 && rate >= 0.75, promoted: false };
   persist();
   save('evaluation.json', state.evaluation);
