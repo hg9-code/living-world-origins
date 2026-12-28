@@ -1,0 +1,132 @@
+{
+  "summary": [
+    {
+      "arm": "h1r8",
+      "planned": 8,
+      "runnable": 8,
+      "success": 4,
+      "wilson95": [
+        0.21521606221387757,
+        0.7847839377861224
+      ],
+      "encounters": 6,
+      "adjusted": 6,
+      "reacquired": 5,
+      "approached": 5,
+      "stopped": 0,
+      "stoppedAfterTurn": 0,
+      "meanPostTurnProgress": 0.05559363554371364,
+      "loops": 34,
+      "blocked": 2,
+      "metres": 25.400000000000013,
+      "energy": 0.1343999999999852,
+      "ticks": 320,
+      "inferenceUs": 126.98858437561285,
+      "memoryUs": 12.375968750166066,
+      "validationUs": 133.51159374924464,
+      "integrationUs": 3.2323750012437813,
+      "skillUs": 0,
+      "failures": {
+        "PASS": 4,
+        "SECOND_ENCOUNTER_NOT_OBSERVED": 2,
+        "TIMEOUT_OUTSIDE_GOAL_RADIUS": 2
+      }
+    },
+    {
+      "arm": "recovery-only",
+      "planned": 8,
+      "runnable": 8,
+      "success": 1,
+      "wilson95": [
+        0.02241749145005667,
+        0.4708881822128535
+      ],
+      "encounters": 4,
+      "adjusted": 4,
+      "reacquired": 1,
+      "approached": 4,
+      "stopped": 1,
+      "stoppedAfterTurn": 0,
+      "meanPostTurnProgress": 0.2975430717521408,
+      "loops": 17,
+      "blocked": 0,
+      "metres": 16.100000000000005,
+      "energy": 0.09639999999998938,
+      "ticks": 320,
+      "inferenceUs": 146.07047187328135,
+      "memoryUs": 10.965990626118582,
+      "validationUs": 346.32702812386924,
+      "integrationUs": 3.938765626116947,
+      "skillUs": 0,
+      "failures": {
+        "PASS": 1,
+        "SECOND_ENCOUNTER_NOT_OBSERVED": 4,
+        "TIMEOUT_OUTSIDE_GOAL_RADIUS": 3
+      }
+    },
+    {
+      "arm": "hierarchy-only",
+      "planned": 8,
+      "runnable": 8,
+      "success": 0,
+      "wilson95": [
+        0,
+        0.32440756488388023
+      ],
+      "encounters": 0,
+      "adjusted": 0,
+      "reacquired": 0,
+      "approached": 0,
+      "stopped": 0,
+      "stoppedAfterTurn": 0,
+      "meanPostTurnProgress": null,
+      "loops": 4,
+      "blocked": 0,
+      "metres": 3.6999999999999997,
+      "energy": 0.021199999999997665,
+      "ticks": 320,
+      "inferenceUs": 356.55415312485275,
+      "memoryUs": 11.048996874524164,
+      "validationUs": 17.34599687570153,
+      "integrationUs": 7.722503125205549,
+      "skillUs": 31.554968750060652,
+      "failures": {
+        "SECOND_ENCOUNTER_NOT_OBSERVED": 8
+      }
+    },
+    {
+      "arm": "recovery-hierarchy",
+      "planned": 8,
+      "runnable": 8,
+      "success": 0,
+      "wilson95": [
+        0,
+        0.32440756488388023
+      ],
+      "encounters": 0,
+      "adjusted": 0,
+      "reacquired": 0,
+      "approached": 0,
+      "stopped": 0,
+      "stoppedAfterTurn": 0,
+      "meanPostTurnProgress": null,
+      "loops": 4,
+      "blocked": 0,
+      "metres": 3.8,
+      "energy": 0.02169999999999761,
+      "ticks": 320,
+      "inferenceUs": 173.56721249989278,
+      "memoryUs": 12.672000001020933,
+      "validationUs": 17.025496875066892,
+      "integrationUs": 17.657500000950677,
+      "skillUs": 42.68059062633256,
+      "failures": {
+        "SECOND_ENCOUNTER_NOT_OBSERVED": 8
+      }
+    }
+  ],
+  "turnSuccesses": 0,
+  "turnTrials": 0,
+  "rate": 0,
+  "gatePassed": false
+}
