@@ -202,7 +202,7 @@ async function trial(seed, kind, founder, arm, index = 0, stage = 'G6', training
         return terrain.blocked(ray.up, w.travel(ray, 0.1).up, bodyRadius)?.obstacle === proof.second;
       });
     }
-    if (goalStudy && (stage !== 'G6' || (second && adjusted)) &&
+    if (goalStudy && (stage !== 'G6' || (second && adjusted && metres >= 0.65)) &&
       w.distance(pose.up, marker) <= 0.18 && blocked <= 3) {
       success = true;
       stepsToGoal ??= ticks;
