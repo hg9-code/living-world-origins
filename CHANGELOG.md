@@ -487,3 +487,7 @@ Added hierarchical terrain mesh allocation and disposal, instanced local vegetat
 ### Phase 12A.3-H1R.13
 
 - Added a local affordance teacher audit, committed demonstrations, behaviour cloning and frozen navigation comparison.
+
+## Phase 12A.3-H1R.14 · Egocentric compass and DAgger
+
+- Add a local tangent compass, action confusion diagnostics, and headless dataset aggregation on authoritative natural11. [Study report](docs/PHASE_12A3_H1R14_REPORT.md)

@@ -1,6 +1,7 @@
 import type { LocalGoal } from './goal-memory';
 
 export const affordanceSchema = 'local-action-outcomes-1';
+export const compassAffordanceSchema = 'local-action-outcomes-compass-v1';
 export const localWidth = 26;
 export const actionCount = 5;
 export const headNames = ['accepted', 'blocked', 'displacement', 'heading', 'energy', 'progress'] as const;
@@ -9,30 +10,30 @@ export type TransitionLabel = Readonly<{
   x: number[]; next: number[]; action: number; reward: number; done: boolean;
   outcome: Outcome; seed: number; episode: number;
 }>;
-export type Affordance = { schema: typeof affordanceSchema; width: number; weights: number[]; velocity: number[]; steps: number };
+export type Affordance = { schema: typeof affordanceSchema | typeof compassAffordanceSchema; width: number; weights: number[]; velocity: number[]; steps: number };
 export type Prediction = [number, number, number, number, number, number];
-const input = localWidth + actionCount;
+const featureCount = (schema: Affordance['schema']) => schema === compassAffordanceSchema ? 37 : localWidth;
 const heads = headNames.length;
 const scales = [1, 1, 0.1, 1, 0.02, 0.1];
 const radians = (x: number) => Math.atan2(Math.sin(x), Math.cos(x));
 const sigmoid = (x: number) => 1 / (1 + Math.exp(-x));
-const size = (w: number) => (input + 1) * w + (w + 1) * heads;
+const size = (w: number, features: number) => (features + actionCount + 1) * w + (w + 1) * heads;
 
-export function newAffordance(width: number, rng: () => number): Affordance {
+export function newAffordance(width: number, rng: () => number, schema: Affordance['schema'] = affordanceSchema): Affordance {
   if (!Number.isSafeInteger(width) || width < 4 || width > 128) throw Error('Invalid affordance width');
-  const weights = Array.from({ length: size(width) }, () => (rng() - 0.5) * 0.4);
-  return { schema: affordanceSchema, width, weights, velocity: weights.map(() => 0), steps: 0 };
+  const weights = Array.from({ length: size(width, featureCount(schema)) }, () => (rng() - 0.5) * 0.4);
+  return { schema, width, weights, velocity: weights.map(() => 0), steps: 0 };
 }
 
 export function validateAffordance(model: Affordance) {
-  if (model.schema !== affordanceSchema || !Number.isInteger(model.width) || model.width < 4 || model.width > 128 ||
+  if ((model.schema !== affordanceSchema && model.schema !== compassAffordanceSchema) || !Number.isInteger(model.width) || model.width < 4 || model.width > 128 ||
       !Number.isSafeInteger(model.steps) || model.steps < 0 ||
-      ![model.weights, model.velocity].every(row => Array.isArray(row) && row.length === size(model.width) && row.every(Number.isFinite)))
+      ![model.weights, model.velocity].every(row => Array.isArray(row) && row.length === size(model.width, featureCount(model.schema)) && row.every(Number.isFinite)))
     throw Error('Invalid affordance checkpoint');
 }
 
-export function validateLabel(row: TransitionLabel, seeds: readonly number[]) {
-  if (![row.x, row.next].every(x => Array.isArray(x) && x.length === localWidth && x.every(Number.isFinite)) ||
+export function validateLabel(row: TransitionLabel, seeds: readonly number[], schema: Affordance['schema'] = affordanceSchema) {
+  if (![row.x, row.next].every(x => Array.isArray(x) && x.length === featureCount(schema) && x.every(Number.isFinite)) ||
       !Number.isInteger(row.action) || row.action < 0 || row.action >= actionCount ||
       !Number.isSafeInteger(row.episode) || row.episode < 0 || !seeds.includes(row.seed) ||
       typeof row.done !== 'boolean' || !Number.isFinite(row.reward) || !Array.isArray(row.outcome) ||
@@ -51,7 +52,8 @@ export function observedOutcome(cue: LocalGoal, motion: { accepted: boolean; blo
 }
 
 function forward(model: Affordance, x: readonly number[], action: number) {
-  if (x.length !== localWidth || !Number.isInteger(action) || action < 0 || action >= actionCount)
+  const input = featureCount(model.schema) + actionCount;
+  if (x.length !== featureCount(model.schema) || !Number.isInteger(action) || action < 0 || action >= actionCount)
     throw Error('Affordance input contract');
   const features = [...x, ...Array.from({ length: actionCount }, (_, i) => Number(i === action))];
   const w = model.width;
@@ -82,6 +84,7 @@ export function lossHead(i: number, logit: number, target: number): [number, num
 export function trainAffordance(model: Affordance, batch: readonly TransitionLabel[], headWeights: readonly number[]) {
   if (!batch.length || headWeights.length !== heads || !headWeights.every(weight => Number.isFinite(weight) && weight >= 0))
     throw Error('Invalid affordance training configuration');
+  const input = featureCount(model.schema) + actionCount;
   const gradient = model.weights.map(() => 0);
   const losses = Array<number>(heads).fill(0);
   const counts = Array<number>(heads).fill(0);

@@ -82,7 +82,10 @@
     "audit:npc-teacher": "node scripts/npc-sequential.mjs distillation audit",
     "collect:npc-demonstrations": "node scripts/npc-sequential.mjs distillation collect",
     "train:npc-student": "node scripts/npc-sequential.mjs distillation train",
-    "eval:npc-student": "node scripts/npc-sequential.mjs distillation eval"
+    "eval:npc-student": "node scripts/npc-sequential.mjs distillation eval",
+    "train:npc-dagger": "node scripts/npc-sequential.mjs dagger run",
+    "verify:npc-dagger": "node scripts/npc-sequential.mjs dagger verify",
+    "fit:npc-compass-affordance": "node scripts/npc-sequential.mjs dagger fit-affordance"
   },
   "dependencies": {
     "three": "^0.181.0"
