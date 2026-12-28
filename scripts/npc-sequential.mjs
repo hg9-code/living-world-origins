@@ -24,7 +24,7 @@ const recoveryArms = ['recovery-only', 'hierarchy-only', 'recovery-hierarchy'];
 const variants = ['state-only','reward-only','memory-only','combined'];
 const [mode, directory = distill ? 'runs/h1r13' : predictionStudy ? 'runs/h1r12' : actionStudy ? 'runs/h1r11' : beliefStudy ? 'runs/h1r10' : recoveryStudy ? 'runs/h1r9' : multistep ? 'runs/h1r8' : goalStudy ? 'runs/h1r7' : 'runs/h1r6', episodeArg = goalStudy ? '48' : '32', intervalArg = '1', tickArg = '40', widthArg = '24', headWeightArg = '1,1,1,2,0.35,1'] =
   process.argv.slice(goalStudy ? 3 : 2);
-assert.ok((dagger ? ['run'] : distill ? ['audit', 'collect', 'train', 'eval'] : predictionStudy ? ['collect', 'fit', 'train', 'eval'] : actionStudy ? ['train', 'eval', 'diagnose'] : beliefStudy ? ['train', 'eval'] : recoveryStudy ? ['train', 'eval', 'replicate'] : ['train', 'eval', 'fixtures', 'replay']).includes(mode));
+assert.ok((dagger ? ['run','verify','fit-affordance'] : distill ? ['audit', 'collect', 'train', 'eval'] : predictionStudy ? ['collect', 'fit', 'train', 'eval'] : actionStudy ? ['train', 'eval', 'diagnose'] : beliefStudy ? ['train', 'eval'] : recoveryStudy ? ['train', 'eval', 'replicate'] : ['train', 'eval', 'fixtures', 'replay']).includes(mode));
 const episodes = Number(episodeArg);
 const interval = Number(intervalArg);
 assert.ok(Number.isSafeInteger(interval) && interval > 0 && interval <= 10000);
@@ -501,9 +501,9 @@ async function cohort(cases) {
   }
   return results;
 }
-if (dagger) await daggerStudy({ directory, meta, budget: episodes, epochs: interval, trial, retention, save, read,
+if (dagger) await daggerStudy({ mode, directory, meta, budget: episodes, epochs: interval, trial, retention, save, read,
   api: distillApi, predictor: affordanceBase.data.predictor.model, sourceDigest: affordanceBase.sha256,
-  random, neural, compassApi, confusionApi, daggerData });
+  random, neural, compassApi, confusionApi, daggerData, affordanceApi });
 if (distill && !dagger) await distillationStudy({ mode, directory, meta, budget: episodes, interval, trial, retention, save, read,
   api: distillApi, predictor: affordanceBase.data.predictor.model, sourceDigest: affordanceBase.sha256, random, student });
 

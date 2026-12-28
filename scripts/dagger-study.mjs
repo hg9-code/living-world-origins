@@ -12,8 +12,8 @@ const starts = seeds => seeds.flatMap(seed => [0.3, 0.5, 0.7].map((distance,i) =
   ({ seed, founder: (seed+i)%6, turn: i === 1 || (i === 0 && seed%4 === 1) ? 1 : -1, distance })));
 const profile = (start,cpu) => ({ wallMs: performance.now()-start, cpu: process.cpuUsage(cpu), peakRssKiB: process.resourceUsage().maxRSS });
 
-export async function daggerStudy({ directory, meta, budget, epochs, trial, retention, save, read, api,
-  predictor, sourceDigest, random, neural, compassApi, confusionApi, daggerData }) {
+export async function daggerStudy({ mode, directory, meta, budget, epochs, trial, retention, save, read, api,
+  predictor, sourceDigest, random, neural, compassApi, confusionApi, daggerData, affordanceApi }) {
   assert.ok(budget <= 8 && epochs <= 200, 'DAgger budget must be bounded');
   const load = file => {
     const artifact = read(file);
@@ -37,6 +37,7 @@ export async function daggerStudy({ directory, meta, budget, epochs, trial, rete
     source: sourceDigest, teacherAudit: audit.sha256, previous: previous.sha256 };
   const checkpoint = join(directory,'dagger.json');
   const old = existsSync(checkpoint) ? load(checkpoint).data : null;
+  if (mode!=='run') assert.ok(old,'No DAgger checkpoint to verify');
   if (old) assert.deepEqual(old.config, config);
   const start = performance.now(), cpu = process.cpuUsage();
   const policies = new Map();
@@ -140,6 +141,51 @@ export async function daggerStudy({ directory, meta, budget, epochs, trial, rete
   if(old) {
     assert.equal(old.manifest.aggregatedSha256,hash([base,...iterations.map(i=>i.rollouts)]));
     neural.validateDQN(balanced.best.model,config.inputs,config.width,1,[]);
+  }
+  if(mode==='fit-affordance') {
+    const t=performance.now(), c=process.cpuUsage();
+    const schema=affordanceApi.compassAffordanceSchema;
+    const labels=episodes=>episodes.flatMap((episode,i)=>episode.rows.map((row,j)=>{
+      const o=row.outcome, p=row.x;
+      const cue=p[0]||p[1] ? { status:p[0]?'VISIBLE_GOAL':'REMEMBERED_GOAL',
+        bearing:Math.atan2(p[2],p[3]), metres:p[4]*4, confidence:p[5], age:16*(1-p[6]) } : { status:'UNKNOWN_GOAL' };
+      return { x:p, next:episode.rows[j+1]?.x ?? p, action:row.action, reward:o.reward,
+        done:o.done, seed:episode.fixture.seed, episode:i,
+        outcome:affordanceApi.observedOutcome(cue,{...o,heading:o.headingDelta}) };
+    }));
+    const fit=labels([...base,...iterations.flatMap(entry=>entry.rollouts)]), test=labels(validation);
+    for(const row of fit) affordanceApi.validateLabel(row,groups.train,schema);
+    for(const row of test) affordanceApi.validateLabel(row,groups.validation,schema);
+    const model=affordanceApi.newAffordance(config.width,random(config.seed),schema);
+    const before=hash(model);
+    for(let epoch=0;epoch<epochs;epoch++) for(let i=0;i<fit.length;i+=config.batch)
+      affordanceApi.trainAffordance(model,fit.slice(i,i+config.batch),[1,1,1,1,1,1]);
+    affordanceApi.validateAffordance(model);
+    assert.notEqual(hash(model),before);
+    const metrics={};
+    for(const [index,name] of affordanceApi.headNames.entries()) {
+      const errors=test.filter(row=>row.outcome[index]!==null).map(row=>{
+        const prediction=affordanceApi.predictOutcome(model,row.x,row.action)[index];
+        const error=prediction-row.outcome[index];
+        return index===3?Math.abs(Math.atan2(Math.sin(error),Math.cos(error))):Math.abs(error);
+      });
+      metrics[name]={ samples:errors.length, mae:errors.length?errors.reduce((a,b)=>a+b,0)/errors.length:null };
+    }
+    put('compass-affordance.json',{ model, metrics, trainingSamples:fit.length,
+      corpus:old.manifest.aggregatedSha256, compass:compassApi.compassSchema, profile:profile(t,c) });
+    console.log('Compass affordance',fit.length,JSON.stringify(metrics));
+    return;
+  }
+  if(mode==='verify') {
+    assert.deepEqual(train(trainRows,valRows,true),balanced);
+    const rows=trainRows.slice();
+    for(const entry of iterations) {
+      rows.push(...flatten(entry.rollouts));
+      assert.deepEqual(train(rows,valRows,false),entry.unbalanced);
+      assert.deepEqual(train(rows,valRows,true),entry.balanced);
+    }
+    console.log('Exact deterministic refit',iterations.length,rows.length,load(checkpoint).sha256);
+    return;
   }
   assert.ok(iterations.length<=budget,'Resume budget below saved iteration');
   function saveIteration() {

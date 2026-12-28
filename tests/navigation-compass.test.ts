@@ -58,3 +58,31 @@ it('counts actual labels and reports undefined metrics without fabricating suppo
   expect(result.turnRecall).toBeNull();
   expect(confusion([]).accuracy).toBeNull();
 });
+
+it('validates that an expert label and different executed action can share a committed outcome', async () => {
+  const { validateDaggerEpisodes } = await import('../src/npc/learning/distillation/dagger-data');
+  const compass = navigationCompass(initial).sample(initial,initial.up,unknown);
+  const row = { tick:1, x:[...Array<number>(26).fill(0),...compassFeatures(compass)], compass, label:3, action:0,
+    outcome:{accepted:true,blocked:false,done:true,moved:0.1,energy:0.002,headingDelta:0,reward:0} };
+  const episode = { fixture:{ seed:73, founder:1, turn:1, distance:0.3 }, stage:'R1', ticks:1, rows:[row] };
+  expect(()=>validateDaggerEpisodes([episode],[73],32)).not.toThrow();
+  expect(()=>validateDaggerEpisodes([episode],[83],32)).toThrow('grouping');
+  expect(()=>validateDaggerEpisodes([episode,episode],[73],32)).toThrow('grouping');
+  expect(()=>validateDaggerEpisodes([{...episode, rows:[{...row,tick:2}]}],[73],32)).toThrow('outcome');
+});
+
+it('trains the versioned 37-feature affordance model without changing legacy model width', async () => {
+  const a = await import('../src/training/affordance-model');
+  const model = a.newAffordance(8,()=>0.6,a.compassAffordanceSchema);
+  const legacy = a.newAffordance(8,()=>0.6);
+  const x = Array<number>(37).fill(0);
+  const before = a.predictOutcome(model,x,0);
+  const row = { x, next:x, action:0, reward:0, done:true, seed:73, episode:0,
+    outcome:a.observedOutcome(unknown,{ accepted:true, blocked:false, moved:0.1, heading:0, energy:0.001 }) };
+  a.validateLabel(row,[73],a.compassAffordanceSchema);
+  a.trainAffordance(model,[row],[1,1,1,1,1,1]);
+  a.validateAffordance(model);
+  expect(a.predictOutcome(model,x,0)).not.toEqual(before);
+  expect(()=>a.predictOutcome(legacy,x,0)).toThrow();
+  expect(a.predictOutcome(legacy,x.slice(0,26),0)).toHaveLength(6);
+});
