@@ -1,6 +1,6 @@
 const actions = 5;
 export type Transition = { x: number[]; action: number; reward: number; next: number[]; done: boolean;
-  policy: string; seed: number; episode: number };
+  policy: string; seed: number; episode: number; feedback?: { moved: number; blocked: boolean; visible: boolean; remembered: boolean; entropy: number } };
 type Replay = { entries: Transition[]; cursor: number; capacity: number };
 export type DQN = { input: number; width: number; online: number[]; target: number[];
   velocity: number[]; steps: number; replay: Replay };
@@ -47,21 +47,33 @@ export function actionValues(dqn: DQN, x: readonly number[]) {
   return forward(dqn, dqn.online, x).q;
 }
 
+export function networkDiagnostics(dqn: DQN, x: readonly number[]) {
+  const online = forward(dqn, dqn.online, x);
+  return { values: online.q, target: forward(dqn, dqn.target, x).q,
+    active: online.hidden.filter(value => value > 0).length, peakActivation: Math.max(...online.hidden) };
+}
+
+export type BatchDiagnostics = { meanAbsTD: number; gradientNorm: number; clip: number; synchronized: boolean };
+
 export function doubleTarget(reward: number, done: boolean, gamma: number, online: number[], target: number[]) {
   return reward + (done ? 0 : gamma * target[argmax(online)]);
 }
 
-export function trainBatch(dqn: DQN, batch: readonly Transition[], gamma = 0.94) {
+export function trainBatch(dqn: DQN, batch: readonly Transition[], gamma = 0.94, options?: {
+  weights?: readonly number[]; targetInterval?: number; record?: (diagnostics: BatchDiagnostics) => void;
+}) {
   if (!batch.length) throw Error('Empty DQN batch');
   const gradient = dqn.online.map(() => 0);
-  let loss = 0;
-  for (const row of batch) {
+  let loss = 0, absTD = 0;
+  for (const [index, row] of batch.entries()) {
     const { q, hidden } = forward(dqn, dqn.online, row.x);
     const target = doubleTarget(row.reward, row.done, gamma, actionValues(dqn, row.next),
       forward(dqn, dqn.target, row.next).q);
     const error = q[row.action] - target;
-    const clipped = Math.max(-1, Math.min(1, error));
-    loss += Math.abs(error) <= 1 ? error * error / 2 : Math.abs(error) - 0.5;
+    const weight = options?.weights?.[index] ?? 1;
+    const clipped = Math.max(-1, Math.min(1, error)) * weight;
+    absTD += Math.abs(error);
+    loss += weight * (Math.abs(error) <= 1 ? error * error / 2 : Math.abs(error) - 0.5);
     const out = (dqn.input + 1) * dqn.width + row.action * (dqn.width + 1);
     gradient[out + dqn.width] += clipped;
     hidden.forEach((h, i) => {
@@ -73,16 +85,21 @@ export function trainBatch(dqn: DQN, batch: readonly Transition[], gamma = 0.94)
       row.x.forEach((x, j) => { gradient[start + j] += delta * x; });
     });
   }
-  const scale = 1 / Math.max(batch.length, Math.hypot(...gradient) / 2);
+  const magnitude = Math.hypot(...gradient);
+  const gradientNorm = magnitude / batch.length;
+  if (!Number.isFinite(gradientNorm) || !Number.isFinite(loss)) throw Error('Non-finite DDQN update');
+  const scale = 1 / Math.max(batch.length, magnitude / 2);
   gradient.forEach((g, i) => {
     dqn.velocity[i] = 0.8 * dqn.velocity[i] + g * scale;
     dqn.online[i] -= 0.004 * dqn.velocity[i];
   });
-  if (++dqn.steps % 64 === 0) dqn.target = dqn.online.slice();
+  const synchronized = ++dqn.steps % (options?.targetInterval ?? 64) === 0;
+  if (synchronized) dqn.target = dqn.online.slice();
+  options?.record?.({ meanAbsTD: absTD / batch.length, gradientNorm, clip: scale * batch.length, synchronized });
   return loss / batch.length;
 }
 
-export function validateDQN(dqn: DQN, input: number, width: number, capacity: number, allowedSeeds: readonly number[]) {
+export function validateDQN(dqn: DQN, input: number, width: number, capacity: number, allowedSeeds: readonly number[], policy = 'h1r10-v1') {
   const expected = (input + 1) * width + (width + 1) * actions;
   const vector = (row: number[], length: number) => Array.isArray(row) && row.length === length && row.every(Number.isFinite);
   if (dqn.input !== input || dqn.width !== width || !Number.isSafeInteger(dqn.steps) || dqn.steps < 0 ||
@@ -92,6 +109,6 @@ export function validateDQN(dqn: DQN, input: number, width: number, capacity: nu
     (dqn.replay.entries.length < capacity && dqn.replay.cursor !== dqn.replay.entries.length) ||
     !dqn.replay.entries.every(row => vector(row.x, input) && vector(row.next, input) &&
       Number.isInteger(row.action) && row.action >= 0 && row.action < actions && Number.isFinite(row.reward) &&
-      typeof row.done === 'boolean' && row.policy === 'h1r10-v1' && Number.isSafeInteger(row.episode) &&
+      typeof row.done === 'boolean' && row.policy === policy && Number.isSafeInteger(row.episode) &&
       row.episode >= 0 && allowedSeeds.includes(row.seed))) throw Error('Invalid DDQN checkpoint');
 }

@@ -1,6 +1,7 @@
+import { actionEntropy, alignmentReward, balancedReplay, normalizeRecoveryReward, type RecoveryVariant } from './action-recovery';
 import type { LocalGoal } from './goal-memory';
 import { beliefEntropy, estimateHMM, filterBelief, newHMM, uniformBelief, validateHMM } from './navigation-hmm';
-import { actionValues, argmax, createDQN, remember, sampleReplay, trainBatch, validateDQN } from './double-dqn';
+import { actionValues, argmax, createDQN, networkDiagnostics, remember, sampleReplay, trainBatch, validateDQN, type BatchDiagnostics, type Transition } from './double-dqn';
 
 const inputSize = 26;
 const capacity = 384;
@@ -11,14 +12,20 @@ type Observation = { cue: LocalGoal; blocked: readonly boolean[]; energy: number
 type Outcome = { blocked: boolean; movedMetres: number; headingDelta: number };
 type ArmModel = ReturnType<typeof newArm>;
 
-export function newArm(width: number, rng: () => number) {
-  return { network: createDQN(inputSize, width, capacity, rng), hmm: newHMM(),
+export function newArm(width: number, rng: () => number, neutralBiases = false) {
+  const network = createDQN(inputSize, width, capacity, rng);
+  if (neutralBiases) {
+    for (let action = 0; action < actions; action++)
+      network.online[(inputSize + 1) * width + action * (width + 1) + width] = 0;
+    network.target = network.online.slice();
+  }
+  return { network, hmm: newHMM(),
     table: {} as Record<string, number[]> };
 }
 
-export function validateArm(model: ArmModel, width: number, seeds: number[]) {
+export function validateArm(model: ArmModel, width: number, seeds: number[], policy = 'h1r10-v1') {
   validateHMM(model.hmm);
-  validateDQN(model.network, inputSize, width, capacity, seeds);
+  validateDQN(model.network, inputSize, width, capacity, seeds, policy);
   if (!Object.values(model.table).every(row => Array.isArray(row) && row.length === actions && row.every(Number.isFinite)))
     throw Error('Invalid tabular checkpoint');
 }
@@ -40,21 +47,28 @@ export function encodeObservation(o: Observation, useMemory: boolean, lastBlocke
 }
 
 export function beliefNavigator(arm: Arm, model: ArmModel, config: {
-  train: boolean; rng: () => number; episode: number; seed: number; epsilon: number;
+  train: boolean; rng: () => number; episode: number; seed: number; epsilon: number; variant?: RecoveryVariant; diagnostics?: boolean;
 }) {
   const { train, rng, episode, seed, epsilon } = config;
-  const useHMM = arm !== 'ddqn-local';
+  const { variant, diagnostics } = config;
+  const useHMM = arm !== 'ddqn-local' && !variant?.noHMM;
   const useMemory = arm !== 'hmm-ddqn-no-memory';
   const tabular = arm === 'hmm-tabular';
   const estimator = train && useHMM ? estimateHMM(model.hmm) : null;
   let posterior = uniformBelief();
   let lastAction: number | null = null;
-  let lastBlocked = false, displacement = 0, previous: { x: number[]; key: string; action: number; reward: number } | undefined;
+  let repeatTurns = 0;
+  const counts = [0, 0, 0, 0, 0];
+  const updates: (BatchDiagnostics & { step: number; loss: number; probabilityMin: number; probabilityMax: number })[] = [];
+  let lastBlocked = false, displacement = 0, previous: { x: number[]; key: string; action: number; reward: number; feedback?: Transition['feedback'] } | undefined;
   let filterMs = 0, inferenceMs = 0, trainingMs = 0, sampleMs = 0, tdLoss = 0, batches = 0, tabularUpdates = 0;
   let brier = 0, entropy = 0, observations = 0, idle = 0, rewardedArrival = false;
   let current: { x: number[]; key: string; action: number };
   let lastObservation: Observation;
-  const trace: { action: number; visible: boolean; remembered: boolean; belief: number[] }[] = [];
+  const trace: { action: number; visible: boolean; remembered: boolean; belief: number[];
+    diagnostic?: { values: number[]; target: number[]; active: number; peakActivation: number; greedy: number;
+      explored: boolean; probability: number; margin: number; beliefDelta: number; reward?: Record<string, number>;
+      moved?: number; turn?: number; blocked?: boolean; bearing?: number; goalConfidence?: number } }[] = [];
   const tableRow = (key: string) => model.table[key] ?? [0, 0, 0, 0, 0];
   function update(next: number[], key: string, done: boolean) {
     if (!train || !previous) return;
@@ -63,12 +77,24 @@ export function beliefNavigator(arm: Arm, model: ArmModel, config: {
       row[previous.action] += 0.2 * (previous.reward + (done ? 0 : 0.94 * Math.max(...tableRow(key))) - row[previous.action]);
       tabularUpdates++;
     } else {
-      remember(model.network.replay, { ...previous, next, done, policy: 'h1r10-v1', episode, seed });
+      remember(model.network.replay, { ...previous, next, done, policy: variant ? 'h1r11-v1' : 'h1r10-v1', episode, seed });
       if (model.network.replay.entries.length >= 16) {
         const start = performance.now();
-        const batch = sampleReplay(model.network.replay, 16, rng);
+        const stratified = variant?.balanced ? balancedReplay(model.network.replay.entries, 16, rng) : null;
+        const batch = stratified ? stratified.map(sample => sample.row) : sampleReplay(model.network.replay, 16, rng);
         const sampled = performance.now();
-        tdLoss += trainBatch(model.network, batch);
+        let measured: BatchDiagnostics | undefined;
+        const loss = trainBatch(model.network, batch, 0.94, {
+          weights: stratified?.map(sample => sample.weight),
+          targetInterval: variant?.slowTarget ? 128 : 64,
+          record: diagnostics ? report => { measured = report; } : undefined,
+        });
+        tdLoss += loss;
+        if (measured) {
+          const probabilities = stratified?.map(sample => sample.probability) ?? [1 / model.network.replay.entries.length];
+          updates.push({ ...measured, step: model.network.steps, loss,
+            probabilityMin: Math.min(...probabilities), probabilityMax: Math.max(...probabilities) });
+        }
         sampleMs += sampled - start;
         trainingMs += performance.now() - sampled;
         batches++;
@@ -96,15 +122,26 @@ export function beliefNavigator(arm: Arm, model: ArmModel, config: {
   return {
     pick(o: Observation) {
       lastObservation = o;
+      const prior = posterior;
       const { x, visible, remembered } = observe(o);
       const key = [argmax(posterior), visible, remembered, Math.round(x[2]), ...o.blocked, o.energy < 0.2].join('/');
       update(x, key, false);
       const inferStart = performance.now();
       const scores = tabular ? tableRow(key) : actionValues(model.network, x);
-      const action = train && rng() < epsilon ? Math.floor(rng() * actions) : argmax(scores);
+      const greedy = argmax(scores);
+      const explored = train && rng() < epsilon;
+      const action = explored ? Math.floor(rng() * actions) : greedy;
+      counts[action]++;
       inferenceMs += performance.now() - inferStart;
       current = { x, key, action };
-      trace.push({ action, visible, remembered, belief: useHMM ? posterior : [] });
+      const neural = diagnostics ? networkDiagnostics(model.network, x) : null;
+      if (neural && ![...neural.values, ...neural.target].every(Number.isFinite)) throw Error('Non-finite policy output');
+      trace.push({ action, visible, remembered, belief: useHMM ? posterior : [], ...(neural ? {
+        diagnostic: { ...neural, greedy, explored, probability: train ? epsilon / actions + Number(action === greedy) * (1 - epsilon) : 1,
+          margin: scores[greedy] - Math.max(...scores.filter((_, i) => i !== greedy)),
+          beliefDelta: posterior.reduce((sum, p, i) => sum + Math.abs(p - prior[i]), 0),
+          ...(o.cue.status === 'UNKNOWN_GOAL' ? {} : { bearing: o.cue.bearing, goalConfidence: o.cue.confidence }) },
+      } : {}) });
       return action;
     },
     record(o: Observation, result: { blocked: boolean; diagnostic: Outcome }, original: number, parts: Record<string, number>) {
@@ -115,12 +152,19 @@ export function beliefNavigator(arm: Arm, model: ArmModel, config: {
       const waste = isIdle && !near && o.energy >= 0.2 ? -0.22 : 0;
       const stop = current.action === 3 && near && !result.blocked && !rewardedArrival ? 1 : 0;
       rewardedArrival ||= stop > 0;
-      const reward = original + waste + stop;
+      repeatTurns = motion.headingDelta === 0 ? 0 : current.action === lastAction ? repeatTurns + 1 : 1;
+      const alignment = train && variant?.aligned ? alignmentReward(o.cue, motion.headingDelta, motion.movedMetres, repeatTurns) : 0;
+      const reward = original + waste + stop + alignment;
+      const components = { ...parts, idle: waste, stop, ...(alignment ? { alignment } : {}) };
+      const diagnostic = trace.at(-1)?.diagnostic;
+      if (diagnostic) Object.assign(diagnostic, { reward: components, moved: motion.movedMetres, turn: motion.headingDelta, blocked: result.blocked });
       lastAction = current.action;
       lastBlocked = result.blocked;
       displacement = motion.movedMetres;
-      previous = { ...current, reward };
-      return { reward, parts: { ...parts, idle: waste, stop } };
+      previous = { ...current, reward: variant?.normalized ? normalizeRecoveryReward(reward) : reward,
+        ...(variant ? { feedback: { moved: motion.movedMetres, blocked: result.blocked,
+          visible: o.cue.status === 'VISIBLE_GOAL', remembered: o.cue.status === 'REMEMBERED_GOAL', entropy: beliefEntropy(posterior) } } : {}) };
+      return { reward, parts: components };
     },
     finish(cue: LocalGoal) {
       const { x } = observe({ ...lastObservation, cue });
@@ -128,6 +172,6 @@ export function beliefNavigator(arm: Arm, model: ArmModel, config: {
       if (estimator) model.hmm = estimator.finish();
     },
     metrics: () => ({ filterMs, inferenceMs, trainingMs, sampleMs, observations, entropy, brier, idle, tabularUpdates,
-      batches, tdLoss: batches ? tdLoss / batches : null, hmmUpdates: estimator?.updates() ?? 0, trace }),
+      batches, ...(diagnostics ? { counts, actionEntropy: actionEntropy(counts), updates, weightNorm: Math.hypot(...model.network.online) } : {}), tdLoss: batches ? tdLoss / batches : null, hmmUpdates: estimator?.updates() ?? 0, trace }),
   };
 }
