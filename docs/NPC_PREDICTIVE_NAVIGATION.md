@@ -16,3 +16,5 @@ Use the same directory and dimensions in each command:
 The ordered arguments are directory, epoch or episode budget, checkpoint interval, tick horizon and hidden width. The checkpoint contains predictor weights, optimizer, schema, transition digest, calibration, HMM and cognitive-policy settings, model weights and target, optimizer and bounded DDQN replay. Loading validates the checksum, model dimensions and training seed membership. Existing checkpoints are separate inputs or comparators. They are not migrated or overwritten.
 
 An optional trailing comma-separated argument provides the six head weights in documented order. The default is 1,1,1,2,0.35,1. Keep the weights the same on resume.
+
+The collector and learned HMM arms use the same frozen H1R.10 belief parameters. Beliefs still update after every committed action. Keeping those parameters fixed lets Stage B learn on the same belief representation that the predictor saw in Stage A. The no-HMM ablation zeroes those belief features and therefore also tests a change in predictor input distribution.

@@ -119,8 +119,15 @@ if (existsSync(checkpointPath)) {
   }
   state = payload.data;
 } else assert.ok(!['eval','replicate'].includes(mode), 'Train before evaluating');
-if (beliefStudy && !state.models) state.models = Object.fromEntries((predictionStudy ? Object.keys(predictiveArms) : actionStudy ? actionArms : beliefApi.beliefArms).map(arm =>
-  [arm, beliefApi.newArm(width, random(997), actionApi?.recoveryVariants[arm]?.neutralBiases, predictionStudy ? featureWidth(predictiveArms[arm]) : undefined)]));
+if (beliefStudy && !state.models) {
+  const names = predictionStudy ? Object.keys(predictiveArms) : actionStudy ? actionArms : beliefApi.beliefArms;
+  state.models = Object.fromEntries(names.map(arm => {
+    const model = beliefApi.newArm(width, random(997), actionApi?.recoveryVariants[arm]?.neutralBiases,
+      predictionStudy ? featureWidth(predictiveArms[arm]) : undefined);
+    if (predictionStudy) model.hmm = structuredClone(beliefBase.data.models['hmm-ddqn'].hmm);
+    return [arm, model];
+  }));
+}
 const persist = () => save(policyFile, { data: state, sha256: digest(state) });
 
 const uninhabitable = new Map();
@@ -189,7 +196,7 @@ async function trial(seed, kind, founder, arm, index = 0, stage = 'G6', training
     train: training, seed, rng, episode: index,
     epsilon: strategy ? actionApi.explorationRate(scheduleIndex, strategy) : Math.max(0.1, 0.45 / (1 + index / 48)),
     variant: strategy, diagnostics: actionStudy && !predictionStudy,
-    collect: collecting, policyVersion: featureMode ? meta.id : undefined,
+    collect: collecting, policyVersion: featureMode ? meta.id : undefined, freezeHMM: Boolean(featureMode),
     predictive: featureMode && featureMode !== 'none' ?
       x => affordanceApi.predictiveFeatures(state.predictor.model, x, featureMode) : undefined,
     score: heuristic ? (x, cue) => movementActions.map((_, action) => {

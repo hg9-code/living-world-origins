@@ -53,13 +53,14 @@ export function beliefNavigator(arm: Arm, model: ArmModel, config: {
   score?: (x: number[], cue: LocalGoal) => number[];
   collect?: boolean;
   policyVersion?: string;
+  freezeHMM?: boolean;
 }) {
   const { train, rng, episode, seed, epsilon } = config;
   const { variant, diagnostics } = config;
   const useHMM = arm !== 'ddqn-local' && !variant?.noHMM;
   const useMemory = arm !== 'hmm-ddqn-no-memory';
   const tabular = arm === 'hmm-tabular';
-  const estimator = train && useHMM ? estimateHMM(model.hmm) : null;
+  const estimator = train && useHMM && !config.freezeHMM ? estimateHMM(model.hmm) : null;
   let posterior = uniformBelief();
   let lastAction: number | null = null;
   let repeatTurns = 0, affordanceMs = 0;
