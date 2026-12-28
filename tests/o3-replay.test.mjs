@@ -19,7 +19,7 @@ test('replay measurements reconcile and failure labels exclude unavailable fixtu
   const result = examineReplay({ data, sha256: digest(data) });
   expect(result[0].classification).toBe('INVALID_FIXTURE');
   expect(result[1].progressDuringRecall).toBeCloseTo(0.1);
-  expect(result[1].classification).toBe('TIMEOUT_NO_PROGRESS');
+  expect(result[1].classification).toBe('GOAL_NEVER_OBSERVED');
   expect(() => examineReplay({ data, sha256: hash })).toThrow('Replay checksum');
   data.records[1].trace[0].reward += 1;
   expect(() => examineReplay({ data, sha256: digest(data) })).toThrow('Reward reconciliation');

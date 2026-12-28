@@ -28,7 +28,7 @@ export function detourMemory(saved: readonly DetourStep[] = []) {
   };
 }
 
-export function detourReward(parts: Record<string, number>, goal: LocalGoal, recovery: boolean) {
+export function detourReward(parts: Record<string, number>, goal: LocalGoal, recovery: boolean): Record<string, number> {
   const { novelty, goal: projection, ...costs } = parts;
   const local = goal.status !== 'UNKNOWN_GOAL';
   return { ...costs, novelty: novelty * (local ? 0.5 : 0.15),
