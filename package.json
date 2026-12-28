@@ -64,7 +64,9 @@
     "train:npc-goal-memory": "node scripts/npc-sequential.mjs goal train",
     "eval:npc-goal-memory": "node scripts/npc-sequential.mjs goal eval",
     "replay:npc-o3": "node scripts/npc-sequential.mjs goal replay",
-    "analyze:npc-o3": "node scripts/o3-replay-analysis.mjs"
+    "analyze:npc-o3": "node scripts/o3-replay-analysis.mjs",
+    "train:npc-multistep": "node scripts/npc-sequential.mjs multistep train",
+    "eval:npc-multistep": "node scripts/npc-sequential.mjs multistep eval"
   },
   "dependencies": {
     "three": "^0.181.0"
