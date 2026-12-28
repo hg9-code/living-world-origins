@@ -1,0 +1,5 @@
+# Action confusion matrices
+
+Rows are teacher labels and columns are frozen student predictions in order WALK_FORWARD, TURN_LEFT, TURN_RIGHT, STOP, REST. Accuracy and STOP rate use observed counts only. Precision uses predicted support, recall uses teacher support, and F1 uses their sum. Undefined rates are null. Macro F1 and balanced accuracy average their defined classes. Turn recall pools both turn classes and counts a left/right reversal as incorrect.
+
+The teacher-controlled cohort measures student predictions on observations reached by the teacher. The student-controlled cohort measures predictions on observations reached by the student itself, with labels computed by the same frozen teacher. Breakdowns use cue visibility, remembered occlusion, a current obstacle probe, a preceding rejected walk, disagreement at the preceding decision, or curriculum stage. A disagreement identifies a difference from the teacher and can occur on an otherwise valid action. Empty strata remain empty.

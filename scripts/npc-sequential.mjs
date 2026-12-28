@@ -10,7 +10,10 @@ import { affordanceStudy, featureWidth, predictiveArms } from './affordance-stud
 
 import { distillationStudy, studentCheckpoint } from './distillation-study.mjs';
 
-const distill = process.argv[2] === 'distillation';
+import { daggerStudy } from './dagger-study.mjs';
+
+const dagger = process.argv[2] === 'dagger';
+const distill = process.argv[2] === 'distillation' || dagger;
 const predictionStudy = process.argv[2] === 'affordance' || distill;
 const actionStudy = process.argv[2] === 'action-recovery' || predictionStudy;
 const beliefStudy = process.argv[2] === 'belief' || actionStudy;
@@ -21,7 +24,7 @@ const recoveryArms = ['recovery-only', 'hierarchy-only', 'recovery-hierarchy'];
 const variants = ['state-only','reward-only','memory-only','combined'];
 const [mode, directory = distill ? 'runs/h1r13' : predictionStudy ? 'runs/h1r12' : actionStudy ? 'runs/h1r11' : beliefStudy ? 'runs/h1r10' : recoveryStudy ? 'runs/h1r9' : multistep ? 'runs/h1r8' : goalStudy ? 'runs/h1r7' : 'runs/h1r6', episodeArg = goalStudy ? '48' : '32', intervalArg = '1', tickArg = '40', widthArg = '24', headWeightArg = '1,1,1,2,0.35,1'] =
   process.argv.slice(goalStudy ? 3 : 2);
-assert.ok((distill ? ['audit', 'collect', 'train', 'eval'] : predictionStudy ? ['collect', 'fit', 'train', 'eval'] : actionStudy ? ['train', 'eval', 'diagnose'] : beliefStudy ? ['train', 'eval'] : recoveryStudy ? ['train', 'eval', 'replicate'] : ['train', 'eval', 'fixtures', 'replay']).includes(mode));
+assert.ok((dagger ? ['run'] : distill ? ['audit', 'collect', 'train', 'eval'] : predictionStudy ? ['collect', 'fit', 'train', 'eval'] : actionStudy ? ['train', 'eval', 'diagnose'] : beliefStudy ? ['train', 'eval'] : recoveryStudy ? ['train', 'eval', 'replicate'] : ['train', 'eval', 'fixtures', 'replay']).includes(mode));
 const episodes = Number(episodeArg);
 const interval = Number(intervalArg);
 assert.ok(Number.isSafeInteger(interval) && interval > 0 && interval <= 10000);
@@ -70,6 +73,10 @@ const { navigationMemory } = await vite.ssrLoadModule('/src/training/navigation-
 const distillPolicy = distill ? await vite.ssrLoadModule('/src/npc/learning/distillation/policy.ts') : null;
 const distillDataset = distill ? await vite.ssrLoadModule('/src/npc/learning/distillation/dataset.ts') : null;
 const distillApi = distill ? { ...distillPolicy, ...distillDataset, actionNames: movementActions } : null;
+const compassApi = dagger ? await vite.ssrLoadModule('/src/npc/learning/distillation/compass.ts') : null;
+const confusionApi = dagger ? await vite.ssrLoadModule('/src/npc/learning/distillation/confusion.ts') : null;
+const daggerData = dagger ? await vite.ssrLoadModule('/src/npc/learning/distillation/dagger-data.ts') : null;
+const neural = dagger ? await vite.ssrLoadModule('/src/training/double-dqn.ts') : null;
 await vite.close();
 const q1 = readFileSync('public/models/q1.json', 'utf8');
 assert.equal(JSON.parse(q1).sha256, prior.data.base);
@@ -196,6 +203,7 @@ async function trial(seed, kind, founder, arm, index = 0, stage = 'G6', training
   const r12Predictive = distill && arm === 'r12-predictive';
   const featureMode = r12Predictive ? 'combined' : predictionStudy ? predictiveArms[arm] : undefined;
   const teacherDecisions = [];
+  const compassController = dagger ? setup?.controller : undefined;
   const teacherArm = distill && (arm === 'teacher' || arm.startsWith('teacher-no-'));
   const studentArm = distill && arm === 'student';
   const frozenPredictor = distill ? affordanceBase.data.predictor.model : state.predictor?.model;
@@ -208,9 +216,9 @@ async function trial(seed, kind, founder, arm, index = 0, stage = 'G6', training
     h1r11 ? actionApi.recoveryVariants['aligned-hmm'] : actionStudy ? actionApi.recoveryVariants[arm] : undefined;
   const historical = actionStudy && (arm === 'r10-local' || arm === 'r10-hmm') ?
     arm === 'r10-local' ? 'ddqn-local' : 'hmm-ddqn' : null;
-  const beliefArm = beliefStudy && (beliefApi.beliefArms.includes(arm) || strategy || historical || collecting || heuristic || teacherArm || studentArm);
+  const beliefArm = beliefStudy && (beliefApi.beliefArms.includes(arm) || strategy || historical || collecting || heuristic || teacherArm || studentArm || compassController);
   const learner = r12Predictive ? affordanceBase.data.models.predictive : h1r11 ? actionBase.data.models['aligned-hmm'] : historical ? beliefBase.data.models[historical] :
-    collecting || heuristic || teacherArm || studentArm ? beliefBase.data.models['hmm-ddqn'] : state.models?.[arm];
+    collecting || heuristic || teacherArm || studentArm || compassController ? beliefBase.data.models['hmm-ddqn'] : state.models?.[arm];
   const experimentalRecovery = recoveryStudy && recoveryArms.includes(arm);
   const beliefAgent = beliefArm ? beliefApi.beliefNavigator(historical ?? (strategy ? 'hmm-ddqn' : arm), learner, {
     train: training, seed, rng, episode: index,
@@ -219,7 +227,7 @@ async function trial(seed, kind, founder, arm, index = 0, stage = 'G6', training
     collect: collecting, policyVersion: featureMode ? meta.id : undefined, freezeHMM: Boolean(featureMode),
     predictive: featureMode && featureMode !== 'none' ?
       x => affordanceApi.predictiveFeatures(frozenPredictor, x, featureMode) : undefined,
-    score: teacher ? x => {
+    score: compassController ? x => compassController(distillApi.localInput(x), compass, tickSample) : teacher ? x => {
       const input = distillApi.localInput(x);
       const decision = teacher.predict(input);
       if (mode === 'collect') teacherDecisions.push({ input, decision });
@@ -243,6 +251,8 @@ async function trial(seed, kind, founder, arm, index = 0, stage = 'G6', training
   const cueEnabled = goalStudy && (intervention || ['cue','full','h1r7'].includes(arm));
   const recall = goalStudy && (intervention || ['memory','full','h1r7'].includes(arm));
   let pose = goalStudy ? await env.pose() : null;
+  const compassTracker = compassController ? compassApi.navigationCompass(pose) : null;
+  let compass, tickSample, lastMotor, compassMs = 0;
   const marker = !goalStudy ? null : open ? w.travel(rotateHeading(pose, setup?.turn ?? (['R1','G2'].includes(stage) ? (seed % 4 === 1 ? 1 : -1) : stage === 'G4' ? 1 : 0)), setup?.distance ?? (['R1','G2','G4'].includes(stage) ? 0.3 : 0.75)).up :
     ['G5','R3'].includes(stage) ? proof.approach.up : proof.goal.up;
   let cue, visits = 0, remembered = 0, visibleTicks = 0, unseen = 0, sensoryMs = 0, memoryMs = 0, encodingMs = 0;
@@ -278,6 +288,13 @@ async function trial(seed, kind, founder, arm, index = 0, stage = 'G6', training
       previousCue = cue.status;
       visibleTicks += Number(cue.status === 'VISIBLE_GOAL');
       remembered += Number(cue.status === 'REMEMBERED_GOAL');
+    }
+    if (compassTracker) {
+      const start = performance.now();
+      compass = compassTracker.sample(pose, terrain.relief.surfaceNormal(pose.up, w.radius), cue,
+        lastMotor && { metres: lastMotor.diagnostic.movedMetres, accepted: lastMotor.accepted, seconds: 1 });
+      compassMs += performance.now() - start;
+      tickSample = { tick: ticks + 1, goalVisible: compass.goalVisible, goalRemembered: compass.goalRemembered };
     }
     const output = await env.step(visible => {
       input = visible;
@@ -391,6 +408,7 @@ async function trial(seed, kind, founder, arm, index = 0, stage = 'G6', training
       }
       return reward * scale + rewardParts.goal + rewardParts.arrival;
     });
+    lastMotor = output;
     ticks++;
     accepted += Number(output.accepted);
     metres += output.diagnostic.movedMetres;
@@ -469,6 +487,7 @@ async function trial(seed, kind, founder, arm, index = 0, stage = 'G6', training
     ...(beliefAgent ? { belief: beliefAgent.metrics() } : {}),
     ...(distill && teacherArm && mode === 'collect' ? { teacherDecisions } : {}),
     ...(actionStudy ? { goalDistances, motorAudit } : {}),
+    ...(compassController ? { compassMs } : {}),
     loops: memory.loops(), fixtureMs, wallMs: performance.now() - loopStart, validationMs, integrationMs, inferenceMs };
 }
 const study = (seeds, arms, offset = 0) => seeds.flatMap(seed => sequentialKinds.flatMap(kind =>
@@ -482,7 +501,10 @@ async function cohort(cases) {
   }
   return results;
 }
-if (distill) await distillationStudy({ mode, directory, meta, budget: episodes, interval, trial, retention, save, read,
+if (dagger) await daggerStudy({ directory, meta, budget: episodes, epochs: interval, trial, retention, save, read,
+  api: distillApi, predictor: affordanceBase.data.predictor.model, sourceDigest: affordanceBase.sha256,
+  random, neural, compassApi, confusionApi, daggerData });
+if (distill && !dagger) await distillationStudy({ mode, directory, meta, budget: episodes, interval, trial, retention, save, read,
   api: distillApi, predictor: affordanceBase.data.predictor.model, sourceDigest: affordanceBase.sha256, random, student });
 
 if (predictionStudy && !distill) await affordanceStudy({ mode, directory, meta, episodes, interval, trial, retention,
