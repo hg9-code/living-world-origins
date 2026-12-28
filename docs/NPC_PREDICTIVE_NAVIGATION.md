@@ -14,3 +14,5 @@ Use the same directory and dimensions in each command:
     npm run eval:npc-affordance -- runs/h1r12 30 5 40 32
 
 The ordered arguments are directory, epoch or episode budget, checkpoint interval, tick horizon and hidden width. The checkpoint contains predictor weights, optimizer, schema, transition digest, calibration, HMM and cognitive-policy settings, model weights and target, optimizer and bounded DDQN replay. Loading validates the checksum, model dimensions and training seed membership. Existing checkpoints are separate inputs or comparators. They are not migrated or overwritten.
+
+An optional trailing comma-separated argument provides the six head weights in documented order. The default is 1,1,1,2,0.35,1. Keep the weights the same on resume.

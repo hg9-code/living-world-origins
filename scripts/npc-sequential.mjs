@@ -16,7 +16,7 @@ const multistep = process.argv[2] === 'multistep' || recoveryStudy;
 const goalStudy = process.argv[2] === 'goal' || multistep;
 const recoveryArms = ['recovery-only', 'hierarchy-only', 'recovery-hierarchy'];
 const variants = ['state-only','reward-only','memory-only','combined'];
-const [mode, directory = predictionStudy ? 'runs/h1r12' : actionStudy ? 'runs/h1r11' : beliefStudy ? 'runs/h1r10' : recoveryStudy ? 'runs/h1r9' : multistep ? 'runs/h1r8' : goalStudy ? 'runs/h1r7' : 'runs/h1r6', episodeArg = goalStudy ? '48' : '32', intervalArg = '1', tickArg = '40', widthArg = '24'] =
+const [mode, directory = predictionStudy ? 'runs/h1r12' : actionStudy ? 'runs/h1r11' : beliefStudy ? 'runs/h1r10' : recoveryStudy ? 'runs/h1r9' : multistep ? 'runs/h1r8' : goalStudy ? 'runs/h1r7' : 'runs/h1r6', episodeArg = goalStudy ? '48' : '32', intervalArg = '1', tickArg = '40', widthArg = '24', headWeightArg = '1,1,1,2,0.35,1'] =
   process.argv.slice(goalStudy ? 3 : 2);
 assert.ok((predictionStudy ? ['collect', 'fit', 'train', 'eval'] : actionStudy ? ['train', 'eval', 'diagnose'] : beliefStudy ? ['train', 'eval'] : recoveryStudy ? ['train', 'eval', 'replicate'] : ['train', 'eval', 'fixtures', 'replay']).includes(mode));
 const episodes = Number(episodeArg);
@@ -27,6 +27,9 @@ const tickBudget = Number(tickArg);
 const width = Number(widthArg);
 assert.ok(Number.isSafeInteger(tickBudget) && tickBudget >= 16 && tickBudget <= 200);
 assert.ok(Number.isSafeInteger(width) && width >= 4 && width <= 64);
+const headWeights = predictionStudy ? headWeightArg.split(',').map(Number) : [];
+if (predictionStudy) assert.ok(headWeights.length === 6 && headWeights.every(w => Number.isFinite(w) && w >= 0) &&
+  headWeights.some(w => w > 0), 'Invalid affordance head weights');
 const digest = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
 const read = path => JSON.parse(readFileSync(path, 'utf8'));
 mkdirSync(directory, { recursive: true });
@@ -95,7 +98,7 @@ const meta = { id: 'h1r6-sequential', algorithm: 'residual-tabular-1', observati
   ...(actionStudy ? { id: 'h1r11-v1', beliefBase: beliefBase.sha256, variants: actionApi.recoveryVariants,
     schedules: ['R1', 'R2', 'R3', 'G6'], thresholds: [0.9, 0.75, 0.75, 0.75] } : {}),
   ...(predictionStudy ? { id: 'h1r12-v1', affordance: affordanceApi.affordanceSchema, features: predictiveArms,
-    actionBase: actionBase.sha256, headWeights: [1, 1, 1, 2, 0.35, 1],
+    actionBase: actionBase.sha256, headWeights,
     schedules: ['R1','R2','G6'], thresholds: [0.9, 0.75, 0.75] } : {}) };
 const policyFile = predictionStudy ? 'affordance-policy.json' : actionStudy ? 'action-recovery-policy.json' : beliefStudy ? 'hmm-ddqn-policy.json' : recoveryStudy ? 'goal-recovery-policy.json' : multistep ? 'multistep-policy.json' :
   goalStudy ? 'goal-policy.json' : 'sequential-policy.json';

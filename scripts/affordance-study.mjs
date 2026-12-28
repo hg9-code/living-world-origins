@@ -105,6 +105,7 @@ export async function affordanceStudy({ mode, directory, meta, episodes, interva
     save('navigation-profile-' + episodes + '.json', profile(start, cpu));
     return;
   }
+  assert.ok(state.training.length > 0, 'Train navigation before evaluating');
   const before = digest(state.models);
   const r1 = [], transfer = [];
   for (const seed of meta.evalSeeds) {
