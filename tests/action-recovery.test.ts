@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { actionEntropy, alignmentReward, balancedReplay, explorationRate, normalizeRecoveryReward } from '../src/training/action-recovery';
-import { actionValues, createDQN, doubleTarget, trainBatch, type BatchDiagnostics, type Transition } from '../src/training/double-dqn';
+import { createDQN, doubleTarget, trainBatch, type BatchDiagnostics, type Transition } from '../src/training/double-dqn';
 import { newArm } from '../src/training/belief-navigation';
 import { movementActions, decodeMovement } from '../src/training/movement';
 import { random } from '../src/rl/policy';
@@ -53,5 +53,9 @@ test('weighted clipping and target copy preserve Double DQN semantics', () => {
   expect(network.target).toEqual(previous);
   trainBatch(network, [transition(2)], 0.94, { targetInterval: 2 });
   expect(network.target).toEqual(network.online);
-  expect(actionValues(newArm(8, random(997), true).network, Array<number>(26).fill(0))).toEqual([0, 0, 0, 0, 0]);
+  const centered = newArm(8, random(997), true).network;
+  const outputStart = (centered.input + 1) * centered.width;
+  for (let action = 0; action < 5; action++)
+    expect(centered.online[outputStart + action * (centered.width + 1) + centered.width]).toBe(0);
+  expect(centered.target).toEqual(centered.online);
 });
