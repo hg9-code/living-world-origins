@@ -6,18 +6,23 @@ import { createServer } from 'vite';
 
 import { recoveryController } from './recovery-controller.mjs';
 
-const recoveryStudy = process.argv[2] === 'recovery';
+const beliefStudy = process.argv[2] === 'belief';
+const recoveryStudy = process.argv[2] === 'recovery' || beliefStudy;
 const multistep = process.argv[2] === 'multistep' || recoveryStudy;
 const goalStudy = process.argv[2] === 'goal' || multistep;
 const recoveryArms = ['recovery-only', 'hierarchy-only', 'recovery-hierarchy'];
 const variants = ['state-only','reward-only','memory-only','combined'];
-const [mode, directory = recoveryStudy ? 'runs/h1r9' : multistep ? 'runs/h1r8' : goalStudy ? 'runs/h1r7' : 'runs/h1r6', episodeArg = goalStudy ? '48' : '32', intervalArg = '1'] =
+const [mode, directory = beliefStudy ? 'runs/h1r10' : recoveryStudy ? 'runs/h1r9' : multistep ? 'runs/h1r8' : goalStudy ? 'runs/h1r7' : 'runs/h1r6', episodeArg = goalStudy ? '48' : '32', intervalArg = '1', tickArg = '40', widthArg = '24'] =
   process.argv.slice(goalStudy ? 3 : 2);
-assert.ok((recoveryStudy ? ['train', 'eval', 'replicate'] : ['train', 'eval', 'fixtures', 'replay']).includes(mode));
+assert.ok((beliefStudy ? ['train', 'eval'] : recoveryStudy ? ['train', 'eval', 'replicate'] : ['train', 'eval', 'fixtures', 'replay']).includes(mode));
 const episodes = Number(episodeArg);
 const interval = Number(intervalArg);
 assert.ok(Number.isSafeInteger(interval) && interval > 0 && interval <= 10000);
 assert.ok(Number.isSafeInteger(episodes) && episodes > 0 && episodes <= 10000);
+const tickBudget = Number(tickArg);
+const width = Number(widthArg);
+assert.ok(Number.isSafeInteger(tickBudget) && tickBudget >= 16 && tickBudget <= 200);
+assert.ok(Number.isSafeInteger(width) && width >= 4 && width <= 64);
 const digest = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
 const read = path => JSON.parse(readFileSync(path, 'utf8'));
 mkdirSync(directory, { recursive: true });
@@ -44,6 +49,7 @@ const { goalMemory, goalKey, goalReward } = goalStudy ? await vite.ssrLoadModule
 const { senseMarker } = goalStudy ? await vite.ssrLoadModule('/src/training/goal-sensor.ts') : {};
 const { compactNavigationKey, detourMemory, detourReward } = multistep ? await vite.ssrLoadModule('/src/training/multistep.ts') : {};
 const recoveryApi = recoveryStudy ? await vite.ssrLoadModule('/src/training/goal-recovery.ts') : null;
+const beliefApi = beliefStudy ? await vite.ssrLoadModule('/src/training/belief-navigation.ts') : null;
 const { models, worldOf, authority } = await vite.ssrLoadModule('/src/biosphere/authority.ts');
 const { characterShape } = await vite.ssrLoadModule('/src/biosphere/body.ts');
 const { navigationMemory } = await vite.ssrLoadModule('/src/training/navigation-memory.ts');
@@ -57,6 +63,8 @@ const goalBase = multistep ? read('docs/performance/h1r7/goal-policy.json') : nu
 if (goalBase) assert.equal(digest(goalBase.data), goalBase.sha256);
 const recoveryBase = recoveryStudy ? read('docs/performance/h1r8/multistep-policy.json') : null;
 if (recoveryBase) assert.equal(digest(recoveryBase.data), recoveryBase.sha256);
+const hierarchicalBase = beliefStudy ? read('docs/performance/h1r9/goal-recovery-policy.json') : null;
+if (hierarchicalBase) assert.equal(digest(hierarchicalBase.data), hierarchicalBase.sha256);
 const meta = { id: 'h1r6-sequential', algorithm: 'residual-tabular-1', observation: 'private-motion-1',
   action: 'planet-motor-1', reward: 'local-novelty-1', base: prior.sha256,
   trainSeeds: [73,11], evalSeeds: [5,19], ticks: 40, alpha: 0.26, gamma: 0.94, epsilon: 0.32,
@@ -67,8 +75,12 @@ const meta = { id: 'h1r6-sequential', algorithm: 'residual-tabular-1', observati
   ...(recoveryStudy ? { id: 'h1r9-goal-recovery', algorithm: 'residual-options-1', observation: 'egocentric-recovery-1',
     memory: 'private-recovery-1', skill: 'bounded-options-1', reward: 'local-stop-1', epsilon: 0.42,
     recoveryBase: recoveryBase.sha256, evalSeeds: [29, 41], validationSeeds: [83, 97],
-    schedules: ['R1','R2','R3','R4','R5','R6','R7'] } : {}) };
-const policyFile = recoveryStudy ? 'goal-recovery-policy.json' : multistep ? 'multistep-policy.json' :
+    schedules: ['R1','R2','R3','R4','R5','R6','R7'] } : {}),
+  ...(beliefStudy ? { id: 'h1r10-v1', algorithm: 'double-dqn-1', observation: 'local-nav-vector-1',
+    belief: 'action-navigation-belief-1', reward: 'local-idling-1', ticks: tickBudget, width,
+    hierarchicalBase: hierarchicalBase.sha256, evalSeeds: [53, 67],
+    schedules: ['R1', 'R2', 'R3', 'G6', 'R6', 'R7'] } : {}) };
+const policyFile = beliefStudy ? 'hmm-ddqn-policy.json' : recoveryStudy ? 'goal-recovery-policy.json' : multistep ? 'multistep-policy.json' :
   goalStudy ? 'goal-policy.json' : 'sequential-policy.json';
 const checkpointPath = join(directory, policyFile);
 let state = { meta, table: {}, training: [], evaluation: null };
@@ -79,8 +91,14 @@ if (existsSync(checkpointPath)) {
   assert.ok(Array.isArray(payload.data.training));
   assert.ok(Object.values(payload.data.table).every(row =>
     Array.isArray(row) && (row.length === movementActions.length || recoveryStudy && row.length === recoveryApi.navigationSkills.length) && row.every(Number.isFinite)));
+  if (beliefStudy) {
+    assert.deepEqual(Object.keys(payload.data.models), beliefApi.beliefArms);
+    for (const model of Object.values(payload.data.models)) beliefApi.validateArm(model, width, meta.trainSeeds);
+  }
   state = payload.data;
 } else assert.ok(!['eval','replicate'].includes(mode), 'Train before evaluating');
+if (beliefStudy && !state.models) state.models = Object.fromEntries(beliefApi.beliefArms.map(arm =>
+  [arm, beliefApi.newArm(width, random(997))]));
 const persist = () => save(policyFile, { data: state, sha256: digest(state) });
 
 const uninhabitable = new Map();
@@ -130,11 +148,15 @@ async function trial(seed, kind, founder, arm, index = 0, stage = 'G6', training
   const terrain = authority(w);
   const bodyRadius = characterShape(actor).radius;
   const cognition = goalStudy ? goalMemory(actor) : null;
+  const beliefArm = beliefStudy && beliefApi.beliefArms.includes(arm);
   const experimentalRecovery = recoveryStudy && recoveryArms.includes(arm);
-  const navigator = experimentalRecovery ? recoveryController(recoveryApi, {
-    arm, table: state.table, training, rng, alpha: meta.alpha, gamma: meta.gamma, epsilon: meta.epsilon / (1 + index / 32),
+  const beliefAgent = beliefArm ? beliefApi.beliefNavigator(arm, state.models[arm], {
+    train: training, seed, rng, episode: index, epsilon: Math.max(0.1, 0.45 / (1 + index / 48)),
   }) : null;
-  const inheritedCombined = recoveryStudy && (arm === 'h1r8' || experimentalRecovery);
+  const navigator = experimentalRecovery ? recoveryController(recoveryApi, {
+    arm, table: beliefStudy ? hierarchicalBase.data.table : state.table, training, rng, alpha: meta.alpha, gamma: meta.gamma, epsilon: meta.epsilon / (1 + index / 32),
+  }) : null;
+  const inheritedCombined = recoveryStudy && (arm === 'h1r8' || experimentalRecovery || beliefArm);
   const intervention = multistep && (variants.includes(arm) || inheritedCombined);
   const changeState = intervention && (['state-only','combined'].includes(arm) || inheritedCombined);
   const changeReward = intervention && (['reward-only','combined'].includes(arm) || inheritedCombined);
@@ -149,11 +171,11 @@ async function trial(seed, kind, founder, arm, index = 0, stage = 'G6', training
   const keyVisits = {};
   const proposed = [0,0,0,0,0];
   const trace = [];
-  let initial, rewardParts, decision, observation, localRecovery;
+  let initial, rewardParts, decision, observation, localRecovery, localBelief;
   let encounteredTick, adjustedTick, reacquired = 0, postEncounterRecall = 0, afterInitialLoss = false;
   let recalledAfterLoss = false, previousCue, stopCount = 0, stoppedAt = null, closestAfterTurn = null, distanceAfterTurn = null;
   if (recording) initial = { pose, hash: (await env.checkpoint()).hash, actor };
-  let rewardedArrival = false;
+  let rewardedArrival = false, rewardedStop = false, idleCount = 0;
   function update(future) {
     if (!training || !previous) return;
     const { row, action, reward, base } = previous;
@@ -214,7 +236,11 @@ async function trial(seed, kind, founder, arm, index = 0, stage = 'G6', training
           localRecovery = { cue, blocked: visible.locomotion.blocked,
             lowEnergy: visible.observation.physiology.energy < 0.2, failedBearing: context.failed };
           encodingMs += performance.now() - encoderStart;
-          if (navigator) action = navigator.pick(localRecovery, baseline);
+          if (beliefAgent) {
+            localBelief = { cue, blocked: localRecovery.blocked, energy: visible.observation.physiology.energy,
+              slope: visible.locomotion.slope, failed: context.failed, revisited: context.revisited };
+            action = beliefAgent.pick(localBelief);
+          } else if (navigator) action = navigator.pick(localRecovery, baseline);
           else action = baseline.indexOf(Math.max(...baseline));
           proposed[action]++;
           inferenceMs += performance.now() - started;
@@ -261,6 +287,22 @@ async function trial(seed, kind, founder, arm, index = 0, stage = 'G6', training
       if (changeReward) {
         rewardParts = detourReward(rewardParts, cue, previousBlocked && motion.movedMetres > 0);
         const baseReward = Object.values(rewardParts).reduce((sum,value) => sum + value, 0);
+        if (beliefStudy) {
+          const shared = { ...rewardParts, idle: (proposed[3] + proposed[4]) > idleCount &&
+            visible.observation.physiology.energy >= 0.2 && !(cue.status === 'VISIBLE_GOAL' && cue.metres <= 0.15) ? -0.22 : 0,
+            stop: proposed[3] > stopCount && cue.status === 'VISIBLE_GOAL' && cue.metres <= 0.15 &&
+              !result.blocked && !rewardedStop ? 1 : 0 };
+          rewardedStop ||= shared.stop > 0;
+          idleCount = proposed[3] + proposed[4];
+          if (beliefAgent) {
+            const recovered = beliefAgent.record(localBelief, result, baseReward, rewardParts);
+            rewardParts = recovered.parts;
+            return recovered.reward;
+          }
+          navigator?.record(localRecovery, result, baseReward, rewardParts);
+          rewardParts = shared;
+          return Object.values(shared).reduce((sum, value) => sum + value, 0);
+        }
         if (!navigator) return baseReward;
         const recovered = navigator.record(localRecovery, result, baseReward, rewardParts);
         rewardParts = recovered.parts;
@@ -314,8 +356,15 @@ async function trial(seed, kind, founder, arm, index = 0, stage = 'G6', training
       moved: output.diagnostic.movedMetres, blocked: output.blocked, reward: output.reward,
       terminated: output.terminated, truncated: output.truncated,
     });
-    if (training && !navigator) previous = { ...transition, reward: output.reward };
-    if (output.truncated || output.terminated) navigator ? navigator.finish() : update(0);
+    if (training && !navigator && !beliefAgent) previous = { ...transition, reward: output.reward };
+    if (output.truncated || output.terminated) {
+      if (beliefAgent) {
+        const terminal = cognition.observe(senseMarker(w, pose, marker), recall);
+        beliefAgent.finish(terminal);
+      }
+      else if (navigator) navigator.finish();
+      else update(0);
+    }
   }
   const obstaclePosition = (point, id) =>
     terrain.flora?.solids(point, 4).find(solid => solid.id === id)?.up;
@@ -328,6 +377,7 @@ async function trial(seed, kind, founder, arm, index = 0, stage = 'G6', training
     ...(recoveryStudy ? { recovery: { encounteredTick, adjustedTick, reacquired, postEncounterRecall, stoppedAt,
       afterInitialLoss, recalledAfterLoss, distanceAfterTurn, closestAfterTurn, finalDistance: w.distance(pose.up, marker),
       ...navigator?.metrics() } } : {}),
+    ...(beliefAgent ? { belief: beliefAgent.metrics() } : {}),
     loops: memory.loops(), fixtureMs, wallMs: performance.now() - loopStart, validationMs, integrationMs, inferenceMs };
 }
 const study = (seeds, arms, offset = 0) => seeds.flatMap(seed => sequentialKinds.flatMap(kind =>
@@ -342,7 +392,41 @@ async function cohort(cases) {
   return results;
 }
 if (mode === 'fixtures') save('fixtures.json', await cohort(study(meta.trainSeeds, ['fixture'], 1)));
-if (mode === 'train') {
+if (beliefStudy && mode === 'train') {
+  const start = performance.now();
+  const cpu = process.cpuUsage();
+  state.curriculum ??= [];
+  if (!state.retention) state.retention = await retention();
+  assert.ok(state.retention.every(row => row.success), 'Inherited motor gate failed');
+  assert.ok(episodes >= state.training.length);
+  for (let index = state.training.length; index < episodes; index++) {
+    const passed = state.curriculum.filter(row => row.passed).length;
+    const stage = meta.schedules[Math.min(passed, meta.schedules.length - 1)];
+    if (passed >= 4) break; // Advanced trials require a separately reviewed O3 result.
+    const round = Math.floor(index / beliefApi.beliefArms.length);
+    const seed = meta.trainSeeds[round % meta.trainSeeds.length];
+    const kind = sequentialKinds[Math.floor(round / 2) % sequentialKinds.length];
+    const arm = beliefApi.beliefArms[index % beliefApi.beliefArms.length];
+    const row = await trial(seed, kind, seed % 6, arm, index, stage, true);
+    state.training.push(row);
+    state.evaluation = null;
+    console.log(index + 1, stage, arm, row.ticks ?? row.rejection, row.success);
+    if ((index + 1) % 16 === 0) {
+      const checks = [];
+      for (const validationSeed of meta.validationSeeds) {
+        const result = await trial(validationSeed, 'O3-A', validationSeed % 6, 'hmm-ddqn', 0, stage, false);
+        checks.push({ seed: validationSeed, rejection: result.rejection,
+          success: result.success && (stage !== 'R2' || result.recovery.recalledAfterLoss) });
+      }
+      state.curriculum.push({ stage, after: index + 1, checks, passed: checks.filter(row => row.success).length / checks.length >= 0.75 });
+      console.log('gate', JSON.stringify(state.curriculum.at(-1)));
+      persist();
+    } else if ((index + 1) % interval === 0) persist();
+  }
+  persist();
+  save('profile-' + episodes + '.json', { wallMs: performance.now() - start, cpu: process.cpuUsage(cpu), peakRssKiB: process.resourceUsage().maxRSS });
+}
+if (!beliefStudy && mode === 'train') {
   const start = performance.now();
   const cpu = process.cpuUsage();
   const cases = study(meta.trainSeeds, ['train']);
@@ -416,7 +500,41 @@ async function retention() {
   }
   return rows;
 }
-if (mode === 'eval' || mode === 'replicate') {
+if (beliefStudy && mode === 'eval') {
+  assert.ok(meta.evalSeeds.every(seed => ![...meta.trainSeeds, ...meta.validationSeeds].includes(seed)));
+  const before = digest(state.models);
+  const start = performance.now();
+  const cpu = process.cpuUsage();
+  const turns = await retention();
+  const fixtures = await cohort(study(meta.evalSeeds, ['fixture']));
+  const results = [];
+  for (const fixture of fixtures) for (const stage of ['R2', 'G6']) {
+    for (const arm of ['h1r8', 'recovery-hierarchy', ...beliefApi.beliefArms]) {
+      const { seed, kind, founder, rejection, habitat, counts } = fixture;
+      const row = fixture.proof ? await trial(seed, kind, founder, arm, 0, stage, false) :
+        { seed, kind, founder, arm, stage, rejection, habitat, counts, success: false };
+      results.push({ ...row, arrival: row.success, success: row.success && (stage !== 'R2' || row.recovery.recalledAfterLoss) });
+    }
+    console.log(fixture.seed, fixture.kind, stage, results.slice(-6).map(row => Number(row.success)).join(''));
+  }
+  const target = results.find(row => row.arm === 'hmm-ddqn' && row.ticks);
+  let deterministic;
+  if (target) {
+    const repeat = await trial(target.seed, target.kind, target.founder, target.arm, 0, target.stage, false);
+    assert.deepEqual(repeat.belief.trace, target.belief.trace);
+    assert.deepEqual([repeat.score, repeat.metres, repeat.stepsToGoal], [target.score, target.metres, target.stepsToGoal]);
+    deterministic = { seed: target.seed, kind: target.kind, stage: target.stage, ticks: target.ticks };
+  }
+  assert.equal(digest(state.models), before, 'Frozen evaluator mutated parameters or replay');
+  const o3 = results.filter(row => row.stage === 'G6' && row.arm === 'hmm-ddqn');
+  const rate = o3.filter(row => row.success).length / o3.length;
+  state.evaluation = { turns, fixtures, results, deterministic, modelSha256: before, rate,
+    gatePassed: rate >= 0.75 && turns.every(row => row.success), promoted: false,
+    profile: { wallMs: performance.now() - start, cpu: process.cpuUsage(cpu), peakRssKiB: process.resourceUsage().maxRSS } };
+  persist();
+  save('evaluation.json', state.evaluation);
+}
+if (!beliefStudy && (mode === 'eval' || mode === 'replicate')) {
   const replicate = mode === 'replicate';
   const evaluationSeeds = replicate ? [53, 67] : meta.evalSeeds;
   assert.ok(evaluationSeeds.every(seed => !meta.trainSeeds.includes(seed) && !meta.validationSeeds?.includes(seed)));
