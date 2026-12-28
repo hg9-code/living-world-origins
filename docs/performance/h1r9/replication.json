@@ -1,0 +1,4275 @@
+{
+  "parameterSha256": "45493642bf0b5763c214fffcbfb5832b4cc494cb7f762ba6dcff1f8f39bf334a",
+  "turns": [],
+  "fixtures": [],
+  "trainingFixtures": [],
+  "heldoutFixtures": [
+    {
+      "seed": 53,
+      "kind": "O3-A",
+      "founder": 5,
+      "fixtureMs": 64158.197054000004,
+      "proof": {
+        "spawn": {
+          "up": [
+            0.5023581757136836,
+            -0.40589192785193623,
+            -0.7634710251203111
+          ],
+          "forward": [
+            0.6135110403472261,
+            -0.4548766801937581,
+            0.64551638955798
+          ]
+        },
+        "approach": {
+          "up": [
+            0.5022502753635582,
+            -0.3920592765168695,
+            -0.7707361316263167
+          ],
+          "forward": [
+            -0.010829813515304345,
+            0.8883887344153016,
+            -0.45896423793494256
+          ]
+        },
+        "goal": {
+          "up": [
+            0.5056239914899857,
+            -0.39112323364263507,
+            -0.7690038981270925
+          ],
+          "forward": [
+            0.8626859766850036,
+            0.24039149874508367,
+            0.444954866207949
+          ]
+        },
+        "first": "B:rock:165:45",
+        "second": "B:tree:81:24",
+        "firstTurn": -3,
+        "secondTurn": 2,
+        "steps": 20,
+        "finishSteps": 5,
+        "examined": 1433,
+        "counts": {
+          "INSUFFICIENT_CLEARANCE": 49,
+          "INVALID_OBSTACLE_SEQUENCE": 77,
+          "INVALID_TERRAIN": 7,
+          "INVALID_SPAWN": 11,
+          "UNREACHABLE_GOAL": 2
+        }
+      }
+    },
+    {
+      "seed": 53,
+      "kind": "O3-B",
+      "founder": 5,
+      "fixtureMs": 6593.490554999997,
+      "proof": {
+        "spawn": {
+          "up": [
+            0.5905816088610917,
+            -0.5266298057388221,
+            -0.6114527054339813
+          ],
+          "forward": [
+            -0.8069779199427232,
+            -0.3854106416808908,
+            -0.44748773614931586
+          ]
+        },
+        "approach": {
+          "up": [
+            0.5989863696330904,
+            -0.5304793097065179,
+            -0.5998391709175613
+          ],
+          "forward": [
+            0.5617905725056757,
+            -0.25540730447676235,
+            0.786866228442713
+          ]
+        },
+        "goal": {
+          "up": [
+            0.5967873108926018,
+            -0.529477580229849,
+            -0.602908282901737
+          ],
+          "forward": [
+            -0.5641260709451931,
+            0.2574775354098545,
+            -0.7845171093349117
+          ]
+        },
+        "first": "B:tree:96:6",
+        "second": "E:rock:1:12",
+        "firstTurn": -3,
+        "secondTurn": 4,
+        "steps": 19,
+        "finishSteps": 5,
+        "examined": 20747,
+        "counts": {
+          "INSUFFICIENT_CLEARANCE": 606,
+          "INVALID_OBSTACLE_SEQUENCE": 878,
+          "INVALID_TERRAIN": 19,
+          "INVALID_SPAWN": 4,
+          "UNREACHABLE_GOAL": 6
+        }
+      }
+    },
+    {
+      "seed": 53,
+      "kind": "O3-C",
+      "founder": 5,
+      "fixtureMs": 192.72926600000937,
+      "proof": {
+        "spawn": {
+          "up": [
+            0.4992593535330173,
+            -0.4209190916466484,
+            -0.7573422054772558
+          ],
+          "forward": [
+            0.7514485822833195,
+            -0.22479992943353005,
+            0.6203144524441367
+          ]
+        },
+        "approach": {
+          "up": [
+            0.5016108359772081,
+            -0.41610687554869114,
+            -0.7584468586205313
+          ],
+          "forward": [
+            0.42861590896120494,
+            0.8810902677068831,
+            -0.1999208411786352
+          ]
+        },
+        "goal": {
+          "up": [
+            0.4986716704355268,
+            -0.4152255784180425,
+            -0.760864169305168
+          ],
+          "forward": [
+            -0.753402261537886,
+            0.22642362769732102,
+            -0.6173470443194683
+          ]
+        },
+        "first": "B:rock:165:43",
+        "second": "B:rock:165:45",
+        "firstTurn": -2,
+        "secondTurn": -2,
+        "steps": 7,
+        "finishSteps": 5,
+        "examined": 538,
+        "counts": {
+          "INSUFFICIENT_CLEARANCE": 18,
+          "INVALID_OBSTACLE_SEQUENCE": 20,
+          "INVALID_TERRAIN": 4,
+          "INVALID_SPAWN": 3,
+          "UNREACHABLE_GOAL": 3
+        }
+      }
+    },
+    {
+      "seed": 53,
+      "kind": "O3-D",
+      "founder": 5,
+      "fixtureMs": 21.754165999998804,
+      "proof": {
+        "spawn": {
+          "up": [
+            0.5433219113184297,
+            -0.5688139675321837,
+            -0.6174560478459857
+          ],
+          "forward": [
+            -0.8395244491265742,
+            -0.36812399251237055,
+            -0.3996040858843593
+          ]
+        },
+        "approach": {
+          "up": [
+            0.5432846047904013,
+            -0.560156165267532,
+            -0.6253534270398706
+          ],
+          "forward": [
+            -0.006366907918990373,
+            0.7420982392173764,
+            -0.6702608938570269
+          ]
+        },
+        "goal": {
+          "up": [
+            0.5409439989506656,
+            -0.5591189265685129,
+            -0.6283037608928791
+          ],
+          "forward": [
+            -0.6002531513984108,
+            0.2666258127777416,
+            -0.7540602298204602
+          ]
+        },
+        "first": "B:tree:92:3",
+        "second": "B:tree:92:5",
+        "firstTurn": 2,
+        "secondTurn": -1,
+        "steps": 15,
+        "finishSteps": 5,
+        "examined": 18,
+        "counts": {
+          "INSUFFICIENT_CLEARANCE": 2
+        }
+      }
+    },
+    {
+      "seed": 67,
+      "kind": "O3-A",
+      "founder": 1,
+      "fixtureMs": 81985.42944100001,
+      "proof": {
+        "spawn": {
+          "up": [
+            -0.9735555858428464,
+            0.12068294662069107,
+            0.19397202805853092
+          ],
+          "forward": [
+            0.06378755557631952,
+            0.958909454736995,
+            -0.2764485582700632
+          ]
+        },
+        "approach": {
+          "up": [
+            -0.9707375462318597,
+            0.12388299776380995,
+            0.2057221893739226
+          ],
+          "forward": [
+            0.2315162285658277,
+            0.25523647952644535,
+            0.9387516047547413
+          ]
+        },
+        "goal": {
+          "up": [
+            -0.9709793096068485,
+            0.12013632208108203,
+            0.20680049427464664
+          ],
+          "forward": [
+            -0.05999513501995857,
+            -0.9593860555770951,
+            0.2756428488790522
+          ]
+        },
+        "first": "W:rock:79:111",
+        "second": "W:tree:38:55",
+        "firstTurn": -2,
+        "secondTurn": -2,
+        "steps": 16,
+        "finishSteps": 5,
+        "examined": 1563,
+        "counts": {
+          "INSUFFICIENT_CLEARANCE": 28,
+          "UNREACHABLE_GOAL": 3
+        }
+      }
+    },
+    {
+      "seed": 67,
+      "kind": "O3-B",
+      "founder": 1,
+      "fixtureMs": 1306.1508940000203,
+      "proof": {
+        "spawn": {
+          "up": [
+            -0.9693824124464216,
+            0.12987360235804324,
+            0.2084000620203859
+          ],
+          "forward": [
+            -0.12697257281028143,
+            -0.9915305579812255,
+            0.02729685592476893
+          ]
+        },
+        "approach": {
+          "up": [
+            -0.9720882915741611,
+            0.12986214822005226,
+            0.19539748167287646
+          ],
+          "forward": [
+            -0.19728740238127732,
+            -0.0017248330726005506,
+            -0.9803441772217142
+          ]
+        },
+        "goal": {
+          "up": [
+            -0.9722750937571011,
+            0.1325951283900611,
+            0.19261275655273552
+          ],
+          "forward": [
+            -0.04592250324172552,
+            0.6993857276199495,
+            -0.7132676409998755
+          ]
+        },
+        "first": "W:tree:38:55",
+        "second": "W:rock:79:111",
+        "firstTurn": -2,
+        "secondTurn": -1,
+        "steps": 17,
+        "finishSteps": 5,
+        "examined": 2811,
+        "counts": {
+          "INSUFFICIENT_CLEARANCE": 50,
+          "INVALID_OBSTACLE_SEQUENCE": 10,
+          "UNREACHABLE_GOAL": 1
+        }
+      }
+    },
+    {
+      "seed": 67,
+      "kind": "O3-C",
+      "founder": 1,
+      "fixtureMs": 1355.6397010000073,
+      "proof": {
+        "spawn": {
+          "up": [
+            -0.9359954180239235,
+            0.23204970914866477,
+            0.26469890427094855
+          ],
+          "forward": [
+            -0.20474878217860162,
+            0.2527824911650488,
+            -0.9456103575769312
+          ]
+        },
+        "approach": {
+          "up": [
+            -0.9323382237186446,
+            0.22767094991331396,
+            0.28091168569273167
+          ],
+          "forward": [
+            0.22080516968260114,
+            -0.2567333128387456,
+            0.9409214011384163
+          ]
+        },
+        "goal": {
+          "up": [
+            -0.9312125983301589,
+            0.23133828070332402,
+            0.28164817874863707
+          ],
+          "forward": [
+            0.2899796092014607,
+            0.9383872366779469,
+            0.18799260700169923
+          ]
+        },
+        "first": "W:rock:71:123",
+        "second": "W:rock:68:123",
+        "firstTurn": 4,
+        "secondTurn": 2,
+        "steps": 22,
+        "finishSteps": 5,
+        "examined": 4835,
+        "counts": {
+          "INSUFFICIENT_CLEARANCE": 84,
+          "INVALID_OBSTACLE_SEQUENCE": 11,
+          "UNREACHABLE_GOAL": 2
+        }
+      }
+    },
+    {
+      "seed": 67,
+      "kind": "O3-D",
+      "founder": 1,
+      "fixtureMs": 79.53750799997943,
+      "proof": {
+        "spawn": {
+          "up": [
+            -0.9640737497906953,
+            0.124690212962628,
+            0.23455096622235938
+          ],
+          "forward": [
+            -0.12115609703350362,
+            -0.9921957220182602,
+            0.029476250783828543
+          ]
+        },
+        "approach": {
+          "up": [
+            -0.962379666675428,
+            0.1378564280045894,
+            0.23413881016932606
+          ],
+          "forward": [
+            0.13394913980156242,
+            0.9904522226022897,
+            -0.032588689580988484
+          ]
+        },
+        "goal": {
+          "up": [
+            -0.9613493836915142,
+            0.14059113289308572,
+            0.23673085102661362
+          ],
+          "forward": [
+            0.2656307525428515,
+            0.6998116394594543,
+            0.6631017814638934
+          ]
+        },
+        "first": "W:tree:37:55",
+        "second": "W:tree:37:56",
+        "firstTurn": 4,
+        "secondTurn": -1,
+        "steps": 17,
+        "finishSteps": 5,
+        "examined": 112,
+        "counts": {
+          "INSUFFICIENT_CLEARANCE": 2
+        }
+      }
+    }
+  ],
+  "results": [
+    {
+      "seed": 53,
+      "kind": "O3-A",
+      "founder": 5,
+      "arm": "h1r8",
+      "success": true,
+      "second": true,
+      "adjusted": true,
+      "stepsToGoal": 36,
+      "ticks": 40,
+      "accepted": 40,
+      "metres": 3.3000000000000016,
+      "energy": 0.017199999999998106,
+      "blocked": 0,
+      "updates": 0,
+      "score": 18.770849918793747,
+      "stage": "G6",
+      "visibleTicks": 30,
+      "remembered": 9,
+      "unseen": 0,
+      "visits": 0,
+      "keyVisits": {},
+      "proposed": [
+        33,
+        0,
+        7,
+        0,
+        0
+      ],
+      "sensoryMs": 41.49049899994861,
+      "memoryMs": 1.1217539998760913,
+      "encodingMs": 5.1347850002057385,
+      "trace": [],
+      "detour": [
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": true
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": true
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": true
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": true
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": true
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": true
+        }
+      ],
+      "memory": {
+        "version": 1,
+        "owner": "Kin-C2",
+        "trace": {
+          "x": -0.26846776376047315,
+          "y": -0.09489846193555862,
+          "age": 3
+        },
+        "tick": 40,
+        "yaw": 0.7853981633974483,
+        "x": -0.9485281374238567,
+        "y": -1.507106781186548,
+        "visits": [
+          "0,0",
+          "0,-1",
+          "0,-2",
+          "0,-3",
+          "0,-4",
+          "-1,-5",
+          "-2,-6",
+          "-3,-7",
+          "-4,-8",
+          "-5,-9",
+          "-6,-10",
+          "-7,-10",
+          "-7,-9",
+          "-6,-9",
+          "-5,-8"
+        ],
+        "failed": []
+      },
+      "recovery": {
+        "encounteredTick": 32,
+        "adjustedTick": 33,
+        "reacquired": 1,
+        "postEncounterRecall": 2,
+        "stoppedAt": null,
+        "afterInitialLoss": true,
+        "recalledAfterLoss": true,
+        "distanceAfterTurn": 0.3524381182833965,
+        "closestAfterTurn": 0.11120551794196629,
+        "finalDistance": 0.28376163727507586
+      },
+      "loops": 5,
+      "fixtureMs": 11.613096999994013,
+      "wallMs": 4612.678302999993,
+      "validationMs": 10.111665000003995,
+      "integrationMs": 0.16740500010200776,
+      "inferenceMs": 11.371349000080954
+    },
+    {
+      "seed": 53,
+      "kind": "O3-A",
+      "founder": 5,
+      "arm": "recovery-only",
+      "success": true,
+      "second": true,
+      "adjusted": true,
+      "stepsToGoal": 38,
+      "ticks": 40,
+      "accepted": 40,
+      "metres": 3.0000000000000013,
+      "energy": 0.015999999999998238,
+      "blocked": 0,
+      "updates": 0,
+      "score": 20.544737357631504,
+      "stage": "G6",
+      "visibleTicks": 33,
+      "remembered": 6,
+      "unseen": 0,
+      "visits": 0,
+      "keyVisits": {},
+      "proposed": [
+        30,
+        1,
+        9,
+        0,
+        0
+      ],
+      "sensoryMs": 14.456018000113545,
+      "memoryMs": 0.5138290000613779,
+      "encodingMs": 5.794413999945391,
+      "trace": [],
+      "detour": [
+        {
+          "blocked": false,
+          "turn": -0.7853981633974483,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": true
+        },
+        {
+          "blocked": false,
+          "turn": -0.7853981633974483,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": true
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": true
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": true
+        }
+      ],
+      "memory": {
+        "version": 1,
+        "owner": "Kin-C2",
+        "trace": {
+          "x": -0.06038570701614107,
+          "y": 0.030507503853789572,
+          "age": 1
+        },
+        "tick": 40,
+        "yaw": 0,
+        "x": -0.9899494936611665,
+        "y": -1.7899494936611673,
+        "visits": [
+          "0,0",
+          "0,-1",
+          "0,-2",
+          "0,-3",
+          "0,-4",
+          "-1,-5",
+          "-2,-6",
+          "-3,-7",
+          "-4,-8",
+          "-5,-9",
+          "-6,-9",
+          "-7,-9"
+        ],
+        "failed": []
+      },
+      "recovery": {
+        "encounteredTick": 32,
+        "adjustedTick": 33,
+        "reacquired": 1,
+        "postEncounterRecall": 1,
+        "stoppedAt": null,
+        "afterInitialLoss": true,
+        "recalledAfterLoss": true,
+        "distanceAfterTurn": 0.3140889322943861,
+        "closestAfterTurn": 0.03676216875596289,
+        "finalDistance": 0.0740566586157745,
+        "phases": {
+          "OBSTACLE_DETECTED": 5,
+          "GOAL_APPROACH": 25,
+          "GOAL_REACHED": 6,
+          "GOAL_REACQUISITION": 4
+        },
+        "skillCounts": {},
+        "durations": {},
+        "motorUpdates": 0,
+        "skillUpdates": 0,
+        "rejectedSkills": 0,
+        "selectionMs": 0
+      },
+      "loops": 5,
+      "fixtureMs": 3.4414450000040233,
+      "wallMs": 3805.7823170000047,
+      "validationMs": 43.00689399987459,
+      "integrationMs": 0.15800600007059984,
+      "inferenceMs": 11.733649000001606
+    },
+    {
+      "seed": 53,
+      "kind": "O3-A",
+      "founder": 5,
+      "arm": "hierarchy-only",
+      "success": false,
+      "second": false,
+      "adjusted": false,
+      "stepsToGoal": null,
+      "ticks": 40,
+      "accepted": 40,
+      "metres": 0.8999999999999999,
+      "energy": 0.004799999999999471,
+      "blocked": 0,
+      "updates": 0,
+      "score": 6.060887722428147,
+      "stage": "G6",
+      "visibleTicks": 39,
+      "remembered": 0,
+      "unseen": 0,
+      "visits": 0,
+      "keyVisits": {},
+      "proposed": [
+        9,
+        0,
+        3,
+        0,
+        28
+      ],
+      "sensoryMs": 53.33410900004674,
+      "memoryMs": 0.5030880000558682,
+      "encodingMs": 10.092481999890879,
+      "trace": [],
+      "detour": [
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        }
+      ],
+      "memory": {
+        "version": 1,
+        "owner": "Kin-C2",
+        "trace": {
+          "x": 1.347364139445134,
+          "y": -0.08432007908721327,
+          "age": 1
+        },
+        "tick": 40,
+        "yaw": -2.356194490192345,
+        "x": -0.0707106781186547,
+        "y": -0.8707106781186547,
+        "visits": [
+          "0,0",
+          "0,-1",
+          "0,-2",
+          "0,-3",
+          "0,-4"
+        ],
+        "failed": []
+      },
+      "recovery": {
+        "reacquired": 0,
+        "postEncounterRecall": 0,
+        "stoppedAt": null,
+        "afterInitialLoss": false,
+        "recalledAfterLoss": false,
+        "distanceAfterTurn": null,
+        "closestAfterTurn": null,
+        "finalDistance": 1.33591400978977,
+        "phases": {
+          "OBSTACLE_DETECTED": 2,
+          "GOAL_APPROACH": 38
+        },
+        "skillCounts": {
+          "EXPLORE": 12,
+          "APPROACH": 2
+        },
+        "durations": {
+          "EXPLORE:3": 11,
+          "APPROACH:3": 2,
+          "EXPLORE:1": 1
+        },
+        "motorUpdates": 0,
+        "skillUpdates": 0,
+        "rejectedSkills": 0,
+        "selectionMs": 2.1016340000205673
+      },
+      "loops": 0,
+      "fixtureMs": 4.827966000011656,
+      "wallMs": 3007.825867000007,
+      "validationMs": 1.704896999959601,
+      "integrationMs": 0.16900500003248453,
+      "inferenceMs": 14.766926999989664
+    },
+    {
+      "seed": 53,
+      "kind": "O3-A",
+      "founder": 5,
+      "arm": "recovery-hierarchy",
+      "success": false,
+      "second": false,
+      "adjusted": false,
+      "stepsToGoal": null,
+      "ticks": 40,
+      "accepted": 40,
+      "metres": 0.8999999999999999,
+      "energy": 0.004799999999999471,
+      "blocked": 0,
+      "updates": 0,
+      "score": 6.705887722428146,
+      "stage": "G6",
+      "visibleTicks": 39,
+      "remembered": 0,
+      "unseen": 0,
+      "visits": 0,
+      "keyVisits": {},
+      "proposed": [
+        9,
+        0,
+        3,
+        0,
+        28
+      ],
+      "sensoryMs": 48.541373999847565,
+      "memoryMs": 1.0251229999121279,
+      "encodingMs": 4.448719999956666,
+      "trace": [],
+      "detour": [
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        }
+      ],
+      "memory": {
+        "version": 1,
+        "owner": "Kin-C2",
+        "trace": {
+          "x": 1.347364139445134,
+          "y": -0.08432007908721327,
+          "age": 1
+        },
+        "tick": 40,
+        "yaw": -2.356194490192345,
+        "x": -0.0707106781186547,
+        "y": -0.8707106781186547,
+        "visits": [
+          "0,0",
+          "0,-1",
+          "0,-2",
+          "0,-3",
+          "0,-4"
+        ],
+        "failed": []
+      },
+      "recovery": {
+        "reacquired": 0,
+        "postEncounterRecall": 0,
+        "stoppedAt": null,
+        "afterInitialLoss": false,
+        "recalledAfterLoss": false,
+        "distanceAfterTurn": null,
+        "closestAfterTurn": null,
+        "finalDistance": 1.33591400978977,
+        "phases": {
+          "OBSTACLE_DETECTED": 2,
+          "GOAL_APPROACH": 38
+        },
+        "skillCounts": {
+          "EXPLORE": 12,
+          "APPROACH": 2
+        },
+        "durations": {
+          "EXPLORE:3": 11,
+          "APPROACH:3": 2,
+          "EXPLORE:1": 1
+        },
+        "motorUpdates": 0,
+        "skillUpdates": 0,
+        "rejectedSkills": 0,
+        "selectionMs": 3.239159999968251
+      },
+      "loops": 0,
+      "fixtureMs": 36.68512000000919,
+      "wallMs": 5160.194789000001,
+      "validationMs": 1.3023230001272168,
+      "integrationMs": 4.495135000062874,
+      "inferenceMs": 13.27744399997755
+    },
+    {
+      "seed": 53,
+      "kind": "O3-B",
+      "founder": 5,
+      "arm": "h1r8",
+      "success": true,
+      "second": true,
+      "adjusted": true,
+      "stepsToGoal": 34,
+      "ticks": 40,
+      "accepted": 38,
+      "metres": 3.0000000000000013,
+      "energy": 0.01679999999999815,
+      "blocked": 2,
+      "updates": 0,
+      "score": 13.669975537836896,
+      "stage": "G6",
+      "visibleTicks": 26,
+      "remembered": 13,
+      "unseen": 0,
+      "visits": 0,
+      "keyVisits": {},
+      "proposed": [
+        32,
+        0,
+        8,
+        0,
+        0
+      ],
+      "sensoryMs": 23.01520600018557,
+      "memoryMs": 0.4167230000894051,
+      "encodingMs": 4.322149999963585,
+      "trace": [],
+      "detour": [
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": true
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": true
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": true
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": true
+        },
+        {
+          "blocked": false,
+          "turn": -0.7853981633974483,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": true
+        }
+      ],
+      "memory": {
+        "version": 1,
+        "owner": "Kin-C2",
+        "trace": {
+          "x": -0.3824278973245153,
+          "y": -0.18284357283636388,
+          "age": 6
+        },
+        "tick": 40,
+        "yaw": 0,
+        "x": -0.6071067811865474,
+        "y": -0.8071067811865477,
+        "visits": [
+          "0,0",
+          "0,-1",
+          "-1,-1",
+          "-1,-2",
+          "-2,-2",
+          "-2,-3",
+          "-3,-3",
+          "-3,-4",
+          "-4,-4",
+          "-4,-5",
+          "-5,-5",
+          "-5,-6",
+          "-6,-6",
+          "-6,-7",
+          "-7,-7"
+        ],
+        "failed": [
+          "-7,-7:-4",
+          "-7,-7:3"
+        ]
+      },
+      "recovery": {
+        "encounteredTick": 23,
+        "adjustedTick": 24,
+        "reacquired": 1,
+        "postEncounterRecall": 7,
+        "stoppedAt": null,
+        "afterInitialLoss": true,
+        "recalledAfterLoss": true,
+        "distanceAfterTurn": 0.5750737700182839,
+        "closestAfterTurn": 0.07653305142040627,
+        "finalDistance": 0.4242629099223254
+      },
+      "loops": 15,
+      "fixtureMs": 47.57403200000408,
+      "wallMs": 3440.672187999997,
+      "validationMs": 4.582644000009168,
+      "integrationMs": 0.12018300002091564,
+      "inferenceMs": 5.516821000055643
+    },
+    {
+      "seed": 53,
+      "kind": "O3-B",
+      "founder": 5,
+      "arm": "recovery-only",
+      "success": false,
+      "second": false,
+      "adjusted": false,
+      "stepsToGoal": null,
+      "ticks": 40,
+      "accepted": 40,
+      "metres": 1.2,
+      "energy": 0.00879999999999903,
+      "blocked": 0,
+      "updates": 0,
+      "score": 6.585872121701071,
+      "stage": "G6",
+      "visibleTicks": 39,
+      "remembered": 0,
+      "unseen": 0,
+      "visits": 0,
+      "keyVisits": {},
+      "proposed": [
+        12,
+        0,
+        3,
+        25,
+        0
+      ],
+      "sensoryMs": 44.14860499999486,
+      "memoryMs": 0.47338800004217774,
+      "encodingMs": 4.49120699998457,
+      "trace": [],
+      "detour": [
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        }
+      ],
+      "memory": {
+        "version": 1,
+        "owner": "Kin-C2",
+        "trace": {
+          "x": 0.23789198701204306,
+          "y": -0.07685962864509521,
+          "age": 1
+        },
+        "tick": 40,
+        "yaw": -2.356194490192345,
+        "x": -0.7778174593052021,
+        "y": -0.8778174593052023,
+        "visits": [
+          "0,0",
+          "0,-1",
+          "-1,-1",
+          "-1,-2",
+          "-2,-2",
+          "-2,-3",
+          "-3,-3",
+          "-3,-4",
+          "-4,-4"
+        ],
+        "failed": []
+      },
+      "recovery": {
+        "reacquired": 0,
+        "postEncounterRecall": 0,
+        "stoppedAt": null,
+        "afterInitialLoss": false,
+        "recalledAfterLoss": false,
+        "distanceAfterTurn": null,
+        "closestAfterTurn": null,
+        "finalDistance": 0.2399439809991974,
+        "phases": {
+          "OBSTACLE_DETECTED": 2,
+          "GOAL_APPROACH": 38
+        },
+        "skillCounts": {},
+        "durations": {},
+        "motorUpdates": 0,
+        "skillUpdates": 0,
+        "rejectedSkills": 0,
+        "selectionMs": 0
+      },
+      "loops": 3,
+      "fixtureMs": 7.514357999985805,
+      "wallMs": 2955.970151000016,
+      "validationMs": 1.3219319999043364,
+      "integrationMs": 0.15203999998630024,
+      "inferenceMs": 6.606093999842415
+    },
+    {
+      "seed": 53,
+      "kind": "O3-B",
+      "founder": 5,
+      "arm": "hierarchy-only",
+      "success": false,
+      "second": false,
+      "adjusted": false,
+      "stepsToGoal": null,
+      "ticks": 40,
+      "accepted": 40,
+      "metres": 0.4,
+      "energy": 0.0022999999999997467,
+      "blocked": 0,
+      "updates": 0,
+      "score": 2.8664411325331054,
+      "stage": "G6",
+      "visibleTicks": 39,
+      "remembered": 0,
+      "unseen": 0,
+      "visits": 0,
+      "keyVisits": {},
+      "proposed": [
+        4,
+        0,
+        3,
+        0,
+        33
+      ],
+      "sensoryMs": 31.01199000008637,
+      "memoryMs": 0.47620499998447485,
+      "encodingMs": 9.864469000109239,
+      "trace": [],
+      "detour": [
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        }
+      ],
+      "memory": {
+        "version": 1,
+        "owner": "Kin-C2",
+        "trace": {
+          "x": 1.0479498862351042,
+          "y": -0.06558228373449922,
+          "age": 1
+        },
+        "tick": 40,
+        "yaw": -2.356194490192345,
+        "x": -0.21213203435596426,
+        "y": -0.3121320343559643,
+        "visits": [
+          "0,0",
+          "0,-1",
+          "-1,-1",
+          "-1,-2"
+        ],
+        "failed": []
+      },
+      "recovery": {
+        "reacquired": 0,
+        "postEncounterRecall": 0,
+        "stoppedAt": null,
+        "afterInitialLoss": false,
+        "recalledAfterLoss": false,
+        "distanceAfterTurn": null,
+        "closestAfterTurn": null,
+        "finalDistance": 1.0317152014380817,
+        "phases": {
+          "OBSTACLE_DETECTED": 2,
+          "GOAL_APPROACH": 38
+        },
+        "skillCounts": {
+          "EXPLORE": 13,
+          "APPROACH": 1
+        },
+        "durations": {
+          "EXPLORE:3": 12,
+          "APPROACH:3": 1,
+          "EXPLORE:1": 1
+        },
+        "motorUpdates": 0,
+        "skillUpdates": 0,
+        "rejectedSkills": 0,
+        "selectionMs": 1.6343279999273364
+      },
+      "loops": 1,
+      "fixtureMs": 19.8662759999861,
+      "wallMs": 3908.3991309999838,
+      "validationMs": 0.8260399999853689,
+      "integrationMs": 0.2435390000755433,
+      "inferenceMs": 14.914489999908255
+    },
+    {
+      "seed": 53,
+      "kind": "O3-B",
+      "founder": 5,
+      "arm": "recovery-hierarchy",
+      "success": false,
+      "second": false,
+      "adjusted": false,
+      "stepsToGoal": null,
+      "ticks": 40,
+      "accepted": 40,
+      "metres": 0.4,
+      "energy": 0.0022999999999997467,
+      "blocked": 0,
+      "updates": 0,
+      "score": 3.1114411325331055,
+      "stage": "G6",
+      "visibleTicks": 39,
+      "remembered": 0,
+      "unseen": 0,
+      "visits": 0,
+      "keyVisits": {},
+      "proposed": [
+        4,
+        0,
+        3,
+        0,
+        33
+      ],
+      "sensoryMs": 22.323715000005905,
+      "memoryMs": 0.6013100000855047,
+      "encodingMs": 3.212770999991335,
+      "trace": [],
+      "detour": [
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        }
+      ],
+      "memory": {
+        "version": 1,
+        "owner": "Kin-C2",
+        "trace": {
+          "x": 1.0479498862351042,
+          "y": -0.06558228373449922,
+          "age": 1
+        },
+        "tick": 40,
+        "yaw": -2.356194490192345,
+        "x": -0.21213203435596426,
+        "y": -0.3121320343559643,
+        "visits": [
+          "0,0",
+          "0,-1",
+          "-1,-1",
+          "-1,-2"
+        ],
+        "failed": []
+      },
+      "recovery": {
+        "reacquired": 0,
+        "postEncounterRecall": 0,
+        "stoppedAt": null,
+        "afterInitialLoss": false,
+        "recalledAfterLoss": false,
+        "distanceAfterTurn": null,
+        "closestAfterTurn": null,
+        "finalDistance": 1.0317152014380817,
+        "phases": {
+          "OBSTACLE_DETECTED": 2,
+          "GOAL_APPROACH": 38
+        },
+        "skillCounts": {
+          "EXPLORE": 13,
+          "APPROACH": 1
+        },
+        "durations": {
+          "EXPLORE:3": 12,
+          "APPROACH:3": 1,
+          "EXPLORE:1": 1
+        },
+        "motorUpdates": 0,
+        "skillUpdates": 0,
+        "rejectedSkills": 0,
+        "selectionMs": 1.3477830000629183
+      },
+      "loops": 1,
+      "fixtureMs": 55.547048000007635,
+      "wallMs": 3316.1791919999814,
+      "validationMs": 0.6257049999258015,
+      "integrationMs": 0.16840599998249672,
+      "inferenceMs": 7.556102000147803
+    },
+    {
+      "seed": 53,
+      "kind": "O3-C",
+      "founder": 5,
+      "arm": "h1r8",
+      "success": false,
+      "second": false,
+      "adjusted": false,
+      "stepsToGoal": null,
+      "ticks": 40,
+      "accepted": 40,
+      "metres": 3.2000000000000015,
+      "energy": 0.01679999999999815,
+      "blocked": 0,
+      "updates": 0,
+      "score": 11.655968413430429,
+      "stage": "G6",
+      "visibleTicks": 22,
+      "remembered": 15,
+      "unseen": 0,
+      "visits": 0,
+      "keyVisits": {},
+      "proposed": [
+        32,
+        0,
+        8,
+        0,
+        0
+      ],
+      "sensoryMs": 9.55977399990661,
+      "memoryMs": 0.37912599998526275,
+      "encodingMs": 2.3929759999737144,
+      "trace": [],
+      "detour": [
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": true
+        },
+        {
+          "blocked": false,
+          "turn": -0.7853981633974483,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": true
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": true
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": true
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": true
+        }
+      ],
+      "memory": {
+        "version": 1,
+        "owner": "Kin-C2",
+        "trace": {
+          "x": 0.6467065148435013,
+          "y": -0.07020954842663467,
+          "age": 1
+        },
+        "tick": 40,
+        "yaw": 0,
+        "x": -1.1656854249492379,
+        "y": -0.6242640687119286,
+        "visits": [
+          "0,0",
+          "0,-1",
+          "0,-2",
+          "-1,-2",
+          "-1,-3",
+          "-2,-3",
+          "-2,-4",
+          "-3,-4",
+          "-3,-5",
+          "-4,-5",
+          "-5,-5",
+          "-6,-5",
+          "-7,-5",
+          "-8,-5",
+          "-9,-5",
+          "-9,-4",
+          "-8,-3",
+          "-7,-3",
+          "-6,-3"
+        ],
+        "failed": []
+      },
+      "recovery": {
+        "reacquired": 0,
+        "postEncounterRecall": 0,
+        "stoppedAt": null,
+        "afterInitialLoss": true,
+        "recalledAfterLoss": true,
+        "distanceAfterTurn": null,
+        "closestAfterTurn": null,
+        "finalDistance": 0.6699739422988842
+      },
+      "loops": 3,
+      "fixtureMs": 3.8309949999966193,
+      "wallMs": 2822.733328000002,
+      "validationMs": 6.25261699987459,
+      "integrationMs": 0.1357529999804683,
+      "inferenceMs": 3.1727490000484977
+    },
+    {
+      "seed": 53,
+      "kind": "O3-C",
+      "founder": 5,
+      "arm": "recovery-only",
+      "success": false,
+      "second": false,
+      "adjusted": false,
+      "stepsToGoal": null,
+      "ticks": 40,
+      "accepted": 40,
+      "metres": 0.7,
+      "energy": 0.006799999999999251,
+      "blocked": 0,
+      "updates": 0,
+      "score": 1.011996633094024,
+      "stage": "G6",
+      "visibleTicks": 39,
+      "remembered": 0,
+      "unseen": 0,
+      "visits": 0,
+      "keyVisits": {},
+      "proposed": [
+        7,
+        0,
+        3,
+        30,
+        0
+      ],
+      "sensoryMs": 53.865967999910936,
+      "memoryMs": 0.456532000011066,
+      "encodingMs": 2.6909990000131074,
+      "trace": [],
+      "detour": [
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        }
+      ],
+      "memory": {
+        "version": 1,
+        "owner": "Kin-C2",
+        "trace": {
+          "x": 0.24017731075389048,
+          "y": -0.06938918791158408,
+          "age": 1
+        },
+        "tick": 40,
+        "yaw": -2.356194490192345,
+        "x": -0.282842712474619,
+        "y": -0.582842712474619,
+        "visits": [
+          "0,0",
+          "0,-1",
+          "0,-2",
+          "-1,-2",
+          "-1,-3"
+        ],
+        "failed": []
+      },
+      "recovery": {
+        "reacquired": 0,
+        "postEncounterRecall": 0,
+        "stoppedAt": null,
+        "afterInitialLoss": false,
+        "recalledAfterLoss": false,
+        "distanceAfterTurn": null,
+        "closestAfterTurn": null,
+        "finalDistance": 0.24674476286900301,
+        "phases": {
+          "OBSTACLE_DETECTED": 2,
+          "GOAL_APPROACH": 38
+        },
+        "skillCounts": {},
+        "durations": {},
+        "motorUpdates": 0,
+        "skillUpdates": 0,
+        "rejectedSkills": 0,
+        "selectionMs": 0
+      },
+      "loops": 1,
+      "fixtureMs": 10.855279999988852,
+      "wallMs": 2844.8635810000123,
+      "validationMs": 0.8375220000161789,
+      "integrationMs": 0.13864700004342012,
+      "inferenceMs": 4.914827000029618
+    },
+    {
+      "seed": 53,
+      "kind": "O3-C",
+      "founder": 5,
+      "arm": "hierarchy-only",
+      "success": false,
+      "second": false,
+      "adjusted": false,
+      "stepsToGoal": null,
+      "ticks": 40,
+      "accepted": 40,
+      "metres": 0.4,
+      "energy": 0.0022999999999997467,
+      "blocked": 0,
+      "updates": 0,
+      "score": 2.5881736931624824,
+      "stage": "G6",
+      "visibleTicks": 39,
+      "remembered": 0,
+      "unseen": 0,
+      "visits": 0,
+      "keyVisits": {},
+      "proposed": [
+        4,
+        0,
+        3,
+        0,
+        33
+      ],
+      "sensoryMs": 48.03320000003441,
+      "memoryMs": 0.7391319999587722,
+      "encodingMs": 4.472006000025431,
+      "trace": [],
+      "detour": [
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        }
+      ],
+      "memory": {
+        "version": 1,
+        "owner": "Kin-C2",
+        "trace": {
+          "x": 0.545708716976131,
+          "y": -0.06857110336187523,
+          "age": 1
+        },
+        "tick": 40,
+        "yaw": -2.356194490192345,
+        "x": -0.07071067811865474,
+        "y": -0.3707106781186548,
+        "visits": [
+          "0,0",
+          "0,-1",
+          "0,-2"
+        ],
+        "failed": []
+      },
+      "recovery": {
+        "reacquired": 0,
+        "postEncounterRecall": 0,
+        "stoppedAt": null,
+        "afterInitialLoss": false,
+        "recalledAfterLoss": false,
+        "distanceAfterTurn": null,
+        "closestAfterTurn": null,
+        "finalDistance": 0.5410361699555323,
+        "phases": {
+          "OBSTACLE_DETECTED": 2,
+          "GOAL_APPROACH": 38
+        },
+        "skillCounts": {
+          "EXPLORE": 14
+        },
+        "durations": {
+          "EXPLORE:3": 13,
+          "EXPLORE:1": 1
+        },
+        "motorUpdates": 0,
+        "skillUpdates": 0,
+        "rejectedSkills": 0,
+        "selectionMs": 1.2682169998879544
+      },
+      "loops": 0,
+      "fixtureMs": 53.80124699999578,
+      "wallMs": 3335.5920259999984,
+      "validationMs": 0.5594460000284016,
+      "integrationMs": 0.9832620000233874,
+      "inferenceMs": 10.430539999972098
+    },
+    {
+      "seed": 53,
+      "kind": "O3-C",
+      "founder": 5,
+      "arm": "recovery-hierarchy",
+      "success": false,
+      "second": false,
+      "adjusted": false,
+      "stepsToGoal": null,
+      "ticks": 40,
+      "accepted": 40,
+      "metres": 0.4,
+      "energy": 0.0022999999999997467,
+      "blocked": 0,
+      "updates": 0,
+      "score": 2.8331736931624825,
+      "stage": "G6",
+      "visibleTicks": 39,
+      "remembered": 0,
+      "unseen": 0,
+      "visits": 0,
+      "keyVisits": {},
+      "proposed": [
+        4,
+        0,
+        3,
+        0,
+        33
+      ],
+      "sensoryMs": 9.662022000091383,
+      "memoryMs": 0.6106560000625905,
+      "encodingMs": 2.5743849999271333,
+      "trace": [],
+      "detour": [
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        }
+      ],
+      "memory": {
+        "version": 1,
+        "owner": "Kin-C2",
+        "trace": {
+          "x": 0.545708716976131,
+          "y": -0.06857110336187523,
+          "age": 1
+        },
+        "tick": 40,
+        "yaw": -2.356194490192345,
+        "x": -0.07071067811865474,
+        "y": -0.3707106781186548,
+        "visits": [
+          "0,0",
+          "0,-1",
+          "0,-2"
+        ],
+        "failed": []
+      },
+      "recovery": {
+        "reacquired": 0,
+        "postEncounterRecall": 0,
+        "stoppedAt": null,
+        "afterInitialLoss": false,
+        "recalledAfterLoss": false,
+        "distanceAfterTurn": null,
+        "closestAfterTurn": null,
+        "finalDistance": 0.5410361699555323,
+        "phases": {
+          "OBSTACLE_DETECTED": 2,
+          "GOAL_APPROACH": 38
+        },
+        "skillCounts": {
+          "EXPLORE": 14
+        },
+        "durations": {
+          "EXPLORE:3": 13,
+          "EXPLORE:1": 1
+        },
+        "motorUpdates": 0,
+        "skillUpdates": 0,
+        "rejectedSkills": 0,
+        "selectionMs": 4.041835999960313
+      },
+      "loops": 0,
+      "fixtureMs": 15.823279000003822,
+      "wallMs": 2605.163023000001,
+      "validationMs": 1.0189899999822956,
+      "integrationMs": 0.3081650001113303,
+      "inferenceMs": 8.744960999902105
+    },
+    {
+      "seed": 53,
+      "kind": "O3-D",
+      "founder": 5,
+      "arm": "h1r8",
+      "success": false,
+      "second": true,
+      "adjusted": true,
+      "stepsToGoal": null,
+      "ticks": 40,
+      "accepted": 40,
+      "metres": 3.2000000000000015,
+      "energy": 0.01679999999999815,
+      "blocked": 0,
+      "updates": 0,
+      "score": 16.216153073608634,
+      "stage": "G6",
+      "visibleTicks": 28,
+      "remembered": 12,
+      "unseen": 0,
+      "visits": 0,
+      "keyVisits": {},
+      "proposed": [
+        32,
+        0,
+        8,
+        0,
+        0
+      ],
+      "sensoryMs": 45.66028000009828,
+      "memoryMs": 0.3931880000163801,
+      "encodingMs": 7.820731999963755,
+      "trace": [],
+      "detour": [
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": true
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": true
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": true
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": true
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": true
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": true
+        }
+      ],
+      "memory": {
+        "version": 1,
+        "owner": "Kin-C2",
+        "trace": {
+          "x": -0.32121477567911394,
+          "y": 0.341017431268121,
+          "age": 4
+        },
+        "tick": 40,
+        "yaw": 0,
+        "x": 0.6707106781186548,
+        "y": 1.5121320343559645,
+        "visits": [
+          "0,0",
+          "0,-1",
+          "-1,-1",
+          "-1,-2",
+          "-2,-2",
+          "-2,-1",
+          "-2,0",
+          "-2,1",
+          "-2,2",
+          "-2,3",
+          "-2,4",
+          "-2,5",
+          "-2,6",
+          "-1,7",
+          "0,7",
+          "0,8",
+          "1,8",
+          "2,8",
+          "3,8"
+        ],
+        "failed": []
+      },
+      "recovery": {
+        "encounteredTick": 31,
+        "adjustedTick": 33,
+        "reacquired": 0,
+        "postEncounterRecall": 3,
+        "stoppedAt": null,
+        "afterInitialLoss": true,
+        "recalledAfterLoss": true,
+        "distanceAfterTurn": 0.512946139900459,
+        "closestAfterTurn": 0.3418743277490507,
+        "finalDistance": 0.46604805871547794
+      },
+      "loops": 1,
+      "fixtureMs": 1.8532980000018142,
+      "wallMs": 2496.7591060000123,
+      "validationMs": 4.536226000112947,
+      "integrationMs": 0.1275309999473393,
+      "inferenceMs": 8.78907400011667
+    },
+    {
+      "seed": 53,
+      "kind": "O3-D",
+      "founder": 5,
+      "arm": "recovery-only",
+      "success": false,
+      "second": true,
+      "adjusted": true,
+      "stepsToGoal": null,
+      "ticks": 40,
+      "accepted": 40,
+      "metres": 3.1000000000000014,
+      "energy": 0.016399999999998194,
+      "blocked": 0,
+      "updates": 0,
+      "score": 19.245476840737407,
+      "stage": "G6",
+      "visibleTicks": 29,
+      "remembered": 11,
+      "unseen": 0,
+      "visits": 0,
+      "keyVisits": {},
+      "proposed": [
+        31,
+        1,
+        8,
+        0,
+        0
+      ],
+      "sensoryMs": 55.63041899987729,
+      "memoryMs": 0.40249999999650754,
+      "encodingMs": 3.287807999935467,
+      "trace": [],
+      "detour": [
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": true
+        },
+        {
+          "blocked": false,
+          "turn": -0.7853981633974483,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": true
+        },
+        {
+          "blocked": false,
+          "turn": 0.7853981633974483,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": true
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": true
+        }
+      ],
+      "memory": {
+        "version": 1,
+        "owner": "Kin-C2",
+        "trace": {
+          "x": 0.30000000000000004,
+          "y": 0,
+          "age": 1
+        },
+        "tick": 40,
+        "yaw": 0.7853981633974483,
+        "x": 0.14142135623730973,
+        "y": 1.6414213562373101,
+        "visits": [
+          "0,0",
+          "0,-1",
+          "-1,-1",
+          "-1,-2",
+          "-2,-2",
+          "-2,-1",
+          "-2,0",
+          "-2,1",
+          "-2,2",
+          "-2,3",
+          "-2,4",
+          "-2,5",
+          "-2,6",
+          "-1,7",
+          "0,8",
+          "1,8"
+        ],
+        "failed": []
+      },
+      "recovery": {
+        "encounteredTick": 34,
+        "adjustedTick": 36,
+        "reacquired": 0,
+        "postEncounterRecall": 0,
+        "stoppedAt": null,
+        "afterInitialLoss": true,
+        "recalledAfterLoss": true,
+        "distanceAfterTurn": 0.5750423145913479,
+        "closestAfterTurn": 0.2999753715327329,
+        "finalDistance": 0.2999753715327329,
+        "phases": {
+          "OBSTACLE_DETECTED": 3,
+          "GOAL_REACQUISITION": 10,
+          "GOAL_APPROACH": 27
+        },
+        "skillCounts": {},
+        "durations": {},
+        "motorUpdates": 0,
+        "skillUpdates": 0,
+        "rejectedSkills": 0,
+        "selectionMs": 0
+      },
+      "loops": 3,
+      "fixtureMs": 3.1827029999985825,
+      "wallMs": 2639.4684600000037,
+      "validationMs": 3.8887949999480043,
+      "integrationMs": 0.16277400011313148,
+      "inferenceMs": 5.8302839999087155
+    },
+    {
+      "seed": 53,
+      "kind": "O3-D",
+      "founder": 5,
+      "arm": "hierarchy-only",
+      "success": false,
+      "second": false,
+      "adjusted": false,
+      "stepsToGoal": null,
+      "ticks": 40,
+      "accepted": 40,
+      "metres": 0.5,
+      "energy": 0.0030999999999996586,
+      "blocked": 0,
+      "updates": 0,
+      "score": 2.928940245558872,
+      "stage": "G6",
+      "visibleTicks": 35,
+      "remembered": 5,
+      "unseen": 0,
+      "visits": 0,
+      "keyVisits": {},
+      "proposed": [
+        5,
+        0,
+        6,
+        0,
+        29
+      ],
+      "sensoryMs": 23.494253999961074,
+      "memoryMs": 0.4204800000588875,
+      "encodingMs": 2.7144660000049043,
+      "trace": [],
+      "detour": [
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        }
+      ],
+      "memory": {
+        "version": 1,
+        "owner": "Kin-C2",
+        "trace": {
+          "x": 1.5618711581898166,
+          "y": -0.34721532975201624,
+          "age": 1
+        },
+        "tick": 40,
+        "yaw": 1.5707963267948966,
+        "x": 3.061616997868383e-17,
+        "y": 0.30000000000000004,
+        "visits": [
+          "0,0",
+          "0,1",
+          "0,2"
+        ],
+        "failed": []
+      },
+      "recovery": {
+        "reacquired": 0,
+        "postEncounterRecall": 0,
+        "stoppedAt": null,
+        "afterInitialLoss": true,
+        "recalledAfterLoss": true,
+        "distanceAfterTurn": null,
+        "closestAfterTurn": null,
+        "finalDistance": 1.5932747645224319,
+        "phases": {
+          "OBSTACLE_DETECTED": 2,
+          "GOAL_REACQUISITION": 4,
+          "GOAL_APPROACH": 34
+        },
+        "skillCounts": {
+          "EXPLORE": 12,
+          "RECOVER": 1,
+          "REORIENT": 1
+        },
+        "durations": {
+          "EXPLORE:3": 12,
+          "RECOVER:2": 1,
+          "REORIENT:2": 1
+        },
+        "motorUpdates": 0,
+        "skillUpdates": 0,
+        "rejectedSkills": 0,
+        "selectionMs": 0.9308620000665542
+      },
+      "loops": 1,
+      "fixtureMs": 1.8990080000075977,
+      "wallMs": 3200.9120769999863,
+      "validationMs": 0.9807750000618398,
+      "integrationMs": 0.14930899985483848,
+      "inferenceMs": 8.762061000044923
+    },
+    {
+      "seed": 53,
+      "kind": "O3-D",
+      "founder": 5,
+      "arm": "recovery-hierarchy",
+      "success": false,
+      "second": false,
+      "adjusted": false,
+      "stepsToGoal": null,
+      "ticks": 40,
+      "accepted": 40,
+      "metres": 0.7,
+      "energy": 0.0040999999999995485,
+      "blocked": 0,
+      "updates": 0,
+      "score": 2.907629914730638,
+      "stage": "G6",
+      "visibleTicks": 33,
+      "remembered": 7,
+      "unseen": 0,
+      "visits": 0,
+      "keyVisits": {},
+      "proposed": [
+        7,
+        0,
+        6,
+        0,
+        27
+      ],
+      "sensoryMs": 32.72617600005469,
+      "memoryMs": 0.47149400008493103,
+      "encodingMs": 3.865845000022091,
+      "trace": [],
+      "detour": [
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        }
+      ],
+      "memory": {
+        "version": 1,
+        "owner": "Kin-C2",
+        "trace": {
+          "x": 1.6812411752772334,
+          "y": -0.4857243153810885,
+          "age": 1
+        },
+        "tick": 40,
+        "yaw": 1.5707963267948966,
+        "x": -0.1414213562373095,
+        "y": 0.15857864376269049,
+        "visits": [
+          "0,0",
+          "0,-1",
+          "-1,-1",
+          "-1,0",
+          "-1,1"
+        ],
+        "failed": []
+      },
+      "recovery": {
+        "reacquired": 0,
+        "postEncounterRecall": 0,
+        "stoppedAt": null,
+        "afterInitialLoss": true,
+        "recalledAfterLoss": true,
+        "distanceAfterTurn": null,
+        "closestAfterTurn": null,
+        "finalDistance": 1.7657676346649371,
+        "phases": {
+          "OBSTACLE_DETECTED": 2,
+          "GOAL_REACQUISITION": 6,
+          "GOAL_APPROACH": 32
+        },
+        "skillCounts": {
+          "AVOID": 1,
+          "APPROACH": 2,
+          "RECOVER": 1,
+          "EXPLORE": 10
+        },
+        "durations": {
+          "AVOID:3": 1,
+          "APPROACH:3": 2,
+          "RECOVER:2": 1,
+          "EXPLORE:3": 9,
+          "EXPLORE:2": 1
+        },
+        "motorUpdates": 0,
+        "skillUpdates": 0,
+        "rejectedSkills": 0,
+        "selectionMs": 1.001040000031935
+      },
+      "loops": 1,
+      "fixtureMs": 21.841595000005327,
+      "wallMs": 2881.4653030000045,
+      "validationMs": 1.0769819999404717,
+      "integrationMs": 0.1564679999719374,
+      "inferenceMs": 7.01169999994454
+    },
+    {
+      "seed": 67,
+      "kind": "O3-A",
+      "founder": 1,
+      "arm": "h1r8",
+      "success": false,
+      "second": false,
+      "adjusted": false,
+      "stepsToGoal": null,
+      "ticks": 40,
+      "accepted": 40,
+      "metres": 3.1000000000000014,
+      "energy": 0.016399999999998194,
+      "blocked": 0,
+      "updates": 0,
+      "score": 16.059738283610212,
+      "stage": "G6",
+      "visibleTicks": 29,
+      "remembered": 10,
+      "unseen": 0,
+      "visits": 0,
+      "keyVisits": {},
+      "proposed": [
+        31,
+        0,
+        9,
+        0,
+        0
+      ],
+      "sensoryMs": 13.042081000079634,
+      "memoryMs": 0.417254000029061,
+      "encodingMs": 2.299223000067286,
+      "trace": [],
+      "detour": [
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": true
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": true
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": true
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": true
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": true
+        },
+        {
+          "blocked": false,
+          "turn": -0.7853981633974483,
+          "moved": false
+        }
+      ],
+      "memory": {
+        "version": 1,
+        "owner": "Kin-A2",
+        "trace": {
+          "x": -0.17057392756480483,
+          "y": -0.23993354078879242,
+          "age": 4
+        },
+        "tick": 40,
+        "yaw": -0.7853981633974483,
+        "x": -0.20710678118654743,
+        "y": -1.5656854249492385,
+        "visits": [
+          "0,0",
+          "0,-1",
+          "0,-2",
+          "0,-3",
+          "0,-4",
+          "0,-5",
+          "0,-6",
+          "-1,-7",
+          "-2,-8",
+          "-3,-9",
+          "-4,-9",
+          "-4,-8",
+          "-3,-8",
+          "-1,-8"
+        ],
+        "failed": []
+      },
+      "recovery": {
+        "reacquired": 0,
+        "postEncounterRecall": 0,
+        "stoppedAt": null,
+        "afterInitialLoss": true,
+        "recalledAfterLoss": true,
+        "distanceAfterTurn": null,
+        "closestAfterTurn": null,
+        "finalDistance": 0.2948972022297239
+      },
+      "loops": 4,
+      "fixtureMs": 3.6084869999904186,
+      "wallMs": 2628.7032689999905,
+      "validationMs": 2.699351999850478,
+      "integrationMs": 0.12264800010598265,
+      "inferenceMs": 3.0645710000244435
+    },
+    {
+      "seed": 67,
+      "kind": "O3-A",
+      "founder": 1,
+      "arm": "recovery-only",
+      "success": false,
+      "second": false,
+      "adjusted": false,
+      "stepsToGoal": null,
+      "ticks": 40,
+      "accepted": 40,
+      "metres": 1.6000000000000003,
+      "energy": 0.010399999999998855,
+      "blocked": 0,
+      "updates": 0,
+      "score": 10.047010297770687,
+      "stage": "G6",
+      "visibleTicks": 39,
+      "remembered": 0,
+      "unseen": 0,
+      "visits": 0,
+      "keyVisits": {},
+      "proposed": [
+        16,
+        0,
+        3,
+        21,
+        0
+      ],
+      "sensoryMs": 118.26131699993857,
+      "memoryMs": 0.3872479999263305,
+      "encodingMs": 2.20100399988587,
+      "trace": [],
+      "detour": [
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        }
+      ],
+      "memory": {
+        "version": 1,
+        "owner": "Kin-A2",
+        "trace": {
+          "x": 0.24017731075389048,
+          "y": -0.06938918791158408,
+          "age": 1
+        },
+        "tick": 40,
+        "yaw": -2.356194490192345,
+        "x": -0.28284271247461895,
+        "y": -1.4828427124746193,
+        "visits": [
+          "0,0",
+          "0,-1",
+          "0,-2",
+          "0,-3",
+          "0,-4",
+          "0,-5",
+          "0,-6",
+          "-1,-7"
+        ],
+        "failed": []
+      },
+      "recovery": {
+        "reacquired": 0,
+        "postEncounterRecall": 0,
+        "stoppedAt": null,
+        "afterInitialLoss": false,
+        "recalledAfterLoss": false,
+        "distanceAfterTurn": null,
+        "closestAfterTurn": null,
+        "finalDistance": 0.24674476286903013,
+        "phases": {
+          "OBSTACLE_DETECTED": 2,
+          "GOAL_APPROACH": 38
+        },
+        "skillCounts": {},
+        "durations": {},
+        "motorUpdates": 0,
+        "skillUpdates": 0,
+        "rejectedSkills": 0,
+        "selectionMs": 0
+      },
+      "loops": 1,
+      "fixtureMs": 6.239285000017844,
+      "wallMs": 2291.14217799998,
+      "validationMs": 1.980450999981258,
+      "integrationMs": 0.17350499995518476,
+      "inferenceMs": 4.88655899988953
+    },
+    {
+      "seed": 67,
+      "kind": "O3-A",
+      "founder": 1,
+      "arm": "hierarchy-only",
+      "success": false,
+      "second": false,
+      "adjusted": false,
+      "stepsToGoal": null,
+      "ticks": 40,
+      "accepted": 40,
+      "metres": 0.2,
+      "energy": 0.0011999999999998678,
+      "blocked": 0,
+      "updates": 0,
+      "score": 1.3946337168770797,
+      "stage": "G6",
+      "visibleTicks": 39,
+      "remembered": 0,
+      "unseen": 0,
+      "visits": 0,
+      "keyVisits": {},
+      "proposed": [
+        2,
+        0,
+        2,
+        0,
+        36
+      ],
+      "sensoryMs": 28.9966710000881,
+      "memoryMs": 0.28954799988423474,
+      "encodingMs": 2.3490820001461543,
+      "trace": [],
+      "detour": [
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        }
+      ],
+      "memory": {
+        "version": 1,
+        "owner": "Kin-A2",
+        "trace": {
+          "x": 1.4122461946918217,
+          "y": -0.5055301035333796,
+          "age": 1
+        },
+        "tick": 40,
+        "yaw": -1.5707963267948966,
+        "x": 1.2246467991473533e-17,
+        "y": -0.2,
+        "visits": [
+          "0,0",
+          "0,-1"
+        ],
+        "failed": []
+      },
+      "recovery": {
+        "reacquired": 0,
+        "postEncounterRecall": 0,
+        "stoppedAt": null,
+        "afterInitialLoss": false,
+        "recalledAfterLoss": false,
+        "distanceAfterTurn": null,
+        "closestAfterTurn": null,
+        "finalDistance": 1.4866035217349998,
+        "phases": {
+          "OBSTACLE_DETECTED": 2,
+          "GOAL_APPROACH": 38
+        },
+        "skillCounts": {
+          "EXPLORE": 14
+        },
+        "durations": {
+          "EXPLORE:3": 13,
+          "EXPLORE:1": 1
+        },
+        "motorUpdates": 0,
+        "skillUpdates": 0,
+        "rejectedSkills": 0,
+        "selectionMs": 1.154791999986628
+      },
+      "loops": 0,
+      "fixtureMs": 15.928857999999309,
+      "wallMs": 2063.3852320000005,
+      "validationMs": 0.20844100008253008,
+      "integrationMs": 0.19243300004745834,
+      "inferenceMs": 7.601437999983318
+    },
+    {
+      "seed": 67,
+      "kind": "O3-A",
+      "founder": 1,
+      "arm": "recovery-hierarchy",
+      "success": false,
+      "second": false,
+      "adjusted": false,
+      "stepsToGoal": null,
+      "ticks": 40,
+      "accepted": 40,
+      "metres": 0.2,
+      "energy": 0.0011999999999998678,
+      "blocked": 0,
+      "updates": 0,
+      "score": 1.5046337168770796,
+      "stage": "G6",
+      "visibleTicks": 39,
+      "remembered": 0,
+      "unseen": 0,
+      "visits": 0,
+      "keyVisits": {},
+      "proposed": [
+        2,
+        0,
+        2,
+        0,
+        36
+      ],
+      "sensoryMs": 23.27510300016729,
+      "memoryMs": 0.32644500004244037,
+      "encodingMs": 2.1966009999159724,
+      "trace": [],
+      "detour": [
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        }
+      ],
+      "memory": {
+        "version": 1,
+        "owner": "Kin-A2",
+        "trace": {
+          "x": 1.4122461946918217,
+          "y": -0.5055301035333796,
+          "age": 1
+        },
+        "tick": 40,
+        "yaw": -1.5707963267948966,
+        "x": 1.2246467991473533e-17,
+        "y": -0.2,
+        "visits": [
+          "0,0",
+          "0,-1"
+        ],
+        "failed": []
+      },
+      "recovery": {
+        "reacquired": 0,
+        "postEncounterRecall": 0,
+        "stoppedAt": null,
+        "afterInitialLoss": false,
+        "recalledAfterLoss": false,
+        "distanceAfterTurn": null,
+        "closestAfterTurn": null,
+        "finalDistance": 1.4866035217349998,
+        "phases": {
+          "OBSTACLE_DETECTED": 2,
+          "GOAL_APPROACH": 38
+        },
+        "skillCounts": {
+          "EXPLORE": 14
+        },
+        "durations": {
+          "EXPLORE:3": 13,
+          "EXPLORE:1": 1
+        },
+        "motorUpdates": 0,
+        "skillUpdates": 0,
+        "rejectedSkills": 0,
+        "selectionMs": 0.764369000098668
+      },
+      "loops": 0,
+      "fixtureMs": 2.181866999977501,
+      "wallMs": 1700.2501540000085,
+      "validationMs": 0.17591399993398227,
+      "integrationMs": 0.11633600000641309,
+      "inferenceMs": 4.6513630000990815
+    },
+    {
+      "seed": 67,
+      "kind": "O3-B",
+      "founder": 1,
+      "arm": "h1r8",
+      "success": true,
+      "second": true,
+      "adjusted": true,
+      "stepsToGoal": 24,
+      "ticks": 40,
+      "accepted": 40,
+      "metres": 3.2000000000000015,
+      "energy": 0.01679999999999815,
+      "blocked": 0,
+      "updates": 0,
+      "score": 19.332928103645067,
+      "stage": "G6",
+      "visibleTicks": 31,
+      "remembered": 8,
+      "unseen": 0,
+      "visits": 0,
+      "keyVisits": {},
+      "proposed": [
+        32,
+        0,
+        8,
+        0,
+        0
+      ],
+      "sensoryMs": 13.08294499994372,
+      "memoryMs": 0.45071199984522536,
+      "encodingMs": 2.6816760000074282,
+      "trace": [],
+      "detour": [
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": true
+        },
+        {
+          "blocked": false,
+          "turn": -0.7853981633974483,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": true
+        },
+        {
+          "blocked": false,
+          "turn": -0.7853981633974483,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": true
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": true
+        }
+      ],
+      "memory": {
+        "version": 1,
+        "owner": "Kin-A2",
+        "trace": {
+          "x": 0.11148112480776698,
+          "y": -0.13332566838400503,
+          "age": 1
+        },
+        "tick": 40,
+        "yaw": 0,
+        "x": -0.4656854249492378,
+        "y": -1.9242640687119288,
+        "visits": [
+          "0,0",
+          "0,-1",
+          "0,-2",
+          "0,-3",
+          "0,-4",
+          "0,-5",
+          "0,-6",
+          "0,-7",
+          "0,-8",
+          "0,-9",
+          "-1,-9",
+          "-1,-10",
+          "-2,-10",
+          "-2,-11",
+          "-3,-11",
+          "-4,-11",
+          "-4,-10",
+          "-3,-10"
+        ],
+        "failed": []
+      },
+      "recovery": {
+        "encounteredTick": 18,
+        "adjustedTick": 20,
+        "reacquired": 2,
+        "postEncounterRecall": 8,
+        "stoppedAt": null,
+        "afterInitialLoss": true,
+        "recalledAfterLoss": true,
+        "distanceAfterTurn": 0.5000000000000042,
+        "closestAfterTurn": 0,
+        "finalDistance": 0.17114014274617265
+      },
+      "loops": 2,
+      "fixtureMs": 17.083176000014646,
+      "wallMs": 2094.8700850000023,
+      "validationMs": 2.1700730000447948,
+      "integrationMs": 0.1105360001383815,
+      "inferenceMs": 3.842192000010982
+    },
+    {
+      "seed": 67,
+      "kind": "O3-B",
+      "founder": 1,
+      "arm": "recovery-only",
+      "success": false,
+      "second": true,
+      "adjusted": true,
+      "stepsToGoal": null,
+      "ticks": 40,
+      "accepted": 40,
+      "metres": 2.0000000000000004,
+      "energy": 0.011999999999998678,
+      "blocked": 0,
+      "updates": 0,
+      "score": 14.752442901230454,
+      "stage": "G6",
+      "visibleTicks": 39,
+      "remembered": 0,
+      "unseen": 0,
+      "visits": 0,
+      "keyVisits": {},
+      "proposed": [
+        20,
+        0,
+        3,
+        17,
+        0
+      ],
+      "sensoryMs": 14.484696000028634,
+      "memoryMs": 0.43861699997796677,
+      "encodingMs": 2.7036220000009052,
+      "trace": [],
+      "detour": [
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        }
+      ],
+      "memory": {
+        "version": 1,
+        "owner": "Kin-A2",
+        "trace": {
+          "x": 0.2,
+          "y": 0,
+          "age": 1
+        },
+        "tick": 40,
+        "yaw": -2.356194490192345,
+        "x": -0.21213203435596414,
+        "y": -1.912132034355965,
+        "visits": [
+          "0,0",
+          "0,-1",
+          "0,-2",
+          "0,-3",
+          "0,-4",
+          "0,-5",
+          "0,-6",
+          "0,-7",
+          "0,-8",
+          "0,-9",
+          "-1,-9",
+          "-1,-10"
+        ],
+        "failed": []
+      },
+      "recovery": {
+        "encounteredTick": 18,
+        "adjustedTick": 20,
+        "reacquired": 0,
+        "postEncounterRecall": 0,
+        "stoppedAt": null,
+        "afterInitialLoss": false,
+        "recalledAfterLoss": false,
+        "distanceAfterTurn": 0.5000000000000042,
+        "closestAfterTurn": 0.20000000000000365,
+        "finalDistance": 0.20000000000000365,
+        "phases": {
+          "OBSTACLE_DETECTED": 3,
+          "GOAL_APPROACH": 37
+        },
+        "skillCounts": {},
+        "durations": {},
+        "motorUpdates": 0,
+        "skillUpdates": 0,
+        "rejectedSkills": 0,
+        "selectionMs": 0
+      },
+      "loops": 1,
+      "fixtureMs": 2.930159999988973,
+      "wallMs": 2203.871813000005,
+      "validationMs": 1.304169999959413,
+      "integrationMs": 0.15528899995842949,
+      "inferenceMs": 5.048671000025934
+    },
+    {
+      "seed": 67,
+      "kind": "O3-B",
+      "founder": 1,
+      "arm": "hierarchy-only",
+      "success": false,
+      "second": false,
+      "adjusted": false,
+      "stepsToGoal": null,
+      "ticks": 40,
+      "accepted": 40,
+      "metres": 0.1,
+      "energy": 0.0006999999999999229,
+      "blocked": 0,
+      "updates": 0,
+      "score": 0.6187542270531775,
+      "stage": "G6",
+      "visibleTicks": 39,
+      "remembered": 0,
+      "unseen": 0,
+      "visits": 0,
+      "keyVisits": {},
+      "proposed": [
+        1,
+        0,
+        2,
+        0,
+        37
+      ],
+      "sensoryMs": 34.50806000008015,
+      "memoryMs": 0.32204599989927374,
+      "encodingMs": 41.19748899995466,
+      "trace": [],
+      "detour": [
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        }
+      ],
+      "memory": {
+        "version": 1,
+        "owner": "Kin-A2",
+        "trace": {
+          "x": 1.9649466262025106,
+          "y": -0.37280659352453976,
+          "age": 1
+        },
+        "tick": 40,
+        "yaw": -1.5707963267948966,
+        "x": 6.123233995736766e-18,
+        "y": -0.1,
+        "visits": [
+          "0,0"
+        ],
+        "failed": []
+      },
+      "recovery": {
+        "reacquired": 0,
+        "postEncounterRecall": 0,
+        "stoppedAt": null,
+        "afterInitialLoss": false,
+        "recalledAfterLoss": false,
+        "distanceAfterTurn": null,
+        "closestAfterTurn": null,
+        "finalDistance": 1.985286966498153,
+        "phases": {
+          "OBSTACLE_DETECTED": 2,
+          "GOAL_APPROACH": 38
+        },
+        "skillCounts": {
+          "EXPLORE": 14
+        },
+        "durations": {
+          "EXPLORE:3": 13,
+          "EXPLORE:1": 1
+        },
+        "motorUpdates": 0,
+        "skillUpdates": 0,
+        "rejectedSkills": 0,
+        "selectionMs": 1.168556000047829
+      },
+      "loops": 0,
+      "fixtureMs": 43.022056000016164,
+      "wallMs": 2402.68748600001,
+      "validationMs": 0.1555139999545645,
+      "integrationMs": 0.20405700002447702,
+      "inferenceMs": 47.93790800002171
+    },
+    {
+      "seed": 67,
+      "kind": "O3-B",
+      "founder": 1,
+      "arm": "recovery-hierarchy",
+      "success": false,
+      "second": false,
+      "adjusted": false,
+      "stepsToGoal": null,
+      "ticks": 40,
+      "accepted": 40,
+      "metres": 0.1,
+      "energy": 0.0006999999999999229,
+      "blocked": 0,
+      "updates": 0,
+      "score": 0.6487542270531774,
+      "stage": "G6",
+      "visibleTicks": 39,
+      "remembered": 0,
+      "unseen": 0,
+      "visits": 0,
+      "keyVisits": {},
+      "proposed": [
+        1,
+        0,
+        2,
+        0,
+        37
+      ],
+      "sensoryMs": 27.70659499996691,
+      "memoryMs": 0.32172800006810576,
+      "encodingMs": 1.6860749999177642,
+      "trace": [],
+      "detour": [
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        }
+      ],
+      "memory": {
+        "version": 1,
+        "owner": "Kin-A2",
+        "trace": {
+          "x": 1.9649466262025106,
+          "y": -0.37280659352453976,
+          "age": 1
+        },
+        "tick": 40,
+        "yaw": -1.5707963267948966,
+        "x": 6.123233995736766e-18,
+        "y": -0.1,
+        "visits": [
+          "0,0"
+        ],
+        "failed": []
+      },
+      "recovery": {
+        "reacquired": 0,
+        "postEncounterRecall": 0,
+        "stoppedAt": null,
+        "afterInitialLoss": false,
+        "recalledAfterLoss": false,
+        "distanceAfterTurn": null,
+        "closestAfterTurn": null,
+        "finalDistance": 1.985286966498153,
+        "phases": {
+          "OBSTACLE_DETECTED": 2,
+          "GOAL_APPROACH": 38
+        },
+        "skillCounts": {
+          "EXPLORE": 14
+        },
+        "durations": {
+          "EXPLORE:3": 13,
+          "EXPLORE:1": 1
+        },
+        "motorUpdates": 0,
+        "skillUpdates": 0,
+        "rejectedSkills": 0,
+        "selectionMs": 0.8568840000662021
+      },
+      "loops": 0,
+      "fixtureMs": 2.965463999978965,
+      "wallMs": 1604.869887000008,
+      "validationMs": 0.17143799990299158,
+      "integrationMs": 0.140906000015093,
+      "inferenceMs": 4.314639000047464
+    },
+    {
+      "seed": 67,
+      "kind": "O3-C",
+      "founder": 1,
+      "arm": "h1r8",
+      "success": true,
+      "second": true,
+      "adjusted": true,
+      "stepsToGoal": 35,
+      "ticks": 40,
+      "accepted": 40,
+      "metres": 3.2000000000000015,
+      "energy": 0.01679999999999815,
+      "blocked": 0,
+      "updates": 0,
+      "score": 19.0759614061661,
+      "stage": "G6",
+      "visibleTicks": 29,
+      "remembered": 9,
+      "unseen": 0,
+      "visits": 0,
+      "keyVisits": {},
+      "proposed": [
+        32,
+        0,
+        8,
+        0,
+        0
+      ],
+      "sensoryMs": 10.103833000088343,
+      "memoryMs": 0.4269930000300519,
+      "encodingMs": 1.8396569999167696,
+      "trace": [],
+      "detour": [
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": true
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": true
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": true
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": true
+        },
+        {
+          "blocked": false,
+          "turn": -0.7853981633974483,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": true
+        }
+      ],
+      "memory": {
+        "version": 1,
+        "owner": "Kin-A2",
+        "trace": {
+          "x": -0.20195551717372565,
+          "y": -0.3139216952336382,
+          "age": 5
+        },
+        "tick": 40,
+        "yaw": 0,
+        "x": -2.0121320343559654,
+        "y": -0.17071067811865487,
+        "visits": [
+          "0,0",
+          "0,-1",
+          "-1,-1",
+          "-1,-2",
+          "-2,-2",
+          "-2,-3",
+          "-3,-3",
+          "-4,-3",
+          "-5,-3",
+          "-6,-3",
+          "-7,-3",
+          "-8,-3",
+          "-9,-3",
+          "-10,-3",
+          "-11,-3",
+          "-12,-3",
+          "-12,-2",
+          "-11,-2",
+          "-11,-1",
+          "-10,-1"
+        ],
+        "failed": []
+      },
+      "recovery": {
+        "encounteredTick": 32,
+        "adjustedTick": 33,
+        "reacquired": 1,
+        "postEncounterRecall": 5,
+        "stoppedAt": null,
+        "afterInitialLoss": true,
+        "recalledAfterLoss": true,
+        "distanceAfterTurn": 0.20046162460340766,
+        "closestAfterTurn": 0.17084166714025972,
+        "finalDistance": 0.3791610989375489
+      },
+      "loops": 2,
+      "fixtureMs": 4.047071999986656,
+      "wallMs": 2154.140542999987,
+      "validationMs": 7.7116259999456815,
+      "integrationMs": 0.1284559999476187,
+      "inferenceMs": 2.7015329998685047
+    },
+    {
+      "seed": 67,
+      "kind": "O3-C",
+      "founder": 1,
+      "arm": "recovery-only",
+      "success": false,
+      "second": false,
+      "adjusted": false,
+      "stepsToGoal": null,
+      "ticks": 40,
+      "accepted": 40,
+      "metres": 2.3000000000000007,
+      "energy": 0.013199999999998546,
+      "blocked": 0,
+      "updates": 0,
+      "score": 17.09123807028999,
+      "stage": "G6",
+      "visibleTicks": 38,
+      "remembered": 0,
+      "unseen": 0,
+      "visits": 0,
+      "keyVisits": {},
+      "proposed": [
+        23,
+        0,
+        4,
+        13,
+        0
+      ],
+      "sensoryMs": 15.876198999991175,
+      "memoryMs": 0.4709960000764113,
+      "encodingMs": 2.193931999907363,
+      "trace": [],
+      "detour": [
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        }
+      ],
+      "memory": {
+        "version": 1,
+        "owner": "Kin-A2",
+        "trace": {
+          "x": 0.19843953344586582,
+          "y": -0.02493494667704554,
+          "age": 1
+        },
+        "tick": 40,
+        "yaw": -3.141592653589793,
+        "x": -2.024264068711929,
+        "y": -0.5242640687119287,
+        "visits": [
+          "0,0",
+          "0,-1",
+          "-1,-1",
+          "-1,-2",
+          "-2,-2",
+          "-2,-3",
+          "-3,-3",
+          "-4,-3",
+          "-5,-3",
+          "-6,-3",
+          "-7,-3",
+          "-8,-3",
+          "-9,-3",
+          "-10,-3"
+        ],
+        "failed": []
+      },
+      "recovery": {
+        "reacquired": 0,
+        "postEncounterRecall": 0,
+        "stoppedAt": 28,
+        "afterInitialLoss": false,
+        "recalledAfterLoss": false,
+        "distanceAfterTurn": null,
+        "closestAfterTurn": null,
+        "finalDistance": 0.1773781217901977,
+        "phases": {
+          "OBSTACLE_DETECTED": 2,
+          "GOAL_APPROACH": 38
+        },
+        "skillCounts": {},
+        "durations": {},
+        "motorUpdates": 0,
+        "skillUpdates": 0,
+        "rejectedSkills": 0,
+        "selectionMs": 0
+      },
+      "loops": 2,
+      "fixtureMs": 5.8134290000016335,
+      "wallMs": 2781.5437910000037,
+      "validationMs": 56.86285000000498,
+      "integrationMs": 0.2010060001630336,
+      "inferenceMs": 4.318819999898551
+    },
+    {
+      "seed": 67,
+      "kind": "O3-C",
+      "founder": 1,
+      "arm": "hierarchy-only",
+      "success": false,
+      "second": false,
+      "adjusted": false,
+      "stepsToGoal": null,
+      "ticks": 40,
+      "accepted": 40,
+      "metres": 0.7999999999999999,
+      "energy": 0.004399999999999515,
+      "blocked": 0,
+      "updates": 0,
+      "score": 4.737731036122323,
+      "stage": "G6",
+      "visibleTicks": 38,
+      "remembered": 0,
+      "unseen": 0,
+      "visits": 0,
+      "keyVisits": {},
+      "proposed": [
+        8,
+        0,
+        4,
+        0,
+        28
+      ],
+      "sensoryMs": 105.75234799997997,
+      "memoryMs": 0.42026599997188896,
+      "encodingMs": 1.870474000053946,
+      "trace": [],
+      "detour": [
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        }
+      ],
+      "memory": {
+        "version": 1,
+        "owner": "Kin-A2",
+        "trace": {
+          "x": 1.7,
+          "y": 0,
+          "age": 1
+        },
+        "tick": 40,
+        "yaw": -3.141592653589793,
+        "x": -0.5242640687119284,
+        "y": -0.5242640687119287,
+        "visits": [
+          "0,0",
+          "0,-1",
+          "-1,-1",
+          "-1,-2",
+          "-2,-2",
+          "-2,-3",
+          "-3,-3"
+        ],
+        "failed": []
+      },
+      "recovery": {
+        "reacquired": 0,
+        "postEncounterRecall": 0,
+        "stoppedAt": null,
+        "afterInitialLoss": false,
+        "recalledAfterLoss": false,
+        "distanceAfterTurn": null,
+        "closestAfterTurn": null,
+        "finalDistance": 1.6758945222574406,
+        "phases": {
+          "OBSTACLE_DETECTED": 2,
+          "GOAL_APPROACH": 38
+        },
+        "skillCounts": {
+          "EXPLORE": 11,
+          "APPROACH": 3
+        },
+        "durations": {
+          "EXPLORE:3": 10,
+          "APPROACH:3": 3,
+          "EXPLORE:1": 1
+        },
+        "motorUpdates": 0,
+        "skillUpdates": 0,
+        "rejectedSkills": 0,
+        "selectionMs": 1.0406800000637304
+      },
+      "loops": 2,
+      "fixtureMs": 4.0308339999755844,
+      "wallMs": 2961.4939390000072,
+      "validationMs": 0.7779099999752361,
+      "integrationMs": 0.3910350000078324,
+      "inferenceMs": 5.145614999928512
+    },
+    {
+      "seed": 67,
+      "kind": "O3-C",
+      "founder": 1,
+      "arm": "recovery-hierarchy",
+      "success": false,
+      "second": false,
+      "adjusted": false,
+      "stepsToGoal": null,
+      "ticks": 40,
+      "accepted": 40,
+      "metres": 0.7999999999999999,
+      "energy": 0.004399999999999515,
+      "blocked": 0,
+      "updates": 0,
+      "score": 5.197731036122322,
+      "stage": "G6",
+      "visibleTicks": 38,
+      "remembered": 0,
+      "unseen": 0,
+      "visits": 0,
+      "keyVisits": {},
+      "proposed": [
+        8,
+        0,
+        4,
+        0,
+        28
+      ],
+      "sensoryMs": 16.011049999913666,
+      "memoryMs": 0.33330499989097007,
+      "encodingMs": 1.5659399999130983,
+      "trace": [],
+      "detour": [
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        }
+      ],
+      "memory": {
+        "version": 1,
+        "owner": "Kin-A2",
+        "trace": {
+          "x": 1.7,
+          "y": 0,
+          "age": 1
+        },
+        "tick": 40,
+        "yaw": -3.141592653589793,
+        "x": -0.5242640687119284,
+        "y": -0.5242640687119287,
+        "visits": [
+          "0,0",
+          "0,-1",
+          "-1,-1",
+          "-1,-2",
+          "-2,-2",
+          "-2,-3",
+          "-3,-3"
+        ],
+        "failed": []
+      },
+      "recovery": {
+        "reacquired": 0,
+        "postEncounterRecall": 0,
+        "stoppedAt": null,
+        "afterInitialLoss": false,
+        "recalledAfterLoss": false,
+        "distanceAfterTurn": null,
+        "closestAfterTurn": null,
+        "finalDistance": 1.6758945222574406,
+        "phases": {
+          "OBSTACLE_DETECTED": 2,
+          "GOAL_APPROACH": 38
+        },
+        "skillCounts": {
+          "EXPLORE": 11,
+          "APPROACH": 3
+        },
+        "durations": {
+          "EXPLORE:3": 10,
+          "APPROACH:3": 3,
+          "EXPLORE:1": 1
+        },
+        "motorUpdates": 0,
+        "skillUpdates": 0,
+        "rejectedSkills": 0,
+        "selectionMs": 1.6348050000960939
+      },
+      "loops": 2,
+      "fixtureMs": 3.189793000026839,
+      "wallMs": 1963.1192030000093,
+      "validationMs": 0.8590209999820217,
+      "integrationMs": 0.11822700008633547,
+      "inferenceMs": 5.222739999968326
+    },
+    {
+      "seed": 67,
+      "kind": "O3-D",
+      "founder": 1,
+      "arm": "h1r8",
+      "success": false,
+      "second": true,
+      "adjusted": true,
+      "stepsToGoal": null,
+      "ticks": 40,
+      "accepted": 40,
+      "metres": 3.2000000000000015,
+      "energy": 0.01679999999999815,
+      "blocked": 0,
+      "updates": 0,
+      "score": 18.248274491630543,
+      "stage": "G6",
+      "visibleTicks": 29,
+      "remembered": 7,
+      "unseen": 0,
+      "visits": 0,
+      "keyVisits": {},
+      "proposed": [
+        32,
+        0,
+        8,
+        0,
+        0
+      ],
+      "sensoryMs": 19.838386999908835,
+      "memoryMs": 0.3545600001816638,
+      "encodingMs": 1.6630300000833813,
+      "trace": [],
+      "detour": [
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": true
+        },
+        {
+          "blocked": false,
+          "turn": -0.7853981633974483,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": true
+        },
+        {
+          "blocked": false,
+          "turn": -0.7853981633974483,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": true
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": true
+        }
+      ],
+      "memory": {
+        "version": 1,
+        "owner": "Kin-A2",
+        "trace": {
+          "x": -0.06434574153974562,
+          "y": -0.3481792266256695,
+          "age": 1
+        },
+        "tick": 40,
+        "yaw": 0,
+        "x": -1.9899494936611668,
+        "y": 0.7071067811865477,
+        "visits": [
+          "0,0",
+          "0,-1",
+          "-1,-1",
+          "-1,-2",
+          "-2,-2",
+          "-3,-2",
+          "-4,-2",
+          "-5,-2",
+          "-6,-2",
+          "-7,-2",
+          "-7,-1",
+          "-8,-1",
+          "-8,0",
+          "-9,0",
+          "-9,1",
+          "-10,1",
+          "-10,2",
+          "-11,2",
+          "-11,3",
+          "-11,4",
+          "-10,4"
+        ],
+        "failed": []
+      },
+      "recovery": {
+        "encounteredTick": 24,
+        "adjustedTick": 34,
+        "reacquired": 1,
+        "postEncounterRecall": 4,
+        "stoppedAt": null,
+        "afterInitialLoss": true,
+        "recalledAfterLoss": true,
+        "distanceAfterTurn": 0.2762817614005524,
+        "closestAfterTurn": 0.2762817614005524,
+        "finalDistance": 0.359265753347221
+      },
+      "loops": 2,
+      "fixtureMs": 1.974832999985665,
+      "wallMs": 2013.8056290000095,
+      "validationMs": 4.65950699991663,
+      "integrationMs": 0.12184800015529618,
+      "inferenceMs": 2.178057999990415
+    },
+    {
+      "seed": 67,
+      "kind": "O3-D",
+      "founder": 1,
+      "arm": "recovery-only",
+      "success": false,
+      "second": true,
+      "adjusted": true,
+      "stepsToGoal": null,
+      "ticks": 40,
+      "accepted": 40,
+      "metres": 2.2000000000000006,
+      "energy": 0.01279999999999859,
+      "blocked": 0,
+      "updates": 0,
+      "score": 15.910125053101927,
+      "stage": "G6",
+      "visibleTicks": 36,
+      "remembered": 0,
+      "unseen": 0,
+      "visits": 0,
+      "keyVisits": {},
+      "proposed": [
+        22,
+        1,
+        6,
+        11,
+        0
+      ],
+      "sensoryMs": 14.808620000083465,
+      "memoryMs": 0.36600700026610866,
+      "encodingMs": 1.659105000027921,
+      "trace": [],
+      "detour": [
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        }
+      ],
+      "memory": {
+        "version": 1,
+        "owner": "Kin-A2",
+        "trace": {
+          "x": 0.2,
+          "y": 0,
+          "age": 1
+        },
+        "tick": 40,
+        "yaw": 2.356194490192345,
+        "x": -1.912132034355965,
+        "y": 0.21213203435596406,
+        "visits": [
+          "0,0",
+          "0,-1",
+          "-1,-1",
+          "-2,-1",
+          "-3,-1",
+          "-4,-1",
+          "-5,-1",
+          "-6,-1",
+          "-7,-1",
+          "-8,-1",
+          "-9,-1",
+          "-9,0",
+          "-9,1",
+          "-10,1"
+        ],
+        "failed": []
+      },
+      "recovery": {
+        "encounteredTick": 22,
+        "adjustedTick": 23,
+        "reacquired": 0,
+        "postEncounterRecall": 0,
+        "stoppedAt": null,
+        "afterInitialLoss": false,
+        "recalledAfterLoss": false,
+        "distanceAfterTurn": 0.5750672011005339,
+        "closestAfterTurn": 0.19999413082919787,
+        "finalDistance": 0.19999413082919787,
+        "phases": {
+          "OBSTACLE_DETECTED": 4,
+          "GOAL_REACQUISITION": 2,
+          "GOAL_APPROACH": 34
+        },
+        "skillCounts": {},
+        "durations": {},
+        "motorUpdates": 0,
+        "skillUpdates": 0,
+        "rejectedSkills": 0,
+        "selectionMs": 0
+      },
+      "loops": 1,
+      "fixtureMs": 7.461413000011817,
+      "wallMs": 1443.309574999963,
+      "validationMs": 1.622034999949392,
+      "integrationMs": 0.11913800006732345,
+      "inferenceMs": 3.403646999853663
+    },
+    {
+      "seed": 67,
+      "kind": "O3-D",
+      "founder": 1,
+      "arm": "hierarchy-only",
+      "success": false,
+      "second": false,
+      "adjusted": false,
+      "stepsToGoal": null,
+      "ticks": 40,
+      "accepted": 40,
+      "metres": 0.4,
+      "energy": 0.0023999999999997357,
+      "blocked": 0,
+      "updates": 0,
+      "score": 2.259551095558336,
+      "stage": "G6",
+      "visibleTicks": 36,
+      "remembered": 0,
+      "unseen": 0,
+      "visits": 0,
+      "keyVisits": {},
+      "proposed": [
+        4,
+        0,
+        4,
+        0,
+        32
+      ],
+      "sensoryMs": 27.431774999946356,
+      "memoryMs": 0.3649140000343323,
+      "encodingMs": 2.069985999900382,
+      "trace": [],
+      "detour": [
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        }
+      ],
+      "memory": {
+        "version": 1,
+        "owner": "Kin-A2",
+        "trace": {
+          "x": 1.7440423590791605,
+          "y": -0.4453271266581413,
+          "age": 1
+        },
+        "tick": 40,
+        "yaw": -3.141592653589793,
+        "x": -0.30000000000000004,
+        "y": -0.10000000000000005,
+        "visits": [
+          "0,0",
+          "0,-1",
+          "-1,-1",
+          "-2,-1"
+        ],
+        "failed": []
+      },
+      "recovery": {
+        "reacquired": 0,
+        "postEncounterRecall": 0,
+        "stoppedAt": null,
+        "afterInitialLoss": false,
+        "recalledAfterLoss": false,
+        "distanceAfterTurn": null,
+        "closestAfterTurn": null,
+        "finalDistance": 1.8112581575471334,
+        "phases": {
+          "OBSTACLE_DETECTED": 2,
+          "GOAL_REACQUISITION": 2,
+          "GOAL_APPROACH": 36
+        },
+        "skillCounts": {
+          "EXPLORE": 12,
+          "RECOVER": 1,
+          "APPROACH": 1
+        },
+        "durations": {
+          "EXPLORE:3": 12,
+          "RECOVER:1": 1,
+          "APPROACH:3": 1
+        },
+        "motorUpdates": 0,
+        "skillUpdates": 0,
+        "rejectedSkills": 0,
+        "selectionMs": 0.798521000018809
+      },
+      "loops": 0,
+      "fixtureMs": 9.501832999987528,
+      "wallMs": 1625.7069940000074,
+      "validationMs": 0.33769600017694756,
+      "integrationMs": 0.13856099999975413,
+      "inferenceMs": 4.538350000104401
+    },
+    {
+      "seed": 67,
+      "kind": "O3-D",
+      "founder": 1,
+      "arm": "recovery-hierarchy",
+      "success": false,
+      "second": false,
+      "adjusted": false,
+      "stepsToGoal": null,
+      "ticks": 40,
+      "accepted": 40,
+      "metres": 0.30000000000000004,
+      "energy": 0.0018999999999997907,
+      "blocked": 0,
+      "updates": 0,
+      "score": 1.0062967820630309,
+      "stage": "G6",
+      "visibleTicks": 32,
+      "remembered": 0,
+      "unseen": 0,
+      "visits": 0,
+      "keyVisits": {},
+      "proposed": [
+        3,
+        0,
+        4,
+        0,
+        33
+      ],
+      "sensoryMs": 31.809056000143755,
+      "memoryMs": 0.3649790001800284,
+      "encodingMs": 1.6656329999677837,
+      "trace": [],
+      "detour": [
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        },
+        {
+          "blocked": false,
+          "turn": 0,
+          "moved": false
+        }
+      ],
+      "memory": {
+        "version": 1,
+        "owner": "Kin-A2",
+        "trace": {
+          "x": 1.8733830238803457,
+          "y": -0.5412356657103558,
+          "age": 1
+        },
+        "tick": 40,
+        "yaw": -3.141592653589793,
+        "x": -0.17071067811865476,
+        "y": -0.17071067811865476,
+        "visits": [
+          "0,0",
+          "0,-1",
+          "-1,-1"
+        ],
+        "failed": []
+      },
+      "recovery": {
+        "reacquired": 0,
+        "postEncounterRecall": 0,
+        "stoppedAt": null,
+        "afterInitialLoss": false,
+        "recalledAfterLoss": false,
+        "distanceAfterTurn": null,
+        "closestAfterTurn": null,
+        "finalDistance": 1.9544679454741287,
+        "phases": {
+          "OBSTACLE_DETECTED": 2,
+          "GOAL_REACQUISITION": 5,
+          "EXPLORING": 1,
+          "GOAL_APPROACH": 32
+        },
+        "skillCounts": {
+          "EXPLORE": 12,
+          "RECOVER": 2
+        },
+        "durations": {
+          "EXPLORE:3": 12,
+          "RECOVER:2": 2
+        },
+        "motorUpdates": 0,
+        "skillUpdates": 0,
+        "rejectedSkills": 0,
+        "selectionMs": 0.7719120001420379
+      },
+      "loops": 0,
+      "fixtureMs": 13.039611999993213,
+      "wallMs": 2199.782899999991,
+      "validationMs": 0.2177860002266243,
+      "integrationMs": 0.14675700006773695,
+      "inferenceMs": 4.76255899987882
+    }
+  ],
+  "rate": 0,
+  "deterministic": {
+    "seed": 53,
+    "kind": "O3-A",
+    "ticks": 40
+  },
+  "evaluationSeeds": [
+    53,
+    67
+  ],
+  "supplemental": true,
+  "gatePassed": false,
+  "promoted": false
+}

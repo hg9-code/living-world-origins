@@ -66,7 +66,10 @@
     "replay:npc-o3": "node scripts/npc-sequential.mjs goal replay",
     "analyze:npc-o3": "node scripts/o3-replay-analysis.mjs",
     "train:npc-multistep": "node scripts/npc-sequential.mjs multistep train",
-    "eval:npc-multistep": "node scripts/npc-sequential.mjs multistep eval"
+    "eval:npc-multistep": "node scripts/npc-sequential.mjs multistep eval",
+    "train:npc-goal-recovery": "node scripts/npc-sequential.mjs recovery train",
+    "eval:npc-goal-recovery": "node scripts/npc-sequential.mjs recovery eval",
+    "replicate:npc-goal-recovery": "node scripts/npc-sequential.mjs recovery replicate"
   },
   "dependencies": {
     "three": "^0.181.0"

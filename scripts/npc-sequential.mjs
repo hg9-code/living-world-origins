@@ -4,12 +4,16 @@ import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from '
 import { join } from 'node:path';
 import { createServer } from 'vite';
 
-const multistep = process.argv[2] === 'multistep';
+import { recoveryController } from './recovery-controller.mjs';
+
+const recoveryStudy = process.argv[2] === 'recovery';
+const multistep = process.argv[2] === 'multistep' || recoveryStudy;
 const goalStudy = process.argv[2] === 'goal' || multistep;
+const recoveryArms = ['recovery-only', 'hierarchy-only', 'recovery-hierarchy'];
 const variants = ['state-only','reward-only','memory-only','combined'];
-const [mode, directory = multistep ? 'runs/h1r8' : goalStudy ? 'runs/h1r7' : 'runs/h1r6', episodeArg = goalStudy ? '48' : '32', intervalArg = '1'] =
+const [mode, directory = recoveryStudy ? 'runs/h1r9' : multistep ? 'runs/h1r8' : goalStudy ? 'runs/h1r7' : 'runs/h1r6', episodeArg = goalStudy ? '48' : '32', intervalArg = '1'] =
   process.argv.slice(goalStudy ? 3 : 2);
-assert.ok(['train', 'eval', 'fixtures', 'replay'].includes(mode));
+assert.ok((recoveryStudy ? ['train', 'eval', 'replicate'] : ['train', 'eval', 'fixtures', 'replay']).includes(mode));
 const episodes = Number(episodeArg);
 const interval = Number(intervalArg);
 assert.ok(Number.isSafeInteger(interval) && interval > 0 && interval <= 10000);
@@ -31,6 +35,7 @@ assert.equal(prior.data.obstacleLevel, 2);
 
 const vite = await createServer({ configFile: false, logLevel: 'error', server: { middlewareMode: true, watch: null, ws: false } });
 const { environment } = await vite.ssrLoadModule('/src/training/environment.ts');
+const { HabitatError } = await vite.ssrLoadModule('/src/biosphere/habitat.ts');
 const { sequentialKinds, FixtureError, rotateHeading } = await vite.ssrLoadModule('/src/training/sequential-fixture.ts');
 const { decodeMovement, movementActions, movementTask } = await vite.ssrLoadModule('/src/training/movement.ts');
 const { turningTask } = await vite.ssrLoadModule('/src/training/turning.ts');
@@ -38,6 +43,7 @@ const { random } = await vite.ssrLoadModule('/src/rl/policy.ts');
 const { goalMemory, goalKey, goalReward } = goalStudy ? await vite.ssrLoadModule('/src/training/goal-memory.ts') : {};
 const { senseMarker } = goalStudy ? await vite.ssrLoadModule('/src/training/goal-sensor.ts') : {};
 const { compactNavigationKey, detourMemory, detourReward } = multistep ? await vite.ssrLoadModule('/src/training/multistep.ts') : {};
+const recoveryApi = recoveryStudy ? await vite.ssrLoadModule('/src/training/goal-recovery.ts') : null;
 const { models, worldOf, authority } = await vite.ssrLoadModule('/src/biosphere/authority.ts');
 const { characterShape } = await vite.ssrLoadModule('/src/biosphere/body.ts');
 const { navigationMemory } = await vite.ssrLoadModule('/src/training/navigation-memory.ts');
@@ -49,14 +55,22 @@ const sequentialBase = goalStudy ? read('docs/performance/h1r6/sequential-policy
 if (sequentialBase) assert.equal(digest(sequentialBase.data), sequentialBase.sha256);
 const goalBase = multistep ? read('docs/performance/h1r7/goal-policy.json') : null;
 if (goalBase) assert.equal(digest(goalBase.data), goalBase.sha256);
+const recoveryBase = recoveryStudy ? read('docs/performance/h1r8/multistep-policy.json') : null;
+if (recoveryBase) assert.equal(digest(recoveryBase.data), recoveryBase.sha256);
 const meta = { id: 'h1r6-sequential', algorithm: 'residual-tabular-1', observation: 'private-motion-1',
   action: 'planet-motor-1', reward: 'local-novelty-1', base: prior.sha256,
   trainSeeds: [73,11], evalSeeds: [5,19], ticks: 40, alpha: 0.26, gamma: 0.94, epsilon: 0.32,
   ...(goalStudy ? { id: 'h1r7-goal-memory', observation: 'local-marker-1', memory: 'private-goal-1',
     reward: 'local-projection-1', sequentialBase: sequentialBase.sha256, schedules: ['G1','G2','G3','G4','G5','G6'] } : {}),
   ...(multistep ? { id: 'h1r8-multistep', observation: 'local-marker-compact-1', memory: 'private-detour-1',
-    reward: 'local-detour-1', goalBase: goalBase.sha256, schedules: ['G1','G2','G5','G6','G3','G4'] } : {}) };
-const checkpointPath = join(directory, multistep ? 'multistep-policy.json' : goalStudy ? 'goal-policy.json' : 'sequential-policy.json');
+    reward: 'local-detour-1', goalBase: goalBase.sha256, schedules: ['G1','G2','G5','G6','G3','G4'] } : {}),
+  ...(recoveryStudy ? { id: 'h1r9-goal-recovery', algorithm: 'residual-options-1', observation: 'egocentric-recovery-1',
+    memory: 'private-recovery-1', skill: 'bounded-options-1', reward: 'local-stop-1', epsilon: 0.42,
+    recoveryBase: recoveryBase.sha256, evalSeeds: [29, 41], validationSeeds: [83, 97],
+    schedules: ['R1','R2','R3','R4','R5','R6','R7'] } : {}) };
+const policyFile = recoveryStudy ? 'goal-recovery-policy.json' : multistep ? 'multistep-policy.json' :
+  goalStudy ? 'goal-policy.json' : 'sequential-policy.json';
+const checkpointPath = join(directory, policyFile);
 let state = { meta, table: {}, training: [], evaluation: null };
 if (existsSync(checkpointPath)) {
   const payload = read(checkpointPath);
@@ -64,18 +78,26 @@ if (existsSync(checkpointPath)) {
   assert.deepEqual(payload.data.meta, meta);
   assert.ok(Array.isArray(payload.data.training));
   assert.ok(Object.values(payload.data.table).every(row =>
-    Array.isArray(row) && row.length === movementActions.length && row.every(Number.isFinite)));
+    Array.isArray(row) && (row.length === movementActions.length || recoveryStudy && row.length === recoveryApi.navigationSkills.length) && row.every(Number.isFinite)));
   state = payload.data;
-} else assert.notEqual(mode, 'eval', 'Train before evaluating');
-const persist = () => save(multistep ? 'multistep-policy.json' : goalStudy ? 'goal-policy.json' : 'sequential-policy.json', { data: state, sha256: digest(state) });
+} else assert.ok(!['eval','replicate'].includes(mode), 'Train before evaluating');
+const persist = () => save(policyFile, { data: state, sha256: digest(state) });
+
+const uninhabitable = new Map();
 
 async function trial(seed, kind, founder, arm, index = 0, stage = 'G6', training = arm === 'train', recording = mode === 'replay') {
   const t0 = performance.now();
   let actor;
-  const open = goalStudy && ['G1','G2','G4'].includes(stage);
+  const open = goalStudy && ['G1','G2','G4','R1'].includes(stage);
   try {
+    if (uninhabitable.has(seed)) throw uninhabitable.get(seed);
     actor = await env.reset({ seed, world: 'natural11', reserve: true, ticks: meta.ticks, founder, sequential: open ? undefined : kind, movement: open ? 'flat' : undefined, walkwayMetres: open ? 0.8 : 0, reuseInitial: true });
   } catch (error) {
+    if (error instanceof HabitatError) {
+      uninhabitable.set(seed, error);
+      return { seed, kind, founder, arm, ...(goalStudy ? { stage } : {}), success: false,
+        fixtureMs: performance.now() - t0, rejection: 'INVALID_WORLD_HABITAT', habitat: error.report };
+    }
     if (!(error instanceof FixtureError) && !/safe founder habitat/.test(error.message)) throw error;
     return { seed, kind, founder, arm, ...(goalStudy ? { stage } : {}), success: false, fixtureMs: performance.now() - t0,
       rejection: error.code ?? 'INVALID_TERRAIN', counts: error.counts ?? {} };
@@ -108,21 +130,28 @@ async function trial(seed, kind, founder, arm, index = 0, stage = 'G6', training
   const terrain = authority(w);
   const bodyRadius = characterShape(actor).radius;
   const cognition = goalStudy ? goalMemory(actor) : null;
-  const intervention = multistep && variants.includes(arm);
-  const changeState = intervention && ['state-only','combined'].includes(arm);
-  const changeReward = intervention && ['reward-only','combined'].includes(arm);
-  const changeMemory = intervention && ['memory-only','combined'].includes(arm);
+  const experimentalRecovery = recoveryStudy && recoveryArms.includes(arm);
+  const navigator = experimentalRecovery ? recoveryController(recoveryApi, {
+    arm, table: state.table, training, rng, alpha: meta.alpha, gamma: meta.gamma, epsilon: meta.epsilon / (1 + index / 32),
+  }) : null;
+  const inheritedCombined = recoveryStudy && (arm === 'h1r8' || experimentalRecovery);
+  const intervention = multistep && (variants.includes(arm) || inheritedCombined);
+  const changeState = intervention && (['state-only','combined'].includes(arm) || inheritedCombined);
+  const changeReward = intervention && (['reward-only','combined'].includes(arm) || inheritedCombined);
+  const changeMemory = intervention && (['memory-only','combined'].includes(arm) || inheritedCombined);
   const detour = intervention ? detourMemory() : null;
   const cueEnabled = goalStudy && (intervention || ['cue','full','h1r7'].includes(arm));
   const recall = goalStudy && (intervention || ['memory','full','h1r7'].includes(arm));
   let pose = goalStudy ? await env.pose() : null;
-  const marker = !goalStudy ? null : open ? w.travel(rotateHeading(pose, stage === 'G2' ? (seed % 4 === 1 ? 1 : -1) : stage === 'G4' ? 1 : 0), stage === 'G2' || stage === 'G4' ? 0.3 : 0.75).up :
-    stage === 'G5' ? proof.approach.up : proof.goal.up;
+  const marker = !goalStudy ? null : open ? w.travel(rotateHeading(pose, ['R1','G2'].includes(stage) ? (seed % 4 === 1 ? 1 : -1) : stage === 'G4' ? 1 : 0), ['R1','G2','G4'].includes(stage) ? 0.3 : 0.75).up :
+    ['G5','R3'].includes(stage) ? proof.approach.up : proof.goal.up;
   let cue, visits = 0, remembered = 0, visibleTicks = 0, unseen = 0, sensoryMs = 0, memoryMs = 0, encodingMs = 0;
   const keyVisits = {};
   const proposed = [0,0,0,0,0];
   const trace = [];
-  let initial, rewardParts, decision, observation;
+  let initial, rewardParts, decision, observation, localRecovery;
+  let encounteredTick, adjustedTick, reacquired = 0, postEncounterRecall = 0, afterInitialLoss = false;
+  let recalledAfterLoss = false, previousCue, stopCount = 0, stoppedAt = null, closestAfterTurn = null, distanceAfterTurn = null;
   if (recording) initial = { pose, hash: (await env.checkpoint()).hash, actor };
   let rewardedArrival = false;
   function update(future) {
@@ -137,9 +166,14 @@ async function trial(seed, kind, founder, arm, index = 0, stage = 'G6', training
     let input;
     if (goalStudy) {
       const start = performance.now();
-      const sample = cueEnabled ? senseMarker(w, pose, marker, stage === 'G4' ? 0.7 : 4) : null;
+      const sample = cueEnabled ? senseMarker(w, pose, marker, ['G4','R4'].includes(stage) ? 0.7 : 4) : null;
       cue = cognition.observe(sample, recall);
       sensoryMs += performance.now() - start;
+      if (cue.status !== 'VISIBLE_GOAL' && previousCue === 'VISIBLE_GOAL') afterInitialLoss = true;
+      recalledAfterLoss ||= afterInitialLoss && cue.status === 'VISIBLE_GOAL';
+      if (previousCue && previousCue !== 'VISIBLE_GOAL' && cue.status === 'VISIBLE_GOAL' && adjusted) reacquired++;
+      if (adjusted && cue.status === 'REMEMBERED_GOAL') postEncounterRecall++;
+      previousCue = cue.status;
       visibleTicks += Number(cue.status === 'VISIBLE_GOAL');
       remembered += Number(cue.status === 'REMEMBERED_GOAL');
     }
@@ -172,8 +206,19 @@ async function trial(seed, kind, founder, arm, index = 0, stage = 'G6', training
         if (multistep && arm !== 'h1r6') {
           const priorKey = ['full', nativeKey, goalKey(cue), Number(context.failed), Number(context.revisited)].join('/');
           baseline = baseline.map((value,i) => value + (goalBase.data.table[priorKey]?.[i] ?? 0));
-          key = [arm, changeState ? compactNavigationKey(cue, visible.locomotion.blocked, visible.observation.physiology.energy < 0.2) : priorKey,
+          key = [inheritedCombined ? 'combined' : arm, changeState ? compactNavigationKey(cue, visible.locomotion.blocked, visible.observation.physiology.energy < 0.2) : priorKey,
             changeMemory ? detour.key() : ''].join('|');
+        }
+        if (inheritedCombined) {
+          baseline = baseline.map((value, i) => value + (recoveryBase.data.table[key]?.[i] ?? 0));
+          localRecovery = { cue, blocked: visible.locomotion.blocked,
+            lowEnergy: visible.observation.physiology.energy < 0.2, failedBearing: context.failed };
+          encodingMs += performance.now() - encoderStart;
+          if (navigator) action = navigator.pick(localRecovery, baseline);
+          else action = baseline.indexOf(Math.max(...baseline));
+          proposed[action]++;
+          inferenceMs += performance.now() - started;
+          return decodeMovement(movementActions[action]);
         }
         if (goalStudy) {
           encodingMs += performance.now() - encoderStart;
@@ -215,7 +260,11 @@ async function trial(seed, kind, founder, arm, index = 0, stage = 'G6', training
       detour?.record(result);
       if (changeReward) {
         rewardParts = detourReward(rewardParts, cue, previousBlocked && motion.movedMetres > 0);
-        return Object.values(rewardParts).reduce((sum,value) => sum + value, 0);
+        const baseReward = Object.values(rewardParts).reduce((sum,value) => sum + value, 0);
+        if (!navigator) return baseReward;
+        const recovered = navigator.record(localRecovery, result, baseReward, rewardParts);
+        rewardParts = recovered.parts;
+        return recovered.reward;
       }
       return reward * scale + rewardParts.goal + rewardParts.arrival;
     });
@@ -235,7 +284,7 @@ async function trial(seed, kind, founder, arm, index = 0, stage = 'G6', training
         return terrain.blocked(ray.up, w.travel(ray, 0.1).up, bodyRadius)?.obstacle === proof.second;
       });
     }
-    if (goalStudy && (stage !== 'G6' || (second && adjusted && metres >= 0.65)) &&
+    if (goalStudy && (!['G6','R5','R6','R7'].includes(stage) || (second && adjusted && metres >= 0.65)) &&
       w.distance(pose.up, marker) <= 0.18 && blocked <= 3) {
       success = true;
       stepsToGoal ??= ticks;
@@ -243,6 +292,18 @@ async function trial(seed, kind, founder, arm, index = 0, stage = 'G6', training
     if (!goalStudy && second && adjusted && w.distance(pose.up, proof.goal.up) <= 0.19 && metres >= 0.65 && blocked <= 3) {
       success = true;
       stepsToGoal ??= ticks;
+    }
+    if (recoveryStudy) {
+      const goalDistance = w.distance(pose.up, marker);
+      if (second) encounteredTick ??= ticks;
+      if (adjusted) {
+        adjustedTick ??= ticks;
+        distanceAfterTurn ??= goalDistance;
+        closestAfterTurn = Math.min(closestAfterTurn ?? goalDistance, goalDistance);
+      }
+      if (output.accepted && output.diagnostic.movedMetres === 0 &&
+        goalDistance <= 0.18 && cue.status === 'VISIBLE_GOAL' && proposed[3] > stopCount) stoppedAt ??= ticks;
+      stopCount = proposed[3];
     }
     if (recording) trace.push({ tick: ticks, observation, decision, accepted: output.accepted,
       reason: output.diagnostic.reason ?? null, displacement: output.diagnostic.movedMetres, yaw: output.diagnostic.headingDelta,
@@ -253,8 +314,8 @@ async function trial(seed, kind, founder, arm, index = 0, stage = 'G6', training
       moved: output.diagnostic.movedMetres, blocked: output.blocked, reward: output.reward,
       terminated: output.terminated, truncated: output.truncated,
     });
-    if (training) previous = { ...transition, reward: output.reward };
-    if (output.truncated || output.terminated) update(0);
+    if (training && !navigator) previous = { ...transition, reward: output.reward };
+    if (output.truncated || output.terminated) navigator ? navigator.finish() : update(0);
   }
   const obstaclePosition = (point, id) =>
     terrain.flora?.solids(point, 4).find(solid => solid.id === id)?.up;
@@ -264,6 +325,9 @@ async function trial(seed, kind, founder, arm, index = 0, stage = 'G6', training
     ...(recording ? { initial, audit: { goal: marker, first: proof.first, second: proof.second, encounter: proof.approach.up,
       firstPosition: obstaclePosition(initial.pose.up, proof.first), secondPosition: obstaclePosition(proof.approach.up, proof.second),
       initialDistance: w.distance(initial.pose.up, marker) } } : {}),
+    ...(recoveryStudy ? { recovery: { encounteredTick, adjustedTick, reacquired, postEncounterRecall, stoppedAt,
+      afterInitialLoss, recalledAfterLoss, distanceAfterTurn, closestAfterTurn, finalDistance: w.distance(pose.up, marker),
+      ...navigator?.metrics() } } : {}),
     loops: memory.loops(), fixtureMs, wallMs: performance.now() - loopStart, validationMs, integrationMs, inferenceMs };
 }
 const study = (seeds, arms, offset = 0) => seeds.flatMap(seed => sequentialKinds.flatMap(kind =>
@@ -284,6 +348,43 @@ if (mode === 'train') {
   const cases = study(meta.trainSeeds, ['train']);
   assert.ok(episodes >= state.training.length, 'Episode budget below saved history');
   for (let index = state.training.length; index < episodes; index++) {
+    if (recoveryStudy) {
+      const round = Math.floor(index / recoveryArms.length);
+      const arm = recoveryArms[index % recoveryArms.length];
+      const gateHistory = state.curriculum ??= [];
+      const unlocked = Math.min(gateHistory.filter(gate => gate.passed).length, 6);
+      const stage = meta.schedules[unlocked];
+      if (unlocked >= 5 && !state.advancedAuthorization) {
+        if (!state.evaluation?.gatePassed || state.evaluation.parameterSha256 !== digest(state.table)) break;
+        state.advancedAuthorization = { parameterSha256: state.evaluation.parameterSha256, rate: state.evaluation.rate };
+      }
+      state.evaluation = null;
+      const seed = meta.trainSeeds[round % meta.trainSeeds.length];
+      const kind = sequentialKinds[Math.floor(round / 2) % sequentialKinds.length];
+      const result = await trial(seed, kind, (seed + Math.floor(round / 4)) % 6, arm, index, stage, true);
+      state.training.push(result);
+      if ((index + 1) % 12 !== 0 && (index + 1) % interval === 0) persist();
+      console.log(index + 1, stage, arm, result.ticks ?? result.rejection, result.success);
+      if ((index + 1) % 12 === 0) {
+        const checks = [];
+        for (const validationSeed of meta.validationSeeds) {
+          const row = await trial(validationSeed, 'O3-A', validationSeed % 6, 'recovery-hierarchy', 0, stage, false);
+          const requirements = {
+            R2: row.recovery?.recalledAfterLoss,
+            R3: row.recovery?.recalledAfterLoss && row.metres >= 0.25,
+            R4: row.remembered > 0,
+            R6: row.recovery?.stoppedAt != null,
+            R7: row.recovery?.stoppedAt != null,
+          };
+          checks.push({ seed: validationSeed, rejection: row.rejection, success: row.success && (requirements[stage] ?? true) });
+        }
+        const passed = checks.filter(row => row.success).length / checks.length >= 0.75;
+        gateHistory.push({ stage, after: index + 1, passed, checks });
+        persist();
+        console.log('curriculum', stage, passed);
+      }
+      continue;
+    }
     const round = Math.floor(index / (multistep ? 4 : 3));
     const item = goalStudy
       ? cases[(round % 2) * sequentialKinds.length + Math.floor(round / 2) % sequentialKinds.length]
@@ -315,37 +416,59 @@ async function retention() {
   }
   return rows;
 }
-if (mode === 'eval') {
-  const turns = await retention();
+if (mode === 'eval' || mode === 'replicate') {
+  const replicate = mode === 'replicate';
+  const evaluationSeeds = replicate ? [53, 67] : meta.evalSeeds;
+  assert.ok(evaluationSeeds.every(seed => !meta.trainSeeds.includes(seed) && !meta.validationSeeds?.includes(seed)));
+  const turns = replicate ? [] : await retention();
   const before = digest(state.table);
-  const fixtures = await cohort(study(meta.trainSeeds, ['fixture'], 1));
-  const trainingFixtures = await cohort(study(meta.trainSeeds, ['fixture']));
-  const heldoutFixtures = await cohort(study(meta.evalSeeds, ['fixture']));
+  const fixtures = replicate ? [] : await cohort(study(meta.trainSeeds, ['fixture'], 1));
+  const trainingFixtures = recoveryStudy ? [] : await cohort(study(meta.trainSeeds, ['fixture']));
+  const heldoutFixtures = await cohort(study(evaluationSeeds, ['fixture']));
   const results = [];
   for (const verified of heldoutFixtures) {
-    const { seed, kind, founder, rejection, counts } = verified;
-    for (const arm of multistep ? ['h1r6','h1r7',...variants] : goalStudy ? ['h1r6','cue','memory','full'] : ['scripted', 'h1r4', 'h1r5', 'h1r6']) {
+    const { seed, kind, founder, rejection, counts, habitat } = verified;
+    for (const arm of recoveryStudy ? ['h1r8', ...recoveryArms] : multistep ? ['h1r6','h1r7',...variants] : goalStudy ? ['h1r6','cue','memory','full'] : ['scripted', 'h1r4', 'h1r5', 'h1r6']) {
       results.push(verified.proof ? await trial(seed, kind, founder, arm) :
-        { seed, kind, founder, arm, ...(goalStudy ? { stage: 'G6' } : {}), success: false, rejection, counts });
+        { seed, kind, founder, arm, ...(goalStudy ? { stage: 'G6' } : {}), success: false, rejection, counts, ...(habitat ? { habitat } : {}) });
     }
   }
   if (goalStudy && !multistep) for (const seed of meta.evalSeeds) for (const stage of ['G1','G2','G3','G4','G5'])
     for (const arm of ['h1r6','cue','memory','full'])
       results.push(await trial(seed, 'O3-A', seed % 6, arm, 0, stage));
   assert.equal(digest(state.table), before);
-  const candidate = results.filter(row => row.arm === (multistep ? 'combined' : goalStudy ? 'full' : 'h1r6') && (!goalStudy || row.stage === 'G6'));
+  const candidate = results.filter(row => row.arm === (recoveryStudy ? 'recovery-hierarchy' : multistep ? 'combined' : goalStudy ? 'full' : 'h1r6') && (!goalStudy || row.stage === 'G6'));
   const rate = candidate.filter(row => row.success).length / candidate.length;
-  state.evaluation = { parameterSha256: before, turns, fixtures, trainingFixtures, heldoutFixtures, results, rate,
-    gatePassed: turns.every(row => row.success) && fixtures.filter(row => row.proof).length >= 4 && rate >= 0.75, promoted: false };
-  persist();
-  save('evaluation.json', state.evaluation);
+  let deterministic;
+  if (recoveryStudy) {
+    const target = candidate.find(row => row.ticks);
+    if (target) {
+      const stable = ({ wallMs, fixtureMs, validationMs, integrationMs, inferenceMs, encodingMs, memoryMs, sensoryMs, ...row }) => {
+        const { selectionMs, ...recovery } = row.recovery;
+        return { ...row, recovery };
+      };
+      const repeated = await trial(target.seed, target.kind, target.founder, target.arm);
+      assert.deepEqual(stable(repeated), stable(target), 'Frozen recovery results must replay exactly');
+      deterministic = { seed: target.seed, kind: target.kind, ticks: repeated.ticks };
+    }
+  }
+  const report = { parameterSha256: before, turns, fixtures, trainingFixtures, heldoutFixtures, results, rate,
+    ...(deterministic ? { deterministic } : {}), ...(replicate ? { evaluationSeeds, supplemental: true } : {}),
+    gatePassed: !replicate && turns.every(row => row.success) && fixtures.filter(row => row.proof).length >= 4 && rate >= 0.75,
+    promoted: false };
+  if (!replicate) {
+    state.evaluation = report;
+    persist();
+  }
+  save(replicate ? 'replication.json' : 'evaluation.json', report);
 }
 
 if (mode === 'replay') {
   assert.ok(goalStudy && existsSync(checkpointPath), 'Use a goal checkpoint');
   const before = digest(state.table);
   const records = [];
-  for (const item of study(meta.trainSeeds, ['full'], 1)) {
+  const replayCases = multistep ? [...study(meta.trainSeeds, ['combined'], 1), ...study(meta.evalSeeds, ['combined'])] : study(meta.trainSeeds, ['full'], 1);
+  for (const item of replayCases) {
     const record = await trial(item.seed, item.kind, item.founder, item.arm);
     if (!record.rejection) {
       const repeated = await trial(item.seed, item.kind, item.founder, item.arm);
