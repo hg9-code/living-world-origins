@@ -4,9 +4,11 @@ import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from '
 import { join } from 'node:path';
 import { createServer } from 'vite';
 
-const [mode, directory = 'runs/h1r6', episodeArg = '32'] = process.argv.slice(2);
+const [mode, directory = 'runs/h1r6', episodeArg = '32', intervalArg = '1'] = process.argv.slice(2);
 assert.ok(['train', 'eval', 'fixtures'].includes(mode));
 const episodes = Number(episodeArg);
+const interval = Number(intervalArg);
+assert.ok(Number.isSafeInteger(interval) && interval > 0 && interval <= 10000);
 assert.ok(Number.isSafeInteger(episodes) && episodes > 0 && episodes <= 10000);
 const digest = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
 const read = path => JSON.parse(readFileSync(path, 'utf8'));
@@ -175,20 +177,38 @@ if (mode === 'train') {
     const result = await trial(item.seed, item.kind, item.founder, item.arm, index);
     state.training.push(result);
     state.evaluation = null;
-    persist();
+    if ((index + 1) % interval === 0) persist();
     console.log(index + 1, result.seed, result.kind, result.ticks ?? result.rejection, result.success);
   }
-  save('profile-' + episodes + '.json', { wallMs: performance.now() - start, cpu: process.cpuUsage(cpu), peakRssKiB: process.resourceUsage().maxRSS });
+  persist();
+  save('profile-' + episodes + '.json', { interval, wallMs: performance.now() - start, cpu: process.cpuUsage(cpu), peakRssKiB: process.resourceUsage().maxRSS });
+}
+async function retention() {
+  const rows = [];
+  for (const seed of meta.trainSeeds) for (const direction of [1, -1]) {
+    const movement = direction > 0 ? 'flat' : 'slope';
+    await env.reset({ seed, movement, world: 'natural11', reserve: true, ticks: 8,
+      founder: (seed % 6 + 1) % 6, walkwayMetres: 0.8, reuseInitial: true });
+    const task = turningTask(direction);
+    while (!env.done()) await env.step(visible => {
+      const q = prior.data.models[1][task.key(visible)]?.slice(0, movementActions.length) ?? [0,0,0,0,0];
+      return decodeMovement(movementActions[q.indexOf(Math.max(...q))]);
+    }, task.record);
+    const metrics = task.metrics();
+    rows.push({ seed, direction, ...metrics, success: metrics.headingError < 1e-6 && metrics.postTurnMetres >= 0.19 });
+  }
+  return rows;
 }
 if (mode === 'eval') {
+  const turns = await retention();
   const before = digest(state.table);
   const fixtures = await cohort(study(meta.trainSeeds, ['fixture'], 1));
   const results = await cohort(study(meta.evalSeeds, ['scripted','h1r4','h1r5','h1r6']));
   assert.equal(digest(state.table), before);
   const candidate = results.filter(row => row.arm === 'h1r6');
   const rate = candidate.filter(row => row.success).length / candidate.length;
-  state.evaluation = { parameterSha256: before, fixtures, results, rate,
-    gatePassed: fixtures.filter(row => row.proof).length >= 4 && rate >= 0.75, promoted: false };
+  state.evaluation = { parameterSha256: before, turns, fixtures, results, rate,
+    gatePassed: turns.every(row => row.success) && fixtures.filter(row => row.proof).length >= 4 && rate >= 0.75, promoted: false };
   persist();
   save('evaluation.json', state.evaluation);
 }
