@@ -1,0 +1,7 @@
+# Demonstration dataset
+
+The recorder opens a committed transition from the teacher decision, copies the private local input, and closes it only when the simulator returns a matching outcome. It rejects an out-of-order tick, duplicate outcome, missing end-of-episode, non-finite features and mismatched observation or teacher schema. The outcome includes acceptance, blocker, metres, heading, energy, reward and terminal flag. These labels are excluded from student inference and only teacher action is used as the classification target.
+
+The manifest pins the teacher-audit, H1R.12 source and predictor digests, schema and natural11 preset. Each episode has world seed, terrain-layout identifier, founder, fixture family and local scenario variant. Whole world groups split into training 73 and 11, validation 83 and 97, and held-out 53, 67, 101 and 103. The latter two are new relative to the earlier published study. No episode or world appears in multiple groups; canonical sorted-key SHA-256 covers the manifest and transition rows. Invalid worlds are listed separately.
+
+All demonstrations are R1. There are multiple goal bearings, distances and starts within an open fixture family. Shared task geometry deliberately makes the comparison meaningful; new world seeds and distinct scenario IDs prevent a repeated world fixture from appearing in another set. The dataset is small and does not represent obstacle tasks or every action equally.

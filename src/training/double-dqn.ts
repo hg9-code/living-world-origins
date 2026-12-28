@@ -74,29 +74,59 @@ export function trainBatch(dqn: DQN, batch: readonly Transition[], gamma = 0.94,
     const clipped = Math.max(-1, Math.min(1, error)) * weight;
     absTD += Math.abs(error);
     loss += weight * (Math.abs(error) <= 1 ? error * error / 2 : Math.abs(error) - 0.5);
-    const out = (dqn.input + 1) * dqn.width + row.action * (dqn.width + 1);
-    gradient[out + dqn.width] += clipped;
-    hidden.forEach((h, i) => {
-      gradient[out + i] += clipped * h;
-      if (h <= 0) return;
-      const delta = clipped * dqn.online[out + i];
-      const start = i * (dqn.input + 1);
-      gradient[start + dqn.input] += delta;
-      row.x.forEach((x, j) => { gradient[start + j] += delta * x; });
-    });
+    accumulateGradient(dqn, row.x, hidden, row.action, clipped, gradient);
   }
   const magnitude = Math.hypot(...gradient);
   const gradientNorm = magnitude / batch.length;
   if (!Number.isFinite(gradientNorm) || !Number.isFinite(loss)) throw Error('Non-finite DDQN update');
   const scale = 1 / Math.max(batch.length, magnitude / 2);
-  gradient.forEach((g, i) => {
-    dqn.velocity[i] = 0.8 * dqn.velocity[i] + g * scale;
-    dqn.online[i] -= 0.004 * dqn.velocity[i];
-  });
+  applyGradient(dqn, gradient, scale, 0.004);
   const synchronized = ++dqn.steps % (options?.targetInterval ?? 64) === 0;
   if (synchronized) dqn.target = dqn.online.slice();
   options?.record?.({ meanAbsTD: absTD / batch.length, gradientNorm, clip: scale * batch.length, synchronized });
   return loss / batch.length;
+}
+
+function accumulateGradient(dqn: DQN, x: readonly number[], hidden: number[], action: number, error: number, gradient: number[]) {
+  const out = (dqn.input + 1) * dqn.width + action * (dqn.width + 1);
+  gradient[out + dqn.width] += error;
+  hidden.forEach((h, i) => {
+    gradient[out + i] += error * h;
+    if (h <= 0) return;
+    const delta = error * dqn.online[out + i];
+    const start = i * (dqn.input + 1);
+    gradient[start + dqn.input] += delta;
+    x.forEach((value, j) => { gradient[start + j] += delta * value; });
+  });
+}
+
+function applyGradient(dqn: DQN, gradient: number[], scale: number, rate: number) {
+  gradient.forEach((g, i) => {
+    dqn.velocity[i] = 0.8 * dqn.velocity[i] + g * scale;
+    dqn.online[i] -= rate * dqn.velocity[i];
+  });
+}
+
+/** Supervised cross-entropy using the same dense network and clipped momentum optimizer as DDQN. */
+export function trainClassification(dqn: DQN, rows: readonly { x: readonly number[]; action: number; weight: number }[], rate: number) {
+  if (!rows.length || !Number.isFinite(rate) || rate <= 0 || rate > 1) throw Error('Invalid cloning batch');
+  let loss = 0;
+  const gradient = dqn.online.map(() => 0);
+  for (const { x, action, weight } of rows) {
+    if (!Number.isInteger(action) || action < 0 || action >= actions || !Number.isFinite(weight) || weight <= 0)
+      throw Error('Invalid cloning label');
+    const { q, hidden } = forward(dqn, dqn.online, x);
+    const max = Math.max(...q);
+    const masses = q.map(v => Math.exp(v - max)), sum = masses.reduce((a,b) => a+b, 0);
+    loss += weight * (max - q[action] + Math.log(sum));
+    for (let i = 0; i < actions; i++)
+      accumulateGradient(dqn, x, hidden, i, weight * (masses[i] / sum - Number(i === action)), gradient);
+  }
+  const norm = Math.hypot(...gradient);
+  if (!Number.isFinite(norm) || !Number.isFinite(loss)) throw Error('Non-finite cloning update');
+  applyGradient(dqn, gradient, 1 / Math.max(rows.length, norm / 2), rate);
+  dqn.steps++;
+  return loss / rows.length;
 }
 
 export function validateDQN(dqn: DQN, input: number, width: number, capacity: number, allowedSeeds: readonly number[], policy = 'h1r10-v1') {

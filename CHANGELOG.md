@@ -483,3 +483,7 @@ Added hierarchical terrain mesh allocation and disposal, instanced local vegetat
 ### Phase 12A.3-H1R.12
 
 - Added supervised action-outcome prediction from authoritative motor feedback and frozen-predictor Double DQN ablations.
+
+### Phase 12A.3-H1R.13
+
+- Added a local affordance teacher audit, committed demonstrations, behaviour cloning and frozen navigation comparison.

@@ -1,0 +1,7 @@
+# H1R.13 teacher audit
+
+The H1R.12 affordance-only teacher scores each existing action with learned progress, acceptance, blockage and energy estimates, plus a local STOP incentive at a visible goal. The DDQN comparator learned a value function from sparse and imbalanced experience and did not complete the R1 arrival-and-stop trials. The teacher encodes the stopping convention directly. Its advantage in H1R.12 does not establish general navigation or a causal effect of any one feature.
+
+The typed adapter copies and validates the existing 26-feature egocentric observation, four-state HMM and two private route-memory indicators. It receives no world object, coordinates, fixture witness or collision validator. An independent probe checks deterministic decisions, rejection of invalid feature vectors, and equality when an unknown future/world field is added. Hashing before and after rollouts checks that predictor parameters are read-only. The action score is not itself a probability; reported confidence is softmax of the score vector.
+
+Audit arms use the same starts and physics. They compare full teacher, current obstacle probes masked, goal observations and goal belief masked, and learned predictions removed. Masking current probes does not remove historical effects represented by motor feedback. The initial audit is necessary before collection, and checks only the documented inputs and fixtures.
