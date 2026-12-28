@@ -479,3 +479,7 @@ Added hierarchical terrain mesh allocation and disposal, instanced local vegetat
 ### Phase 12A.3-H1R.11
 
 - Added deterministic action collapse diagnostics and controlled exploration, replay, initial-value and reward ablations.
+
+### Phase 12A.3-H1R.12
+
+- Added supervised action-outcome prediction from authoritative motor feedback and frozen-predictor Double DQN ablations.

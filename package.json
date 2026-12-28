@@ -74,7 +74,11 @@
     "eval:npc-hmm-ddqn": "node scripts/npc-sequential.mjs belief eval",
     "train:npc-action-recovery": "node scripts/npc-sequential.mjs action-recovery train",
     "eval:npc-action-recovery": "node scripts/npc-sequential.mjs action-recovery eval",
-    "diagnose:npc-action-recovery": "node scripts/npc-sequential.mjs action-recovery diagnose"
+    "diagnose:npc-action-recovery": "node scripts/npc-sequential.mjs action-recovery diagnose",
+    "collect:npc-affordance": "node scripts/npc-sequential.mjs affordance collect",
+    "fit:npc-affordance": "node scripts/npc-sequential.mjs affordance fit",
+    "train:npc-affordance": "node scripts/npc-sequential.mjs affordance train",
+    "eval:npc-affordance": "node scripts/npc-sequential.mjs affordance eval"
   },
   "dependencies": {
     "three": "^0.181.0"

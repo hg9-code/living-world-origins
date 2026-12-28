@@ -6,16 +6,19 @@ import { createServer } from 'vite';
 
 import { recoveryController } from './recovery-controller.mjs';
 
-const actionStudy = process.argv[2] === 'action-recovery';
+import { affordanceStudy, featureWidth, predictiveArms } from './affordance-study.mjs';
+
+const predictionStudy = process.argv[2] === 'affordance';
+const actionStudy = process.argv[2] === 'action-recovery' || predictionStudy;
 const beliefStudy = process.argv[2] === 'belief' || actionStudy;
 const recoveryStudy = process.argv[2] === 'recovery' || beliefStudy;
 const multistep = process.argv[2] === 'multistep' || recoveryStudy;
 const goalStudy = process.argv[2] === 'goal' || multistep;
 const recoveryArms = ['recovery-only', 'hierarchy-only', 'recovery-hierarchy'];
 const variants = ['state-only','reward-only','memory-only','combined'];
-const [mode, directory = actionStudy ? 'runs/h1r11' : beliefStudy ? 'runs/h1r10' : recoveryStudy ? 'runs/h1r9' : multistep ? 'runs/h1r8' : goalStudy ? 'runs/h1r7' : 'runs/h1r6', episodeArg = goalStudy ? '48' : '32', intervalArg = '1', tickArg = '40', widthArg = '24'] =
+const [mode, directory = predictionStudy ? 'runs/h1r12' : actionStudy ? 'runs/h1r11' : beliefStudy ? 'runs/h1r10' : recoveryStudy ? 'runs/h1r9' : multistep ? 'runs/h1r8' : goalStudy ? 'runs/h1r7' : 'runs/h1r6', episodeArg = goalStudy ? '48' : '32', intervalArg = '1', tickArg = '40', widthArg = '24'] =
   process.argv.slice(goalStudy ? 3 : 2);
-assert.ok((actionStudy ? ['train', 'eval', 'diagnose'] : beliefStudy ? ['train', 'eval'] : recoveryStudy ? ['train', 'eval', 'replicate'] : ['train', 'eval', 'fixtures', 'replay']).includes(mode));
+assert.ok((predictionStudy ? ['collect', 'fit', 'train', 'eval'] : actionStudy ? ['train', 'eval', 'diagnose'] : beliefStudy ? ['train', 'eval'] : recoveryStudy ? ['train', 'eval', 'replicate'] : ['train', 'eval', 'fixtures', 'replay']).includes(mode));
 const episodes = Number(episodeArg);
 const interval = Number(intervalArg);
 assert.ok(Number.isSafeInteger(interval) && interval > 0 && interval <= 10000);
@@ -53,6 +56,7 @@ const recoveryApi = recoveryStudy ? await vite.ssrLoadModule('/src/training/goal
 const beliefApi = beliefStudy ? await vite.ssrLoadModule('/src/training/belief-navigation.ts') : null;
 const actionApi = actionStudy ? await vite.ssrLoadModule('/src/training/action-recovery.ts') : null;
 const actionArms = actionStudy ? Object.keys(actionApi.recoveryVariants) : [];
+const affordanceApi = predictionStudy ? await vite.ssrLoadModule('/src/training/affordance-model.ts') : null;
 const actionBaselines = ['h1r8', 'r10-local', 'r10-hmm'];
 const { models, worldOf, authority } = await vite.ssrLoadModule('/src/biosphere/authority.ts');
 const { characterShape } = await vite.ssrLoadModule('/src/biosphere/body.ts');
@@ -71,6 +75,8 @@ const hierarchicalBase = beliefStudy ? read('docs/performance/h1r9/goal-recovery
 if (hierarchicalBase) assert.equal(digest(hierarchicalBase.data), hierarchicalBase.sha256);
 const beliefBase = actionStudy ? read('docs/performance/h1r10/hmm-ddqn-policy.json') : null;
 if (beliefBase) assert.equal(digest(beliefBase.data), beliefBase.sha256);
+const actionBase = predictionStudy ? read('docs/performance/h1r11/action-recovery-policy.json') : null;
+if (actionBase) assert.equal(digest(actionBase.data), actionBase.sha256);
 const meta = { id: 'h1r6-sequential', algorithm: 'residual-tabular-1', observation: 'private-motion-1',
   action: 'planet-motor-1', reward: 'local-novelty-1', base: prior.sha256,
   trainSeeds: [73,11], evalSeeds: [5,19], ticks: 40, alpha: 0.26, gamma: 0.94, epsilon: 0.32,
@@ -87,8 +93,11 @@ const meta = { id: 'h1r6-sequential', algorithm: 'residual-tabular-1', observati
     hierarchicalBase: hierarchicalBase.sha256, evalSeeds: [53, 67],
     schedules: ['R1', 'R2', 'R3', 'G6', 'R6', 'R7'] } : {}),
   ...(actionStudy ? { id: 'h1r11-v1', beliefBase: beliefBase.sha256, variants: actionApi.recoveryVariants,
-    schedules: ['R1', 'R2', 'R3', 'G6'], thresholds: [0.9, 0.75, 0.75, 0.75] } : {}) };
-const policyFile = actionStudy ? 'action-recovery-policy.json' : beliefStudy ? 'hmm-ddqn-policy.json' : recoveryStudy ? 'goal-recovery-policy.json' : multistep ? 'multistep-policy.json' :
+    schedules: ['R1', 'R2', 'R3', 'G6'], thresholds: [0.9, 0.75, 0.75, 0.75] } : {}),
+  ...(predictionStudy ? { id: 'h1r12-v1', affordance: affordanceApi.affordanceSchema, features: predictiveArms,
+    actionBase: actionBase.sha256, headWeights: [1, 1, 1, 2, 0.35, 1],
+    schedules: ['R1','R2','G6'], thresholds: [0.9, 0.75, 0.75] } : {}) };
+const policyFile = predictionStudy ? 'affordance-policy.json' : actionStudy ? 'action-recovery-policy.json' : beliefStudy ? 'hmm-ddqn-policy.json' : recoveryStudy ? 'goal-recovery-policy.json' : multistep ? 'multistep-policy.json' :
   goalStudy ? 'goal-policy.json' : 'sequential-policy.json';
 const checkpointPath = join(directory, policyFile);
 let state = { meta, table: {}, training: [], evaluation: null };
@@ -100,13 +109,15 @@ if (existsSync(checkpointPath)) {
   assert.ok(Object.values(payload.data.table).every(row =>
     Array.isArray(row) && (row.length === movementActions.length || recoveryStudy && row.length === recoveryApi.navigationSkills.length) && row.every(Number.isFinite)));
   if (beliefStudy) {
-    assert.deepEqual(Object.keys(payload.data.models), actionStudy ? actionArms : beliefApi.beliefArms);
-    for (const model of Object.values(payload.data.models)) beliefApi.validateArm(model, width, meta.trainSeeds, meta.id);
+    assert.deepEqual(Object.keys(payload.data.models), predictionStudy ? Object.keys(predictiveArms) : actionStudy ? actionArms : beliefApi.beliefArms);
+    for (const [arm, model] of Object.entries(payload.data.models))
+      beliefApi.validateArm(model, width, meta.trainSeeds, meta.id, predictionStudy ? featureWidth(predictiveArms[arm]) : undefined);
+    if (predictionStudy && payload.data.predictor) affordanceApi.validateAffordance(payload.data.predictor.model);
   }
   state = payload.data;
 } else assert.ok(!['eval','replicate'].includes(mode), 'Train before evaluating');
-if (beliefStudy && !state.models) state.models = Object.fromEntries((actionStudy ? actionArms : beliefApi.beliefArms).map(arm =>
-  [arm, beliefApi.newArm(width, random(997), actionApi?.recoveryVariants[arm]?.neutralBiases)]));
+if (beliefStudy && !state.models) state.models = Object.fromEntries((predictionStudy ? Object.keys(predictiveArms) : actionStudy ? actionArms : beliefApi.beliefArms).map(arm =>
+  [arm, beliefApi.newArm(width, random(997), actionApi?.recoveryVariants[arm]?.neutralBiases, predictionStudy ? featureWidth(predictiveArms[arm]) : undefined)]));
 const persist = () => save(policyFile, { data: state, sha256: digest(state) });
 
 const uninhabitable = new Map();
@@ -151,7 +162,7 @@ async function trial(seed, kind, founder, arm, index = 0, stage = 'G6', training
   const prefix = turningTask(null);
   const legacy = movementTask(0, 1);
   const memory = navigationMemory();
-  const scheduleIndex = actionStudy && training ? index - index % actionArms.length : index;
+  const scheduleIndex = actionStudy && training ? index - index % (predictionStudy ? Object.keys(predictiveArms).length : actionArms.length) : index;
   const rng = random(seed + scheduleIndex * 1307);
   let metres = 0, energy = 0, blocked = 0, ticks = 0, updates = 0, accepted = 0, score = 0;
   let validationMs = 0, integrationMs = 0, inferenceMs = 0, second = false, success = false;
@@ -159,16 +170,31 @@ async function trial(seed, kind, founder, arm, index = 0, stage = 'G6', training
   const terrain = authority(w);
   const bodyRadius = characterShape(actor).radius;
   const cognition = goalStudy ? goalMemory(actor) : null;
-  const strategy = actionStudy ? actionApi.recoveryVariants[arm] : undefined;
+  const featureMode = predictionStudy ? predictiveArms[arm] : undefined;
+  const collecting = predictionStudy && arm === 'collector';
+  const heuristic = predictionStudy && arm === 'affordance-only';
+  const h1r11 = predictionStudy && arm === 'r11-hmm';
+  const strategy = featureMode ? { ...actionApi.recoveryVariants['aligned-hmm'], noHMM: arm === 'predictive-no-hmm' } :
+    h1r11 ? actionApi.recoveryVariants['aligned-hmm'] : actionStudy ? actionApi.recoveryVariants[arm] : undefined;
   const historical = actionStudy && (arm === 'r10-local' || arm === 'r10-hmm') ?
     arm === 'r10-local' ? 'ddqn-local' : 'hmm-ddqn' : null;
-  const beliefArm = beliefStudy && (beliefApi.beliefArms.includes(arm) || strategy || historical);
-  const learner = historical ? beliefBase.data.models[historical] : state.models?.[arm];
+  const beliefArm = beliefStudy && (beliefApi.beliefArms.includes(arm) || strategy || historical || collecting || heuristic);
+  const learner = h1r11 ? actionBase.data.models['aligned-hmm'] : historical ? beliefBase.data.models[historical] :
+    collecting || heuristic ? beliefBase.data.models['hmm-ddqn'] : state.models?.[arm];
   const experimentalRecovery = recoveryStudy && recoveryArms.includes(arm);
   const beliefAgent = beliefArm ? beliefApi.beliefNavigator(historical ?? (strategy ? 'hmm-ddqn' : arm), learner, {
     train: training, seed, rng, episode: index,
     epsilon: strategy ? actionApi.explorationRate(scheduleIndex, strategy) : Math.max(0.1, 0.45 / (1 + index / 48)),
-    variant: strategy, diagnostics: actionStudy,
+    variant: strategy, diagnostics: actionStudy && !predictionStudy,
+    collect: collecting, policyVersion: featureMode ? meta.id : undefined,
+    predictive: featureMode && featureMode !== 'none' ?
+      x => affordanceApi.predictiveFeatures(state.predictor.model, x, featureMode) : undefined,
+    score: heuristic ? (x, cue) => movementActions.map((_, action) => {
+      const [accept, blocked, , , energyCost, progress] = affordanceApi.predictOutcome(state.predictor.model, x, action);
+      return 4 * progress + 0.3 * accept - 0.45 * blocked - energyCost +
+        (action === 3 && cue.status === 'VISIBLE_GOAL' && cue.metres <= 0.15 ? 1 : 0) -
+        (action >= 3 ? 0.1 : 0);
+    }) : undefined,
   }) : null;
   const navigator = experimentalRecovery ? recoveryController(recoveryApi, {
     arm, table: beliefStudy ? hierarchicalBase.data.table : state.table, training, rng, alpha: meta.alpha, gamma: meta.gamma, epsilon: meta.epsilon / (1 + index / 32),
@@ -314,7 +340,8 @@ async function trial(seed, kind, founder, arm, index = 0, stage = 'G6', training
           rewardedStop ||= shared.stop > 0;
           idleCount = proposed[3] + proposed[4];
           if (beliefAgent) {
-            const recovered = beliefAgent.record(localBelief, result, baseReward, rewardParts);
+            const recovered = beliefAgent.record(localBelief, result, baseReward, rewardParts, collecting ?
+              { accepted: result.accepted, energy: visible.observation.physiology.energy - result.physiology.energy } : undefined);
             rewardParts = recovered.parts;
             return recovered.reward;
           }
@@ -419,6 +446,9 @@ async function cohort(cases) {
   }
   return results;
 }
+if (predictionStudy) await affordanceStudy({ mode, directory, meta, episodes, interval, trial, retention,
+  state, persist, save, read, digest, random, api: affordanceApi });
+
 if (mode === 'fixtures') save('fixtures.json', await cohort(study(meta.trainSeeds, ['fixture'], 1)));
 if (actionStudy && mode === 'diagnose') {
   const results = [
@@ -427,7 +457,7 @@ if (actionStudy && mode === 'diagnose') {
   ];
   save('diagnosis.json', results);
 }
-if (actionStudy && mode === 'train') {
+if (actionStudy && !predictionStudy && mode === 'train') {
   const start = performance.now(), cpu = process.cpuUsage();
   state.curriculum ??= [];
   state.retention ??= await retention();
@@ -579,7 +609,7 @@ async function retention() {
   }
   return rows;
 }
-if (actionStudy && mode === 'eval') {
+if (actionStudy && !predictionStudy && mode === 'eval') {
   assert.ok(meta.evalSeeds.every(seed => ![...meta.trainSeeds, ...meta.validationSeeds].includes(seed)));
   const before = digest(state.models);
   const start = performance.now(), cpu = process.cpuUsage();

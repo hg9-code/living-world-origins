@@ -1,0 +1,9 @@
+# Action-conditioned affordance model
+
+The headless predictor uses the existing 26-element local navigation observation with five action indicators. The vector contains nearby obstruction probes, slope, physiology, egocentric goal sine and cosine, cue age/confidence, a private revisit flag, previous motor feedback and the HMM posterior with entropy. The actor-local frame is already used by the goal sensor. The observation currently supplies slope and does not supply a separate three-component terrain-normal measurement.
+
+A configurable shared ReLU layer feeds acceptance and obstruction logits, displacement, heading, energy and progress. A label is created only after the original natural11 transition. The progress target is movement projected toward the local cue plus a bounded-scale reduction in cue bearing error. It is masked when no sensed or personally remembered cue exists. Position, terrain arrays, fixture routes and exact evaluator distances are excluded.
+
+The BCE terms operate on logits, heading uses 1 − cos(error), and displacement, energy and progress use scaled Huber losses. The fit balances per-head sample counts and applies clipped gradient norm and momentum. All heads share one model. Training uses deterministic 16-row minibatches with epoch reseeding. The supervised corpus is bounded and persists transition, observation, action, reward, next observation, committed labels and provenance in a checksummed schema.
+
+Acceptance and blockage calibration are distinct. The reliability report supplies five equal-width bins, Brier score, precision and recall with undefined-denominator handling, and regression MAEs. The gate checks each held-out world against Brier ≤ 0.20, displacement MAE ≤ 0.04 m and circular heading MAE ≤ 0.30 rad. Those limits check initial feasibility; the metrics and reliability counts determine how much confidence to assign individual heads.
