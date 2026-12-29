@@ -1,0 +1,1675 @@
+{
+  "gates": {
+    "R1": "FAIL",
+    "R2": "BLOCKED",
+    "O3": "BLOCKED"
+  },
+  "results": {
+    "flat-Q": {
+      "planned": 18,
+      "runnable": 14,
+      "worlds": 5,
+      "won": 0,
+      "ci": "0.0–21.5%",
+      "bySeed": {
+        "157930469": {
+          "won": 0,
+          "runnable": 3,
+          "invalid": []
+        },
+        "349728163": {
+          "won": 0,
+          "runnable": 3,
+          "invalid": []
+        },
+        "438129607": {
+          "won": 0,
+          "runnable": 0,
+          "invalid": [
+            "INVALID_WORLD_HABITAT",
+            "INVALID_WORLD_HABITAT",
+            "INVALID_WORLD_HABITAT"
+          ]
+        },
+        "612390571": {
+          "won": 0,
+          "runnable": 3,
+          "invalid": []
+        },
+        "782346197": {
+          "won": 0,
+          "runnable": 2,
+          "invalid": [
+            "INVALID_R1_ROUTE_WITNESS"
+          ]
+        },
+        "905127463": {
+          "won": 0,
+          "runnable": 3,
+          "invalid": []
+        }
+      },
+      "ticks": 448,
+      "blocked": 19,
+      "moves": 314,
+      "metres": 31.40000000000001,
+      "progress": null,
+      "loops": 42,
+      "energy": 0.1779999999999804,
+      "inferenceUs": null,
+      "teacherUs": null,
+      "fixtureMs": 121.01195099996403,
+      "diagnostics": {
+        "matrix": [
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "perAction": [
+          {
+            "action": "WALK_FORWARD",
+            "support": 0,
+            "predictions": 0,
+            "precision": null,
+            "recall": null,
+            "f1": null
+          },
+          {
+            "action": "TURN_LEFT",
+            "support": 0,
+            "predictions": 0,
+            "precision": null,
+            "recall": null,
+            "f1": null
+          },
+          {
+            "action": "TURN_RIGHT",
+            "support": 0,
+            "predictions": 0,
+            "precision": null,
+            "recall": null,
+            "f1": null
+          },
+          {
+            "action": "STOP",
+            "support": 0,
+            "predictions": 0,
+            "precision": null,
+            "recall": null,
+            "f1": null
+          },
+          {
+            "action": "REST",
+            "support": 0,
+            "predictions": 0,
+            "precision": null,
+            "recall": null,
+            "f1": null
+          }
+        ],
+        "samples": 0,
+        "accuracy": null,
+        "macroF1": null,
+        "balancedAccuracy": null,
+        "stopRate": null,
+        "walkRecall": null,
+        "turnRecall": null
+      }
+    },
+    "teacher": {
+      "planned": 18,
+      "runnable": 14,
+      "worlds": 5,
+      "won": 14,
+      "ci": "78.5–100.0%",
+      "bySeed": {
+        "157930469": {
+          "won": 3,
+          "runnable": 3,
+          "invalid": []
+        },
+        "349728163": {
+          "won": 3,
+          "runnable": 3,
+          "invalid": []
+        },
+        "438129607": {
+          "won": 0,
+          "runnable": 0,
+          "invalid": [
+            "INVALID_WORLD_HABITAT",
+            "INVALID_WORLD_HABITAT",
+            "INVALID_WORLD_HABITAT"
+          ]
+        },
+        "612390571": {
+          "won": 3,
+          "runnable": 3,
+          "invalid": []
+        },
+        "782346197": {
+          "won": 2,
+          "runnable": 2,
+          "invalid": [
+            "INVALID_R1_ROUTE_WITNESS"
+          ]
+        },
+        "905127463": {
+          "won": 3,
+          "runnable": 3,
+          "invalid": []
+        }
+      },
+      "ticks": 448,
+      "blocked": 0,
+      "moves": 122,
+      "metres": 12.2,
+      "progress": 5.019947895987867,
+      "loops": 9,
+      "energy": 0.09359999999998969,
+      "inferenceUs": 1.1514040172642126,
+      "teacherUs": 120.68655803552376,
+      "fixtureMs": 81.40131599993765,
+      "diagnostics": {
+        "matrix": [
+          [
+            122,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            22,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            18,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            286,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "perAction": [
+          {
+            "action": "WALK_FORWARD",
+            "support": 122,
+            "predictions": 122,
+            "precision": 1,
+            "recall": 1,
+            "f1": 1
+          },
+          {
+            "action": "TURN_LEFT",
+            "support": 22,
+            "predictions": 22,
+            "precision": 1,
+            "recall": 1,
+            "f1": 1
+          },
+          {
+            "action": "TURN_RIGHT",
+            "support": 18,
+            "predictions": 18,
+            "precision": 1,
+            "recall": 1,
+            "f1": 1
+          },
+          {
+            "action": "STOP",
+            "support": 286,
+            "predictions": 286,
+            "precision": 1,
+            "recall": 1,
+            "f1": 1
+          },
+          {
+            "action": "REST",
+            "support": 0,
+            "predictions": 0,
+            "precision": null,
+            "recall": null,
+            "f1": null
+          }
+        ],
+        "samples": 448,
+        "accuracy": 1,
+        "macroF1": 1,
+        "balancedAccuracy": 1,
+        "stopRate": 0.6383928571428571,
+        "walkRecall": 1,
+        "turnRecall": 1
+      }
+    },
+    "h14": {
+      "planned": 18,
+      "runnable": 14,
+      "worlds": 5,
+      "won": 10,
+      "ci": "45.4–88.3%",
+      "bySeed": {
+        "157930469": {
+          "won": 2,
+          "runnable": 3,
+          "invalid": []
+        },
+        "349728163": {
+          "won": 2,
+          "runnable": 3,
+          "invalid": []
+        },
+        "438129607": {
+          "won": 0,
+          "runnable": 0,
+          "invalid": [
+            "INVALID_WORLD_HABITAT",
+            "INVALID_WORLD_HABITAT",
+            "INVALID_WORLD_HABITAT"
+          ]
+        },
+        "612390571": {
+          "won": 2,
+          "runnable": 3,
+          "invalid": []
+        },
+        "782346197": {
+          "won": 2,
+          "runnable": 2,
+          "invalid": [
+            "INVALID_R1_ROUTE_WITNESS"
+          ]
+        },
+        "905127463": {
+          "won": 2,
+          "runnable": 3,
+          "invalid": []
+        }
+      },
+      "ticks": 448,
+      "blocked": 0,
+      "moves": 106,
+      "metres": 10.6,
+      "progress": 4.656128004942125,
+      "loops": 12,
+      "energy": 0.0871999999999904,
+      "inferenceUs": 85.71057142998077,
+      "teacherUs": 167.73731919733694,
+      "fixtureMs": 92.67956199991022,
+      "diagnostics": {
+        "matrix": [
+          [
+            100,
+            0,
+            1,
+            86,
+            0
+          ],
+          [
+            0,
+            14,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            18,
+            0,
+            0
+          ],
+          [
+            6,
+            0,
+            2,
+            221,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "perAction": [
+          {
+            "action": "WALK_FORWARD",
+            "support": 187,
+            "predictions": 106,
+            "precision": 0.9433962264150944,
+            "recall": 0.5347593582887701,
+            "f1": 0.6825938566552902
+          },
+          {
+            "action": "TURN_LEFT",
+            "support": 14,
+            "predictions": 14,
+            "precision": 1,
+            "recall": 1,
+            "f1": 1
+          },
+          {
+            "action": "TURN_RIGHT",
+            "support": 18,
+            "predictions": 21,
+            "precision": 0.8571428571428571,
+            "recall": 1,
+            "f1": 0.9230769230769231
+          },
+          {
+            "action": "STOP",
+            "support": 229,
+            "predictions": 307,
+            "precision": 0.7198697068403909,
+            "recall": 0.9650655021834061,
+            "f1": 0.8246268656716418
+          },
+          {
+            "action": "REST",
+            "support": 0,
+            "predictions": 0,
+            "precision": null,
+            "recall": null,
+            "f1": null
+          }
+        ],
+        "samples": 448,
+        "accuracy": 0.7879464285714286,
+        "macroF1": 0.8575744113509637,
+        "balancedAccuracy": 0.874956215118044,
+        "stopRate": 0.6852678571428571,
+        "walkRecall": 0.5347593582887701,
+        "turnRecall": 1
+      }
+    },
+    "blocked": {
+      "planned": 18,
+      "runnable": 14,
+      "worlds": 5,
+      "won": 3,
+      "ci": "7.6–47.6%",
+      "bySeed": {
+        "157930469": {
+          "won": 0,
+          "runnable": 3,
+          "invalid": []
+        },
+        "349728163": {
+          "won": 1,
+          "runnable": 3,
+          "invalid": []
+        },
+        "438129607": {
+          "won": 0,
+          "runnable": 0,
+          "invalid": [
+            "INVALID_WORLD_HABITAT",
+            "INVALID_WORLD_HABITAT",
+            "INVALID_WORLD_HABITAT"
+          ]
+        },
+        "612390571": {
+          "won": 1,
+          "runnable": 3,
+          "invalid": []
+        },
+        "782346197": {
+          "won": 0,
+          "runnable": 2,
+          "invalid": [
+            "INVALID_R1_ROUTE_WITNESS"
+          ]
+        },
+        "905127463": {
+          "won": 1,
+          "runnable": 3,
+          "invalid": []
+        }
+      },
+      "ticks": 448,
+      "blocked": 0,
+      "moves": 77,
+      "metres": 7.700000000000001,
+      "progress": 3.415636364574781,
+      "loops": 7,
+      "energy": 0.07559999999999167,
+      "inferenceUs": 39.915901787058566,
+      "teacherUs": 165.4648928571305,
+      "fixtureMs": 147.071355999964,
+      "diagnostics": {
+        "matrix": [
+          [
+            76,
+            0,
+            0,
+            268,
+            0
+          ],
+          [
+            1,
+            9,
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            9,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            84,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "perAction": [
+          {
+            "action": "WALK_FORWARD",
+            "support": 344,
+            "predictions": 77,
+            "precision": 0.987012987012987,
+            "recall": 0.22093023255813954,
+            "f1": 0.36104513064133015
+          },
+          {
+            "action": "TURN_LEFT",
+            "support": 11,
+            "predictions": 9,
+            "precision": 1,
+            "recall": 0.8181818181818182,
+            "f1": 0.9
+          },
+          {
+            "action": "TURN_RIGHT",
+            "support": 9,
+            "predictions": 9,
+            "precision": 1,
+            "recall": 1,
+            "f1": 1
+          },
+          {
+            "action": "STOP",
+            "support": 84,
+            "predictions": 353,
+            "precision": 0.23796033994334279,
+            "recall": 1,
+            "f1": 0.38443935926773454
+          },
+          {
+            "action": "REST",
+            "support": 0,
+            "predictions": 0,
+            "precision": null,
+            "recall": null,
+            "f1": null
+          }
+        ],
+        "samples": 448,
+        "accuracy": 0.39732142857142855,
+        "macroF1": 0.6613711224772661,
+        "balancedAccuracy": 0.7597780126849895,
+        "stopRate": 0.7879464285714286,
+        "walkRecall": 0.22093023255813954,
+        "turnRecall": 0.9
+      }
+    },
+    "bc": {
+      "planned": 18,
+      "runnable": 14,
+      "worlds": 5,
+      "won": 0,
+      "ci": "0.0–21.5%",
+      "bySeed": {
+        "157930469": {
+          "won": 0,
+          "runnable": 3,
+          "invalid": []
+        },
+        "349728163": {
+          "won": 0,
+          "runnable": 3,
+          "invalid": []
+        },
+        "438129607": {
+          "won": 0,
+          "runnable": 0,
+          "invalid": [
+            "INVALID_WORLD_HABITAT",
+            "INVALID_WORLD_HABITAT",
+            "INVALID_WORLD_HABITAT"
+          ]
+        },
+        "612390571": {
+          "won": 0,
+          "runnable": 3,
+          "invalid": []
+        },
+        "782346197": {
+          "won": 0,
+          "runnable": 2,
+          "invalid": [
+            "INVALID_R1_ROUTE_WITNESS"
+          ]
+        },
+        "905127463": {
+          "won": 0,
+          "runnable": 3,
+          "invalid": []
+        }
+      },
+      "ticks": 448,
+      "blocked": 0,
+      "moves": 254,
+      "metres": 25.400000000000006,
+      "progress": 5.554354403447663,
+      "loops": 57,
+      "energy": 0.14639999999998388,
+      "inferenceUs": 210.22375669664532,
+      "teacherUs": 106.46929464155619,
+      "fixtureMs": 101.63035399994988,
+      "diagnostics": {
+        "matrix": [
+          [
+            101,
+            4,
+            10,
+            0,
+            0
+          ],
+          [
+            2,
+            156,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            8,
+            8,
+            0,
+            0
+          ],
+          [
+            151,
+            0,
+            8,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "perAction": [
+          {
+            "action": "WALK_FORWARD",
+            "support": 115,
+            "predictions": 254,
+            "precision": 0.39763779527559057,
+            "recall": 0.8782608695652174,
+            "f1": 0.5474254742547425
+          },
+          {
+            "action": "TURN_LEFT",
+            "support": 158,
+            "predictions": 168,
+            "precision": 0.9285714285714286,
+            "recall": 0.9873417721518988,
+            "f1": 0.9570552147239264
+          },
+          {
+            "action": "TURN_RIGHT",
+            "support": 16,
+            "predictions": 26,
+            "precision": 0.3076923076923077,
+            "recall": 0.5,
+            "f1": 0.38095238095238093
+          },
+          {
+            "action": "STOP",
+            "support": 159,
+            "predictions": 0,
+            "precision": null,
+            "recall": 0,
+            "f1": 0
+          },
+          {
+            "action": "REST",
+            "support": 0,
+            "predictions": 0,
+            "precision": null,
+            "recall": null,
+            "f1": null
+          }
+        ],
+        "samples": 448,
+        "accuracy": 0.5915178571428571,
+        "macroF1": 0.47135826748276244,
+        "balancedAccuracy": 0.5914006604292791,
+        "stopRate": 0,
+        "walkRecall": 0.8782608695652174,
+        "turnRecall": 0.9425287356321839
+      }
+    },
+    "dagger": {
+      "planned": 18,
+      "runnable": 14,
+      "worlds": 5,
+      "won": 8,
+      "ci": "32.6–78.6%",
+      "bySeed": {
+        "157930469": {
+          "won": 1,
+          "runnable": 3,
+          "invalid": []
+        },
+        "349728163": {
+          "won": 2,
+          "runnable": 3,
+          "invalid": []
+        },
+        "438129607": {
+          "won": 0,
+          "runnable": 0,
+          "invalid": [
+            "INVALID_WORLD_HABITAT",
+            "INVALID_WORLD_HABITAT",
+            "INVALID_WORLD_HABITAT"
+          ]
+        },
+        "612390571": {
+          "won": 2,
+          "runnable": 3,
+          "invalid": []
+        },
+        "782346197": {
+          "won": 1,
+          "runnable": 2,
+          "invalid": [
+            "INVALID_R1_ROUTE_WITNESS"
+          ]
+        },
+        "905127463": {
+          "won": 2,
+          "runnable": 3,
+          "invalid": []
+        }
+      },
+      "ticks": 448,
+      "blocked": 0,
+      "moves": 93,
+      "metres": 9.299999999999999,
+      "progress": 4.326646111430781,
+      "loops": 8,
+      "energy": 0.08199999999999097,
+      "inferenceUs": 50.97232142874678,
+      "teacherUs": 62.92498660702352,
+      "fixtureMs": 75.60119599997415,
+      "diagnostics": {
+        "matrix": [
+          [
+            90,
+            0,
+            0,
+            158,
+            0
+          ],
+          [
+            0,
+            6,
+            0,
+            2,
+            0
+          ],
+          [
+            0,
+            0,
+            19,
+            0,
+            0
+          ],
+          [
+            3,
+            0,
+            2,
+            168,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "perAction": [
+          {
+            "action": "WALK_FORWARD",
+            "support": 248,
+            "predictions": 93,
+            "precision": 0.967741935483871,
+            "recall": 0.3629032258064516,
+            "f1": 0.5278592375366569
+          },
+          {
+            "action": "TURN_LEFT",
+            "support": 8,
+            "predictions": 6,
+            "precision": 1,
+            "recall": 0.75,
+            "f1": 0.8571428571428571
+          },
+          {
+            "action": "TURN_RIGHT",
+            "support": 19,
+            "predictions": 21,
+            "precision": 0.9047619047619048,
+            "recall": 1,
+            "f1": 0.95
+          },
+          {
+            "action": "STOP",
+            "support": 173,
+            "predictions": 328,
+            "precision": 0.5121951219512195,
+            "recall": 0.9710982658959537,
+            "f1": 0.6706586826347305
+          },
+          {
+            "action": "REST",
+            "support": 0,
+            "predictions": 0,
+            "precision": null,
+            "recall": null,
+            "f1": null
+          }
+        ],
+        "samples": 448,
+        "accuracy": 0.6316964285714286,
+        "macroF1": 0.7514151943285612,
+        "balancedAccuracy": 0.7710003729256013,
+        "stopRate": 0.7321428571428571,
+        "walkRecall": 0.3629032258064516,
+        "turnRecall": 0.9259259259259259
+      }
+    },
+    "combined": {
+      "planned": 18,
+      "runnable": 14,
+      "worlds": 5,
+      "won": 2,
+      "ci": "4.0–39.9%",
+      "bySeed": {
+        "157930469": {
+          "won": 1,
+          "runnable": 3,
+          "invalid": []
+        },
+        "349728163": {
+          "won": 0,
+          "runnable": 3,
+          "invalid": []
+        },
+        "438129607": {
+          "won": 0,
+          "runnable": 0,
+          "invalid": [
+            "INVALID_WORLD_HABITAT",
+            "INVALID_WORLD_HABITAT",
+            "INVALID_WORLD_HABITAT"
+          ]
+        },
+        "612390571": {
+          "won": 0,
+          "runnable": 3,
+          "invalid": []
+        },
+        "782346197": {
+          "won": 1,
+          "runnable": 2,
+          "invalid": [
+            "INVALID_R1_ROUTE_WITNESS"
+          ]
+        },
+        "905127463": {
+          "won": 0,
+          "runnable": 3,
+          "invalid": []
+        }
+      },
+      "ticks": 448,
+      "blocked": 0,
+      "moves": 56,
+      "metres": 5.6,
+      "progress": 1.4410622783210791,
+      "loops": 6,
+      "energy": 0.0671999999999926,
+      "inferenceUs": 43.487624999702994,
+      "teacherUs": 251.2269241071213,
+      "fixtureMs": 51.49649299994053,
+      "diagnostics": {
+        "matrix": [
+          [
+            50,
+            0,
+            0,
+            324,
+            0
+          ],
+          [
+            0,
+            24,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            6,
+            0,
+            0,
+            44,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "perAction": [
+          {
+            "action": "WALK_FORWARD",
+            "support": 374,
+            "predictions": 56,
+            "precision": 0.8928571428571429,
+            "recall": 0.13368983957219252,
+            "f1": 0.23255813953488372
+          },
+          {
+            "action": "TURN_LEFT",
+            "support": 24,
+            "predictions": 24,
+            "precision": 1,
+            "recall": 1,
+            "f1": 1
+          },
+          {
+            "action": "TURN_RIGHT",
+            "support": 0,
+            "predictions": 0,
+            "precision": null,
+            "recall": null,
+            "f1": null
+          },
+          {
+            "action": "STOP",
+            "support": 50,
+            "predictions": 368,
+            "precision": 0.11956521739130435,
+            "recall": 0.88,
+            "f1": 0.21052631578947367
+          },
+          {
+            "action": "REST",
+            "support": 0,
+            "predictions": 0,
+            "precision": null,
+            "recall": null,
+            "f1": null
+          }
+        ],
+        "samples": 448,
+        "accuracy": 0.26339285714285715,
+        "macroF1": 0.4810281517747858,
+        "balancedAccuracy": 0.6712299465240642,
+        "stopRate": 0.8214285714285714,
+        "walkRecall": 0.13368983957219252,
+        "turnRecall": 1
+      }
+    }
+  },
+  "recovery": [
+    {
+      "fixture": {
+        "seed": 83,
+        "founder": 2,
+        "family": "blocked"
+      },
+      "status": "INVALID_FIXTURE",
+      "rejection": "UNREACHABLE_GOAL"
+    },
+    {
+      "fixture": {
+        "seed": 83,
+        "founder": 2,
+        "family": "pocket"
+      },
+      "name": "flat-Q",
+      "status": "SUCCESS"
+    },
+    {
+      "fixture": {
+        "seed": 83,
+        "founder": 2,
+        "family": "pocket"
+      },
+      "name": "teacher",
+      "status": "SUCCESS"
+    },
+    {
+      "fixture": {
+        "seed": 83,
+        "founder": 2,
+        "family": "pocket"
+      },
+      "name": "h14",
+      "status": "SUCCESS"
+    },
+    {
+      "fixture": {
+        "seed": 83,
+        "founder": 2,
+        "family": "pocket"
+      },
+      "name": "blocked",
+      "status": "SUCCESS"
+    },
+    {
+      "fixture": {
+        "seed": 83,
+        "founder": 2,
+        "family": "pocket"
+      },
+      "name": "bc",
+      "status": "SUCCESS"
+    },
+    {
+      "fixture": {
+        "seed": 83,
+        "founder": 2,
+        "family": "pocket"
+      },
+      "name": "dagger",
+      "status": "SUCCESS"
+    },
+    {
+      "fixture": {
+        "seed": 83,
+        "founder": 2,
+        "family": "pocket"
+      },
+      "name": "combined",
+      "status": "SUCCESS"
+    }
+  ],
+  "replay": {
+    "h1r13-bc": [
+      {
+        "seed": 53,
+        "distance": 0.3,
+        "divergence": 5,
+        "actions": [
+          0.740439793091091,
+          0.06246264909623813,
+          0.0002679445480284116,
+          0.19649251548341737,
+          0.0003370977812251536
+        ],
+        "closest": 0.10823931534755016,
+        "blocked": 0,
+        "loops": 8
+      },
+      {
+        "seed": 53,
+        "distance": 0.5,
+        "divergence": 19,
+        "actions": [
+          0.8056849736334704,
+          0.08588976945738983,
+          0.0003031875153317303,
+          0.10776762917589472,
+          0.0003544402179134547
+        ],
+        "closest": 0.12137055095635778,
+        "blocked": 0,
+        "loops": 1
+      },
+      {
+        "seed": 53,
+        "distance": 0.7,
+        "divergence": 7,
+        "actions": [
+          0.9562270678924203,
+          0.00011459673278437995,
+          0.0016043874625399077,
+          0.04198355348395958,
+          0.00007039442829571234
+        ],
+        "firstBlock": 7,
+        "closest": 0.42495625339303966,
+        "blocked": 26,
+        "loops": 0
+      },
+      {
+        "seed": 67,
+        "distance": 0.3,
+        "divergence": 5,
+        "actions": [
+          0.5202624380580654,
+          0.0020488148782051947,
+          0.292557353563769,
+          0.18395456233076155,
+          0.0011768311691988432
+        ],
+        "closest": 0.10823931534758169,
+        "blocked": 0,
+        "loops": 8
+      },
+      {
+        "seed": 67,
+        "distance": 0.5,
+        "divergence": 19,
+        "actions": [
+          0.8033427478742962,
+          0.08459657105867949,
+          0.00030173380462372,
+          0.11140482601695229,
+          0.00035412124544851307
+        ],
+        "closest": 0.12137055095634162,
+        "blocked": 0,
+        "loops": 1
+      },
+      {
+        "seed": 67,
+        "distance": 0.7,
+        "divergence": 15,
+        "actions": [
+          0.35823149742123267,
+          0.0023078315396033258,
+          0.4318284144176219,
+          0.20627945595566252,
+          0.0013528006658796322
+        ],
+        "closest": 0.05491300967407387,
+        "blocked": 0,
+        "loops": 2
+      },
+      {
+        "seed": 101,
+        "distance": 0.3,
+        "divergence": 5,
+        "actions": [
+          0.8147077735549019,
+          0.09143647396808213,
+          0.00030812671435960726,
+          0.09319377725018191,
+          0.00035384851247456667
+        ],
+        "closest": 0.10823931534757422,
+        "blocked": 0,
+        "loops": 8
+      },
+      {
+        "seed": 101,
+        "distance": 0.5,
+        "divergence": 11,
+        "actions": [
+          0.41403290814963334,
+          0.5076839439498109,
+          0.0013785513868950397,
+          0.07601204735121249,
+          0.0008925491624482566
+        ],
+        "closest": 0.09261952610109646,
+        "blocked": 0,
+        "loops": 3
+      },
+      {
+        "seed": 101,
+        "distance": 0.7,
+        "divergence": 15,
+        "actions": [
+          0.3855364655241866,
+          0.003035690089515101,
+          0.48924810535038843,
+          0.12076902742449575,
+          0.0014107116114141097
+        ],
+        "closest": 0.054913009674072574,
+        "blocked": 0,
+        "loops": 2
+      }
+    ],
+    "balanced-bc": [
+      {
+        "seed": 53,
+        "distance": 0.3,
+        "divergence": 5,
+        "actions": [
+          0.7140341876519347,
+          0.2127463937795263,
+          0.003885866369186332,
+          0.06879157303904904,
+          0.0005419791603037011
+        ],
+        "closest": 0.10823931534755016,
+        "blocked": 0,
+        "loops": 8
+      },
+      {
+        "seed": 53,
+        "distance": 0.5,
+        "divergence": 11,
+        "actions": [
+          0.3938931838401534,
+          0.5010764778239886,
+          0.003682145960638066,
+          0.10065946244496209,
+          0.0006887299302579513
+        ],
+        "closest": 0.061040804913490294,
+        "blocked": 0,
+        "loops": 4
+      },
+      {
+        "seed": 53,
+        "distance": 0.7,
+        "divergence": 7,
+        "actions": [
+          0.8196884463356112,
+          0.009862347803576105,
+          0.10877610780588015,
+          0.0604705164882137,
+          0.0012025815667185717
+        ],
+        "firstBlock": 7,
+        "closest": 0.42495625339303966,
+        "blocked": 26,
+        "loops": 0
+      },
+      {
+        "seed": 67,
+        "distance": 0.5,
+        "divergence": 11,
+        "actions": [
+          0.39164619078407314,
+          0.5027722448327523,
+          0.003701439297956008,
+          0.10118889783566806,
+          0.0006912272495505236
+        ],
+        "closest": 0.061040804913492376,
+        "blocked": 0,
+        "loops": 4
+      },
+      {
+        "seed": 67,
+        "distance": 0.7,
+        "divergence": 9,
+        "actions": [
+          0.3491456705923154,
+          0.013966756390462631,
+          0.5542521422552502,
+          0.07990750613789385,
+          0.002727924624077875
+        ],
+        "closest": 0.09938812507759269,
+        "blocked": 0,
+        "loops": 3
+      },
+      {
+        "seed": 101,
+        "distance": 0.3,
+        "divergence": 5,
+        "actions": [
+          0.7731293484112908,
+          0.18087291727822144,
+          0.003972929796386763,
+          0.041536656914497545,
+          0.00048814759960331614
+        ],
+        "closest": 0.10823931534757422,
+        "blocked": 0,
+        "loops": 8
+      },
+      {
+        "seed": 101,
+        "distance": 0.5,
+        "divergence": 14,
+        "actions": [
+          0.29312537501802455,
+          0.5992935284855737,
+          0.002637289079079682,
+          0.10434802516853392,
+          0.0005957822487881114
+        ],
+        "closest": 0.09262227917468277,
+        "blocked": 0,
+        "loops": 3
+      },
+      {
+        "seed": 101,
+        "distance": 0.7,
+        "divergence": 9,
+        "actions": [
+          0.3399651529956177,
+          0.013582753247767108,
+          0.5720759532510011,
+          0.07167853406857862,
+          0.002697606437035519
+        ],
+        "closest": 0.09938812507757994,
+        "blocked": 0,
+        "loops": 3
+      }
+    ],
+    "dagger": [
+      {
+        "seed": 53,
+        "distance": 0.3,
+        "divergence": 3,
+        "actions": [
+          0.5396307256589572,
+          0.27158962568534756,
+          0.028319733746645162,
+          0.15927980855866125,
+          0.0011801063503888156
+        ],
+        "firstStop": 5,
+        "closest": 0.2124785863011339,
+        "blocked": 0,
+        "loops": 0
+      },
+      {
+        "seed": 53,
+        "distance": 0.5,
+        "divergence": 10,
+        "actions": [
+          0.3535742538899426,
+          0.00305012859653315,
+          0.0003138536429337027,
+          0.6429461502710417,
+          0.00011561359954878454
+        ],
+        "firstStop": 10,
+        "closest": 0.2833614965924188,
+        "blocked": 0,
+        "loops": 1
+      },
+      {
+        "seed": 53,
+        "distance": 0.7,
+        "divergence": 5,
+        "actions": [
+          0.4696086078256569,
+          0.006804985872816491,
+          0.4542287058928703,
+          0.06649841796568141,
+          0.0028592824429751256
+        ],
+        "firstBlock": 8,
+        "closest": 0.4309692352203132,
+        "blocked": 25,
+        "loops": 0
+      },
+      {
+        "seed": 67,
+        "distance": 0.5,
+        "divergence": 10,
+        "actions": [
+          0.3516936278991394,
+          0.003076026156950143,
+          0.0003157368289124482,
+          0.6447986731648719,
+          0.00011593595012604724
+        ],
+        "firstStop": 10,
+        "closest": 0.28336149659240173,
+        "blocked": 0,
+        "loops": 1
+      },
+      {
+        "seed": 101,
+        "distance": 0.3,
+        "divergence": 3,
+        "actions": [
+          0.5204448374527263,
+          0.25842271275899337,
+          0.02709111773002067,
+          0.19287557961989477,
+          0.0011657524383648311
+        ],
+        "firstStop": 5,
+        "closest": 0.21247858630112815,
+        "blocked": 0,
+        "loops": 0
+      },
+      {
+        "seed": 101,
+        "distance": 0.5,
+        "divergence": 16,
+        "actions": [
+          0.28213432792148463,
+          0.002397146568840703,
+          0.00024552405096585844,
+          0.7151234075711953,
+          0.00009959388751340366
+        ],
+        "firstStop": 16,
+        "closest": 0.22805593113671746,
+        "blocked": 0,
+        "loops": 1
+      }
+    ],
+    "balanced-dagger": [
+      {
+        "seed": 53,
+        "distance": 0.5,
+        "divergence": 10,
+        "actions": [
+          0.2669142706101114,
+          0.0007448538998865257,
+          0.000001778641655953873,
+          0.7323221306341092,
+          0.00001696621423695173
+        ],
+        "firstStop": 10,
+        "closest": 0.2833614965924188,
+        "blocked": 0,
+        "loops": 1
+      },
+      {
+        "seed": 53,
+        "distance": 0.7,
+        "divergence": 7,
+        "actions": [
+          0.9636151543341694,
+          0.00010616152779704232,
+          0.003084615092337639,
+          0.033122816203002683,
+          0.00007125284269326777
+        ],
+        "firstBlock": 7,
+        "closest": 0.42495625339303966,
+        "blocked": 26,
+        "loops": 0
+      },
+      {
+        "seed": 67,
+        "distance": 0.5,
+        "divergence": 10,
+        "actions": [
+          0.26495348190837603,
+          0.0007514619811797865,
+          0.000001795558438927119,
+          0.7342762323332529,
+          0.000017028218752258227
+        ],
+        "firstStop": 10,
+        "closest": 0.28336149659240173,
+        "blocked": 0,
+        "loops": 1
+      },
+      {
+        "seed": 101,
+        "distance": 0.5,
+        "divergence": 16,
+        "actions": [
+          0.36621423178806073,
+          0.0009124634566881478,
+          0.0000012174058076827748,
+          0.6328565110424023,
+          0.00001557630704109552
+        ],
+        "firstStop": 16,
+        "closest": 0.22805593113671746,
+        "blocked": 0,
+        "loops": 1
+      }
+    ]
+  },
+  "training": {
+    "blocked": {
+      "counts": [
+        250,
+        119,
+        55,
+        280,
+        0
+      ],
+      "steps": 900,
+      "best": 13,
+      "loss": 0.2564346727049231
+    },
+    "bc": {
+      "counts": [
+        54,
+        11,
+        7,
+        120,
+        0
+      ],
+      "steps": 648,
+      "best": 6,
+      "loss": 0.2351011765650722
+    },
+    "dagger": {
+      "counts": [
+        190,
+        83,
+        23,
+        280,
+        0
+      ],
+      "steps": 864,
+      "best": 12,
+      "loss": 0.26372812544953894
+    },
+    "combined": {
+      "counts": [
+        417,
+        143,
+        56,
+        280,
+        0
+      ],
+      "steps": 540,
+      "best": 3,
+      "loss": 0.5907476671704989
+    }
+  },
+  "collections": {
+    "blocked": {
+      "planned": 6,
+      "valid": 4,
+      "rows": 128,
+      "blocked": 35,
+      "repeatedAfterBlock": 31,
+      "labels": [
+        60,
+        36,
+        32,
+        0,
+        0
+      ],
+      "witnesses": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "profile": {
+        "ms": 116243.099307,
+        "cpu": {
+          "user": 53666385,
+          "system": 1278211
+        },
+        "rssKiB": 546524
+      }
+    },
+    "pocket": {
+      "planned": 6,
+      "valid": 6,
+      "rows": 192,
+      "blocked": 6,
+      "repeatedAfterBlock": 0,
+      "labels": [
+        167,
+        24,
+        1,
+        0,
+        0
+      ],
+      "witnesses": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "profile": {
+        "ms": 22696.31372200002,
+        "cpu": {
+          "user": 10610812,
+          "system": 211136
+        },
+        "rssKiB": 548356
+      }
+    }
+  },
+  "profile": {
+    "ms": 625068.9402399999,
+    "cpu": {
+      "user": 370077084,
+      "system": 5198745
+    },
+    "rssKiB": 810060
+  },
+  "turning": [
+    {
+      "seed": 73,
+      "direction": 1,
+      "headingError": 0,
+      "postTurnMetres": 0.7,
+      "forwardMetres": 0.4949747468305834,
+      "lateralMetres": 0.4949747468305832,
+      "lateralPeakMetres": 0.4949747468305832,
+      "turns": 1,
+      "success": true
+    },
+    {
+      "seed": 73,
+      "direction": -1,
+      "headingError": 0,
+      "postTurnMetres": 0.7,
+      "forwardMetres": 0.4949747468305831,
+      "lateralMetres": 0.4949747468305834,
+      "lateralPeakMetres": 0.4949747468305834,
+      "turns": 1,
+      "success": true
+    },
+    {
+      "seed": 11,
+      "direction": 1,
+      "headingError": 0,
+      "postTurnMetres": 0.7,
+      "forwardMetres": 0.4949747468305834,
+      "lateralMetres": 0.4949747468305832,
+      "lateralPeakMetres": 0.4949747468305832,
+      "turns": 1,
+      "success": true
+    },
+    {
+      "seed": 11,
+      "direction": -1,
+      "headingError": 0,
+      "postTurnMetres": 0.7,
+      "forwardMetres": 0.4949747468305831,
+      "lateralMetres": 0.4949747468305834,
+      "lateralPeakMetres": 0.4949747468305834,
+      "turns": 1,
+      "success": true
+    }
+  ]
+}

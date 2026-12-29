@@ -1,0 +1,1 @@
+{"terrain":"natural11-recovery-v1","training":[73,11],"validation":[83],"fresh":[782346197,905127463,612390571,438129607,157930469,349728163],"r1Distances":[0.3,0.5,0.7],"horizon":32,"minimumRunnableR1":12,"minimumWorlds":4}

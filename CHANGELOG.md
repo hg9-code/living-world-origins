@@ -491,3 +491,7 @@ Added hierarchical terrain mesh allocation and disposal, instanced local vegetat
 ## Phase 12A.3-H1R.14 · Egocentric compass and DAgger
 
 - Add a local tangent compass, action confusion diagnostics, and headless dataset aggregation on authoritative natural11. [Study report](docs/PHASE_12A3_H1R14_REPORT.md)
+
+## Phase 12A.3-H1R.15 · Closed-loop recovery
+
+- Add natural11 blocked-walk and pocket witnesses, archived policy replay, and a preregistered fresh-world R1 comparison. [Study report](docs/PHASE_12A3_H1R15_REPORT.md)

@@ -12,7 +12,10 @@ import { distillationStudy, studentCheckpoint } from './distillation-study.mjs';
 
 import { daggerStudy } from './dagger-study.mjs';
 
-const dagger = process.argv[2] === 'dagger';
+import { recoveryStudy15 } from './recovery-study.mjs';
+
+const robust = process.argv[2] === 'robust';
+const dagger = process.argv[2] === 'dagger' || robust;
 const distill = process.argv[2] === 'distillation' || dagger;
 const predictionStudy = process.argv[2] === 'affordance' || distill;
 const actionStudy = process.argv[2] === 'action-recovery' || predictionStudy;
@@ -22,9 +25,9 @@ const multistep = process.argv[2] === 'multistep' || recoveryStudy;
 const goalStudy = process.argv[2] === 'goal' || multistep;
 const recoveryArms = ['recovery-only', 'hierarchy-only', 'recovery-hierarchy'];
 const variants = ['state-only','reward-only','memory-only','combined'];
-const [mode, directory = dagger ? 'runs/h1r14' : distill ? 'runs/h1r13' : predictionStudy ? 'runs/h1r12' : actionStudy ? 'runs/h1r11' : beliefStudy ? 'runs/h1r10' : recoveryStudy ? 'runs/h1r9' : multistep ? 'runs/h1r8' : goalStudy ? 'runs/h1r7' : 'runs/h1r6', episodeArg = dagger ? '2' : goalStudy ? '48' : '32', intervalArg = dagger ? '80' : '1', tickArg = dagger ? '32' : '40', widthArg = dagger ? '32' : '24', headWeightArg = '1,1,1,2,0.35,1'] =
+const [mode, directory = robust ? 'runs/h1r15' : dagger ? 'runs/h1r14' : distill ? 'runs/h1r13' : predictionStudy ? 'runs/h1r12' : actionStudy ? 'runs/h1r11' : beliefStudy ? 'runs/h1r10' : recoveryStudy ? 'runs/h1r9' : multistep ? 'runs/h1r8' : goalStudy ? 'runs/h1r7' : 'runs/h1r6', episodeArg = dagger ? '2' : goalStudy ? '48' : '32', intervalArg = dagger ? '80' : '1', tickArg = dagger ? '32' : '40', widthArg = dagger ? '32' : '24', headWeightArg = '1,1,1,2,0.35,1'] =
   process.argv.slice(goalStudy ? 3 : 2);
-assert.ok((dagger ? ['run','verify','fit-affordance'] : distill ? ['audit', 'collect', 'train', 'eval'] : predictionStudy ? ['collect', 'fit', 'train', 'eval'] : actionStudy ? ['train', 'eval', 'diagnose'] : beliefStudy ? ['train', 'eval'] : recoveryStudy ? ['train', 'eval', 'replicate'] : ['train', 'eval', 'fixtures', 'replay']).includes(mode));
+assert.ok((robust ? ['audit','run','verify','recovery-eval'] : dagger ? ['run','verify','fit-affordance'] : distill ? ['audit', 'collect', 'train', 'eval'] : predictionStudy ? ['collect', 'fit', 'train', 'eval'] : actionStudy ? ['train', 'eval', 'diagnose'] : beliefStudy ? ['train', 'eval'] : recoveryStudy ? ['train', 'eval', 'replicate'] : ['train', 'eval', 'fixtures', 'replay']).includes(mode));
 const episodes = Number(episodeArg);
 const interval = Number(intervalArg);
 assert.ok(Number.isSafeInteger(interval) && interval > 0 && interval <= 10000);
@@ -155,10 +158,12 @@ const uninhabitable = new Map();
 async function trial(seed, kind, founder, arm, index = 0, stage = 'G6', training = arm === 'train', recording = mode === 'replay', setup) {
   const t0 = performance.now();
   let actor;
+  const family = robust ? setup?.family : undefined;
+  const recoveryFixture = family === 'blocked' || family === 'pocket';
   const open = goalStudy && ['G1','G2','G4','R1'].includes(stage);
   try {
     if (uninhabitable.has(seed)) throw uninhabitable.get(seed);
-    actor = await env.reset({ seed, world: 'natural11', reserve: true, ticks: meta.ticks, founder, sequential: open ? undefined : kind, movement: open ? 'flat' : undefined, walkwayMetres: open ? 0.8 : 0, reuseInitial: true });
+    actor = await env.reset({ seed, world: 'natural11', reserve: true, ticks: meta.ticks, founder, sequential: open ? undefined : kind, recovery: recoveryFixture ? family : undefined, movement: open && !recoveryFixture ? 'flat' : undefined, walkwayMetres: open ? 0.8 : 0, reuseInitial: true });
   } catch (error) {
     if (error instanceof HabitatError) {
       uninhabitable.set(seed, error);
@@ -188,6 +193,22 @@ async function trial(seed, kind, founder, arm, index = 0, stage = 'G6', training
     const reached = w.distance((await env.pose()).up, proof.goal.up) < 0.001;
     return { seed, kind, founder, fixtureMs, proof: reached ? proof : undefined,
       rejection: reached ? undefined : 'UNREACHABLE_GOAL' };
+  }
+  const recoveryWitness = recoveryFixture ? env.recoveryProof() : undefined;
+  if (recoveryWitness && arm === 'recovery-witness') {
+    const initial = await env.pose();
+    const forward = await env.step(() => 'move');
+    if (!forward.blocked || forward.diagnostic.movedMetres > 1e-6)
+      return { rejection: 'INVALID_BLOCK_WITNESS', fixtureMs };
+    const { turn, steps, goal } = recoveryWitness;
+    for (let i=0;i<Math.abs(turn);i++) {
+      if (!(await env.step(() => turn>0?'left':'right')).accepted) return { rejection:'INVALID_TURN_WITNESS',fixtureMs };
+    }
+    for (let i=0;i<steps;i++) {
+      const moved=await env.step(() => 'move');
+      if (!moved.accepted || moved.blocked) return { rejection:'INVALID_EXIT_WITNESS',fixtureMs };
+    }
+    return { fixtureMs, initial, marker:goal.up, proof:w.distance((await env.pose()).up,goal.up)<0.001, geometry:recoveryWitness };
   }
   const prefix = turningTask(null);
   const legacy = movementTask(0, 1);
@@ -253,8 +274,22 @@ async function trial(seed, kind, founder, arm, index = 0, stage = 'G6', training
   let pose = goalStudy ? await env.pose() : null;
   const compassTracker = compassController ? compassApi.navigationCompass(pose) : null;
   let compass, tickSample, lastMotor, compassMs = 0;
-  const marker = !goalStudy ? null : open ? w.travel(rotateHeading(pose, setup?.turn ?? (['R1','G2'].includes(stage) ? (seed % 4 === 1 ? 1 : -1) : stage === 'G4' ? 1 : 0)), setup?.distance ?? (['R1','G2','G4'].includes(stage) ? 0.3 : 0.75)).up :
+  const marker = recoveryWitness ? recoveryWitness.goal.up : !goalStudy ? null : open ? w.travel(rotateHeading(pose, setup?.turn ?? (['R1','G2'].includes(stage) ? (seed % 4 === 1 ? 1 : -1) : stage === 'G4' ? 1 : 0)), setup?.distance ?? (['R1','G2','G4'].includes(stage) ? 0.3 : 0.75)).up :
     ['G5','R3'].includes(stage) ? proof.approach.up : proof.goal.up;
+  const scenarioAudit = robust ? { pose, actor, marker, initialDistance:w.distance(pose.up,marker) } : undefined;
+  if (robust && arm === 'r1-witness') {
+    const turn = await env.step(() => setup.turn>0?'left':'right');
+    if (!turn.accepted) return { scenarioAudit, fixtureMs, rejection:'INVALID_TURN_WITNESS' };
+    for(let i=0;i<Math.round(setup.distance/0.1);i++) {
+      const move = await env.step(()=>'move');
+      if (!move.accepted || move.blocked) return { scenarioAudit, fixtureMs, rejection:'INVALID_R1_ROUTE_WITNESS' };
+    }
+    const end=await env.pose();
+    const visible=senseMarker(w,end,marker);
+    const stop=await env.step(()=>'stop');
+    return { scenarioAudit, fixtureMs, proof:stop.accepted && !!visible && w.distance(end.up,marker)<=0.18,
+      finalDistance:w.distance(end.up,marker) };
+  }
   let cue, visits = 0, remembered = 0, visibleTicks = 0, unseen = 0, sensoryMs = 0, memoryMs = 0, encodingMs = 0;
   const keyVisits = {};
   const proposed = [0,0,0,0,0];
@@ -488,6 +523,7 @@ async function trial(seed, kind, founder, arm, index = 0, stage = 'G6', training
     ...(distill && teacherArm && mode === 'collect' ? { teacherDecisions } : {}),
     ...(actionStudy ? { goalDistances, motorAudit } : {}),
     ...(compassController ? { compassMs } : {}),
+    ...(robust ? { scenarioAudit } : {}),
     loops: memory.loops(), fixtureMs, wallMs: performance.now() - loopStart, validationMs, integrationMs, inferenceMs };
 }
 const study = (seeds, arms, offset = 0) => seeds.flatMap(seed => sequentialKinds.flatMap(kind =>
@@ -501,7 +537,9 @@ async function cohort(cases) {
   }
   return results;
 }
-if (dagger) await daggerStudy({ mode, directory, meta, budget: episodes, epochs: interval, trial, retention, save, read,
+if (robust) await recoveryStudy15({ directory, mode, meta, trial, retention, save, read, api:distillApi, neural,
+  random, compassApi, confusionApi, predictor:affordanceBase.data.predictor.model });
+if (dagger && !robust) await daggerStudy({ mode, directory, meta, budget: episodes, epochs: interval, trial, retention, save, read,
   api: distillApi, predictor: affordanceBase.data.predictor.model, sourceDigest: affordanceBase.sha256,
   random, neural, compassApi, confusionApi, daggerData, affordanceApi });
 if (distill && !dagger) await distillationStudy({ mode, directory, meta, budget: episodes, interval, trial, retention, save, read,
