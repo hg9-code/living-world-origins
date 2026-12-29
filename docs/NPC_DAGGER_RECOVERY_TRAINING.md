@@ -5,3 +5,16 @@ Run `npm run train:npc-recovery -- runs/h1r15`. Training uses the archived H1R.1
 Arms reuse the 37-input network and optimizer, with width 32 and a shared cap of 60 epochs, 36 minibatches per epoch, batch size 16, and patience 12. Deterministic permutations and inverse square-root class weights are used in each arm. Validation remains world 83. Set `RECOVERY_LR` to change the default 0.035 for a new experiment. Completed family boundaries save the exact corpus, settings, world groups and digest. The final artifact retains optimizer state, best model and training loss histories.
 
 Run `npm run verify:npc-recovery -- runs/h1r15` to validate the restored checkpoint and compare deterministic refits of every model against the saved networks, optimizer velocities and training histories.
+
+## Collected evidence
+
+Four of six blocked fixtures and all six pocket fixtures passed motor preflight. They added 128 and 192 committed transitions respectively, including 41 blocked outcomes. The 576 existing H1R.14 rows remain available to the DAgger arms. The combined corpus has 896 rows, comprising 417 WALK, 143 LEFT, 56 RIGHT and 280 STOP teacher labels. REST had zero support in the source data.
+
+| Arm | Optimizer updates before early stop | Best validation epoch | Validation loss |
+| --- | ---: | ---: | ---: |
+| Balanced BC | 648 | 6 | 0.2351 |
+| Matched DAgger | 864 | 12 | 0.2637 |
+| DAgger + blocked | 900 | 13 | 0.2564 |
+| DAgger + blocked + pocket | 540 | 3 | 0.5907 |
+
+Exact refit reproduced all four networks and optimizer states. A modified checkpoint failed checksum verification. [Checkpoint and demonstrations](performance/h1r15/recovery.json)

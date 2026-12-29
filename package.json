@@ -88,7 +88,8 @@
     "fit:npc-compass-affordance": "node scripts/npc-sequential.mjs dagger fit-affordance",
     "audit:npc-recovery": "node scripts/npc-sequential.mjs robust audit",
     "train:npc-recovery": "node scripts/npc-sequential.mjs robust run",
-    "verify:npc-recovery": "node scripts/npc-sequential.mjs robust verify"
+    "verify:npc-recovery": "node scripts/npc-sequential.mjs robust verify",
+    "eval:npc-recovery-local": "node scripts/npc-sequential.mjs robust recovery-eval"
   },
   "dependencies": {
     "three": "^0.181.0"

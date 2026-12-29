@@ -127,9 +127,16 @@ export async function recoveryStudy15({ directory, mode, meta, trial, retention,
 
   const baserows=flat(h14.data.base), val=flat(h14.data.validation);
   const accumulated=[...baserows,...h14.data.iterations.flatMap(i=>flat(i.rollouts))];
-  function validate(episodes) {
+  function validate(episodes, family) {
+    const keys=new Set();
     for(const e of episodes) {
       assert.ok(group.training.includes(e.fixture.seed));
+      assert.equal(e.fixture.family,family);
+      assert.ok(Number.isInteger(e.fixture.founder) && e.fixture.founder>=0 && e.fixture.founder<6);
+      const key=e.fixture.seed+'/'+e.fixture.founder;
+      assert.ok(!keys.has(key),'Duplicate recovery episode');
+      keys.add(key);
+      assert.ok(Number.isInteger(e.ticks) && e.ticks>=0 && e.ticks<=group.horizon);
       assert.equal(e.rows.length,e.ticks);
       for(const [i,row] of e.rows.entries()) {
         assert.equal(row.tick,i+1);
@@ -137,6 +144,9 @@ export async function recoveryStudy15({ directory, mode, meta, trial, retention,
         assert.equal(row.compass.schemaVersion,config.compass);
         assert.deepEqual(row.x.slice(26),compassApi.compassFeatures(row.compass));
         assert.equal(row.outcome.done,i===e.ticks-1);
+        assert.ok([row.outcome.accepted,row.outcome.blocked].every(v=>typeof v==='boolean'));
+        assert.ok([row.outcome.moved,row.outcome.energy,row.outcome.reward,row.outcome.headingDelta].every(Number.isFinite));
+        assert.equal(row.sampledProbe,i===0);
       }
     }
   }
@@ -176,7 +186,7 @@ export async function recoveryStudy15({ directory, mode, meta, trial, retention,
     iterations:Object.keys(collections).length,manifest:hash(collections)});
   if(old) {
     assert.equal(old.manifest,hash(collections));
-    for(const value of Object.values(collections)) validate(value);
+    for(const [family,value] of Object.entries(collections)) validate(value,family);
     for(const value of Object.values(models)) {
       neural.validateDQN(value.model,37,width,1,[]);
       neural.validateDQN(value.best.model,37,width,1,[]);
@@ -188,6 +198,7 @@ export async function recoveryStudy15({ directory, mode, meta, trial, retention,
     console.log('Exact checkpoint refit',Object.keys(models).length);
     return;
   }
+  if(mode==='recovery-eval') assert.ok(models.combined,'Train before recovery evaluation');
   if(!models.combined) {
     for(const family of ['blocked','pocket']) {
       if(collections[family]) continue;
@@ -201,7 +212,7 @@ export async function recoveryStudy15({ directory, mode, meta, trial, retention,
         episodes.push({...result,witness});
         console.log('collect',family,seed,founder,result.status,result.rejection??'');
       }
-      validate(episodes);
+      validate(episodes,family);
       assert.ok(flat(episodes).length, 'No authoritative '+family+' recovery examples');
       collections[family]=episodes;
       metrics[family]=profile(t,cpu);
@@ -216,7 +227,22 @@ export async function recoveryStudy15({ directory, mode, meta, trial, retention,
 
   const contenders={ 'flat-Q':null, teacher:teacherScores, h14:net(oldModel),
     ...Object.fromEntries(Object.entries(models).map(([name,m])=>[name,net(m.best.model)])) };
+  async function evaluateRecovery(founders) {
+    const cases=[];
+    for(const family of ['blocked','pocket']) for(const seed of group.validation) for(const founder of founders) {
+      const fixture={seed,founder,family};
+      const witness=await trial(seed,'O3-A',founder,'recovery-witness',0,'R1',false,false,fixture);
+      if(witness.proof) for(const [name,controller] of Object.entries(contenders)) cases.push(await run(fixture,name,controller));
+      else cases.push({fixture,status:'INVALID_FIXTURE',rejection:witness.rejection??'INVALID_EXIT_WITNESS'});
+    }
+    return cases;
+  }
   const t=performance.now(),cpu=process.cpuUsage(), evaluation=[];
+  if(mode==='recovery-eval') {
+    const cases=await evaluateRecovery([0,1,2]);
+    put('local-recovery-evaluation.json',{checkpoint:load(checkpoint).sha256,cases,profile:profile(t,cpu)});
+    return;
+  }
   for(const seed of group.fresh) {
     for(const fixture of starts([seed],group.r1Distances)) {
       const witness=await trial(seed,'O3-A',fixture.founder,'r1-witness',0,'R1',false,false,fixture);
@@ -227,13 +253,7 @@ export async function recoveryStudy15({ directory, mode, meta, trial, retention,
     }
     console.log('fresh',seed,evaluation.filter(r=>r.fixture.seed===seed&&r.name==='combined').map(r=>r.status).join(','));
   }
-  const recovery=[];
-  for(const family of ['blocked','pocket']) for(const seed of group.validation) {
-    const fixture={seed,founder:2,family};
-    const witness=await trial(seed,'O3-A',fixture.founder,'recovery-witness',0,'R1',false,false,fixture);
-    if(witness.proof) for(const [name,controller] of Object.entries(contenders)) recovery.push(await run(fixture,name,controller));
-    else recovery.push({fixture,status:'INVALID_FIXTURE',rejection:witness.rejection??'INVALID_EXIT_WITNESS'});
-  }
+  const recovery=await evaluateRecovery([2]);
   const results=Object.fromEntries(Object.keys(contenders).map(name=>{
     const all=evaluation.filter(e=>e.name===name), valid=all.filter(e=>e.ticks);
     return [name,{planned:all.length,runnable:valid.length,worlds:new Set(valid.map(e=>e.fixture.seed)).size,
