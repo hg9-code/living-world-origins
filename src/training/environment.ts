@@ -285,6 +285,7 @@ export async function environment(checkpoint: string) {
       outcome = undefined;
       fixture = undefined;
       proof = undefined;
+      recoveryProof = undefined;
       reward = 0;
     },
     async checkpoint() {

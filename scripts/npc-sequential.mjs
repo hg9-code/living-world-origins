@@ -277,6 +277,19 @@ async function trial(seed, kind, founder, arm, index = 0, stage = 'G6', training
   const marker = recoveryWitness ? recoveryWitness.goal.up : !goalStudy ? null : open ? w.travel(rotateHeading(pose, setup?.turn ?? (['R1','G2'].includes(stage) ? (seed % 4 === 1 ? 1 : -1) : stage === 'G4' ? 1 : 0)), setup?.distance ?? (['R1','G2','G4'].includes(stage) ? 0.3 : 0.75)).up :
     ['G5','R3'].includes(stage) ? proof.approach.up : proof.goal.up;
   const scenarioAudit = robust ? { pose, actor, marker, initialDistance:w.distance(pose.up,marker) } : undefined;
+  if (robust && arm === 'r1-witness') {
+    const turn = await env.step(() => setup.turn>0?'left':'right');
+    if (!turn.accepted) return { scenarioAudit, fixtureMs, rejection:'INVALID_TURN_WITNESS' };
+    for(let i=0;i<Math.round(setup.distance/0.1);i++) {
+      const move = await env.step(()=>'move');
+      if (!move.accepted || move.blocked) return { scenarioAudit, fixtureMs, rejection:'INVALID_R1_ROUTE_WITNESS' };
+    }
+    const end=await env.pose();
+    const visible=senseMarker(w,end,marker);
+    const stop=await env.step(()=>'stop');
+    return { scenarioAudit, fixtureMs, proof:stop.accepted && !!visible && w.distance(end.up,marker)<=0.18,
+      finalDistance:w.distance(end.up,marker) };
+  }
   let cue, visits = 0, remembered = 0, visibleTicks = 0, unseen = 0, sensoryMs = 0, memoryMs = 0, encodingMs = 0;
   const keyVisits = {};
   const proposed = [0,0,0,0,0];

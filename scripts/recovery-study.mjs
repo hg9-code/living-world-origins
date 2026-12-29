@@ -218,8 +218,13 @@ export async function recoveryStudy15({ directory, mode, meta, trial, retention,
     ...Object.fromEntries(Object.entries(models).map(([name,m])=>[name,net(m.best.model)])) };
   const t=performance.now(),cpu=process.cpuUsage(), evaluation=[];
   for(const seed of group.fresh) {
-    for(const fixture of starts([seed],group.r1Distances))
-      for(const [name,controller] of Object.entries(contenders)) evaluation.push(await run(fixture,name,controller));
+    for(const fixture of starts([seed],group.r1Distances)) {
+      const witness=await trial(seed,'O3-A',fixture.founder,'r1-witness',0,'R1',false,false,fixture);
+      for(const [name,controller] of Object.entries(contenders)) evaluation.push(witness.proof
+        ? await run(fixture,name,controller)
+        : { fixture,name,rows:[],ticks:0,status:'INVALID_FIXTURE',
+          initial:witness.scenarioAudit,fixtureMs:witness.fixtureMs,rejection:witness.rejection??'INVALID_R1_STOP_WITNESS' });
+    }
     console.log('fresh',seed,evaluation.filter(r=>r.fixture.seed===seed&&r.name==='combined').map(r=>r.status).join(','));
   }
   const recovery=[];
