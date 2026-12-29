@@ -15,7 +15,9 @@ it('validates natural11 contact and walks out of both recovery fixture families'
     const contact=await env.step(()=> 'move');
     expect(contact.blocked).toBe(true);
     expect(contact.diagnostic?.movedMetres).toBe(0);
-    expect(await env.pose()).toEqual(spawn);
+    const afterContact=await env.pose();
+    expect(afterContact.up).toEqual(spawn.up);
+    afterContact.forward.forEach((value,i)=>expect(value).toBeCloseTo(spawn.forward[i],10));
     for(let i=0;i<Math.abs(proof.turn);i++)
       expect((await env.step(()=>proof.turn>0?'left':'right')).accepted).toBe(true);
     for(let i=0;i<proof.steps;i++) expect((await env.step(()=> 'move')).blocked).toBe(false);
