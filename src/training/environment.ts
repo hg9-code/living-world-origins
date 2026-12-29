@@ -1,3 +1,4 @@
+import { recoveryFixture, type RecoveryFamily } from './recovery-fixture';
 import { sequentialFixture, FixtureError, type SequentialKind } from './sequential-fixture';
 import { movementStart, resourceStart, type MovementScenario } from './movement-scenarios';
 import { waterScenario, type WaterScenario } from './water-scenarios';
@@ -24,6 +25,7 @@ export type Episode = {
   reuseInitial?: boolean;
   movement?: MovementScenario;
   sequential?: SequentialKind;
+  recovery?: RecoveryFamily;
   diagnostics?: boolean;
   walkwayMetres?: number;
   turnSteps?: number;
@@ -46,6 +48,7 @@ export async function environment(checkpoint: string) {
   const scenarioBases = new Map<string, {
     snapshot: Snapshot;
     sequential: Map<string, ReturnType<typeof sequentialFixture> | FixtureError>;
+    recovery: Map<string, ReturnType<typeof recoveryFixture>>;
     water: Map<string, ReturnType<typeof waterScenario>>;
     movement: Map<string, ReturnType<typeof movementStart> | Error>;
   }>();
@@ -55,6 +58,7 @@ export async function environment(checkpoint: string) {
     input: ExperimentInput | undefined,
     outcome: ExperimentOutcome | undefined;
   const movementStarts = new Map<string, ReturnType<typeof movementStart>>();
+  let recoveryProof: ReturnType<typeof recoveryFixture> | undefined;
   let proof: ReturnType<typeof sequentialFixture> | undefined;
   let locomotion = false;
   let integrationMs = 0;
@@ -92,7 +96,7 @@ export async function environment(checkpoint: string) {
       world: rule = 'natural9',
       waterCase,
       reuseInitial = false,
-      movement, sequential,
+      movement, sequential, recovery,
       diagnostics = false,
       walkwayMetres = 0,
       turnSteps = 1,
@@ -106,6 +110,7 @@ export async function environment(checkpoint: string) {
         base = {
           snapshot: await sim.create(owner, seed, false, { model: models[rule], radius: 128 }),
           sequential: new Map(),
+          recovery: new Map(),
           water: new Map(),
           movement: new Map(),
         };
@@ -171,7 +176,15 @@ export async function environment(checkpoint: string) {
         selected.up = proof.spawn.up;
         selected.forward = proof.spawn.forward;
       }
-      locomotion = diagnostics || movement !== undefined || sequential !== undefined;
+      recoveryProof = undefined;
+      if (recovery) {
+        const key = recovery + ':' + selected.id;
+        recoveryProof = base.recovery.get(key) ?? recoveryFixture(worldOf(128,seed,models[rule]),selected,recovery);
+        base.recovery.set(key,recoveryProof);
+        selected.up = recoveryProof.spawn.up;
+        selected.forward = recoveryProof.spawn.forward;
+      }
+      locomotion = Boolean(recovery) || diagnostics || movement !== undefined || sequential !== undefined;
       if (movement && movement !== 'shore') {
         const key = movement + ':' + walkwayMetres + ':' + turnSteps + ':' + selected.id;
         const w = worldOf(128, seed, models[rule]);
@@ -204,6 +217,7 @@ export async function environment(checkpoint: string) {
       return actor;
     },
     fixture: () => fixture,
+    recoveryProof: () => recoveryProof,
     sequentialProof: () => proof,
     async pose() {
       if (!snapshot) throw Error('Reset before pose');
