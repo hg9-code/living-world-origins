@@ -18,3 +18,5 @@ Four of six blocked fixtures and all six pocket fixtures passed motor preflight.
 | DAgger + blocked + pocket | 540 | 3 | 0.5907 |
 
 Exact refit reproduced all four networks and optimizer states. A modified checkpoint failed checksum verification. [Checkpoint and demonstrations](performance/h1r15/recovery.json)
+
+Recovery collection used 138.94 s wall and 65.77 s process CPU for a rate of 2.30 labels/s, including world and witness setup. The three fits timed together after the blocked fit took 1.72 s wall and 0.85 s CPU for 2,052 updates, with peak process RSS 540.3 MiB. These times include shared-runner contention. The earlier blocked fit's independent duration was not retained.
