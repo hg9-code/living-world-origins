@@ -112,8 +112,8 @@ export async function recoveryStudy15({ directory, mode, meta, trial, retention,
         assert.equal(row.status,'POLICY_FAILURE');
         assert.deepEqual(row.rows.map(r=>r.action),episode.rows.map(r=>r.action));
         for(const [i,r] of row.rows.entries()) {
-          assert.deepEqual(r.x,episode.rows[i].x);
-          assert.deepEqual(r.outcome,episode.rows[i].outcome);
+          assert.equal(hash(r.x),hash(episode.rows[i].x));
+          assert.equal(hash(r.outcome),hash(episode.rows[i].outcome));
         }
         const first=row.rows.find(r=>r.label!==r.action);
         replay.push({...row,firstDivergence:first?.tick,firstBlocked:row.rows.find(r=>r.outcome.blocked)?.tick,
